@@ -23,6 +23,10 @@ npm run build
 npm run preview    # http://localhost:4173
 ```
 
+## Deploy
+
+`npm run build:artifact` writes `dist/artifact.html` (the page without the html/head/body wrapper) and `dist/artifact-files.json` for hosts that supply their own document skeleton.
+
 ## Tests
 
 ```bash
@@ -30,11 +34,17 @@ npm run test       # unit tests + 120 simulated full runs (Vitest)
 npm run test:e2e   # browser tests, desktop and phone viewports (Playwright)
 ```
 
-`npm run test:e2e` builds the game and serves it on port 4179. It needs a Chromium that
+`npm run test:e2e` builds the game and serves it on port 4179 by default. Set `E2E_PORT=<port>`
+to use another port, for example `E2E_PORT=4181 npm run test:e2e`. It needs a Chromium that
 matches `@playwright/test` (`npx playwright install chromium` if you don't have one).
 
 Extra diagnostics: `SIM_RUNS=200 npm run sim` runs a larger balance simulation;
 `SIM_FIGHTS=1 npx vitest run src/sim/fights.test.ts` prints per-encounter win rates.
+
+## Balance
+
+Bot win rates at Dread 0 over 200 simulated runs per hero: Knight 43.5%, Veilwitch 20.0%,
+Gravebound 27.5%. The bot is a weak heuristic player, so human players usually do better.
 
 ## What's in the game
 
@@ -49,9 +59,25 @@ Extra diagnostics: `SIM_RUNS=200 npm run sim` runs a larger balance simulation;
 - **20 enemy types** with distinct AI, 4 elites, and **3 bosses**: the Cinder Colossus
   (Heat builds to an Eruption), the Murk Mother (feeds on her brood), and the Pale Sovereign
   (damage cap per turn, a telegraphed Total Eclipse, and a second phase).
-- **12 events** whose choices actually change your run, plus shops (cards, relics,
-  card removal), campfires (rest, upgrade or purge) and treasure.
+- **13 events** whose choices actually change your run, plus shops (cards, relics,
+  card removal, vials), campfires (rest, upgrade or purge) and treasure.
 - A 15-floor run on a branching map: Act I, a Warden boss, Act II, the final boss.
+- **Vials**: a 3-slot belt of one-shot draughts, 15 kinds in all. Vials cost no Energy and are
+  used up on use. Some also work outside combat. They drop from fights, turn up as rewards,
+  in some events and in shops.
+- **Dread levels 0-5**: opt-in difficulty. Winning with a hero at its highest unlocked level
+  unlocks the next. The levels are The Known Road, Sharpened Fangs, Lean Roads, Cold Hearths,
+  Wardens' Wrath and The Veil Entire. Each level's hardships are listed on hero select.
+- **First-run tips and a "How to Play" codex**: short tips appear once, the first time each
+  concept comes up, and can be switched off in Settings. The codex covers the basics, keywords,
+  the road, vials and Dread, and is generated from game data.
+- **Chronicle**: a run history with lifetime statistics, per-hero wins and past runs you can
+  expand. The end screen is richer and offers "Venture Again" to start a new run with the same
+  hero and Dread level. **Run Info** shows the run's details, relics, belt and live stats
+  mid-run.
+- **Combat readability**: an incoming-damage chip shows the attack enemies intend this turn
+  and what gets past your Block. End Turn warns when the attack would be lethal. Cards are
+  larger on phones.
 - Seeded runs (enter a custom seed on hero select), versioned saves with validation,
   Continue after refresh (even mid-combat), collection, settings, statistics.
 
