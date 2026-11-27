@@ -122,7 +122,7 @@ function Dread() {
   return (
     <>
       <p>
-        Dread is a vow you take before the road. Each level adds a hardship and stacks on the ones before it. Win a run with a hero to open the next level for that hero, up to level {BALANCE.dread.max}.
+        Dread is a vow you take before the road. Each level adds a hardship and stacks on the ones before it. Win a run with a hero to unlock Dread 1 for them. After that, win a run at that hero&rsquo;s highest unlocked Dread to open the next level, up to level {BALANCE.dread.max}.
       </p>
       <ul className="codex-list">
         {DREAD_LEVELS.map((d) => (

@@ -124,7 +124,7 @@ export const HINTS: HintDef[] = [
   {
     id: 'dread_unlocked',
     title: 'Dread awaits',
-    text: 'Your victory has opened Dread: harsher roads for those who want more from the Veil.',
+    text: 'Your victory has opened Dread: harsher roads for those who want more. Win a run at your highest unlocked Dread to open the next level.',
     anchor: '[data-testid=dread-picker]',
     when: (c) => c.screen === 'heroSelect' && Object.values(c.profile.maxDread).some((n) => (n ?? 0) > 0),
   },

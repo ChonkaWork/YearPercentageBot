@@ -70,6 +70,11 @@ export function DreadPicker({ heroId, value, onChange }: { heroId: HeroId; value
           ))
         )}
       </ul>
+      {max < MAX_DREAD && (
+        <p className="dread-picker__rule">
+          Win a run at Dread {max} with this wanderer to unlock Dread {max + 1}.
+        </p>
+      )}
     </div>
   );
 }
