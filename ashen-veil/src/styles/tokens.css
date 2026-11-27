@@ -1,0 +1,51 @@
+:root {
+  --bg: #0b0a0d;
+  --bg-2: #14111a;
+  --bg-3: #1c1822;
+  --panel: rgba(17, 14, 21, 0.88);
+  --panel-solid: #15121a;
+  --ash-1: #2a2630;
+  --ash-2: #4a4450;
+  --ash-3: #6b6670;
+  --ash-4: #948d97;
+  --bone: #d8cfbf;
+  --bone-dim: #a9a093;
+  --parchment: #e9dfc9;
+  --gold: #c9a35b;
+  --gold-bright: #e8c87a;
+  --gold-dim: #8a6d3a;
+  --ember: #d0702a;
+  --ember-bright: #f0a040;
+  --crimson: #8e1f2a;
+  --crimson-bright: #c23a3a;
+  --turq: #2a8f86;
+  --turq-bright: #3fb6a8;
+  --turq-pale: #7fe0d4;
+  --violet: #4a3566;
+  --violet-bright: #6a4c93;
+  --rot: #6b7a3a;
+  --rot-bright: #9aa84a;
+  --block: #7fa8d6;
+  --heal: #8fd06a;
+
+  --hero-knight: #c98a3a;
+  --hero-witch: #3fb6a8;
+  --hero-gravebound: #c23a3a;
+
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+  --font-deco: 'Cinzel Decorative', 'Cinzel', serif;
+  --font-body: 'Cormorant Garamond', Georgia, serif;
+
+  --line: rgba(201, 163, 91, 0.32);
+  --line-strong: rgba(232, 200, 122, 0.6);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  --radius: 6px;
+  --topbar-h: 56px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --topbar-h: 48px;
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "ashen-veil",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ASHEN VEIL - a dark fantasy roguelike deckbuilder for the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "sim": "vitest run src/sim"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "5.1.0",
+    "@fontsource/cinzel-decorative": "5.1.0",
+    "@fontsource/cormorant-garamond": "5.1.0",
+    "immer": "10.1.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "4.5.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
+  }
+}
