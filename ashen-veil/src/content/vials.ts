@@ -8,7 +8,7 @@ const VIALS: VialDef[] = [
     rarity: 'common',
     art: { shape: 'round', palette: 'blood' },
     description: 'Heal 14 HP. Usable anywhere.',
-    flavor: 'Bitter, green, and honest about it.',
+    flavor: 'Bitter as old iron, and honest about it.',
     target: 'none',
     effects: [heal(14)],
     outOfCombat: [{ kind: 'heal', amount: 14 }],

@@ -305,6 +305,18 @@
     flex: 1 1 0;
     min-height: 44px;
   }
+  /* The Dread badge joins the second row so row one (stats + actions) fits on one line. */
+  .topbar > .dread-badge,
+  .topbar > :has(> .dread-badge) {
+    order: 9;
+  }
+  .topbar__actions {
+    gap: 2px;
+  }
+  .topbar__actions .btn--icon {
+    min-width: 32px;
+    min-height: 32px;
+  }
   .vial-belt {
     order: 11;
     gap: 5px;
