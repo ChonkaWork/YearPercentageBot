@@ -70,11 +70,30 @@ test.describe('Ashen Veil', () => {
     const atk = await handIndexOf(page, (id) => id === 'k_sunder');
     test.skip(atk < 0, 'no Sunder in opening hand');
     const card = page.getByTestId(`hand-card-${atk}`);
+    // Cards fly in from the draw pile (an animation on the inner element); wait for the deal to finish.
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll('.hand-card__anim')).every((el) => el.getAnimations().every((a) => a.playState !== 'running')),
+    );
     const box = (await card.boundingBox())!;
+    // Fanned cards are rotated and overlap: grab a point that really belongs to this card.
+    const grab = await page.evaluate(
+      ({ idx, b }) => {
+        for (const fy of [0.55, 0.45, 0.65, 0.35, 0.75]) {
+          for (const fx of [0.3, 0.4, 0.2, 0.5, 0.6]) {
+            const x = b.x + b.width * fx;
+            const y = b.y + b.height * fy;
+            if (document.elementFromPoint(x, y)?.closest(`[data-testid=hand-card-${idx}]`)) return { x, y };
+          }
+        }
+        return null;
+      },
+      { idx: atk, b: box },
+    );
+    expect(grab).not.toBeNull();
     const target = (await page.locator('[data-enemy-uid] .combatant__figure').first().boundingBox())!;
-    await page.mouse.move(box.x + 30, box.y + 90);
+    await page.mouse.move(grab!.x, grab!.y);
     await page.mouse.down();
-    await page.mouse.move(box.x + 60, box.y - 100, { steps: 5 });
+    await page.mouse.move(grab!.x + 30, box.y - 100, { steps: 5 });
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
     await page.mouse.up();
     await expect.poll(() => enemyHp(page)).toBeLessThan(hp0);
