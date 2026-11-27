@@ -169,6 +169,7 @@ export function checkRequirement(run: RunState, req: EventChoiceReq | undefined)
   if (req.hasCurse && !run.deck.some((c) => getCardDef(c.id).pool === 'curse')) return 'Requires a curse in your deck';
   if (req.hasUpgradable && !run.deck.some(isDeckUpgradable)) return 'Requires an upgradable card';
   if (req.hasRemovable && !run.deck.some(isRemovable)) return 'Requires a card in your deck';
+  if (req.beltSpace && run.vials.length >= run.vialSlots) return 'Requires a free belt slot';
   return null;
 }
 

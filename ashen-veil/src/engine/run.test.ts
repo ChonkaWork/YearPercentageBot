@@ -275,4 +275,16 @@ describe('shop, rest and events', () => {
     const goldChoice = ALL_EVENTS.find((e) => e.id === run.event!.id)!.choices.findIndex((c) => (c.requires?.gold ?? 0) > 0);
     if (goldChoice >= 0) expect(chooseEventOption(broke, goldChoice).error).toMatch(/gold/i);
   });
+
+  it("Alchemist's Cart paid choices need a free belt slot", () => {
+    const base = createRun('knight', 'CART');
+    const run = { ...base, gold: 200, hp: 50, event: { id: 'alchemists_cart', phase: 'choose' as const, result: [], pendingCombat: null, cardChoice: null }, room: 'event' as const };
+    const ok = chooseEventOption({ ...run, vials: [] }, 0);
+    expect(ok.error).toBeUndefined();
+    expect(ok.state.vials.length).toBe(1);
+    const full = { ...run, vials: Array.from({ length: run.vialSlots }, () => 'mending_tincture') };
+    expect(chooseEventOption(full, 0).error).toMatch(/free belt slot/i);
+    expect(chooseEventOption(full, 1).error).toMatch(/free belt slot/i);
+    expect(chooseEventOption(full, 2).error).toBeUndefined();
+  });
 });

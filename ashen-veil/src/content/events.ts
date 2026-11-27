@@ -397,7 +397,7 @@ const EVENTS: EventDef[] = [
       {
         label: 'Pay for the rare bottle',
         detail: 'Lose 40 Gold. Gain a random Rare vial.',
-        requires: { gold: 40 },
+        requires: { gold: 40, beltSpace: true },
         effects: [
           { kind: 'gold', amount: -40 },
           { kind: 'vial', rarity: 'rare' },
@@ -407,7 +407,7 @@ const EVENTS: EventDef[] = [
       {
         label: 'Trade a little blood',
         detail: 'Lose 6 HP. Gain a random Uncommon vial.',
-        requires: { hpAbove: 6 },
+        requires: { hpAbove: 6, beltSpace: true },
         effects: [
           { kind: 'loseHp', amount: 6 },
           { kind: 'vial', rarity: 'uncommon' },

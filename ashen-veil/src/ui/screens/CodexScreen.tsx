@@ -8,19 +8,11 @@ import type { NodeType, StatusId } from '../../engine/types';
 import { useGame } from '../../state/store';
 import { NODE_ICONS, STATUS_ICONS } from '../art';
 import { Backdrop } from '../components/Atmosphere';
+import { VialIcon } from '../art/icons/vialIcons';
 import { Button } from '../components/common';
+import { NODE_LABEL } from './MapScreen';
 
 type IconComp = FC<{ size?: number; className?: string }>;
-
-const NODES: { type: NodeType; name: string; text: string }[] = [
-  { type: 'combat', name: 'Battle', text: 'Creatures of the Veil bar the way. Win gold, a choice of cards, and sometimes a vial.' },
-  { type: 'elite', name: 'Elite', text: 'A deadly foe guarding a relic. It hits harder, and it never leaves you empty-handed.' },
-  { type: 'event', name: 'Unknown', text: 'Something strange lies ahead. Your choice may bless you or cost you, and it cannot be undone.' },
-  { type: 'shop', name: 'Merchant', text: 'Trade gold for cards, relics and vials, or pay to strike a card from your deck.' },
-  { type: 'rest', name: 'Campfire', text: 'Rest to mend your wounds, or temper a card so it burns brighter for good.' },
-  { type: 'treasure', name: 'Treasure', text: 'A guarded cache holding a relic and a purse of gold.' },
-  { type: 'boss', name: 'Boss', text: 'A Warden of the Veil. Defeat it to open the next act. Arrive healed and well armed.' },
-];
 
 function Entry({ icon, name, tag, text, flavor, tone, testId }: { icon?: ReactNode; name: string; tag?: string; text: string; flavor?: string; tone?: string; testId?: string }) {
   return (
@@ -98,9 +90,9 @@ function Road() {
     <>
       <p>The map shows the road ahead. You may only step to a node connected to where you stand, so every choice closes some doors.</p>
       <ul className="codex-list">
-        {NODES.map((n) => {
-          const Icon = NODE_ICONS[n.type];
-          return <Entry key={n.type} icon={<Icon size={34} />} name={n.name} text={n.text} />;
+        {(Object.keys(NODE_LABEL) as NodeType[]).map((type) => {
+          const Icon = NODE_ICONS[type];
+          return <Entry key={type} icon={<Icon size={34} />} name={NODE_LABEL[type].name} text={NODE_LABEL[type].text} />;
         })}
       </ul>
     </>
@@ -119,7 +111,7 @@ function Vials() {
       </p>
       <ul className="codex-list">
         {ALL_VIALS.map((v) => (
-          <Entry key={v.id} name={v.name} tag={v.rarity} text={v.description} flavor={v.flavor} testId="codex-vial" />
+          <Entry key={v.id} icon={<VialIcon shape={v.art.shape} palette={v.art.palette} size={34} />} name={v.name} tag={v.rarity} text={v.description} flavor={v.flavor} testId="codex-vial" />
         ))}
       </ul>
     </>

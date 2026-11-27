@@ -476,6 +476,8 @@ export interface EventChoiceReq {
   hasCurse?: boolean;
   hasUpgradable?: boolean;
   hasRemovable?: boolean;
+  /** Needs a free vial belt slot. */
+  beltSpace?: boolean;
 }
 
 export interface EventChoice {

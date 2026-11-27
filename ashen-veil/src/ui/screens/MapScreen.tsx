@@ -6,7 +6,7 @@ import type { MapNode, NodeType, RunState } from '../../engine/types';
 import { NODE_ICONS } from '../art';
 import { Portrait, Tip } from '../components/common';
 
-const NODE_LABEL: Record<NodeType, { name: string; text: string }> = {
+export const NODE_LABEL: Record<NodeType, { name: string; text: string }> = {
   combat: { name: 'Battle', text: 'Fight creatures of the Veil. Earn gold and a card.' },
   elite: { name: 'Elite', text: 'A deadly foe guarding a relic. Dangerous, but rewarding.' },
   event: { name: 'Unknown', text: 'Something strange lies ahead. Choices and consequences.' },
