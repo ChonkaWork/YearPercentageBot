@@ -64,6 +64,17 @@ export const BALANCE = {
   },
   dread: {
     max: 5,
+    eliteHpScale: 1.15,
+    eliteStartMight: 1,
+    normalHpScale: 1.1,
+    goldScale: 0.8,
+    restHealPercent: 22,
+    startCurse: 'c_doubt',
+    bossHpScale: 1.12,
+    bossStartMight: 1,
+    wardenHealPercent: 25,
+    startMaxHpDelta: -8,
+    vialSlotDelta: -1,
   },
   run: {
     startingGold: 99,
