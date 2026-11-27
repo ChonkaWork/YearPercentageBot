@@ -2,7 +2,10 @@ import { getCardDef } from '../../content/cards';
 import { HEROES } from '../../content/heroes';
 import type { RunState } from '../../engine/types';
 import { useGame } from '../../state/store';
-import { Button, Portrait, UiIcon } from '../components/common';
+import { DREAD_LEVELS } from '../../engine/dread';
+import { NODE_ICONS } from '../art';
+import { Button, Portrait, RelicBadge, Tip, UiIcon } from '../components/common';
+import { SeedCopy } from '../components/RunInfo';
 
 // -------------------------------------------------------------- end screen
 
@@ -24,8 +27,11 @@ export function EndScreen({ run }: { run: RunState }) {
     ['Gold earned', s.goldEarned],
     ['Deck size', run.deck.length],
     ['Relics', run.relics.length],
+    ['Vials used', s.vialsUsed ?? 0],
     ['Time', `${minutes} min`],
   ];
+  const dreadName = DREAD_LEVELS.find((d) => d.level === run.dread)?.name;
+  const lastIdx = run.visited.length - 1;
   return (
     <div className={`room room--end ${victory ? 'room--victory' : 'room--defeat'}`} data-testid={victory ? 'victory-screen' : 'defeat-screen'}>
       <div className="end panel panel--ornate">
@@ -38,6 +44,30 @@ export function EndScreen({ run }: { run: RunState }) {
             ? `${hero.name} stands in the grey dawn. For the first time in a generation, the sky is merely sky.`
             : `${hero.name} fell on floor ${run.visited.length}${run.outcome?.killedBy ? `, slain by ${run.outcome.killedBy}` : ''}. The ash will remember.`}
         </p>
+        <div className="end__dread" data-testid="end-dread">
+          Dread {run.dread}
+          {dreadName ? ` · ${dreadName}` : ''}
+        </div>
+        <div className="end__journey" data-testid="end-journey" aria-label="Journey">
+          {run.visited.map((id, i) => {
+            const node = run.map.nodes[id];
+            if (!node) return null;
+            const Icon = NODE_ICONS[node.type];
+            const last = i === lastIdx;
+            const mark = last ? (victory ? 'end__step--boss' : 'end__step--fall') : '';
+            const label = last ? (victory ? `${node.type} (Warden slain)` : `${node.type} (fell here)`) : node.type;
+            return (
+              <Tip key={id} content={<div className="tip-body">Floor {i + 1}: {label}</div>} className={`end__step ${mark}`}>
+                <Icon size={26} />
+              </Tip>
+            );
+          })}
+        </div>
+        <div className="end__relics">
+          {run.relics.map((id) => (
+            <RelicBadge key={id} id={id} size={34} />
+          ))}
+        </div>
         <div className="end__stats">
           {stats.map(([k, v]) => (
             <div key={k} className="end__stat">
@@ -63,8 +93,23 @@ export function EndScreen({ run }: { run: RunState }) {
             </span>
           ))}
         </div>
+        <div className="end__seed">
+          Seed <SeedCopy seed={run.seed} />
+        </div>
         <div className="room__footer">
-          <Button variant="primary" onClick={g.returnToMenu} testId="end-menu">
+          <Button
+            variant="primary"
+            onClick={() => {
+              const heroId = run.heroId;
+              const dread = run.dread;
+              g.returnToMenu();
+              g.newRun(heroId, undefined, dread);
+            }}
+            testId="end-again"
+          >
+            Venture Again
+          </Button>
+          <Button onClick={g.returnToMenu} testId="end-menu">
             Return to Menu
           </Button>
         </div>
