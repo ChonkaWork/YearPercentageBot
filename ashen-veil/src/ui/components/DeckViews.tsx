@@ -3,7 +3,7 @@ import { getCardDef } from '../../content/cards';
 import type { CardInstance, DeckAction } from '../../engine/types';
 import { deckActionOptions } from '../../engine/run';
 import { useGame } from '../../state/store';
-import { CardView } from './Card';
+import { CardView, KeywordList } from './Card';
 import { Button, Modal } from './common';
 
 const TYPE_ORDER: Record<string, number> = { attack: 0, skill: 1, power: 2, status: 3, curse: 4 };
@@ -122,5 +122,60 @@ export function DeckActionOverlay() {
         </Button>
       </div>
     </Modal>
+  );
+}
+
+/** Large card preview with keyword glossary and contextual actions (buy / take / inspect). */
+export function CardDetailModal({
+  card,
+  title,
+  note,
+  confirmLabel,
+  onConfirm,
+  onClose,
+  confirmDisabled,
+  showUpgrade,
+}: {
+  card: { id: string; upgraded: boolean };
+  title?: string;
+  note?: string;
+  confirmLabel?: string;
+  onConfirm?: () => void;
+  onClose: () => void;
+  confirmDisabled?: boolean;
+  showUpgrade?: boolean;
+}) {
+  const def = getCardDef(card.id);
+  const canShowUpgrade = showUpgrade && !card.upgraded && def.upgraded;
+  return (
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="card-detail" role="dialog" aria-modal="true" data-testid="card-detail">
+        {title && <h2 className="title">{title}</h2>}
+        <div className="card-detail__cards">
+          <div>
+            <CardView card={card} size="lg" />
+            {canShowUpgrade && <small>Base</small>}
+          </div>
+          {canShowUpgrade && (
+            <div className="card-detail__upgraded">
+              <CardView card={{ ...card, upgraded: true }} size="lg" />
+              <small>Upgraded</small>
+            </div>
+          )}
+        </div>
+        <KeywordList card={card} />
+        {note && <p className="card-detail__note">{note}</p>}
+        <div className="modal__actions">
+          <Button variant="ghost" onClick={onClose} testId="card-detail-close">
+            {onConfirm ? 'Back' : 'Close'}
+          </Button>
+          {onConfirm && (
+            <Button variant="primary" onClick={onConfirm} disabled={confirmDisabled} testId="card-detail-confirm">
+              {confirmLabel ?? 'Confirm'}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

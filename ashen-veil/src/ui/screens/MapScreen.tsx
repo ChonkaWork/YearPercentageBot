@@ -16,8 +16,12 @@ const NODE_LABEL: Record<NodeType, { name: string; text: string }> = {
   boss: { name: 'Boss', text: 'A Warden of the Veil. Prepare yourself.' },
 };
 
-/** Keep nodes clear of the frame edges. */
-const mapX = (x: number) => 0.08 + x * 0.84;
+/** Horizontal position: column centre plus (reduced on narrow screens) jitter, kept clear of the frame edges. */
+function mapXFor(n: MapNode, cols: number, narrow: boolean): number {
+  const base = (n.col + 0.5) / cols;
+  const jitter = (n.x - base) * (narrow ? 0.15 : 1);
+  return 0.08 + (base + jitter) * 0.84;
+}
 
 function bossPortrait(run: RunState, node: MapNode) {
   const enc = getEncounter(node.row === run.map.wardenRow ? run.bosses.warden : run.bosses.final);
@@ -49,6 +53,7 @@ export function MapView({ run, onSelect, readOnly }: { run: RunState; onSelect?:
   const visited = useMemo(() => new Set(run.visited), [run.visited]);
   const nodes = Object.values(run.map.nodes);
   const yOf = (n: MapNode) => rowY[n.row];
+  const mapX = (n: MapNode) => (n.type === 'boss' ? 0.5 : mapXFor(n, run.map.cols, mobile));
 
   const traversed = useMemo(() => {
     const set = new Set<string>();
@@ -80,9 +85,9 @@ export function MapView({ run, onSelect, readOnly }: { run: RunState; onSelect?:
           {nodes.flatMap((n) =>
             n.next.map((to) => {
               const m = run.map.nodes[to];
-              const x1 = mapX(n.x) * 1000;
+              const x1 = mapX(n) * 1000;
               const y1 = yOf(n);
-              const x2 = mapX(m.x) * 1000;
+              const x2 = mapX(m) * 1000;
               const y2 = yOf(m);
               const key = `${n.id}>${to}`;
               const done = traversed.has(key);
@@ -117,7 +122,7 @@ export function MapView({ run, onSelect, readOnly }: { run: RunState; onSelect?:
             .filter(Boolean)
             .join(' ');
           return (
-            <div key={n.id} className="map-node-wrap" style={{ left: `${mapX(n.x) * 100}%`, top: yOf(n) }}>
+            <div key={n.id} className="map-node-wrap" style={{ left: `${mapX(n) * 100}%`, top: yOf(n) }}>
               <Tip
                 content={
                   <div>

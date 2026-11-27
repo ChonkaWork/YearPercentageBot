@@ -61,6 +61,15 @@ export function CombatScreen({ combat, readOnly = false }: { combat: CombatState
   const [logOpen, setLogOpen] = useState(settings.showLog && !mobile);
   const [rejectPulse, setRejectPulse] = useState<{ uid: string; n: number } | null>(null);
   const handRef = useRef<HTMLDivElement>(null);
+  const [handWidth, setHandWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = handRef.current;
+    if (!el) return;
+    setHandWidth(el.clientWidth);
+    const ro = new ResizeObserver(() => setHandWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const interactive = !readOnly && combat.phase === 'player' && !combat.pending;
   const living = combat.enemies.filter((e) => e.alive);
@@ -298,7 +307,7 @@ export function CombatScreen({ combat, readOnly = false }: { combat: CombatState
         <div className="hand" ref={handRef} data-testid="hand">
           <Hand
             combat={combat}
-            width={handRef.current?.clientWidth ?? vp.w * 0.6}
+            width={handWidth || vp.w * 0.6}
             vp={vp}
             selected={selected}
             drag={drag}
@@ -430,9 +439,10 @@ function Hand({
   onPointerCancel: () => void;
 }) {
   const mobile = vp.w < 760;
-  const cw = mobile ? Math.max(72, Math.min(vp.w * 0.21, 108)) : Math.max(116, Math.min(vp.w * 0.1, vp.h * 0.19, 186));
+  const cw = mobile ? Math.max(76, Math.min(vp.w * 0.235, 116)) : Math.max(116, Math.min(vp.w * 0.1, vp.h * 0.19, 186));
   const n = combat.hand.length;
-  const spacing = n > 1 ? Math.min(cw * 0.92, (width - cw) / (n - 1)) : 0;
+  const usable = Math.max(cw, width - (mobile ? 20 : 8));
+  const spacing = n > 1 ? Math.min(cw * 0.92, (usable - cw) / (n - 1)) : 0;
   const mid = (n - 1) / 2;
   const entered = useRef<Map<string, { t: number; order: number }>>(new Map());
   const now = performance.now();
@@ -441,10 +451,6 @@ function Hand({
   let newOrder = 0;
   for (const c of combat.hand) if (!entered.current.has(c.uid)) entered.current.set(c.uid, { t: now, order: newOrder++ });
   const target = hoverEnemy ? combat.enemies.find((e) => e.uid === hoverEnemy) ?? null : null;
-
-  useLayoutEffect(() => {
-    // no-op: ensures layout reads happen after DOM updates
-  });
 
   return (
     <div className="hand__inner" style={{ ['--hand-cw' as string]: `${cw}px`, height: cw * 1.42 }}>

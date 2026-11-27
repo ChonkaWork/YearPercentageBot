@@ -662,8 +662,8 @@
 
 .selected-panel {
   position: absolute;
-  right: 16px;
-  bottom: calc(var(--hud-h) + 6px);
+  right: 14px;
+  top: 12px;
   z-index: 90;
   width: 270px;
   display: flex;
@@ -717,7 +717,8 @@
   max-width: 320px;
 }
 .combat--targeting .selected-panel--mobile {
-  inset: auto 0 calc(var(--hud-h) + 4px) 0;
+  inset: 6px 0 auto 0;
+  padding: 0;
   background: transparent;
 }
 .combat--targeting .selected-panel--mobile .selected-panel__card,
@@ -969,13 +970,14 @@
 
 @media (max-width: 760px) {
   .combat {
-    --hud-h: clamp(140px, 24vh, 200px);
-    --unit: clamp(70px, 21vw, 130px);
+    --hud-h: clamp(190px, 27vh, 240px);
+    --unit: clamp(80px, 27vw, 150px);
   }
   .battlefield {
+    bottom: calc(var(--hud-h) - 6px);
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
-    padding: 4px 6px 1vh;
+    padding: 34px 6px 0;
   }
   .battlefield__enemies {
     grid-row: 1;
@@ -994,7 +996,7 @@
     align-items: flex-end;
   }
   .combatant--hero .combatant__figure {
-    width: calc(var(--unit) * 0.9);
+    width: calc(var(--unit) * 1.05);
   }
   .combatant--hero .combatant__info {
     align-items: flex-start;
@@ -1018,8 +1020,28 @@
     font-size: 0.68rem;
   }
   .combat-hud {
-    grid-template-columns: 64px 1fr 74px;
-    padding: 0 4px 6px;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'left . right' 'hand hand hand';
+    padding: 0 6px 4px;
+    align-items: stretch;
+  }
+  .combat-hud__left {
+    grid-area: left;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 0;
+  }
+  .combat-hud__right {
+    grid-area: right;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 0;
+  }
+  .combat-hud > .hand {
+    grid-area: hand;
   }
   .energy-orb {
     width: 56px;

@@ -9,6 +9,7 @@ import type { RunState } from '../../engine/types';
 import { useGame } from '../../state/store';
 import { CardArt } from '../art';
 import { CardView } from '../components/Card';
+import { CardDetailModal } from '../components/DeckViews';
 import { Button, Portrait, RelicIcon, RelicTip, Tip, UiIcon } from '../components/common';
 
 // ---------------------------------------------------------------- rewards
@@ -16,6 +17,7 @@ import { Button, Portrait, RelicIcon, RelicTip, Tip, UiIcon } from '../component
 export function RewardScreen({ run }: { run: RunState }) {
   const r = run.reward!;
   const g = useGame();
+  const [inspect, setInspect] = useState<number | null>(null);
   const title = r.source === 'boss' ? 'The Warden Falls' : r.source === 'elite' ? 'Elite Vanquished' : 'Victory';
   return (
     <div className="room room--reward" data-testid="reward-screen">
@@ -67,8 +69,8 @@ export function RewardScreen({ run }: { run: RunState }) {
             <h3 className="title reward__h">Choose a Card</h3>
             <div className="reward__cards">
               {r.cards.map((c, i) => (
-                <div key={c.uid} className="reward-card" onClick={() => g.chooseRewardCard(i)} data-testid="reward-card">
-                  <CardView card={c} size="md" showKeywords />
+                <div key={c.uid} className="reward-card" onClick={() => setInspect(i)} data-testid="reward-card">
+                  <CardView card={c} size="md" />
                 </div>
               ))}
             </div>
@@ -83,6 +85,19 @@ export function RewardScreen({ run }: { run: RunState }) {
           </Button>
         </div>
       </div>
+      {inspect !== null && r.cards && r.cards[inspect] && !r.cardResolved && (
+        <CardDetailModal
+          card={r.cards[inspect]}
+          title="Add to your deck?"
+          confirmLabel="Take Card"
+          showUpgrade
+          onClose={() => setInspect(null)}
+          onConfirm={() => {
+            g.chooseRewardCard(inspect);
+            setInspect(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -99,6 +114,8 @@ export function ShopScreen({ run }: { run: RunState }) {
   const shop = run.shop!;
   const g = useGame();
   const [line] = useState(() => MERCHANT_LINES[run.visited.length % MERCHANT_LINES.length]);
+  const [inspect, setInspect] = useState<number | null>(null);
+  const inspected = inspect !== null ? shop.cards[inspect] : null;
   return (
     <div className="room room--shop" data-testid="shop-screen">
       <div className="shop">
@@ -123,7 +140,7 @@ export function ShopScreen({ run }: { run: RunState }) {
                   <div className="shop-item__sold">Sold</div>
                 ) : (
                   <>
-                    <div className="shop-item__card" onClick={() => g.buyCard(i)} data-testid="shop-card">
+                    <div className="shop-item__card" onClick={() => setInspect(i)} data-testid="shop-card">
                       <CardView card={item.card} size="sm" />
                     </div>
                     <div className={`price ${run.gold < item.price ? 'price--cant' : ''} ${item.onSale ? 'price--sale' : ''}`}>
@@ -182,6 +199,21 @@ export function ShopScreen({ run }: { run: RunState }) {
           </div>
         </div>
       </div>
+      {inspected && !inspected.sold && (
+        <CardDetailModal
+          card={inspected.card}
+          title={`${inspected.price} Gold`}
+          note={run.gold < inspected.price ? `You need ${inspected.price - run.gold} more Gold.` : undefined}
+          confirmLabel="Buy"
+          confirmDisabled={run.gold < inspected.price}
+          showUpgrade
+          onClose={() => setInspect(null)}
+          onConfirm={() => {
+            g.buyCard(inspect!);
+            setInspect(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -236,6 +268,7 @@ export function EventScreen({ run }: { run: RunState }) {
   const ev = run.event!;
   const def = getEventDef(ev.id);
   const g = useGame();
+  const [inspect, setInspect] = useState<number | null>(null);
   return (
     <div className="room room--event" data-testid="event-screen">
       <div className="event panel panel--ornate">
@@ -270,7 +303,7 @@ export function EventScreen({ run }: { run: RunState }) {
                 <div className="event__cards">
                   <div className="reward__cards">
                     {ev.cardChoice.map((c, i) => (
-                      <div key={c.uid} className="reward-card" onClick={() => g.chooseEventCard(i)} data-testid="event-card">
+                      <div key={c.uid} className="reward-card" onClick={() => setInspect(i)} data-testid="event-card">
                         <CardView card={c} size="sm" />
                       </div>
                     ))}
@@ -279,6 +312,19 @@ export function EventScreen({ run }: { run: RunState }) {
                     Take nothing
                   </Button>
                 </div>
+              )}
+              {inspect !== null && ev.cardChoice?.[inspect] && (
+                <CardDetailModal
+                  card={ev.cardChoice[inspect]}
+                  title="Add to your deck?"
+                  confirmLabel="Take Card"
+                  showUpgrade
+                  onClose={() => setInspect(null)}
+                  onConfirm={() => {
+                    g.chooseEventCard(inspect);
+                    setInspect(null);
+                  }}
+                />
               )}
               <div className="room__footer">
                 {ev.pendingCombat ? (

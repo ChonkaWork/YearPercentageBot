@@ -1126,3 +1126,18 @@ button.reward-item:hover {
 .credits__panel dd {
   margin: 4px 0 0;
 }
+@media (max-width: 760px) {
+  .hero-detail__card .card {
+    --cw: 92px;
+  }
+  .hero-card__lock {
+    font-size: 0.72rem;
+    inset: 12% 4px auto;
+  }
+  .hero-card__lock small {
+    display: none;
+  }
+  .reward-card .card--md {
+    --cw: 150px;
+  }
+}

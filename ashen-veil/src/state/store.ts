@@ -397,6 +397,17 @@ export function installDebugApi(): void {
       if (!run) return;
       useGame.setState({ run: runApi.debugJumpToBoss(run, which) });
     },
+    /** Position the player right before a node of the given type (for automated testing). */
+    goToNodeType(type: string) {
+      const run = useGame.getState().run;
+      if (!run) return false;
+      const nodes = Object.values(run.map.nodes);
+      const target = nodes.find((n) => n.type === type && n.row > 0 && n.row <= run.map.wardenRow) ?? nodes.find((n) => n.type === type && n.row > 0);
+      if (!target) return false;
+      const parent = nodes.find((n) => n.next.includes(target.id))!;
+      useGame.setState({ run: { ...run, currentNodeId: parent.id, visited: [...run.visited, parent.id], room: 'map', combat: null, reward: null, shop: null, event: null, treasure: null } });
+      return true;
+    },
     addGold(amount: number) {
       const run = useGame.getState().run;
       if (!run) return;

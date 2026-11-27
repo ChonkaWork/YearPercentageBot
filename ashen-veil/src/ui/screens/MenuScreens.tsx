@@ -6,10 +6,10 @@ import type { CardPool, HeroId } from '../../engine/types';
 import { useGame } from '../../state/store';
 import { RUNS_FOR_GRAVEBOUND } from '../../state/profile';
 import { Backdrop } from '../components/Atmosphere';
-import { CardBack, CardView, KeywordList } from '../components/Card';
+import { CardBack, CardView } from '../components/Card';
 import { Button, Portrait, RelicIcon, RelicTip, Tip, UiIcon } from '../components/common';
 import { ConfirmDialog } from '../components/TopBar';
-import { sortCards } from '../components/DeckViews';
+import { CardDetailModal, sortCards } from '../components/DeckViews';
 
 // -------------------------------------------------------------- main menu
 
@@ -273,32 +273,9 @@ export function Collection() {
           </div>
         )}
       </div>
-      {inspect && (
-        <div className="modal-backdrop" onMouseDown={() => setInspect(null)}>
-          <div className="inspect" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="inspect__cards">
-              <div>
-                <CardView card={{ id: inspect.id, upgraded: false }} size="lg" />
-                <small>Base</small>
-              </div>
-              {getCardDefSafe(inspect.id) && (
-                <div>
-                  <CardView card={{ id: inspect.id, upgraded: true }} size="lg" />
-                  <small>Upgraded</small>
-                </div>
-              )}
-            </div>
-            <KeywordList card={inspect} />
-            <Button onClick={() => setInspect(null)}>Close</Button>
-          </div>
-        </div>
-      )}
+      {inspect && <CardDetailModal card={inspect} showUpgrade onClose={() => setInspect(null)} />}
     </div>
   );
-}
-
-function getCardDefSafe(id: string): boolean {
-  return ALL_CARDS.some((c) => c.id === id && c.upgraded !== null);
 }
 
 // --------------------------------------------------------------- settings
