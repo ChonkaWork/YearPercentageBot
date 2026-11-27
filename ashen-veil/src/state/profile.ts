@@ -2,10 +2,23 @@
  * Persistent meta-progression: unlocks, discoveries and lifetime statistics.
  */
 import { HEROES } from '../content/heroes';
+import { MAX_DREAD } from '../engine/dread';
 import type { HeroId, Profile, RunState, UnlockReq } from '../engine/types';
 
 export const PROFILE_VERSION = 1;
 export const RUNS_FOR_GRAVEBOUND = 3;
+
+export const HISTORY_CAP = 30;
+
+function sanitizeMaxDread(raw: unknown): Partial<Record<HeroId, number>> {
+  const out: Partial<Record<HeroId, number>> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!(k in HEROES) || typeof v !== 'number' || !Number.isFinite(v)) continue;
+    out[k as HeroId] = Math.min(MAX_DREAD, Math.max(0, Math.floor(v)));
+  }
+  return out;
+}
 
 export function defaultProfile(): Profile {
   return {
@@ -21,6 +34,8 @@ export function defaultProfile(): Profile {
     bossKills: {},
     heroWins: {},
     history: [],
+    maxDread: {},
+    seenHints: [],
   };
 }
 
@@ -43,7 +58,9 @@ export function sanitizeProfile(raw: unknown): Profile {
     wardenKills: n(r.wardenKills),
     bossKills: r.bossKills && typeof r.bossKills === 'object' ? { ...(r.bossKills as Record<string, number>) } : {},
     heroWins: r.heroWins && typeof r.heroWins === 'object' ? { ...(r.heroWins as Partial<Record<HeroId, number>>) } : {},
-    history: Array.isArray(r.history) ? r.history.slice(0, 20) : [],
+    history: Array.isArray(r.history) ? r.history.slice(0, HISTORY_CAP) : [],
+    maxDread: sanitizeMaxDread(r.maxDread),
+    seenHints: strings(r.seenHints),
   };
   return applyUnlocks(profile).profile;
 }
@@ -101,11 +118,29 @@ export function recordRunEnd(p: Profile, run: RunState): { profile: Profile; not
     bestFloor: Math.max(p.bestFloor, run.visited.length),
     heroWins: victory ? { ...p.heroWins, [run.heroId]: (p.heroWins[run.heroId] ?? 0) + 1 } : p.heroWins,
     history: [
-      { heroId: run.heroId, victory, floor: run.visited.length, killedBy: run.outcome?.killedBy, date: Date.now(), seed: run.seed },
+      {
+        heroId: run.heroId,
+        victory,
+        floor: run.visited.length,
+        killedBy: run.outcome?.killedBy,
+        date: Date.now(),
+        seed: run.seed,
+        dread: run.dread,
+        durationMs: Math.max(0, Date.now() - run.startedAt),
+        relics: [...run.relics],
+        deck: run.deck.map((c) => (c.upgraded ? `${c.id}+` : c.id)),
+        stats: { ...run.stats },
+      },
       ...p.history,
-    ].slice(0, 20),
+    ].slice(0, HISTORY_CAP),
   };
+  const dreadNotes: string[] = [];
+  if (victory && run.dread >= (p.maxDread[run.heroId] ?? 0) && run.dread < MAX_DREAD) {
+    next.maxDread = { ...p.maxDread, [run.heroId]: run.dread + 1 };
+    dreadNotes.push(`Dread ${run.dread + 1} unlocked for ${HEROES[run.heroId].name}`);
+  }
   const res = applyUnlocks(next);
+  res.notes.push(...dreadNotes);
   if (victory && !hadWin) res.notes.push('New relic unlocked: Eternal Brazier');
   return res;
 }

@@ -6,6 +6,7 @@ export interface Settings {
   reducedMotion: boolean;
   fastCombat: boolean;
   showLog: boolean;
+  hints: boolean;
 }
 
 export function defaultSettings(): Settings {
@@ -21,6 +22,7 @@ export function defaultSettings(): Settings {
     reducedMotion: prefersReduced,
     fastCombat: false,
     showLog: true,
+    hints: true,
   };
 }
 
@@ -38,5 +40,6 @@ export function sanitizeSettings(raw: unknown): Settings {
     reducedMotion: bool(r.reducedMotion, d.reducedMotion),
     fastCombat: bool(r.fastCombat, d.fastCombat),
     showLog: bool(r.showLog, d.showLog),
+    hints: bool(r.hints, d.hints),
   };
 }

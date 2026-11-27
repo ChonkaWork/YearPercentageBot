@@ -1,6 +1,18 @@
 import { expect, type Page } from '@playwright/test';
 
+/** Fresh profile with gameplay tips disabled so they never cover the UI under test. */
 export async function freshStart(page: Page): Promise<void> {
+  await page.goto('/?debug');
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('ashenveil.settings', JSON.stringify({ saveVersion: 2, savedAt: 0, data: { hints: false } }));
+  });
+  await page.reload();
+  await expect(page.getByTestId('main-menu')).toBeVisible();
+}
+
+/** Fresh profile with the default settings (tips enabled). */
+export async function freshStartWithHints(page: Page): Promise<void> {
   await page.goto('/?debug');
   await page.evaluate(() => localStorage.clear());
   await page.reload();

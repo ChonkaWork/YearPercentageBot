@@ -9,10 +9,13 @@ import { encountersInPool, getEncounter } from '../content/enemies';
 import { ALL_EVENTS, getEventDef } from '../content/events';
 import { HEROES } from '../content/heroes';
 import { getRelicDef } from '../content/relics';
+import { getVialDef } from '../content/vials';
 import type { BackdropId } from '../content/artIds';
 import { BALANCE } from './balance';
-import { createCombat } from './combat/api';
+import { createCombat, useItem } from './combat/api';
+import { clampDread, dreadMods } from './dread';
 import { generateMap } from './map';
+import { gainVial, generateShopVials, randomVial, rollVialReward } from './vials';
 import { chance, deriveSeed, hashSeed, nextFloat, pick, randInt, sample } from './rng';
 import {
   generateCardChoices,
@@ -39,8 +42,9 @@ import type {
   ShopState,
   UnlockReq,
 } from './types';
+import type { CombatState } from './types';
 
-export const RUN_VERSION = 1;
+export const RUN_VERSION = 2;
 
 export interface RunActionResult {
   state: RunState;
@@ -54,8 +58,11 @@ const fail = (state: RunState, error: string): RunActionResult => ({ state, erro
 // Creation
 // ---------------------------------------------------------------------------
 
-export function createRun(heroId: HeroId, seed: string, unlocks: UnlockReq[] = []): RunState {
+export function createRun(heroId: HeroId, seed: string, unlocks: UnlockReq[] = [], opts: { dread?: number } = {}): RunState {
   const hero = HEROES[heroId];
+  const dread = clampDread(opts.dread);
+  const mods = dreadMods(dread);
+  const startMaxHp = Math.max(1, hero.maxHp + mods.startMaxHpDelta);
   const holder = { rng: hashSeed(`${seed}:${heroId}`) };
   const map = generateMap(holder);
   const wardens = encountersInPool('warden').map((e) => e.id);
@@ -63,11 +70,15 @@ export function createRun(heroId: HeroId, seed: string, unlocks: UnlockReq[] = [
     version: RUN_VERSION,
     seed,
     heroId,
-    hp: hero.maxHp,
-    maxHp: hero.maxHp,
+    hp: startMaxHp,
+    maxHp: startMaxHp,
     gold: BALANCE.run.startingGold,
     deck: [],
     relics: [hero.startingRelic],
+    dread,
+    vials: [BALANCE.vials.starter],
+    vialSlots: Math.max(1, BALANCE.vials.slots + mods.vialSlotDelta),
+    vialPity: 0,
     relicFlags: {},
     map,
     currentNodeId: null,
@@ -103,6 +114,7 @@ export function createRun(heroId: HeroId, seed: string, unlocks: UnlockReq[] = [
       cardsUpgraded: 0,
       turns: 0,
       healed: 0,
+      vialsUsed: 0,
     },
     seenCards: [],
     seenRelics: [hero.startingRelic],
@@ -114,6 +126,7 @@ export function createRun(heroId: HeroId, seed: string, unlocks: UnlockReq[] = [
     combatRelicOverride: null,
   };
   for (const id of hero.startingDeck) run.deck.push(newCardInstance(run, id));
+  if (mods.startCurse) run.deck.push(newCardInstance(run, mods.startCurse));
   return run;
 }
 
@@ -262,6 +275,13 @@ export function applyRunEffects(run: RunState, effects: RunEffect[], notes: stri
         }
         break;
       }
+      case 'vial': {
+        const id = e.vial ?? randomVial(run, e.rarity);
+        const name = getVialDef(id).name;
+        if (gainVial(run, id)) notes.push(`Obtained ${name}.`);
+        else notes.push(`Your belt is full. ${name} is left behind.`);
+        break;
+      }
       case 'upgradeRandom': {
         const candidates = sample(run, run.deck.filter(isDeckUpgradable), e.count);
         for (const c of candidates) {
@@ -332,7 +352,8 @@ function startCombat(run: RunState, encounterId: string, kind: CombatKind, backd
     encounterId,
     kind,
     backdrop,
-    hpScale: enc.hpScale,
+    hpScale: (enc.hpScale ?? 1) * dreadMods(run.dread).enemyHpScale[kind],
+    enemyStart: dreadMods(run.dread).enemyStart[kind],
   });
   run.recentEncounters = [...run.recentEncounters, encounterId].slice(-3);
   if (kind === 'normal') run.combatsInAct += 1;
@@ -384,7 +405,7 @@ function generateShop(run: RunState): ShopState {
     const [lo, hi] = BALANCE.shop.relicPrice[actual] ?? BALANCE.shop.relicPrice.common;
     relics.push({ relic: id, price: randInt(run, lo, hi), sold: false });
   }
-  return { cards, relics, removalPrice: run.removalCost, removalUsed: false };
+  return { cards, relics, vials: generateShopVials(run), removalPrice: run.removalCost, removalUsed: false };
 }
 
 function startEvent(run: RunState, node: MapNode): void {
@@ -499,6 +520,7 @@ function resolveVictory(run: RunState): void {
     return;
   }
 
+  const mods = dreadMods(run.dread);
   const goldBonus = run.relics.reduce((sum, id) => sum + (getRelicDef(id).run?.goldBonus ?? 0), 0);
   let gold: number;
   let relic: string | null = null;
@@ -513,7 +535,7 @@ function resolveVictory(run: RunState): void {
       if (id) choices.push(id);
     }
     bossRelics = choices;
-    const healed = healRun(run, Math.ceil(((run.maxHp - run.hp) * BALANCE.rewards.wardenHealPercent) / 100));
+    const healed = healRun(run, Math.ceil(((run.maxHp - run.hp) * mods.wardenHealPercent) / 100));
     if (healed > 0) notes.push(`The Warden's fall restores ${healed} HP.`);
   } else if (kind === 'elite' || isEventCombat) {
     source = isEventCombat ? 'event' : 'elite';
@@ -528,7 +550,7 @@ function resolveVictory(run: RunState): void {
   if (relic) markRelicSeen(run, relic);
   run.reward = {
     source: source === 'event' ? 'elite' : source,
-    gold: gold + goldBonus,
+    gold: Math.round(gold * mods.goldScale) + goldBonus,
     goldClaimed: false,
     cards: generateCardChoices(run, source === 'event' ? 'elite' : source),
     cardResolved: false,
@@ -536,6 +558,8 @@ function resolveVictory(run: RunState): void {
     relicClaimed: false,
     bossRelics,
     bossRelicClaimed: false,
+    vial: rollVialReward(run, source === 'event' ? 'elite' : source),
+    vialClaimed: false,
     notes,
   };
   run.combatRelicOverride = null;
@@ -687,7 +711,7 @@ export function leaveRoom(state: RunState): RunActionResult {
 export function restHealAmount(run: RunState): number {
   if (run.relics.some((id) => getRelicDef(id).run?.noRestHeal)) return 0;
   const bonus = run.relics.reduce((sum, id) => sum + (getRelicDef(id).run?.restHealBonus ?? 0), 0);
-  return Math.ceil((run.maxHp * BALANCE.rest.healPercent) / 100) + bonus;
+  return Math.ceil((run.maxHp * dreadMods(run.dread).restHealPercent) / 100) + bonus;
 }
 
 export function canRestHeal(run: RunState): boolean {
@@ -932,4 +956,93 @@ export function debugJumpToBoss(state: RunState, which: 'warden' | 'final'): Run
     run.combat = null;
     run.reward = null;
   });
+}
+
+// ---------------------------------------------------------------------------
+// Vials
+// ---------------------------------------------------------------------------
+
+export function canUseVial(run: RunState, slot: number): { ok: true } | { ok: false; reason: string } {
+  const id = run.vials[slot];
+  if (!id) return { ok: false, reason: 'Your belt slot is empty.' };
+  const def = getVialDef(id);
+  if (run.room === 'combat') {
+    const c = run.combat;
+    if (!c || c.phase !== 'player' || c.pending) return { ok: false, reason: 'It is not your turn.' };
+    return { ok: true };
+  }
+  if (!def.outOfCombat || run.room === 'victory' || run.room === 'defeat' || run.deckAction) {
+    return { ok: false, reason: 'This vial can only be used in combat.' };
+  }
+  return { ok: true };
+}
+
+/** True only in combat for vials that need an enemy target. */
+export function vialNeedsTarget(run: RunState, slot: number): boolean {
+  const id = run.vials[slot];
+  if (!id || run.room !== 'combat') return false;
+  return getVialDef(id).target === 'enemy';
+}
+
+export function useVial(
+  state: RunState,
+  slot: number,
+  targetUid?: string | null,
+): RunActionResult & { combat?: CombatState; notes?: string[] } {
+  const check = canUseVial(state, slot);
+  if (!check.ok) return fail(state, check.reason);
+  const def = getVialDef(state.vials[slot]);
+  if (state.room === 'combat') {
+    const res = useItem(state.combat!, def, targetUid ?? null);
+    if (res.error) return fail(state, res.error);
+    const removed = produce(state, (run) => {
+      run.vials.splice(slot, 1);
+      run.stats.vialsUsed += 1;
+    });
+    return { state: updateCombat(removed, res.state), combat: res.state };
+  }
+  const notes: string[] = [];
+  const next = produce(state, (run) => {
+    run.vials.splice(slot, 1);
+    run.stats.vialsUsed += 1;
+    applyRunEffects(run, def.outOfCombat!, notes);
+  });
+  return { state: next, notes };
+}
+
+export function discardVial(state: RunState, slot: number): RunActionResult {
+  if (!state.vials[slot]) return fail(state, 'Your belt slot is empty.');
+  if (state.room === 'combat' && state.combat?.phase !== 'player') return fail(state, 'It is not your turn.');
+  return ok(
+    produce(state, (run) => {
+      run.vials.splice(slot, 1);
+    }),
+  );
+}
+
+export function claimRewardVial(state: RunState): RunActionResult {
+  const r = state.reward;
+  if (state.room !== 'reward' || !r || !r.vial || r.vialClaimed) return fail(state, 'No vial to claim.');
+  if (state.vials.length >= state.vialSlots) return fail(state, 'Your belt is full. Use or discard a vial first.');
+  return ok(
+    produce(state, (run) => {
+      gainVial(run, run.reward!.vial!);
+      run.reward!.vialClaimed = true;
+    }),
+  );
+}
+
+export function buyShopVial(state: RunState, index: number): RunActionResult {
+  const item = state.shop?.vials[index];
+  if (state.room !== 'shop' || !item || item.sold) return fail(state, 'That vial is not for sale.');
+  if (state.gold < item.price) return fail(state, 'Not enough Gold.');
+  if (state.vials.length >= state.vialSlots) return fail(state, 'Your belt is full. Use or discard a vial first.');
+  return ok(
+    produce(state, (run) => {
+      const it = run.shop!.vials[index];
+      gainGold(run, -it.price);
+      it.sold = true;
+      gainVial(run, it.vial);
+    }),
+  );
 }

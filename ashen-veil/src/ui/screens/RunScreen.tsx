@@ -9,7 +9,8 @@ import { DeckActionOverlay } from '../components/DeckViews';
 import { TopBar } from '../components/TopBar';
 import { CombatScreen } from './combat/CombatScreen';
 import { MapScreen, MapView } from './MapScreen';
-import { EndScreen, EventScreen, RestScreen, RewardScreen, ShopScreen, TreasureScreen } from './Rooms';
+import { EndScreen } from './EndScreen';
+import { EventScreen, RestScreen, RewardScreen, ShopScreen, TreasureScreen } from './Rooms';
 
 function actBackdrop(run: RunState): BackdropId {
   const node = run.currentNodeId ? run.map.nodes[run.currentNodeId] : null;

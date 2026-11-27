@@ -7,12 +7,13 @@ import { ENEMY_DEFS } from '../content/enemies';
 import { EVENT_DEFS } from '../content/events';
 import { HEROES } from '../content/heroes';
 import { RELIC_DEFS } from '../content/relics';
+import { hasVialDef } from '../content/vials';
 import { RUN_VERSION } from '../engine/run';
 import type { CardInstance, Profile, RunState } from '../engine/types';
 import { defaultProfile, sanitizeProfile } from './profile';
 import { defaultSettings, sanitizeSettings, type Settings } from './settings';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const KEYS = {
   run: 'ashenveil.run',
   profile: 'ashenveil.profile',
@@ -81,7 +82,24 @@ function writeEnvelope<T>(storage: StorageLike, key: string, data: T): boolean {
 }
 
 /** Migrations from older save versions, keyed by the version they upgrade from. */
-const RUN_MIGRATIONS: Record<number, (data: unknown) => unknown> = {};
+const RUN_MIGRATIONS: Record<number, (data: unknown) => unknown> = {
+  1: (data) => {
+    if (!data || typeof data !== 'object') return data;
+    const r = data as Record<string, any>;
+    r.version = 2;
+    r.dread = 0;
+    r.vials = [];
+    r.vialSlots = 3;
+    r.vialPity = 0;
+    if (r.stats && typeof r.stats === 'object') r.stats.vialsUsed = 0;
+    if (r.reward && typeof r.reward === 'object') {
+      r.reward.vial = null;
+      r.reward.vialClaimed = false;
+    }
+    if (r.shop && typeof r.shop === 'object') r.shop.vials = [];
+    return r;
+  },
+};
 
 function migrate<T>(env: Envelope<T>): T | null {
   let version = env.saveVersion;
@@ -110,6 +128,8 @@ export function validateRun(run: unknown): string | null {
   if (typeof r.gold !== 'number' || r.gold < 0) return 'bad gold';
   if (!validCards(r.deck)) return 'bad deck';
   if (!Array.isArray(r.relics) || !r.relics.every((id) => id in RELIC_DEFS)) return 'bad relics';
+  if (!Array.isArray(r.vials) || !r.vials.every((id) => typeof id === 'string' && hasVialDef(id))) return 'bad vials';
+  if (typeof r.dread !== 'number') return 'bad dread';
   if (!r.map || typeof r.map !== 'object' || !r.map.nodes) return 'bad map';
   if (r.currentNodeId && !r.map.nodes[r.currentNodeId]) return 'bad position';
   if (!['map', 'combat', 'reward', 'shop', 'rest', 'event', 'treasure', 'victory', 'defeat'].includes(r.room)) return 'bad room';

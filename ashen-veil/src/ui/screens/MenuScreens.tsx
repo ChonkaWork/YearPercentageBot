@@ -7,8 +7,10 @@ import { useGame } from '../../state/store';
 import { RUNS_FOR_GRAVEBOUND } from '../../state/profile';
 import { Backdrop } from '../components/Atmosphere';
 import { CardBack, CardView } from '../components/Card';
-import { Button, Portrait, RelicIcon, RelicTip, Tip, UiIcon } from '../components/common';
+import { Button, Modal, Portrait, RelicIcon, RelicTip, Tip, UiIcon } from '../components/common';
 import { ConfirmDialog } from '../components/TopBar';
+import { DreadPicker } from '../components/DreadPicker';
+import { CodexContent } from './CodexScreen';
 import { CardDetailModal, sortCards } from '../components/DeckViews';
 
 // -------------------------------------------------------------- main menu
@@ -47,6 +49,12 @@ export function MainMenu() {
           </Button>
           <Button onClick={() => g.go('collection')} testId="menu-collection">
             Collection
+          </Button>
+          <Button onClick={() => g.go('chronicle')} testId="menu-chronicle">
+            Chronicle
+          </Button>
+          <Button onClick={() => g.go('codex')} testId="menu-codex">
+            How to Play
           </Button>
           <Button onClick={g.openSettings} testId="menu-settings">
             Settings
@@ -88,6 +96,7 @@ export function HeroSelect() {
   const [chosen, setChosen] = useState<HeroId>('knight');
   const [seed, setSeed] = useState('');
   const [seedOpen, setSeedOpen] = useState(false);
+  const [dread, setDread] = useState(0);
   const hero = HEROES[chosen];
   const unlocked = g.profile.unlockedHeroes.includes(chosen);
   const deck = useMemo(() => sortCards(hero.startingDeck.map((id, i) => ({ id, upgraded: false, uid: `${id}-${i}` }))), [hero]);
@@ -109,7 +118,10 @@ export function HeroSelect() {
             <button
               key={h.id}
               className={`hero-card hero-card--${h.accent} ${chosen === h.id ? 'hero-card--chosen' : ''} ${isUnlocked ? '' : 'hero-card--locked'}`}
-              onClick={() => setChosen(h.id)}
+              onClick={() => {
+                setChosen(h.id);
+                setDread((d) => Math.min(d, g.profile.maxDread[h.id] ?? 0));
+              }}
               data-testid={`hero-${h.id}`}
             >
               <div className="hero-card__portrait">
@@ -170,6 +182,7 @@ export function HeroSelect() {
           ))}
         </div>
         <div className="hero-detail__actions">
+          <DreadPicker heroId={chosen} value={dread} onChange={setDread} />
           {seedOpen ? (
             <input
               className="seed-input"
@@ -184,7 +197,7 @@ export function HeroSelect() {
               Custom seed…
             </button>
           )}
-          <Button variant="primary" disabled={!unlocked} onClick={() => g.newRun(chosen, seed)} testId="begin-run">
+          <Button variant="primary" disabled={!unlocked} onClick={() => g.newRun(chosen, seed, dread)} testId="begin-run">
             {unlocked ? 'Begin the Journey' : 'Locked'}
           </Button>
         </div>
@@ -286,6 +299,7 @@ export function SettingsScreen() {
   const s = g.settings;
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const [codexOpen, setCodexOpen] = useState(false);
   const inRun = g.returnTo === 'run' && g.run && g.run.room !== 'victory' && g.run.room !== 'defeat';
   const slider = (label: string, key: 'sfxVolume' | 'musicVolume') => (
     <label className="setting">
@@ -330,6 +344,23 @@ export function SettingsScreen() {
           {toggle('Show combat chronicle', 'showLog')}
         </section>
         <section>
+          <h3>Gameplay</h3>
+          <label className="setting setting--toggle">
+            <span>
+              Gameplay tips
+              <small>Short one-time hints as you play</small>
+            </span>
+            <input type="checkbox" checked={s.hints} onChange={(e) => g.updateSettings({ hints: e.target.checked })} data-testid="setting-hints" />
+            <i className="switch" aria-hidden />
+          </label>
+          <Button small onClick={g.resetHints} testId="reset-hints">
+            Show tips again
+          </Button>
+          <Button small onClick={() => setCodexOpen(true)} testId="settings-codex">
+            How to Play
+          </Button>
+        </section>
+        <section>
           <h3>Progress</h3>
           {inRun && (
             <Button variant="danger" small onClick={() => setConfirmAbandon(true)} testId="abandon-run">
@@ -355,6 +386,11 @@ export function SettingsScreen() {
           )}
         </div>
       </div>
+      {codexOpen && (
+        <Modal title="How to Play" wide onClose={() => setCodexOpen(false)}>
+          <CodexContent />
+        </Modal>
+      )}
       {confirmReset && (
         <ConfirmDialog
           title="Reset everything?"

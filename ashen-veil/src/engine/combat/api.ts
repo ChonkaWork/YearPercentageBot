@@ -8,7 +8,7 @@ import { getEncounter, getEnemyDef } from '../../content/enemies';
 import { BALANCE } from '../balance';
 import { shuffleInPlace } from '../rng';
 import type { BackdropId } from '../../content/artIds';
-import type { CardInstance, CombatCard, CombatKind, CombatState, HeroId } from '../types';
+import type { CardInstance, CombatCard, CombatKind, CombatState, Effect, HeroId, StatusMap } from '../types';
 import {
   applyChoice,
   cardSpec,
@@ -23,6 +23,7 @@ import {
   log,
   pushFx,
   resolveEffects,
+  triggerCtx,
   triggerRelics,
   livingEnemies,
   type EffectCtx,
@@ -41,6 +42,8 @@ export interface CombatSetup {
   kind: CombatKind;
   backdrop: BackdropId;
   hpScale?: number;
+  /** Extra starting statuses for every non-minion enemy (Dread). */
+  enemyStart?: StatusMap;
 }
 
 export interface ActionResult {
@@ -108,6 +111,16 @@ export function createCombat(setup: CombatSetup): CombatState {
   const rest = cards.filter((c) => !cardSpec(c).innate);
   // The top of the draw pile is the end of the array.
   s.draw = [...rest, ...innate];
+
+  if (setup.enemyStart) {
+    for (const e of s.enemies) {
+      if (e.isMinion) continue;
+      for (const [k, v] of Object.entries(setup.enemyStart)) {
+        const key = k as keyof StatusMap;
+        e.statuses[key] = (e.statuses[key] ?? 0) + (v ?? 0);
+      }
+    }
+  }
 
   for (const e of s.enemies) chooseIntent(s, e);
   log(s, `${encounter.name} — the fight begins.`, 'system');
@@ -216,6 +229,37 @@ export function playCard(s: CombatState, uid: string, targetUid: string | null =
   const check = canPlayCard(s, uid, card && cardSpec(card).target === 'enemy' ? target : undefined);
   if (!check.ok) return { state: s, error: check.reason };
   return { state: produce(s, (d) => playCardMut(d, uid, target)) };
+}
+
+/**
+ * Use a consumable item (e.g. a vial). Effects resolve with origin 'trigger', so
+ * damage and block are flat (no Might/Weak/Vulnerable/Resolve/Brittle, no Riposte/Bloodthirst).
+ */
+export function useItem(
+  s: CombatState,
+  item: { name: string; target: 'enemy' | 'none'; effects: Effect[] },
+  targetUid: string | null = null,
+): ActionResult {
+  if (s.phase !== 'player') return { state: s, error: 'It is not your turn.' };
+  if (s.pending) return { state: s, error: 'Finish your current choice first.' };
+  let target: string | null = null;
+  if (item.target === 'enemy') {
+    const living = s.enemies.filter((e) => e.alive);
+    if (targetUid) {
+      const t = getEntity(s, targetUid);
+      if (!t || t.side !== 'enemy' || !isAlive(t)) return { state: s, error: 'Choose a living enemy as the target.' };
+      target = targetUid;
+    } else if (living.length === 1) target = living[0].uid;
+    else if (living.length === 0) return { state: s, error: 'There is no target.' };
+    else return { state: s, error: 'Choose a target.' };
+  }
+  return {
+    state: produce(s, (d) => {
+      log(d, `You use ${item.name}.`, 'player');
+      resolveEffects(d, item.effects, { ...triggerCtx(d), targetUid: target });
+      checkCombatEnd(d);
+    }),
+  };
 }
 
 export function resolveChoice(s: CombatState, uids: string[]): ActionResult {

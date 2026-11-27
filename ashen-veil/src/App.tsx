@@ -4,6 +4,9 @@ import { useGame } from './state/store';
 import { Particles } from './ui/components/Atmosphere';
 import { TooltipLayer } from './ui/components/common';
 import { Toasts } from './ui/components/TopBar';
+import { ChronicleScreen } from './ui/screens/ChronicleScreen';
+import { CodexScreen } from './ui/screens/CodexScreen';
+import { HintLayer } from './ui/components/Hints';
 import { Collection, Credits, HeroSelect, MainMenu, SettingsScreen } from './ui/screens/MenuScreens';
 import { RunScreen } from './ui/screens/RunScreen';
 
@@ -39,8 +42,11 @@ export function App() {
       {screen === 'collection' && <Collection />}
       {screen === 'settings' && <SettingsScreen />}
       {screen === 'credits' && <Credits />}
+      {screen === 'chronicle' && <ChronicleScreen />}
+      {screen === 'codex' && <CodexScreen />}
       <Particles enabled={particles} density={screen === 'menu' ? 1.2 : 0.7} tint={tint} />
       <Toasts />
+      <HintLayer />
       <TooltipLayer />
     </div>
   );

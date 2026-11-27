@@ -228,4 +228,18 @@ test.describe('Ashen Veil', () => {
     }
     await expect(page.getByTestId('end-turn')).toBeVisible();
   });
+
+  test('a new run carries a starter vial and the debug API can use a vial in combat', async ({ page }) => {
+    await startRun(page, 'knight');
+    expect(await runState<string[]>(page, 's.run.vials')).toEqual(['mending_tincture']);
+    await enterFirstCombat(page);
+    await page.evaluate(() => (window as any).__ashen.giveVial('firebrand_flask'));
+    const before = await runState<number[]>(page, 's.run.combat.enemies.map(e => e.hp)');
+    const uid = await runState<string>(page, 's.run.combat.enemies[0].uid');
+    const ok = await page.evaluate((u) => (window as any).__ashen.state().useVial(1, u), uid);
+    expect(ok).toBe(true);
+    const after = await runState<number[]>(page, 's.run.combat.enemies.map(e => e.hp)');
+    expect(after[0]).toBeLessThan(before[0]);
+    expect(await runState<string[]>(page, 's.run.vials')).toEqual(['mending_tincture']);
+  });
 });

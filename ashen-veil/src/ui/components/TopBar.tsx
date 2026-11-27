@@ -4,6 +4,9 @@ import { floorNumber } from '../../engine/run';
 import { useGame } from '../../state/store';
 import { Button, Portrait, RelicBadge, Tip, UiIcon } from './common';
 import { DeckViewer } from './DeckViews';
+import { DreadBadge } from './DreadPicker';
+import { RunInfoButton } from './RunInfo';
+import { VialBelt } from './VialBelt';
 
 export function TopBar({ onShowMap }: { onShowMap?: () => void }) {
   const run = useGame((s) => s.run);
@@ -60,12 +63,15 @@ export function TopBar({ onShowMap }: { onShowMap?: () => void }) {
           </span>
         </div>
       </Tip>
+      <DreadBadge />
       <div className="topbar__relics">
         {run.relics.map((id) => (
           <RelicBadge key={id} id={id} size={34} pulse={relicPulses[id]} />
         ))}
       </div>
+      <VialBelt />
       <div className="topbar__actions">
+        <RunInfoButton />
         {onShowMap && (
           <button className="btn btn--icon btn--ghost" onClick={onShowMap} aria-label="View map" title="View map">
             <UiIcon id="map" size={26} />

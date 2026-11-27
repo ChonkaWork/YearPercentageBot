@@ -16,6 +16,27 @@ import type {
 export type HeroId = 'knight' | 'witch' | 'gravebound';
 export const HERO_IDS: readonly HeroId[] = ['knight', 'witch', 'gravebound'];
 
+export type VialRarity = 'common' | 'uncommon' | 'rare';
+export type VialShape = 'round' | 'tall' | 'flask' | 'jar';
+export interface VialDef {
+  id: string;
+  name: string;
+  rarity: VialRarity;
+  art: { shape: VialShape; palette: PaletteId };
+  description: string;
+  flavor: string;
+  target: 'enemy' | 'none';
+  /** Combat use; resolved with origin 'trigger'. */
+  effects: Effect[];
+  /** If set, the vial is also usable outside combat. */
+  outOfCombat?: RunEffect[];
+}
+export interface ShopItemVial {
+  vial: string;
+  price: number;
+  sold: boolean;
+}
+
 export type CardType = 'attack' | 'skill' | 'power' | 'curse' | 'status';
 export type CardRarity = 'starter' | 'common' | 'uncommon' | 'rare' | 'special';
 export type CardPool = HeroId | 'neutral' | 'curse' | 'status';
@@ -441,6 +462,7 @@ export type RunEffect =
   | { kind: 'cardChoice'; rarity: 'uncommon' | 'rare' | 'any'; count: number }
   | { kind: 'addCurse'; card?: string }
   | { kind: 'relic'; relic?: string; rarity?: 'common' | 'uncommon' | 'rare' }
+  | { kind: 'vial'; vial?: string; rarity?: VialRarity }
   | { kind: 'upgradeRandom'; count: number }
   | { kind: 'deckAction'; action: DeckActionKind; count: number }
   | { kind: 'removeCurses' }
@@ -507,6 +529,8 @@ export interface RewardState {
   relicClaimed: boolean;
   bossRelics: string[] | null;
   bossRelicClaimed: boolean;
+  vial: string | null;
+  vialClaimed: boolean;
   /** Informational lines (e.g. relic heals) shown on the reward screen. */
   notes: string[];
 }
@@ -525,6 +549,7 @@ export interface ShopItemRelic {
 export interface ShopState {
   cards: ShopItemCard[];
   relics: ShopItemRelic[];
+  vials: ShopItemVial[];
   removalPrice: number;
   removalUsed: boolean;
 }
@@ -568,6 +593,7 @@ export interface RunStats {
   cardsUpgraded: number;
   turns: number;
   healed: number;
+  vialsUsed: number;
 }
 
 export interface RunState {
@@ -579,6 +605,13 @@ export interface RunState {
   gold: number;
   deck: CardInstance[];
   relics: string[];
+  /** Dread level this run was started at (0 = baseline). */
+  dread: number;
+  /** Vial ids on the belt. */
+  vials: string[];
+  vialSlots: number;
+  /** Grows when a combat drops no vial, making the next drop likelier. */
+  vialPity: number;
   /** Run-level relic flags (e.g. phylactery used). */
   relicFlags: Record<string, number>;
   map: MapData;
@@ -629,6 +662,12 @@ export interface RunSummary {
   killedBy?: string;
   date: number;
   seed: string;
+  dread?: number;
+  durationMs?: number;
+  relics?: string[];
+  /** Card ids, with a `+` suffix when upgraded. */
+  deck?: string[];
+  stats?: RunStats;
 }
 
 export interface Profile {
@@ -644,4 +683,6 @@ export interface Profile {
   bossKills: Record<string, number>;
   heroWins: Partial<Record<HeroId, number>>;
   history: RunSummary[];
+  maxDread: Partial<Record<HeroId, number>>;
+  seenHints: string[];
 }

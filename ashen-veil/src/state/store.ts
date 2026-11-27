@@ -8,6 +8,7 @@ import { audio } from '../audio/audio';
 import { getEncounter } from '../content/enemies';
 import { HEROES } from '../content/heroes';
 import * as combatApi from '../engine/combat/api';
+import { clampDread } from '../engine/dread';
 import { randomSeedString } from '../engine/rng';
 import * as runApi from '../engine/run';
 import type { CombatState, HeroId, Profile, RunState } from '../engine/types';
@@ -15,7 +16,7 @@ import { createPersistence, type Persistence } from './persistence';
 import { mergeDiscoveries, recordBossKill, recordRunEnd, unlockMilestones, applyUnlocks } from './profile';
 import type { Settings } from './settings';
 
-export type Screen = 'menu' | 'heroSelect' | 'run' | 'collection' | 'settings' | 'credits';
+export type Screen = 'menu' | 'heroSelect' | 'run' | 'collection' | 'settings' | 'credits' | 'chronicle' | 'codex';
 
 export interface Toast {
   id: number;
@@ -40,7 +41,7 @@ export interface GameStore {
   go(screen: Screen): void;
   openSettings(): void;
   closeSettings(): void;
-  newRun(heroId: HeroId, seed?: string): void;
+  newRun(heroId: HeroId, seed?: string, dread?: number): void;
   continueRun(): void;
   abandonRun(): void;
   returnToMenu(): void;
@@ -70,6 +71,13 @@ export interface GameStore {
   startEventCombat(): void;
   resolveDeckAction(uids: string[]): void;
   cancelDeckAction(): void;
+
+  useVial(slot: number, targetUid?: string | null): boolean;
+  discardVial(slot: number): void;
+  claimVial(): void;
+  buyVial(index: number): void;
+  markHintSeen(id: string): void;
+  resetHints(): void;
 
   updateSettings(patch: Partial<Settings>): void;
   resetProgress(): void;
@@ -201,14 +209,15 @@ export const useGame = create<GameStore>((set, get) => {
       set((s) => ({ screen: s.returnTo }));
     },
 
-    newRun(heroId, seed) {
+    newRun(heroId, seed, dread = 0) {
       const profile = get().profile;
       if (!profile.unlockedHeroes.includes(heroId)) {
         toast(`${HEROES[heroId].name} is locked.`, 'error');
         return;
       }
       cancelEnemyPhase();
-      const run = runApi.createRun(heroId, seed?.trim() || randomSeedString(), unlockMilestones(profile));
+      const level = Math.min(clampDread(dread), profile.maxDread[heroId] ?? 0);
+      const run = runApi.createRun(heroId, seed?.trim() || randomSeedString(), unlockMilestones(profile), { dread: level });
       persistence.saveRun(run);
       set({ run, screen: 'run', hasSave: true, unlockNotes: [] });
       commitRun(null, run);
@@ -338,6 +347,43 @@ export const useGame = create<GameStore>((set, get) => {
       runAction(runApi.cancelDeckAction, 'click');
     },
 
+    useVial(slot, targetUid = null) {
+      const run = get().run;
+      if (!run) return false;
+      const res = runApi.useVial(run, slot, targetUid);
+      if (res.error) {
+        toast(res.error, 'error');
+        audio.play('error');
+        return false;
+      }
+      audio.play('buff');
+      if (res.combat && (res.combat.phase === 'victory' || res.combat.phase === 'defeat')) set({ endedCombat: res.combat });
+      for (const n of res.notes ?? []) toast(n, 'good');
+      commitRun(run, res.state);
+      return true;
+    },
+    discardVial(slot) {
+      runAction((r) => runApi.discardVial(r, slot), 'click');
+    },
+    claimVial() {
+      runAction(runApi.claimRewardVial, 'relic');
+    },
+    buyVial(index) {
+      runAction((r) => runApi.buyShopVial(r, index), 'gold');
+    },
+    markHintSeen(id) {
+      const profile = get().profile;
+      if (profile.seenHints.includes(id)) return;
+      const next = { ...profile, seenHints: [...profile.seenHints, id] };
+      persistence.saveProfile(next);
+      set({ profile: next });
+    },
+    resetHints() {
+      const next = { ...get().profile, seenHints: [] };
+      persistence.saveProfile(next);
+      set({ profile: next });
+    },
+
     updateSettings(patch) {
       const settings = { ...get().settings, ...patch };
       persistence.saveSettings(settings);
@@ -407,6 +453,23 @@ export function installDebugApi(): void {
       const parent = nodes.find((n) => n.next.includes(target.id))!;
       useGame.setState({ run: { ...run, currentNodeId: parent.id, visited: [...run.visited, parent.id], room: 'map', combat: null, reward: null, shop: null, event: null, treasure: null } });
       return true;
+    },
+    giveVial(id: string) {
+      const run = useGame.getState().run;
+      if (!run || run.vials.length >= run.vialSlots) return false;
+      useGame.setState({ run: { ...run, vials: [...run.vials, id] } });
+      return true;
+    },
+    patchProfile(patch: Partial<Profile>) {
+      const profile = { ...useGame.getState().profile, ...patch };
+      persistence.saveProfile(profile);
+      useGame.setState({ profile });
+    },
+    unlockDread(heroId: HeroId, level: number) {
+      const profile = useGame.getState().profile;
+      const next = { ...profile, maxDread: { ...profile.maxDread, [heroId]: clampDread(level) } };
+      persistence.saveProfile(next);
+      useGame.setState({ profile: next });
     },
     addGold(amount: number) {
       const run = useGame.getState().run;
