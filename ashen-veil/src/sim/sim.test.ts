@@ -3,7 +3,7 @@ import { createRun } from '../engine/run';
 import type { HeroId } from '../engine/types';
 import { simulateRun, type SimResult } from './bot';
 
-const RUNS_PER_HERO = Number(process.env.SIM_RUNS ?? 40);
+const RUNS_PER_HERO = Number(process.env.SIM_RUNS ?? 120);
 const heroes: HeroId[] = ['knight', 'witch', 'gravebound'];
 
 describe('automated full-run simulation', () => {
@@ -18,11 +18,13 @@ describe('automated full-run simulation', () => {
       const avgFloor = results.reduce((s, r) => s + r.floor, 0) / results.length;
       const killers: Record<string, number> = {};
       for (const r of results) if (!r.victory && r.killedBy) killers[r.killedBy] = (killers[r.killedBy] ?? 0) + 1;
+      const avgVials = results.reduce((a, r) => a + r.vialsUsed, 0) / results.length;
       const pastWarden = results.filter((r) => r.floor > 8).length;
       console.log(
-        `[sim] ${hero}: ${wins}/${results.length} wins, past warden ${pastWarden}, avg floor ${avgFloor.toFixed(1)}, killers ${JSON.stringify(killers)}`,
+        `[sim] ${hero}: ${wins}/${results.length} wins, past warden ${pastWarden}, avg floor ${avgFloor.toFixed(1)}, avg vials used ${avgVials.toFixed(2)}, killers ${JSON.stringify(killers)}`,
       );
       expect(results).toHaveLength(RUNS_PER_HERO);
+      expect(avgVials).toBeGreaterThan(0);
     });
   }
 });

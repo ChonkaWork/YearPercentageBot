@@ -4,12 +4,17 @@
  */
 import { getCardDef } from '../content/cards';
 import { getEventDef } from '../content/events';
+import { getVialDef } from '../content/vials';
 import { canPlayCard, endTurn, playCard, resolveChoice, stepEnemies } from '../engine/combat/api';
 import { cardSpec, effectiveCost } from '../engine/combat/core';
 import { describeIntent } from '../engine/describe';
 import {
   buyRemoval,
   buyShopCard,
+  buyShopVial,
+  canUseVial,
+  claimRewardVial,
+  discardVial,
   checkRequirement,
   chooseBossRelic,
   chooseEventCard,
@@ -29,6 +34,7 @@ import {
   skipRewardCard,
   startEventCombat,
   updateCombat,
+  useVial,
 } from '../engine/run';
 import type { CardInstance, CombatCard, CombatState, Effect, RunState } from '../engine/types';
 
@@ -145,6 +151,122 @@ export function botPlayTurn(start: CombatState): CombatState {
   return r.state;
 }
 
+const HEAL_VIALS = new Set(['mending_tincture']);
+const BLOCK_VIALS = new Set(['ironbark_draught']);
+const OFFENSE_VIALS = new Set([
+  'firebrand_flask',
+  'cinderburst_jar',
+  'blightcap_extract',
+  'withering_dust',
+  'flaying_salt',
+  'kingsbane_draught',
+  'warcry_tonic',
+  'thornskin_oil',
+]);
+const RARITY_RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2 };
+
+const DEBUFFS = ['weak', 'vulnerable', 'frail', 'burn', 'poison', 'brittle'];
+
+/** Decide which vial (if any) to use right now in combat. Returns a belt slot or -1. */
+function chooseCombatVial(run: RunState): number {
+  const c = run.combat!;
+  const hp = c.player.hp;
+  const missing = c.player.maxHp - hp;
+  const incoming = incomingDamage(c);
+  const need = Math.max(0, incoming - c.player.block);
+  const lethal = need >= hp;
+  const bigFight = c.kind === 'elite' || c.kind === 'boss';
+  const early = c.turn <= 2;
+  const slotOf = (pred: (id: string) => boolean): number => run.vials.findIndex((id, i) => pred(id) && canUseVial(run, i).ok);
+
+  // Permanent Max HP: always worth drinking at once.
+  const heart = slotOf((id) => id === 'heartwood_elixir');
+  if (heart >= 0) return heart;
+  // Survival first.
+  if (lethal || need >= 12) {
+    const blk = slotOf((id) => BLOCK_VIALS.has(id));
+    if (blk >= 0 && (lethal || need - 0 >= 12)) return blk;
+  }
+  if ((hp / c.player.maxHp < 0.45 && missing >= 14) || (lethal && missing >= 14)) {
+    const h = slotOf((id) => HEAL_VIALS.has(id));
+    if (h >= 0) return h;
+  }
+  if (lethal) {
+    const w = slotOf((id) => id === 'purging_salts');
+    if (w >= 0) return w;
+    const off = slotOf((id) => id === 'firebrand_flask' || id === 'kingsbane_draught' || id === 'cinderburst_jar');
+    if (off >= 0) return off;
+  }
+  if (bigFight && early) {
+    const off = slotOf((id) => OFFENSE_VIALS.has(id));
+    if (off >= 0) return off;
+    const debuffed = DEBUFFS.some((d) => ((c.player.statuses as Record<string, number | undefined>)[d] ?? 0) > 0);
+    if (debuffed) {
+      const w = slotOf((id) => id === 'purging_salts');
+      if (w >= 0) return w;
+    }
+    const playable = c.hand.filter((card) => canPlayCard(c, card.uid).ok).length;
+    if (playable >= 3) {
+      const u = slotOf((id) => id === 'quickening_phial' || id === 'stormglass_dram' || id === 'seers_drops');
+      if (u >= 0) return u;
+    }
+  }
+  return -1;
+}
+
+/** Use vials at the start of a player turn, using only public run APIs. */
+export function botUseVials(start: RunState): RunState {
+  let run = start;
+  let guard = 0;
+  while (run.room === 'combat' && run.combat && run.combat.phase === 'player' && !run.combat.pending && guard++ < 6) {
+    const slot = chooseCombatVial(run);
+    if (slot < 0) break;
+    const def = getVialDef(run.vials[slot]);
+    const target = def.target === 'enemy' ? chooseTarget(run.combat) : null;
+    const r = useVial(run, slot, target);
+    if (r.error) break;
+    run = r.state;
+  }
+  return run;
+}
+
+/** Out-of-combat vial use: heal when hurt, always drink Max HP. */
+function botUseVialsOutside(run: RunState): RunState {
+  for (let i = 0; i < run.vials.length; i++) {
+    const id = run.vials[i];
+    if (!canUseVial(run, i).ok) continue;
+    const missing = run.maxHp - run.hp;
+    if (id === 'heartwood_elixir' || (HEAL_VIALS.has(id) && run.hp / run.maxHp < 0.5 && missing >= 14)) {
+      const r = useVial(run, i);
+      if (!r.error) return botUseVialsOutside(r.state);
+    }
+  }
+  return run;
+}
+
+/** Claim a reward vial, swapping out the weakest belt vial when the new one is rarer. */
+function botClaimVial(run: RunState): RunState {
+  const r = run.reward;
+  if (!r || !r.vial || r.vialClaimed) return run;
+  if (run.vials.length >= run.vialSlots) {
+    const used = botUseVialsOutside(run);
+    if (used !== run) run = used;
+  }
+  if (run.vials.length >= run.vialSlots) {
+    const newRank = RARITY_RANK[getVialDef(r.vial).rarity];
+    let worst = 0;
+    run.vials.forEach((id, i) => {
+      if (RARITY_RANK[getVialDef(id).rarity] < RARITY_RANK[getVialDef(run.vials[worst]).rarity]) worst = i;
+    });
+    if (RARITY_RANK[getVialDef(run.vials[worst]).rarity] >= newRank) return run;
+    const d = discardVial(run, worst);
+    if (d.error) return run;
+    run = d.state;
+  }
+  const c = claimRewardVial(run);
+  return c.error ? run : c.state;
+}
+
 export function botFinishEnemyPhase(s: CombatState): CombatState {
   let cur = s;
   let guard = 0;
@@ -211,6 +333,7 @@ export interface SimResult {
   killedBy?: string;
   deckSize: number;
   relics: number;
+  vialsUsed: number;
 }
 
 /** Play a whole run with the bot. Throws if the engine gets stuck or breaks an invariant. */
@@ -245,9 +368,12 @@ export function simulateRun(initial: RunState, maxSteps = 4000, fights?: FightRe
     }
     switch (run.room) {
       case 'map':
+        run = botUseVialsOutside(run);
         run = must(enterNode(run, pickNode(run)), 'enter node');
         break;
       case 'combat': {
+        run = botUseVials(run);
+        if (run.room !== 'combat') break; // a vial ended the fight
         let c = run.combat!;
         if (c.turn === 1 && c.counters.cardsPlayed === 0) hpBefore = c.player.hp;
         if (c.phase === 'player') c = botPlayTurn(c);
@@ -268,6 +394,7 @@ export function simulateRun(initial: RunState, maxSteps = 4000, fights?: FightRe
           const idx = bestCardIndex(r.cards, run.deck);
           run = must(idx === null ? skipRewardCard(run) : chooseRewardCard(run, idx), 'card');
         }
+        run = botClaimVial(run);
         run = must(leaveReward(run), 'leave reward');
         break;
       }
@@ -283,6 +410,14 @@ export function simulateRun(initial: RunState, maxSteps = 4000, fights?: FightRe
           .filter(({ it }) => !it.sold && it.price <= run.gold && cardValue(it.card) >= 2);
         if (affordable.length > 0 && run.deck.length < 24) {
           run = must(buyShopCard(run, affordable[0].i), 'buy card');
+          break;
+        }
+        const wantVial = shop.vials
+          .map((it, i) => ({ it, i }))
+          .filter(({ it }) => !it.sold && run.gold >= it.price + 60)
+          .sort((a, b) => RARITY_RANK[getVialDef(b.it.vial).rarity] - RARITY_RANK[getVialDef(a.it.vial).rarity]);
+        if (wantVial.length > 0 && run.vials.length < run.vialSlots) {
+          run = must(buyShopVial(run, wantVial[0].i), 'buy vial');
           break;
         }
         run = must(leaveRoom(run), 'leave shop');
@@ -328,5 +463,6 @@ export function simulateRun(initial: RunState, maxSteps = 4000, fights?: FightRe
     killedBy: run.outcome?.killedBy,
     deckSize: run.deck.length,
     relics: run.relics.length,
+    vialsUsed: run.stats.vialsUsed,
   };
 }

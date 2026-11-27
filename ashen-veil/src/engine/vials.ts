@@ -1,9 +1,9 @@
 /**
  * Vial generation helpers. Must not import run.ts (run.ts imports this).
  */
-import { ALL_VIALS } from '../content/vials';
+import { ALL_VIALS, getVialDef } from '../content/vials';
 import { BALANCE } from './balance';
-import { nextFloat, weightedPick } from './rng';
+import { chance, nextFloat, randInt, weightedPick } from './rng';
 import type { RunState, ShopItemVial, VialRarity } from './types';
 
 /** Add a vial to the belt (mutates a draft). Returns false when the belt is full. */
@@ -26,12 +26,31 @@ export function randomVial(run: RunState, rarity?: VialRarity): string {
   return pool[Math.floor(nextFloat(run) * pool.length)].id;
 }
 
-/** WS0 stub: no vial drops yet. */
-export function rollVialReward(_run: RunState, _source: 'normal' | 'elite' | 'boss'): string | null {
+/**
+ * Roll for a vial drop after a victory. Chance = base for the source + accumulated pity.
+ * A drop resets pity; a miss raises it. Uses run RNG only.
+ */
+export function rollVialReward(run: RunState, source: 'normal' | 'elite' | 'boss'): string | null {
+  const percent = BALANCE.vials.dropChance[source] + run.vialPity;
+  if (chance(run, percent / 100)) {
+    run.vialPity = 0;
+    return randomVial(run);
+  }
+  run.vialPity += BALANCE.vials.pityStep;
   return null;
 }
 
-/** WS0 stub: no vials in shops yet. */
-export function generateShopVials(_run: RunState): ShopItemVial[] {
-  return [];
+/** Distinct vials for sale, priced by rarity. */
+export function generateShopVials(run: RunState): ShopItemVial[] {
+  const items: ShopItemVial[] = [];
+  const taken = new Set<string>();
+  let guard = 0;
+  while (items.length < BALANCE.vials.shopCount && guard++ < 50) {
+    const id = randomVial(run);
+    if (taken.has(id)) continue;
+    taken.add(id);
+    const [lo, hi] = BALANCE.vials.price[getVialDef(id).rarity];
+    items.push({ vial: id, price: randInt(run, lo, hi), sold: false });
+  }
+  return items;
 }

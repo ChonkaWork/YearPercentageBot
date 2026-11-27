@@ -1,4 +1,8 @@
+import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
+import { ALL_VIALS } from '../content/vials';
+import { BALANCE } from './balance';
+import { generateShopVials, rollVialReward } from './vials';
 import { createPersistence, KEYS, MemoryStorage } from '../state/persistence';
 import { mutateCombat } from './combat/api';
 import { clampDread, dreadMods } from './dread';
@@ -203,5 +207,170 @@ describe('save migration v1 -> v2', () => {
     const storage = new MemoryStorage();
     storage.setItem(KEYS.run, JSON.stringify({ saveVersion: 2, savedAt: 0, data: { ...run, vials: ['no_such_vial'] } }));
     expect(createPersistence(storage).loadRun()).toBeNull();
+  });
+});
+
+function twoEnemies(run: RunState, hp = 80): RunState {
+  return {
+    ...run,
+    combat: mutateCombat(run.combat!, (d) => {
+      const first = { ...d.enemies[0], hp, maxHp: hp, block: 0, alive: true };
+      d.enemies = [first, { ...first, uid: 'e_second' }];
+    }),
+  };
+}
+
+function containsChoose(effects: unknown[]): boolean {
+  return effects.some((e) => {
+    const x = e as { kind: string; then?: unknown[]; else?: unknown[] };
+    return x.kind === 'choose' || containsChoose(x.then ?? []) || containsChoose(x.else ?? []);
+  });
+}
+
+describe('vial content', () => {
+  it('has 15 distinct, well-formed vials', () => {
+    expect(ALL_VIALS).toHaveLength(15);
+    expect(new Set(ALL_VIALS.map((v) => v.id)).size).toBe(15);
+    for (const v of ALL_VIALS) {
+      expect(v.description.length).toBeGreaterThan(5);
+      expect(v.flavor.length).toBeGreaterThan(5);
+      expect(containsChoose(v.effects)).toBe(false);
+      if (v.target === 'enemy') {
+        expect(vialTargets(v.effects)).toBe(true);
+      }
+    }
+    expect(ALL_VIALS.filter((v) => v.rarity === 'common')).toHaveLength(7);
+    expect(ALL_VIALS.filter((v) => v.rarity === 'uncommon')).toHaveLength(5);
+    expect(ALL_VIALS.filter((v) => v.rarity === 'rare')).toHaveLength(3);
+  });
+
+  it('every vial resolves in a scripted combat', () => {
+    for (const v of ALL_VIALS) {
+      let run = twoEnemies(withVials(inCombat(`ALL-${v.id}`), [v.id]));
+      run = { ...run, combat: mutateCombat(run.combat!, (d) => void (d.player.hp = 20)) };
+      const res = useVial(run, 0, v.target === 'enemy' ? 'e_second' : null);
+      expect(res.error, v.id).toBeUndefined();
+      expect(res.state.vials).toEqual([]);
+      expect(res.state.stats.vialsUsed).toBe(1);
+    }
+  });
+
+  it('effects match their descriptions', () => {
+    const use = (id: string, mut?: (d: any) => void, target: string | null = null) => {
+      let run = twoEnemies(withVials(inCombat(`EFF-${id}`), [id]));
+      run = { ...run, combat: mutateCombat(run.combat!, (d) => void mut?.(d)) };
+      const res = useVial(run, 0, target);
+      expect(res.error, id).toBeUndefined();
+      return { before: run.combat!, after: res.state.combat! };
+    };
+    expect(use('ironbark_draught').after.player.block).toBe(14);
+    expect(use('quickening_phial').after.player.energy).toBe(use('quickening_phial').before.player.energy + 2);
+    const seer = use('seers_drops');
+    expect(seer.after.hand.length).toBe(seer.before.hand.length + 3);
+    expect(use('withering_dust', undefined, 'e_second').after.enemies[1].statuses.weak).toBe(3);
+    expect(use('flaying_salt', undefined, 'e_second').after.enemies[1].statuses.vulnerable).toBe(3);
+    const burst = use('cinderburst_jar').after;
+    for (const e of burst.enemies) {
+      expect(e.hp).toBe(72);
+      expect(e.statuses.burn).toBe(4);
+    }
+    expect(use('blightcap_extract', undefined, 'e_second').after.enemies[1].statuses.poison).toBe(6);
+    expect(use('warcry_tonic').after.player.statuses.might).toBe(2);
+    expect(use('thornskin_oil').after.player.statuses.riposte).toBe(4);
+    const purge = use('purging_salts', (d) => {
+      d.player.statuses.weak = 2;
+      d.player.statuses.vulnerable = 2;
+    }).after.player.statuses;
+    expect(purge.weak ?? 0).toBe(0);
+    expect(purge.vulnerable ?? 0).toBe(0);
+    expect(purge.ward).toBe(1);
+    const heart = use('heartwood_elixir').after.player;
+    expect(heart.maxHp).toBe(use('heartwood_elixir').before.player.maxHp + 5);
+    const storm = use('stormglass_dram');
+    expect(storm.after.player.energy).toBe(storm.before.player.energy + 2);
+    expect(storm.after.hand.length).toBe(storm.before.hand.length + 2);
+    expect(storm.after.player.statuses.charged).toBe(1);
+    const king = use('kingsbane_draught', (d) => void (d.enemies[1].block = 30), 'e_second').after.enemies[1];
+    expect(king.block).toBe(0);
+    expect(king.hp).toBe(52);
+  });
+
+  it('vial damage ignores Might and Vulnerable', () => {
+    let run = twoEnemies(withVials(inCombat('FLAT'), ['firebrand_flask']));
+    run = {
+      ...run,
+      combat: mutateCombat(run.combat!, (d) => {
+        d.player.statuses.might = 5;
+        d.enemies[1].statuses.vulnerable = 3;
+      }),
+    };
+    const res = useVial(run, 0, 'e_second');
+    expect(res.state.combat!.enemies[1].hp).toBe(62);
+  });
+});
+
+/** True when some effect resolves against the chosen target (the default selector for these kinds). */
+function vialTargets(effects: unknown[]): boolean {
+  return effects.some((e) => {
+    const x = e as { kind: string; target?: string };
+    return ['damage', 'status', 'stripBlock'].includes(x.kind) && (x.target === undefined || x.target === 'target');
+  });
+}
+
+describe('vial drops and shop', () => {
+  const simulate = (seed: string, n: number) => {
+    let run = createRun('knight', seed);
+    const drops: (string | null)[] = [];
+    for (let i = 0; i < n; i++) run = produce(run, (d) => void drops.push(rollVialReward(d, 'normal')));
+    return { drops, run };
+  };
+
+  it('is seed-deterministic', () => {
+    expect(simulate('DROP', 12).drops).toEqual(simulate('DROP', 12).drops);
+  });
+
+  it('pity guarantees a drop within 8 normal fights', () => {
+    for (let i = 0; i < 60; i++) {
+      const { drops } = simulate(`PITY-${i}`, 8);
+      expect(drops.some((d) => d !== null), `seed ${i}`).toBe(true);
+    }
+  });
+
+  it('a drop resets pity and a miss raises it', () => {
+    let hit = false;
+    let run = createRun('knight', 'PITY-STEP');
+    for (let i = 0; i < 20 && !hit; i++) {
+      const before = run.vialPity;
+      let got: string | null = null;
+      run = produce(run, (d) => void (got = rollVialReward(d, 'normal')));
+      if (got) {
+        hit = true;
+        expect(run.vialPity).toBe(0);
+      } else expect(run.vialPity).toBe(before + BALANCE.vials.pityStep);
+    }
+    expect(hit).toBe(true);
+  });
+
+  it('boss fights always drop', () => {
+    for (let i = 0; i < 20; i++) {
+      const run = createRun('witch', `BOSS-${i}`);
+      produce(run, (d) => void expect(rollVialReward(d, 'boss')).not.toBeNull());
+    }
+  });
+
+  it('shop vials are distinct and priced in range', () => {
+    for (let i = 0; i < 80; i++) {
+      const run = createRun('gravebound', `SV-${i}`);
+      let list: ReturnType<typeof generateShopVials> = [];
+      produce(run, (d) => void (list = generateShopVials(d)));
+      expect(list).toHaveLength(BALANCE.vials.shopCount);
+      expect(new Set(list.map((x) => x.vial)).size).toBe(list.length);
+      for (const it of list) {
+        const [lo, hi] = BALANCE.vials.price[ALL_VIALS.find((v) => v.id === it.vial)!.rarity];
+        expect(it.price).toBeGreaterThanOrEqual(lo);
+        expect(it.price).toBeLessThanOrEqual(hi);
+        expect(it.sold).toBe(false);
+      }
+    }
   });
 });

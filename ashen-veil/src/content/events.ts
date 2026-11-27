@@ -87,13 +87,14 @@ const EVENTS: EventDef[] = [
       },
       {
         label: 'Share your gold',
-        detail: "Lose 40 Gold. Gain the card Stranger's Gift.",
+        detail: "Lose 40 Gold. Gain the card Stranger's Gift and a random vial.",
         requires: { gold: 40 },
         effects: [
           { kind: 'gold', amount: -40 },
           { kind: 'addCard', card: 'n_strangers_gift' },
+          { kind: 'vial' },
         ],
-        result: '"Take this, then," they say, pressing something into your hand. "It is all I have."',
+        result: '"Take this, then," they say, pressing something into your hand, and a small cold bottle beside it. "It is all I have."',
       },
       {
         label: 'Rob them',
@@ -179,13 +180,14 @@ const EVENTS: EventDef[] = [
     choices: [
       {
         label: 'Walk with them',
-        detail: 'Lose 30 Gold. Heal 20 HP.',
+        detail: 'Lose 30 Gold. Heal 20 HP. Gain a random vial.',
         requires: { gold: 30 },
         effects: [
           { kind: 'gold', amount: -30 },
           { kind: 'heal', amount: 20 },
+          { kind: 'vial' },
         ],
-        result: 'For a few miles you are not alone. It helps more than you expected.',
+        result: 'For a few miles you are not alone. It helps more than you expected. At the last crossroads a pilgrim presses a stoppered phial into your hand.',
       },
       {
         label: 'Join their hymn',
@@ -383,6 +385,36 @@ const EVENTS: EventDef[] = [
         result: 'Gold thread, steady hands. The world holds together a little better.',
       },
       { label: 'Back away', detail: 'Nothing happens.', effects: [], result: 'Whatever was waiting will keep waiting.' },
+    ],
+  },
+  {
+    id: 'alchemists_cart',
+    title: "The Alchemist's Cart",
+    art: { motif: 'chalice', secondary: 'coin', palette: 'rot', scene: 'forest' },
+    text:
+      'A handcart rests beneath a dead tree, its shelves clinking with bottles in every colour ash allows. A bell on the awning rings by itself. Somewhere in the fog, a voice offers a fair price.',
+    choices: [
+      {
+        label: 'Pay for the rare bottle',
+        detail: 'Lose 40 Gold. Gain a random Rare vial.',
+        requires: { gold: 40 },
+        effects: [
+          { kind: 'gold', amount: -40 },
+          { kind: 'vial', rarity: 'rare' },
+        ],
+        result: 'The coins vanish into the fog. A bottle sits where they were, still warm from the hand that left it.',
+      },
+      {
+        label: 'Trade a little blood',
+        detail: 'Lose 6 HP. Gain a random Uncommon vial.',
+        requires: { hpAbove: 6 },
+        effects: [
+          { kind: 'loseHp', amount: 6 },
+          { kind: 'vial', rarity: 'uncommon' },
+        ],
+        result: 'A cold needle, a quick tally. "Sufficient," says the fog, and a bottle rolls across the planks to you.',
+      },
+      { label: 'Leave it be', detail: 'Nothing happens.', effects: [], result: 'The bell rings once behind you, as if in disappointment.' },
     ],
   },
 ];
