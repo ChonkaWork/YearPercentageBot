@@ -240,23 +240,24 @@ function valueNumber(v: number, dc: DescCtx, kind: 'damage' | 'block' | 'plain')
 }
 
 /** Text for an amount: "7", or a scalar phrase. Returns [prefix parts, isScalar]. */
-function amountParts(v: Value, unit: string, dc: DescCtx, kind: 'damage' | 'block' | 'plain'): Clause {
-  if (typeof v === 'number') return [valueNumber(v, dc, kind), unit ? ` ${unit}` : ''];
+function amountParts(v: Value, unit: string, dc: DescCtx, kind: 'damage' | 'block' | 'plain', suffix = ''): Clause {
+  if (typeof v === 'number') return [valueNumber(v, dc, kind), unit ? ` ${unit}` : '', suffix];
   const st = SCALAR_TEXT[v.scalar];
   const mult = v.mult ?? 1;
   const div = v.div ?? 1;
   const base = v.base ?? 0;
   const parts: Clause = [];
+  const u = unit ? ` ${unit}` : '';
   if (v.scalar === 'x' && base === 0) {
-    parts.push(`${mult > 1 ? mult : ''}X${unit ? ` ${unit}` : ''}`);
+    parts.push(`${mult > 1 ? mult : ''}X${u}${suffix}`);
   } else if (base === 0 && div === 1) {
-    parts.push(`${unit ? `${unit} ` : ''}equal to ${mult > 1 ? `${TIMES[mult] ?? `${mult} times`} ` : ''}${st.equal}`);
+    parts.push(`${unit ? `${unit} ` : ''}equal to ${mult > 1 ? `${TIMES[mult] ?? `${mult} times`} ` : ''}${st.equal}${suffix}`);
   } else if (div > 1) {
-    parts.push(valueNumber(base, dc, kind), `${unit ? ` ${unit}` : ''}, plus ${mult} for every ${div} ${st.per}`);
+    parts.push(valueNumber(base, dc, kind), `${u}${suffix}, plus ${mult} for every ${div} ${st.per}`);
   } else if (mult === 1) {
-    parts.push(valueNumber(base, dc, kind), `${unit ? ` ${unit}` : ''} plus ${st.equal}`);
+    parts.push(valueNumber(base, dc, kind), `${u}${suffix} plus ${st.equal}`);
   } else {
-    parts.push(valueNumber(base, dc, kind), `${unit ? ` ${unit}` : ''}, plus ${mult} for each ${st.per}`);
+    parts.push(valueNumber(base, dc, kind), `${u}${suffix}, plus ${mult} for each ${st.per}`);
   }
   if (dc.preview && v.scalar !== 'x' && v.scalar !== 'chosenCost') {
     const raw = evalValue(dc.preview.combat, v, previewEffectCtx(dc.preview));
@@ -277,13 +278,7 @@ function effectClauses(e: Effect, dc: DescCtx): Clause[] {
   switch (e.kind) {
     case 'damage': {
       const target = TARGET_SUFFIX[e.target ?? 'target'] ?? '';
-      const amount = amountParts(e.amount, 'damage', dc, 'damage');
-      const isScalar = typeof e.amount !== 'number';
-      const main: Clause = isScalar && (e.amount as { base?: number }).base
-        ? ['deal ', ...amount, target, hitsText(e.hits)]
-        : isScalar
-          ? ['deal ', ...amount, target, hitsText(e.hits)]
-          : ['deal ', ...amount, target, hitsText(e.hits)];
+      const main: Clause = ['deal ', ...amountParts(e.amount, 'damage', dc, 'damage', target), hitsText(e.hits)];
       const out: Clause[] = [main];
       if (e.bonus) {
         out.push([`if ${conditionText(e.bonus.if)}, deal `, ...amountParts(e.bonus.amount, 'additional damage', dc, 'plain')]);
@@ -304,7 +299,7 @@ function effectClauses(e: Effect, dc: DescCtx): Clause[] {
       }
       if (target === 'self') return [['gain ', ...amountParts(e.amount, def.name, dc, 'plain')]];
       if (target === 'allAllies') return [['all allies gain ', ...amountParts(e.amount, def.name, dc, 'plain')]];
-      return [['apply ', ...amountParts(e.amount, def.name, dc, 'plain'), TARGET_SUFFIX[target] ?? '']];
+      return [['apply ', ...amountParts(e.amount, def.name, dc, 'plain', TARGET_SUFFIX[target] ?? '')]];
     }
     case 'removeStatus':
       return [[`remove all ${statusName(e.status)} from ${e.target === 'self' ? 'yourself' : 'the target'}`]];
@@ -331,7 +326,7 @@ function effectClauses(e: Effect, dc: DescCtx): Clause[] {
       return [['gain ', ...amountParts(e.amount, 'Max HP', dc, 'plain')]];
     case 'addCard': {
       const name = getCardDef(e.card).name;
-      const count = e.count === 1 ? `a ${name}` : `${e.count} ${name}`;
+      const count = e.count === 1 ? `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}` : `${e.count} ${name}`;
       if (e.to === 'draw') return [[`shuffle ${count} into your draw pile`]];
       if (e.to === 'hand') return [[`add ${count} to your hand`]];
       return [[`add ${count} to your discard pile`]];

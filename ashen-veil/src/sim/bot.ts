@@ -53,6 +53,22 @@ function effectSum(effects: Effect[], kind: 'damage' | 'block'): number {
   return total;
 }
 
+/** Approximate total damage of damage-over-time and debuffs a card applies. */
+function dotValue(effects: Effect[], enemies: number): number {
+  let v = 0;
+  for (const e of effects) {
+    if (e.kind === 'status' && e.target !== 'self' && typeof e.amount === 'number') {
+      const spread = e.target === 'allOpponents' ? Math.min(3, Math.max(1, enemies)) : 1;
+      if (e.status === 'poison') v += e.amount * 2.2 * spread;
+      else if (e.status === 'burn') v += e.amount * 1.6 * spread;
+      else v += 5 * spread;
+    }
+    if (e.kind === 'multiplyStatus') v += 10;
+    if (e.kind === 'if') v += dotValue(e.then, enemies) * 0.5;
+  }
+  return v;
+}
+
 function incomingDamage(s: CombatState): number {
   let total = 0;
   for (const e of s.enemies) {
@@ -85,7 +101,7 @@ function scoreCard(s: CombatState, card: CombatCard, needBlock: number): number 
   score += dmg * (needBlock > 0 ? 0.7 : 1.2);
   score += blk * (needBlock > 0 ? 1.6 : 0.2);
   if (def.id === 's_cinder') score += 5;
-  if (spec.effects.some((e) => e.kind === 'status' && e.target !== 'self')) score += 6;
+  score += dotValue(spec.effects, s.enemies.filter((e) => e.alive).length);
   if (spec.effects.some((e) => e.kind === 'draw' || e.kind === 'energy')) score += 7;
   if (spec.cost === 'X') score += s.player.energy * 4;
   return score / Math.max(0.6, cost);
@@ -198,8 +214,18 @@ export interface SimResult {
 }
 
 /** Play a whole run with the bot. Throws if the engine gets stuck or breaks an invariant. */
-export function simulateRun(initial: RunState, maxSteps = 4000): SimResult {
+export interface FightRecord {
+  encounter: string;
+  victory: boolean;
+  hpBefore: number;
+  hpAfter: number;
+  turns: number;
+  deckSize: number;
+}
+
+export function simulateRun(initial: RunState, maxSteps = 4000, fights?: FightRecord[]): SimResult {
   let run = initial;
+  let hpBefore = run.hp;
   let steps = 0;
   const must = (r: { state: RunState; error?: string }, what: string): RunState => {
     if (r.error) throw new Error(`${what}: ${r.error} (room=${run.room})`);
@@ -223,9 +249,13 @@ export function simulateRun(initial: RunState, maxSteps = 4000): SimResult {
         break;
       case 'combat': {
         let c = run.combat!;
+        if (c.turn === 1 && c.counters.cardsPlayed === 0) hpBefore = c.player.hp;
         if (c.phase === 'player') c = botPlayTurn(c);
         if (c.phase === 'enemy') c = botFinishEnemyPhase(c);
         assertCombatInvariants(c);
+        if (fights && (c.phase === 'victory' || c.phase === 'defeat')) {
+          fights.push({ encounter: c.encounterId, victory: c.phase === 'victory', hpBefore, hpAfter: c.player.hp, turns: c.turn, deckSize: run.deck.length });
+        }
         run = updateCombat(run, c);
         break;
       }

@@ -34,7 +34,7 @@ const ENEMIES: EnemyDef[] = [
     moves: {
       brace: { id: 'brace', name: 'Brace', intent: 'defend', effects: [block(10)] },
       shield_strike: { id: 'shield_strike', name: 'Shield Strike', intent: 'attack_defend', effects: [dmg(6), block(6)] },
-      crush: { id: 'crush', name: 'Hollow Crush', intent: 'attack', effects: [dmg(13)] },
+      crush: { id: 'crush', name: 'Hollow Crush', intent: 'attack', effects: [dmg(12)] },
     },
     ai: cycle(['shield_strike', 'brace', 'crush']),
   },
@@ -110,7 +110,7 @@ const ENEMIES: EnemyDef[] = [
     size: 'large',
     hp: [44, 48],
     moves: {
-      spew: { id: 'spew', name: 'Spore Spew', intent: 'debuff', effects: [apply('poison', 4)] },
+      spew: { id: 'spew', name: 'Spore Spew', intent: 'debuff', effects: [apply('poison', 3)] },
       crush: { id: 'crush', name: 'Crushing Mass', intent: 'attack', effects: [dmg(11)] },
       lurch: { id: 'lurch', name: 'Lurch', intent: 'buff', effects: [gain('might', 2), block(8)] },
     },
@@ -186,7 +186,7 @@ const ENEMIES: EnemyDef[] = [
       brand: { id: 'brand', name: 'Searing Brand', intent: 'attack_debuff', effects: [dmg(8), apply('burn', 4)] },
       ward: { id: 'ward', name: 'Pious Ward', intent: 'defend', effects: [block(14), gain('mending', 3)] },
       prepare: { id: 'prepare', name: 'Preparing Judgement', intent: 'charge', effects: [block(6)] },
-      judgement: { id: 'judgement', name: 'Judgement', intent: 'attack', effects: [dmg(22)] },
+      judgement: { id: 'judgement', name: 'Judgement', intent: 'attack', effects: [dmg(20)] },
     },
     ai: cycle(['brand', 'ward', 'prepare', 'judgement']),
   },
@@ -322,7 +322,7 @@ const ENEMIES: EnemyDef[] = [
     portrait: 'cinder_colossus',
     kind: 'boss',
     size: 'huge',
-    hp: [135, 135],
+    hp: [125, 125],
     startStatuses: { heat: 1 },
     passives: [
       'Molten Core: every action builds Heat. At 4 Heat it unleashes Eruption, a massive blow. Prepare your Block.',
@@ -330,14 +330,14 @@ const ENEMIES: EnemyDef[] = [
     ],
     onHalfHp: { move: 'fury', banner: 'The core blazes white-hot' },
     moves: {
-      fist: { id: 'fist', name: 'Magma Fist', intent: 'attack', effects: [dmg(13), gain('heat', 1)] },
+      fist: { id: 'fist', name: 'Magma Fist', intent: 'attack', effects: [dmg(12), gain('heat', 1)] },
       rain: { id: 'rain', name: 'Ember Rain', intent: 'attack_debuff', effects: [dmg(4, { hits: 3 }), apply('burn', 2), gain('heat', 1)] },
       smelt: { id: 'smelt', name: 'Smelt', intent: 'buff', effects: [block(12), gain('might', 1), gain('heat', 1)] },
       eruption: {
         id: 'eruption',
         name: 'Eruption',
         intent: 'attack',
-        effects: [dmg(28), { kind: 'removeStatus', status: 'heat', target: 'self' }, gain('vulnerable', 2)],
+        effects: [dmg(26), { kind: 'removeStatus', status: 'heat', target: 'self' }, gain('vulnerable', 2)],
       },
       fury: { id: 'fury', name: 'Molten Fury', intent: 'buff', effects: [gain('might', 2), gain('heat', 2), { kind: 'cleanse', target: 'self' }] },
     },
@@ -355,12 +355,12 @@ const ENEMIES: EnemyDef[] = [
     portrait: 'murk_mother',
     kind: 'boss',
     size: 'huge',
-    hp: [130, 130],
-    startStatuses: { brood: 3 },
+    hp: [120, 120],
+    startStatuses: { brood: 2 },
     passives: [
-      'Brood: at the end of her turn, gains 3 Block for each living Murkling.',
+      'Brood: at the end of her turn, gains 2 Block for each living Murkling.',
       'Devour: she eats a Murkling to heal and grow stronger. Kill them first to starve her.',
-      'Her brood is not endless: she can spawn only three more times.',
+      'Her brood is not endless: she can spawn only twice more.',
       'When she dies, her brood dies with her.',
     ],
     moves: {
@@ -369,7 +369,7 @@ const ENEMIES: EnemyDef[] = [
         id: 'devour',
         name: 'Devour Young',
         intent: 'buff',
-        effects: [{ kind: 'devourAlly', then: [{ kind: 'heal', amount: 12, target: 'self' }, gain('might', 2)] }],
+        effects: [{ kind: 'devourAlly', then: [{ kind: 'heal', amount: 10, target: 'self' }, gain('might', 2)] }],
       },
       tide: { id: 'tide', name: 'Black Tide', intent: 'attack_debuff', effects: [dmg(5, { hits: 2 }), apply('weak', 1)] },
       drown: { id: 'drown', name: 'Drown', intent: 'attack', effects: [dmg(12)] },
@@ -378,7 +378,7 @@ const ENEMIES: EnemyDef[] = [
       const last = ctx.history[ctx.history.length - 1];
       const spawns = ctx.history.filter((m) => m === 'spawn').length;
       const recent = ctx.history.slice(-2);
-      if (ctx.livingMinions === 0 && spawns < 3 && !recent.includes('spawn')) return 'spawn';
+      if (ctx.livingMinions === 0 && spawns < 2 && !recent.includes('spawn')) return 'spawn';
       if (ctx.livingMinions >= 2 && last !== 'devour' && ctx.hp < ctx.maxHp * 0.8 && ctx.rng() < 0.5) return 'devour';
       return last === 'drown' ? 'tide' : ctx.rng() < 0.5 ? 'tide' : 'drown';
     },
@@ -409,7 +409,7 @@ const ENEMIES: EnemyDef[] = [
     portrait: 'pale_sovereign',
     kind: 'boss',
     size: 'huge',
-    hp: [220, 220],
+    hp: [200, 200],
     startStatuses: { shroud: 40 },
     passives: [
       'Veil Shroud: cannot lose more than 40 HP during a single turn of yours.',
@@ -425,21 +425,21 @@ const ENEMIES: EnemyDef[] = [
         intent: 'debuff',
         effects: [apply('vulnerable', 2), apply('weak', 2), { kind: 'addCard', card: 's_ashfall', count: 2, to: 'draw' }],
       },
-      crown: { id: 'crown', name: 'Crown of Ash', intent: 'buff', effects: [block(20), gain('might', 2)] },
+      crown: { id: 'crown', name: 'Crown of Ash', intent: 'buff', effects: [block(18), gain('might', 2)] },
       gather: { id: 'gather', name: 'The Eclipse Gathers', intent: 'charge', effects: [block(10)] },
-      eclipse: { id: 'eclipse', name: 'Total Eclipse', intent: 'attack', effects: [dmg(32)] },
+      eclipse: { id: 'eclipse', name: 'Total Eclipse', intent: 'attack', effects: [dmg(30)] },
       tear: {
         id: 'tear',
         name: 'The Veil Tears',
         intent: 'buff',
         effects: [{ kind: 'cleanse', target: 'self' }, gain('ascension', 1), { kind: 'setFlag', flag: 'phase', value: 2 }],
       },
-      shatter: { id: 'shatter', name: 'Shattered Lash', intent: 'attack', effects: [dmg(5, { hits: 4 })] },
+      shatter: { id: 'shatter', name: 'Shattered Lash', intent: 'attack', effects: [dmg(4, { hits: 4 })] },
       devour_light: {
         id: 'devour_light',
         name: 'Devour the Light',
         intent: 'attack_debuff',
-        effects: [dmg(14), apply('brittle', 2), { kind: 'heal', amount: 12, target: 'self' }],
+        effects: [dmg(13), apply('brittle', 2), { kind: 'heal', amount: 8, target: 'self' }],
       },
     },
     ai: (ctx) => {
@@ -487,9 +487,9 @@ export const ENCOUNTERS: EncounterDef[] = [
   { id: 'inquisitor', name: 'Pale Inquisitor', enemies: ['pale_inquisitor'], pool: 'normal2' },
   { id: 'horror', name: 'Chimeric Horror', enemies: ['chimera_horror'], pool: 'normal2' },
   { id: 'stalker_hound', name: 'The Hunt', enemies: ['cinder_hound', 'veil_stalker'], pool: 'normal2', hpScale: 1.15 },
-  { id: 'sentinel_acolyte', name: 'Cathedral Guard', enemies: ['hollow_sentinel', 'veil_acolyte'], pool: 'normal2', hpScale: 1.3 },
-  { id: 'caller_shambler', name: 'The Rotting Choir', enemies: ['rot_shambler', 'grave_caller'], pool: 'normal2', hpScale: 1.25 },
-  { id: 'wraith_trio', name: 'Pyre Ghosts', enemies: ['ash_wraith', 'ash_wraith', 'ash_wraith'], pool: 'normal2', hpScale: 1.3 },
+  { id: 'sentinel_acolyte', name: 'Cathedral Guard', enemies: ['hollow_sentinel', 'veil_acolyte'], pool: 'normal2', hpScale: 1.2 },
+  { id: 'caller_shambler', name: 'The Rotting Choir', enemies: ['rot_shambler', 'grave_caller'], pool: 'normal2', hpScale: 1.15 },
+  { id: 'wraith_trio', name: 'Pyre Ghosts', enemies: ['ash_wraith', 'ash_wraith', 'ash_wraith'], pool: 'normal2', hpScale: 1.2 },
   // act II elites
   { id: 'behemoth', name: 'Ashen Behemoth', enemies: ['ashen_behemoth'], pool: 'elite2' },
   { id: 'revenant', name: 'Veil Revenant', enemies: ['veil_revenant'], pool: 'elite2' },

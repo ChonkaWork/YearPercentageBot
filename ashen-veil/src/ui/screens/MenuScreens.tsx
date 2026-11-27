@@ -209,8 +209,9 @@ export function Collection() {
   const [tab, setTab] = useState<'cards' | 'relics'>('cards');
   const [pool, setPool] = useState<CardPool | 'all'>('all');
   const [inspect, setInspect] = useState<{ id: string; upgraded: boolean } | null>(null);
-  const known = new Set(g.profile.discoveredCards);
-  const knownRelics = new Set(g.profile.discoveredRelics);
+  // Starting decks and relics of unlocked heroes are always known.
+  const known = new Set([...g.profile.discoveredCards, ...g.profile.unlockedHeroes.flatMap((h) => HEROES[h].startingDeck)]);
+  const knownRelics = new Set([...g.profile.discoveredRelics, ...g.profile.unlockedHeroes.map((h) => HEROES[h].startingRelic)]);
   const cards = ALL_CARDS.filter((c) => c.pool !== 'status' && (pool === 'all' || c.pool === pool));
   const discoveredCount = ALL_CARDS.filter((c) => c.pool !== 'status' && known.has(c.id)).length;
   const totalCards = ALL_CARDS.filter((c) => c.pool !== 'status').length;

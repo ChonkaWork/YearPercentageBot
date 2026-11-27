@@ -22,6 +22,7 @@ import {
   resolveDeckAction,
   restHeal,
   restUpgrade,
+  startEventCombat,
   updateCombat,
 } from './run';
 import type { RunState } from './types';
@@ -77,6 +78,10 @@ describe('content integrity', () => {
     expect(describeCardText({ id: 'w_ember_engine', upgraded: false })).toBe('At the start of your turn, gain 1 Energy.');
     expect(describeCardText({ id: 'k_ashen_whirl', upgraded: false })).toBe('Deal 6 damage to ALL enemies X times.');
     expect(describeCardText({ id: 'k_impervious_vow', upgraded: false })).toBe('Gain 28 Block. Exhaust.');
+    expect(describeCardText({ id: 'g_crimson_eclipse', upgraded: false })).toBe(
+      'Deal 5 damage to ALL enemies, plus 2 for each HP you lost this turn.',
+    );
+    expect(describeCardText({ id: 'n_forbidden_edge', upgraded: false })).toBe('Deal 15 damage. Add an Ashfall to your discard pile.');
   });
 
   it('upgrades are strictly different from base cards', () => {
@@ -192,6 +197,23 @@ describe('rewards', () => {
     run = updateCombat(run, dead);
     expect(run.room).toBe('defeat');
     expect(run.outcome?.victory).toBe(false);
+  });
+});
+
+describe('event combat', () => {
+  it('the Unburied Duelist fight awards its unique relic', () => {
+    let { run, target } = placeBefore(createRun('knight', 'DUEL'), 'event');
+    run = { ...enterNode(run, target).state };
+    run = { ...run, event: { id: 'unburied_duelist', phase: 'choose', result: [], pendingCombat: null, cardChoice: null } };
+    run = chooseEventOption(run, 0).state;
+    expect(run.event!.pendingCombat?.encounter).toBe('duelist');
+    expect(leaveRoom(run).error).toBeTruthy();
+    run = startEventCombat(run).state;
+    expect(run.room).toBe('combat');
+    run = winCombat(run);
+    expect(run.reward!.relic).toBe('duelist_favor');
+    run = leaveReward(run).state;
+    expect(run.relics).toContain('duelist_favor');
   });
 });
 

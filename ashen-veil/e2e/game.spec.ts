@@ -24,7 +24,7 @@ test.describe('Ashen Veil', () => {
 
   test('starts a new run with a chosen hero and shows the branching map @mobile', async ({ page }) => {
     await startRun(page, 'witch');
-    await expect(page.getByTestId('topbar-hp')).toContainText('70/70');
+    await expect(page.getByTestId('topbar-hp')).toContainText('72/72');
     expect(await page.getByTestId('map-node-reachable').count()).toBeGreaterThanOrEqual(2);
     // Locked hero cannot be started
     await page.goto('/?debug');

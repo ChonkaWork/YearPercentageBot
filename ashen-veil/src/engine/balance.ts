@@ -37,7 +37,7 @@ export const BALANCE = {
     rareOffsetStep: 1,
     rareOffsetMax: 15,
     actTwoUpgradeChance: 0.15,
-    wardenHealPercent: 35,
+    wardenHealPercent: 50,
   },
   shop: {
     cardPrice: { common: [42, 52], uncommon: [66, 80], rare: [125, 150] } as Record<

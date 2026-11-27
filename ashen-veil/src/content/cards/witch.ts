@@ -7,7 +7,7 @@ export const WITCH_CARDS: CardDef[] = [
   // ----- starters -----
   defineCard(
     { id: 'w_ember_bolt', name: 'Ember Bolt', pool: W, type: 'attack', rarity: 'starter', art: { motif: 'ember_orb', palette: 'ember', scene: 'void' }, flavor: 'A spark is a promise.' },
-    (up) => ({ cost: 1, target: 'enemy', effects: [dmg(u(up, 4, 5)), apply('burn', u(up, 2, 3))] }),
+    (up) => ({ cost: 1, target: 'enemy', effects: [dmg(u(up, 5, 7)), apply('burn', u(up, 2, 3))] }),
   ),
   defineCard(
     { id: 'w_veil_ward', name: 'Veil Ward', pool: W, type: 'skill', rarity: 'starter', art: { motif: 'veil_eye', palette: 'veil', scene: 'void' } },
@@ -45,7 +45,7 @@ export const WITCH_CARDS: CardDef[] = [
   ),
   defineCard(
     { id: 'w_smoke_veil', name: 'Smoke Veil', pool: W, type: 'skill', rarity: 'common', art: { motif: 'censer', palette: 'veil', scene: 'cathedral' } },
-    (up) => ({ cost: 1, target: 'enemy', effects: [block(u(up, 6, 8)), apply('weak', u(up, 1, 2))] }),
+    (up) => ({ cost: 1, target: 'enemy', effects: [block(u(up, 7, 9)), apply('weak', u(up, 1, 2))] }),
   ),
   defineCard(
     { id: 'w_ember_volley', name: 'Ember Volley', pool: W, type: 'attack', rarity: 'common', art: { motif: 'starburst', secondary: 'ember_orb', palette: 'ember', scene: 'void' } },
@@ -115,7 +115,7 @@ export const WITCH_CARDS: CardDef[] = [
   ),
   defineCard(
     { id: 'w_cinder_shell', name: 'Cinder Shell', pool: W, type: 'skill', rarity: 'uncommon', art: { motif: 'shield', secondary: 'flame', palette: 'ember', scene: 'cavern' } },
-    (up) => ({ cost: 1, target: 'none', effects: [block(u(up, 8, 10), { if: C.anyOpponentHas('burn'), amount: u(up, 4, 5) })] }),
+    (up) => ({ cost: 1, target: 'none', effects: [block(u(up, 9, 11), { if: C.anyOpponentHas('burn'), amount: u(up, 4, 5) })] }),
   ),
 
   // ----- rare -----

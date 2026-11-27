@@ -49,7 +49,7 @@ export const HEROES: Record<HeroId, HeroDef> = {
     name: 'The Veilwitch',
     epithet: 'Who Reads the Ashes',
     portrait: 'witch',
-    maxHp: 70,
+    maxHp: 72,
     startingRelic: 'cindered_grimoire',
     startingDeck: [
       'w_ember_bolt',
@@ -73,7 +73,7 @@ export const HEROES: Record<HeroId, HeroDef> = {
     name: 'The Gravebound',
     epithet: 'Who Refused the Grave',
     portrait: 'gravebound',
-    maxHp: 74,
+    maxHp: 76,
     startingRelic: 'ossuary_heart',
     startingDeck: [
       'g_rend',
