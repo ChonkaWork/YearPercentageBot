@@ -970,7 +970,8 @@
 
 @media (max-width: 760px) {
   .combat {
-    --hud-h: clamp(190px, 27vh, 240px);
+    --m-cw: clamp(96px, min(30vw, 15.5vh), 132px);
+    --hud-h: calc(var(--m-cw) * 1.42 + 72px);
     --unit: clamp(80px, 27vw, 150px);
   }
   .battlefield {
@@ -1095,5 +1096,136 @@
   }
   .combat-log ol {
     max-height: 16vh;
+  }
+}
+
+/* ------------------------------------------------- incoming damage chip */
+
+.incoming-slot {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.incoming-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(74, 28, 24, 0.92), rgba(34, 12, 12, 0.95));
+  border: 1px solid rgba(224, 120, 96, 0.7);
+  color: #ffd2c4;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+  box-shadow: 0 0 10px rgba(224, 87, 79, 0.25), inset 0 1px 0 rgba(255, 200, 180, 0.12);
+  cursor: help;
+}
+.incoming-chip svg {
+  flex: none;
+}
+.incoming-chip__after {
+  color: #fff;
+  padding-left: 5px;
+  border-left: 1px solid rgba(255, 210, 196, 0.35);
+}
+.incoming-chip--covered {
+  background: linear-gradient(180deg, rgba(30, 62, 40, 0.92), rgba(12, 30, 18, 0.95));
+  border-color: rgba(126, 214, 140, 0.75);
+  color: #c8f2c8;
+  box-shadow: 0 0 10px rgba(110, 200, 130, 0.3), inset 0 1px 0 rgba(200, 255, 210, 0.12);
+}
+.incoming-chip--lethal {
+  background: linear-gradient(180deg, rgba(120, 18, 26, 0.95), rgba(52, 6, 12, 0.97));
+  border-color: #ff6a5c;
+  color: #fff0ea;
+  animation: lethal-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes lethal-pulse {
+  from {
+    box-shadow: 0 0 6px rgba(255, 70, 60, 0.35);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(255, 70, 60, 0.9);
+  }
+}
+
+.end-turn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.end-turn {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.end-turn__nudge {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  opacity: 0.8;
+}
+.end-turn--lethal {
+  background: linear-gradient(180deg, #6b1a1c, #2a0709);
+  border-color: #ff6a5c;
+  color: #ffe2da;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  animation: lethal-pulse 0.9s ease-in-out infinite alternate;
+}
+.end-turn--lethal:hover:not(:disabled) {
+  box-shadow: 0 0 26px rgba(255, 70, 60, 0.7);
+}
+
+/* ------------------------------------------------ phone hand / compact */
+
+.hand-card {
+  touch-action: none;
+}
+
+@media (max-width: 760px) {
+  .combatant--hero .combatant__info {
+    width: 158px;
+  }
+  .incoming-slot {
+    justify-content: flex-start;
+    min-height: 22px;
+  }
+  .incoming-chip {
+    font-size: 0.64rem;
+    padding: 1px 7px;
+    gap: 4px;
+  }
+  .combat-hud__right {
+    max-width: 58vw;
+  }
+  .end-turn {
+    min-width: 76px;
+    max-width: 128px;
+  }
+  .end-turn__label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.05;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .end-turn--lethal {
+    font-size: 0.62rem;
+  }
+  .end-turn small {
+    font-size: 0.58rem;
+  }
+  .hand__inner {
+    bottom: 8px;
   }
 }

@@ -487,3 +487,30 @@ export function describeIntent(s: CombatState, enemy: EnemyState): IntentView | 
   if (move.intent === 'charge') lines.unshift('Preparing something devastating for next turn.');
   return { icon: move.intent, moveName: move.name, damage, hits, lines };
 }
+
+export interface IncomingDamage {
+  /** Total attack damage the enemies intend to deal this turn. */
+  total: number;
+  /** What would get past the player's current Block. */
+  afterBlock: number;
+  /** True when afterBlock would reduce the player to 0 HP or less. */
+  lethal: boolean;
+}
+
+/**
+ * Readability estimate of the damage coming at the player at end of turn.
+ * Sums displayed intent damage x hits of every living enemy that is not freshly
+ * spawned. It deliberately ignores Riposte kills, Poison ticks and any other
+ * effect that could change the outcome before the enemies act.
+ */
+export function incomingDamage(s: CombatState): IncomingDamage {
+  let total = 0;
+  for (const e of s.enemies) {
+    if (!e.alive || e.justSpawned) continue;
+    const intent = describeIntent(s, e);
+    if (!intent || intent.damage === null) continue;
+    total += intent.damage * Math.max(1, intent.hits);
+  }
+  const afterBlock = Math.max(0, total - s.player.block);
+  return { total, afterBlock, lethal: afterBlock >= s.player.hp };
+}
