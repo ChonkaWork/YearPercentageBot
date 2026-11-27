@@ -34,10 +34,11 @@ test.describe('Cross-feature integration', () => {
     expect(count).toBeLessThanOrEqual(2);
     for (let i = 0; i < count; i++) {
       expect(await dbg(page, "a.giveVial('firebrand_flask')")).toBe(true);
-      await tap(page, `[data-testid=vial-slot-${i + 1}]`);
+      // The starter tincture holds slot 0; a used flask frees slot 1 again.
+      await tap(page, '[data-testid=vial-slot-1]');
       await tap(page, '[data-testid=vial-use]');
-      if (i < count - 1) await tap(page, '[data-testid=vial-target-0]');
-      else if (count > 1) await tap(page, '[data-testid=vial-target-0]');
+      // With two enemies alive the first flask asks for a target; the last survivor is hit automatically.
+      if (i === 0 && count > 1) await tap(page, '[data-testid=vial-target-0]');
     }
     await expect(page.getByTestId('reward-screen')).toBeVisible({ timeout: 8_000 });
     expect(await runState<number>(page, 's.run.stats.vialsUsed')).toBeGreaterThanOrEqual(count);
