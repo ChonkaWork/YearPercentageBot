@@ -56,7 +56,7 @@ export const BALANCE = {
   vials: {
     slots: 3,
     starter: 'mending_tincture',
-    dropChance: { normal: 30, elite: 50, boss: 100 },
+    dropChance: { normal: 26, elite: 50, boss: 100 },
     pityStep: 10,
     rarity: { common: 65, uncommon: 27, rare: 8 },
     price: { common: [36, 46], uncommon: [58, 70], rare: [88, 104] },
