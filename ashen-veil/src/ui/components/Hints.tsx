@@ -7,7 +7,7 @@ const SHOW_DELAY_MS = 600;
 function useModalOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const check = () => setOpen(!!document.querySelector('.modal-backdrop'));
+    const check = () => setOpen(!!document.querySelector('.modal-backdrop, .vial-target'));
     check();
     const obs = new MutationObserver(check);
     obs.observe(document.body, { childList: true, subtree: true });
@@ -67,7 +67,7 @@ export function HintLayer() {
   }, [candidateId]);
 
   if (!candidate || shownId !== candidate.id) return null;
-  const where = combat ? 'combat' : 'plain';
+  const where = combat ? 'combat' : screen === 'heroSelect' ? 'hero' : 'plain';
   return (
     <div className="hint-layer" data-where={where}>
       {candidate.anchor && <AnchorRing selector={candidate.anchor} />}

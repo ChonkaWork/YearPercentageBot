@@ -16,6 +16,24 @@ export function TopBar({ onShowMap }: { onShowMap?: () => void }) {
   const prevGold = useRef(run?.gold ?? 0);
   const relicPulses = useRelicPulses();
 
+  // Publish the real (wrapped) bar height so floating tips and overlays can sit below it.
+  const barRef = useRef<HTMLElement>(null);
+  const hasRun = !!run;
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty('--topbar-live', `${Math.round(el.getBoundingClientRect().height)}px`);
+    publish();
+    if (typeof ResizeObserver === 'undefined') return () => root.style.removeProperty('--topbar-live');
+    const obs = new ResizeObserver(publish);
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      root.style.removeProperty('--topbar-live');
+    };
+  }, [hasRun]);
+
   useEffect(() => {
     if (!run) return;
     if (run.gold !== prevGold.current) setGoldPulse((n) => n + 1);
@@ -30,7 +48,7 @@ export function TopBar({ onShowMap }: { onShowMap?: () => void }) {
   const act = run.currentNodeId && run.map.nodes[run.currentNodeId].row > run.map.wardenRow ? 'II' : 'I';
 
   return (
-    <header className={`topbar topbar--${hero.accent}`}>
+    <header ref={barRef} className={`topbar topbar--${hero.accent}`}>
       <div className="topbar__hero">
         <div className="topbar__portrait">
           <Portrait id={hero.portrait} />

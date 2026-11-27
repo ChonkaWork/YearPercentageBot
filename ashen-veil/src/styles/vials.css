@@ -186,7 +186,7 @@
 }
 .vial-target__banner {
   position: absolute;
-  top: calc(var(--topbar-h) + 14px);
+  top: calc(var(--topbar-live, var(--topbar-h)) + 14px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -270,6 +270,16 @@
 }
 
 /* ------------------------------------------------------------ top bar */
+
+@media (max-width: 420px) {
+  /* Row one is Dread-crowded on small phones: the portrait is decoration, the hero is shown in the scene. */
+  .topbar__hero {
+    display: none;
+  }
+  .topbar {
+    column-gap: 7px;
+  }
+}
 
 @media (max-width: 760px) {
   /* The belt drops to a compact second row, beside the relics, so nothing in row one wraps. */

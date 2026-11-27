@@ -26,7 +26,7 @@
   left: 50%;
   right: auto;
   bottom: auto;
-  top: calc(var(--topbar-h) + 14px);
+  top: calc(var(--topbar-live, var(--topbar-h)) + 14px);
   transform: translateX(-50%);
 }
 .hint-card__title {
@@ -102,22 +102,47 @@
   animation: none;
 }
 
+/* Hero select: the bottom-right holds Begin the Journey; park the tip in the empty sky above it. */
+@media (min-width: 761px) {
+  .hint-layer[data-where='hero'] .hint-card {
+    top: 72px;
+    right: 16px;
+    bottom: auto;
+    width: min(300px, calc(100vw - 32px));
+  }
+}
+
 @media (max-width: 760px) {
   .hint-card,
   .hint-layer[data-where='combat'] .hint-card {
-    top: calc(var(--topbar-h) + 6px);
+    top: calc(var(--topbar-live, var(--topbar-h)) + 6px);
     bottom: auto;
     left: 50%;
     right: auto;
     transform: translateX(-50%);
     width: calc(100vw - 20px);
-    padding: 9px 12px 8px;
+    padding: 7px 12px 6px;
   }
   .hint-card__text {
-    font-size: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.22;
   }
   .hint-card__title {
-    font-size: 0.74rem;
+    margin-bottom: 2px;
+    font-size: 0.72rem;
+  }
+  .hint-card__actions {
+    margin-top: 4px;
+  }
+  .hint-card__actions .btn {
+    min-height: 30px;
+  }
+  /* Hero select scrolls: let taps fall through to the wanderers beneath the tip. */
+  .hint-layer[data-where='hero'] .hint-card {
+    pointer-events: none;
+  }
+  .hint-layer[data-where='hero'] .hint-card__actions {
+    pointer-events: auto;
   }
 }
 
