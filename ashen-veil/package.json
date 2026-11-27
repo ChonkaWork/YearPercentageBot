@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "sim": "vitest run src/sim"
+    "sim": "vitest run src/sim",
+    "build:artifact": "npm run build && node scripts/prepare-artifact.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "5.1.0",
