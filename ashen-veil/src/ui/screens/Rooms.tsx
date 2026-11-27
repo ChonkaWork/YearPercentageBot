@@ -8,6 +8,8 @@ import { useGame } from '../../state/store';
 import { CardArt } from '../art';
 import { CardView } from '../components/Card';
 import { CardDetailModal } from '../components/DeckViews';
+import { VialArt, VialTip } from '../components/VialBelt';
+import { getVialDef } from '../../content/vials';
 import { Button, Portrait, RelicIcon, RelicTip, Tip, UiIcon } from '../components/common';
 
 // ---------------------------------------------------------------- rewards
@@ -41,6 +43,17 @@ export function RewardScreen({ run }: { run: RunState }) {
               <button className="reward-item reward-item--relic" onClick={g.claimRelic} data-testid="reward-relic">
                 <RelicIcon id={r.relic} size={36} />
                 <span>{getRelicDef(r.relic).name}</span>
+              </button>
+            </Tip>
+          )}
+          {r.vial && !r.vialClaimed && (
+            <Tip content={<VialTip id={r.vial} />}>
+              <button className="reward-item reward-item--vial" onClick={g.claimVial} data-testid="reward-vial">
+                <VialArt id={r.vial} size={38} />
+                <span className="reward-item__text">
+                  <span>{getVialDef(r.vial).name}</span>
+                  {run.vials.length >= run.vialSlots && <small className="reward-item__sub">Belt full</small>}
+                </span>
               </button>
             </Tip>
           )}
@@ -173,6 +186,34 @@ export function ShopScreen({ run }: { run: RunState }) {
                 </div>
               ))}
             </div>
+            {shop.vials.length > 0 && (
+              <div className="shop__vials" data-testid="shop-vials">
+                {shop.vials.map((item, i) => (
+                  <div key={`${item.vial}-${i}`} className={`shop-relic shop-vial ${item.sold ? 'shop-relic--sold' : ''}`}>
+                    {!item.sold && (
+                      <Tip content={<VialTip id={item.vial} />}>
+                        <button className={`shop-relic__btn shop-vial__btn ${run.gold < item.price ? 'shop-vial__btn--cant' : ''}`} onClick={() => g.buyVial(i)} data-testid={`shop-vial-${i}`}>
+                          <VialArt id={item.vial} size={54} />
+                        </button>
+                      </Tip>
+                    )}
+                    {item.sold ? (
+                      <div className="shop-item__sold" data-testid={`shop-vial-${i}`}>
+                        Sold
+                      </div>
+                    ) : (
+                      <>
+                        <span className="shop-vial__name">{getVialDef(item.vial).name}</span>
+                        <div className={`price ${run.gold < item.price ? 'price--cant' : ''}`}>
+                          <UiIcon id="gold" size={18} />
+                          {item.price}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
             <button
               className={`shop-service panel ${shop.removalUsed ? 'shop-service--used' : ''}`}
               onClick={g.buyRemoval}
