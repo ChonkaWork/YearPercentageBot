@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getCardDef } from '../../../content/cards';
 import { canPlayCard, cardNeedsTarget } from '../../../engine/combat/api';
+import { incomingDamage } from '../../../engine/describe';
 import { effectiveCost } from '../../../engine/combat/core';
 import type { CombatCard, CombatState } from '../../../engine/types';
 import { useGame } from '../../../state/store';
 import { Backdrop } from '../../components/Atmosphere';
-import { CardView, KeywordList } from '../../components/Card';
+import { CardView, KeywordList, cardBodyPx } from '../../components/Card';
 import { Button, UiIcon } from '../../components/common';
 import { DeckViewer, sortCards } from '../../components/DeckViews';
 import { EnemyView, HeroView } from './Combatants';
@@ -240,6 +241,7 @@ export function CombatScreen({ combat, readOnly = false }: { combat: CombatState
   };
 
   const playableCount = combat.hand.filter((c) => canPlayCard(combat, c.uid).ok).length;
+  const lethal = interactive && incomingDamage(combat).lethal;
   const arrow = useArrow(activeCard, activeNeedsTarget, drag, pointer, selected, mobile);
   const backdrop = combat.backdrop;
 
@@ -326,13 +328,20 @@ export function CombatScreen({ combat, readOnly = false }: { combat: CombatState
             <PileButton label="Exhaust" icon="exhaust_pile" count={combat.exhaust.length} onClick={() => setPileView('exhaust')} pulse={fx.exhaustPulse} small testId="pile-exhaust" />
           </div>
           <button
-            className={`end-turn ${interactive && playableCount === 0 ? 'end-turn--ready' : ''}`}
+            className={`end-turn ${interactive && playableCount === 0 ? 'end-turn--ready' : ''} ${lethal ? 'end-turn--lethal' : ''}`}
             onClick={() => interactive && endTurn()}
             disabled={!interactive}
             data-testid="end-turn"
           >
-            <span>{combat.phase === 'enemy' || enemyPhaseRunning ? 'Enemy Turn' : 'End Turn'}</span>
-            {!mobile && <small>E</small>}
+            <span className="end-turn__label">
+              {lethal && <UiIcon id="skull" size={mobile ? 14 : 18} />}
+              {combat.phase === 'enemy' || enemyPhaseRunning ? 'Enemy Turn' : lethal ? 'End Turn — Lethal' : 'End Turn'}
+            </span>
+            {interactive && combat.player.energy > 0 && playableCount > 0 ? (
+              <small className="end-turn__nudge">{playableCount} playable</small>
+            ) : (
+              !mobile && <small>E</small>
+            )}
           </button>
         </div>
       </div>
@@ -439,9 +448,11 @@ function Hand({
   onPointerCancel: () => void;
 }) {
   const mobile = vp.w < 760;
-  const cw = mobile ? Math.max(76, Math.min(vp.w * 0.235, 116)) : Math.max(116, Math.min(vp.w * 0.1, vp.h * 0.19, 186));
   const n = combat.hand.length;
-  const usable = Math.max(cw, width - (mobile ? 20 : 8));
+  const baseCw = mobile ? Math.max(96, Math.min(vp.w * 0.3, vp.h * 0.155, 132)) : Math.max(116, Math.min(vp.w * 0.1, vp.h * 0.19, 186));
+  const usable = Math.max(baseCw, width - (mobile ? 12 : 8));
+  // Big phone hands: shrink cards (down to 96px) so each keeps a ~30px tap strip.
+  const cw = mobile && n > 1 ? Math.max(96, Math.min(baseCw, usable - (n - 1) * 30)) : baseCw;
   const spacing = n > 1 ? Math.min(cw * 0.92, (usable - cw) / (n - 1)) : 0;
   const mid = (n - 1) / 2;
   const entered = useRef<Map<string, { t: number; order: number }>>(new Map());
@@ -453,12 +464,12 @@ function Hand({
   const target = hoverEnemy ? combat.enemies.find((e) => e.uid === hoverEnemy) ?? null : null;
 
   return (
-    <div className="hand__inner" style={{ ['--hand-cw' as string]: `${cw}px`, height: cw * 1.42 }}>
+    <div className="hand__inner" style={{ ['--hand-cw' as string]: `${cw}px`, height: baseCw * 1.42 }}>
       {combat.hand.map((card, i) => {
         const offset = i - mid;
         const left = width / 2 + offset * spacing - cw / 2;
-        const rot = n > 1 ? offset * Math.min(4.5, 30 / n) : 0;
-        const lift = Math.min(18, Math.abs(offset) ** 2 * (mobile ? 0.9 : 1.6));
+        const rot = n > 1 ? offset * (mobile ? Math.min(2.5, 14 / n) : Math.min(4.5, 30 / n)) : 0;
+        const lift = Math.min(18, Math.abs(offset) ** 2 * (mobile ? 0.4 : 1.6));
         const isSel = selected === card.uid;
         const isDrag = drag?.uid === card.uid && drag.moved;
         const playable = interactive && canPlayCard(combat, card.uid).ok;
@@ -497,6 +508,7 @@ function Hand({
                 playable={playable}
                 selected={isSel}
                 dimmed={interactive && !playable}
+                compact={mobile && cardBodyPx(card, { combat, target: isSel || isDrag ? target : null }, cw) < 9}
                 size="md"
               />
             </div>

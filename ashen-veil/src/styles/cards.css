@@ -339,3 +339,31 @@
 .card-grid__cell--pickable:hover {
   transform: translateY(-6px) scale(1.04);
 }
+
+/* Compact face for phone hands: art, cost and name carry the card; the full text is in the preview. */
+.card--compact .card__text {
+  display: none;
+}
+.card--compact .card__art {
+  top: 15%;
+  height: 62%;
+}
+.card--compact .card__name {
+  top: 2.4%;
+  height: 11%;
+  left: 24%;
+  font-size: 1.12em;
+}
+.card--compact .card__cost {
+  width: 29%;
+  left: -3%;
+  top: -3%;
+  font-size: 1.7em;
+}
+.card--compact .card__type {
+  top: auto;
+  bottom: 9%;
+}
+.card--compact .card__type span {
+  font-size: 0.64em;
+}

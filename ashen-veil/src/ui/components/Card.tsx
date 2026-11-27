@@ -53,6 +53,8 @@ export interface CardViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   dimmed?: boolean;
   /** Show keyword glossary under the card. */
   showKeywords?: boolean;
+  /** Small-screen face: hides body text and enlarges art, cost and name. */
+  compact?: boolean;
 }
 
 function textDensity(lines: DescLine[]): string {
@@ -60,6 +62,13 @@ function textDensity(lines: DescLine[]): string {
   if (chars > 150) return 'card__text--tiny';
   if (chars > 100) return 'card__text--dense';
   return '';
+}
+
+/** Rendered body-text size in px for a card of the given width (matches the .card__text rules in cards.css). */
+export function cardBodyPx(card: { id: string; upgraded: boolean; uid?: string }, preview: PreviewCtx | undefined, cw: number): number {
+  const density = textDensity(describeCard(card, preview));
+  const factor = density === 'card__text--tiny' ? 0.7 : density === 'card__text--dense' ? 0.8 : 1;
+  return cw * 0.082 * 0.92 * factor;
 }
 
 export const CardView = memo(function CardView({
@@ -71,6 +80,7 @@ export const CardView = memo(function CardView({
   selected,
   dimmed,
   showKeywords,
+  compact,
   className,
   style,
   ...rest
@@ -92,6 +102,7 @@ export const CardView = memo(function CardView({
     playable ? 'card--playable' : '',
     selected ? 'card--selected' : '',
     dimmed ? 'card--dimmed' : '',
+    compact ? 'card--compact' : '',
     className ?? '',
   ]
     .filter(Boolean)

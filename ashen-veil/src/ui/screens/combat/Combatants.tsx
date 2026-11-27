@@ -1,9 +1,9 @@
 import { getEnemyDef } from '../../../content/enemies';
 import { HEROES } from '../../../content/heroes';
-import { describeIntent } from '../../../engine/describe';
+import { describeIntent, incomingDamage } from '../../../engine/describe';
 import type { CombatState, EnemyState } from '../../../engine/types';
 import { INTENT_ICONS } from '../../art';
-import { HpBar, Portrait, StatusRow, Tip } from '../../components/common';
+import { HpBar, Portrait, StatusRow, Tip, UiIcon } from '../../components/common';
 import type { CombatFx, Floater } from './useCombatFx';
 
 function Floaters({ items }: { items: Floater[] }) {
@@ -18,6 +18,32 @@ function Floaters({ items }: { items: Floater[] }) {
           {f.text}
         </span>
       ))}
+    </div>
+  );
+}
+
+function IncomingChip({ combat }: { combat: CombatState }) {
+  const inc = incomingDamage(combat);
+  const show = combat.phase === 'player' && inc.total > 0;
+  const covered = inc.afterBlock === 0;
+  const hasBlock = combat.player.block > 0;
+  return (
+    <div className="incoming-slot">
+      {show && (
+        <Tip content={<div className="tip-body">Total attack damage enemies intend this turn, and what gets past your Block.</div>}>
+          <div
+            className={`incoming-chip ${covered ? 'incoming-chip--covered' : ''} ${inc.lethal ? 'incoming-chip--lethal' : ''}`}
+            data-testid="incoming-chip"
+            data-total={inc.total}
+            data-after-block={inc.afterBlock}
+            data-lethal={inc.lethal ? 'true' : 'false'}
+          >
+            {inc.lethal ? <UiIcon id="skull" size={14} /> : covered ? <UiIcon id="block" size={16} /> : null}
+            <span>Incoming {inc.total}</span>
+            {hasBlock && <span className="incoming-chip__after">→ {inc.afterBlock}</span>}
+          </div>
+        </Tip>
+      )}
     </div>
   );
 }
@@ -38,6 +64,7 @@ export function HeroView({ combat, fx }: { combat: CombatState; fx: CombatFx }) 
       </div>
       <div className="combatant__info">
         <HpBar hp={p.hp} maxHp={p.maxHp} block={p.block} />
+        <IncomingChip combat={combat} />
         <StatusRow statuses={p.statuses} owner="player" />
       </div>
     </div>
