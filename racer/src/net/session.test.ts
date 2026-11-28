@@ -47,6 +47,18 @@ describe('unavailable', () => {
   });
 });
 
+describe('react bindings', () => {
+  it('view and subscribe work as bare functions (useSyncExternalStore)', () => {
+    const rig = new Rig();
+    const side = rig.addSide('a');
+    const { view, subscribe } = side.s;
+    expect(view().status).toBe('idle');
+    const un = subscribe(() => undefined);
+    expect(typeof un).toBe('function');
+    un();
+  });
+});
+
 describe('pairing', () => {
   it('creates, lists the lobby ad, joins by code and admits exactly one guest', async () => {
     const rig = new Rig();
@@ -796,6 +808,21 @@ describe('guest against a scripted host (raw)', () => {
     expect(guest.goAt).not.toBeNull();
     expect(guest.goAt! - t0).toBeGreaterThan(2400); // GO after the remaining 2500 ms, not 4000
     expect(guest.goAt! - t0).toBeLessThan(2700);
+  });
+
+  it('is not thrown out as "game full" while its own race runs and the host briefly lists another peer', async () => {
+    const { rig, guest, raw, begin, step } = await setup();
+    raw.room.setPresence(encodeRoomPresence({ g: gOf('count') }));
+    begin(-4000);
+    await step(2500);
+    raw.room.setPresence(encodeRoomPresence({ g: { ph: 'race', id: 1, trk: 0, seed: 77, gp: 'agr-stale', d: [0, 0] } }));
+    await rig.run(800);
+    expect(guest.s.view().status).toBe('in-room');
+    expect(guest.s.view().error).toBeNull();
+    raw.room.setPresence(encodeRoomPresence({ g: gOf('race') })); // re-admitted under the new label
+    await rig.run(300);
+    expect(guest.s.view().status).toBe('in-room');
+    expect(rig.phaseOf(guest)).toBe('race');
   });
 
   it('falls back to its own results 10 s after finishing when the host never publishes res', async () => {
