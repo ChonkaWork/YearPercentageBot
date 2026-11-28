@@ -1,52 +1,26 @@
 // Game rooms (PLAN 6.1). No socket code: hub.ts adapts real sockets to `Conn`, tests drive it with fake ones.
 import { randomBytes } from 'node:crypto';
-import { applyIntent, decodeGame, encodeGame, newGame, redactFor } from '../src/engine/index.ts';
 import { MAP_PAIRS } from '../src/content/maps.ts';
-import { hash32 } from '../src/shared/rng.ts';
-import type { Action, GameState, Intent, IntentError, MapMode, MapPair, PieceKind, Seat } from '../src/shared/types.ts';
+import type { AnyGame, AnyIntent, AnyIntentError, RulesetId } from '../src/shared/ruleset.ts';
+import type { Intent, MapMode, MapPair, Seat } from '../src/shared/types.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS, WIRE_VERSION, type C2S, type RoomError, type RoomView, type S2C } from '../src/shared/wire.ts';
+import { parseIntent, parseIntent2, RULESETS, type ServerRuleset } from './rulesets.ts';
 import type { RoomStore, SavedRoom } from './store.ts';
 
 export interface Conn { receive(data: unknown): void; close(): void }
 
 export const DEFAULT_NAME = 'Машиніст';
 export const ABANDONED_MS = 10 * 60 * 1000;   // game over or never started, both seats away
-const KINDS: readonly PieceKind[] = ['straight', 'curve', 'switch', 'cross', 'dcurve', 'halt', 'bridge', 'tunnelS', 'tunnelC'];
 const CODE_LEN = 4;
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
-const isInt = (x: unknown, lo: number, hi: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
 
 export function cleanName(raw: string): string {
   // eslint-disable-next-line no-control-regex
   const stripped = raw.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim();
   const cut = Array.from(stripped).slice(0, WIRE_LIMITS.nameChars).join('').trim();
   return cut === '' ? DEFAULT_NAME : cut;
-}
-
-function parseAction(x: unknown): Action | null {
-  if (!isObj(x)) return null;
-  if (x.t === 'floo') return isInt(x.die, 3, 3) && isInt(x.cell, 0, 48) ? { t: 'floo', die: 3, cell: x.cell } : null;
-  if (x.t === 'piece') {
-    if (!isInt(x.die, 0, 3) || !isInt(x.cell, 0, 48) || !isInt(x.rot, 0, 3)) return null;
-    if (typeof x.kind !== 'string' || !KINDS.includes(x.kind as PieceKind)) return null;
-    return { t: 'piece', die: x.die as 0 | 1 | 2 | 3, kind: x.kind as PieceKind, cell: x.cell, rot: x.rot as 0 | 1 | 2 | 3 };
-  }
-  return null;
-}
-
-function parseIntent(x: unknown): Intent | null {
-  if (!isObj(x)) return null;
-  switch (x.t) {
-    case 'willow': return isInt(x.cell, 0, 48) ? { t: 'willow', cell: x.cell } : null;
-    case 'act': {
-      const action = parseAction(x.action);
-      return action ? { t: 'act', action } : null;
-    }
-    case 'undo': case 'reset': case 'done': return { t: x.t };
-    default: return null;
-  }
 }
 
 /** Strict parse of one client frame; null for anything malformed or unknown. Exported for tests. */
@@ -62,12 +36,16 @@ export function parseFrame(data: unknown): C2S | { t: 'bad_version' } | null {
   const str = (x: unknown, max: number): x is string => typeof x === 'string' && x.length <= max;
   switch (v.t) {
     case 'hello': return v.v === WIRE_VERSION ? { t: 'hello', v: 1 } : { t: 'bad_version' };
-    case 'create': return str(v.name, 256) ? { t: 'create', name: v.name, ...(v.mapMode === 'same' || v.mapMode === 'different' ? { mapMode: v.mapMode } : {}) } : null;
+    case 'create': return str(v.name, 256) ? { t: 'create', name: v.name, ...(v.mapMode === 'same' || v.mapMode === 'different' ? { mapMode: v.mapMode } : {}), ...(v.rules === 'night' ? { rules: 'night' as const } : {}) } : null;
     case 'join': return str(v.code, 32) && str(v.name, 256) ? { t: 'join', code: v.code, name: v.name } : null;
     case 'rejoin': return str(v.code, 32) && str(v.token, 128) ? { t: 'rejoin', code: v.code, token: v.token } : null;
     case 'intent': {
       const intent = parseIntent(v.intent);
       return intent ? { t: 'intent', intent } : null;
+    }
+    case 'intent2': {
+      const intent = parseIntent2(v.intent);
+      return intent ? { t: 'intent2', intent } : null;
     }
     case 'rematch': return { t: 'rematch' };
     case 'leave': return { t: 'leave' };
@@ -92,7 +70,8 @@ interface SeatRec { name: string; token: string; sock: Sock | null }
 interface Room {
   code: string;
   seats: [SeatRec | null, SeatRec | null];
-  game: GameState | null;
+  rules: RulesetId;
+  game: AnyGame | null;
   rematch: [boolean, boolean];
   gamesPlayed: number;
   firstSeed: number;
@@ -102,6 +81,8 @@ interface Room {
   awaySince: number | null;       // both seats disconnected since
 }
 
+type Rs = ServerRuleset<AnyGame, AnyIntent>;
+
 export interface RoomsOptions {
   store: RoomStore | null;
   now?: () => number;
@@ -109,6 +90,8 @@ export interface RoomsOptions {
   pairs?: MapPair[];
   /** Easy fixed code (e.g. '1111') given to a new room whenever it is free; other rooms get random codes. */
   homeCode?: string | null;
+  /** Replaces the engines of a ruleset (tests inject a fake night ruleset). */
+  rulesets?: { pax?: ServerRuleset<any, any>; night?: ServerRuleset<any, any> };   // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export class Rooms {
@@ -118,6 +101,7 @@ export class Rooms {
   private readonly random: () => number;
   private readonly pairs: MapPair[];
   private readonly store: RoomStore | null;
+  private readonly sets: Record<RulesetId, Rs>;
   private disposed = false;
 
   constructor(o: RoomsOptions) {
@@ -126,6 +110,7 @@ export class Rooms {
     this.pairs = o.pairs ?? MAP_PAIRS;
     this.homeCode = o.homeCode ?? null;
     this.store = o.store;
+    this.sets = { pax: (o.rulesets?.pax ?? RULESETS.pax) as unknown as Rs, night: (o.rulesets?.night ?? RULESETS.night) as unknown as Rs };
     if (this.store) this.restore(this.store);
   }
 
@@ -172,7 +157,7 @@ export class Rooms {
     }
     let changed = false;
     for (const room of [...this.rooms.values()]) {
-      const over = room.game === null || room.game.phase === 'over';
+      const over = room.game === null || this.sets[room.rules].isOver(room.game);
       const abandoned = over && room.awaySince !== null && t - room.awaySince > ABANDONED_MS;
       if (t - room.lastActive > WIRE_LIMITS.roomIdleMs || abandoned) {
         this.deleteRoom(room);
@@ -212,7 +197,7 @@ export class Rooms {
     }
   }
 
-  private reject(s: Sock, error: IntentError | RoomError): void {
+  private reject(s: Sock, error: AnyIntentError | RoomError): void {
     this.emit(s, { t: 'rejected', error });
   }
 
@@ -271,10 +256,11 @@ export class Rooms {
         return this.terminate(s);
       case 'hello': case 'pong':
         return;
-      case 'create': return this.create(s, f.name, f.mapMode ?? 'same');
+      case 'create': return this.create(s, f.name, f.mapMode ?? 'same', f.rules ?? 'pax');
       case 'join': return this.join(s, f.code, f.name);
       case 'rejoin': return this.rejoin(s, f.code, f.token);
-      case 'intent': return this.intent(s, f.intent);
+      case 'intent': return this.intent(s, f.intent, 'pax');
+      case 'intent2': return this.intent(s, f.intent, 'night');
       case 'rematch': return this.rematch(s);
       case 'leave':
         if (s.room) {
@@ -309,14 +295,9 @@ export class Rooms {
     return Math.floor(this.random() * 2 ** 31) % 2 ** 31;
   }
 
-  private pick(firstSeed: number, index: number): { pair: MapPair; swap: boolean } {
-    const idx = (hash32(firstSeed) + Math.floor(index / 2)) % this.pairs.length;
-    return { pair: this.pairs[idx], swap: index % 2 === 1 };
-  }
-
   private startGame(room: Room): void {
     const seed = room.gamesPlayed === 0 ? room.firstSeed : this.seed();
-    room.game = newGame({ seed, ...this.pick(room.firstSeed, room.gamesPlayed), sameMap: room.mapMode === 'same' });
+    room.game = this.sets[room.rules].newGame({ seed, firstSeed: room.firstSeed, gameIndex: room.gamesPlayed, mapMode: room.mapMode, pairs: this.pairs });
   }
 
   private seat(room: Room, s: Sock, idx: Seat, name: string, token: string): void {
@@ -334,12 +315,12 @@ export class Rooms {
     this.emit(s, { t: 'seated', code: room.code, seat: idx, token: token });
   }
 
-  private create(s: Sock, rawName: string, mapMode: MapMode): void {
+  private create(s: Sock, rawName: string, mapMode: MapMode, rules: RulesetId): void {
     if (s.room) this.detach(s);
     if (this.rooms.size >= WIRE_LIMITS.rooms) return this.reject(s, 'limit_reached');
     const t = this.now();
     const room: Room = {
-      code: this.newCode(), seats: [null, null], game: null, rematch: [false, false], gamesPlayed: 0,
+      code: this.newCode(), rules, seats: [null, null], game: null, rematch: [false, false], gamesPlayed: 0,
       firstSeed: this.seed(), mapMode, rev: 0, lastActive: t, awaySince: null,
     };
     this.rooms.set(room.code, room);
@@ -377,11 +358,12 @@ export class Rooms {
     this.broadcastRooms();
   }
 
-  private intent(s: Sock, intent: Intent): void {
+  private intent(s: Sock, intent: Intent | AnyIntent, rules: RulesetId): void {
     const room = s.room;
     if (!room) return this.reject(s, 'not_in_room');
+    if (room.rules !== rules) return this.reject(s, 'bad_intent');
     if (!room.game) return this.reject(s, 'wrong_phase');
-    const r = applyIntent(room.game, s.seat, intent);
+    const r = this.sets[room.rules].apply(room.game, s.seat, intent as AnyIntent);
     if (!r.ok) return this.reject(s, r.error);
     room.game = r.state;
     room.lastActive = this.now();
@@ -391,7 +373,7 @@ export class Rooms {
   private rematch(s: Sock): void {
     const room = s.room;
     if (!room) return this.reject(s, 'not_in_room');
-    if (!room.game || room.game.phase !== 'over') return this.reject(s, 'wrong_phase');
+    if (!room.game || !this.sets[room.rules].isOver(room.game)) return this.reject(s, 'wrong_phase');
     room.rematch[s.seat] = true;
     room.lastActive = this.now();
     if (room.rematch[0] && room.rematch[1]) {
@@ -409,11 +391,13 @@ export class Rooms {
       const r = room.seats[i];
       return r ? { name: r.name, connected: r.sock !== null } : null;
     };
-    return {
+    const view: RoomView = {
       code: room.code, rev: room.rev, seats: [seatView(0), seatView(1)],
-      game: room.game ? redactFor(room.game, seat) : null,
+      game: room.game ? this.sets[room.rules].redact(room.game, seat) as never : null,
       rematch: [room.rematch[0], room.rematch[1]], gamesPlayed: room.gamesPlayed, mapMode: room.mapMode,
     };
+    if (room.rules === 'night') view.rules = 'night';       // absent = pax: v1 frames stay byte-identical
+    return view;
   }
 
   private broadcastState(room: Room): void {
@@ -429,11 +413,11 @@ export class Rooms {
     this.store?.save(this.toSaved(room));
   }
 
-  private openRooms(): { code: string; name: string; mapMode: MapMode }[] {
-    const out: { code: string; name: string; mapMode: MapMode }[] = [];
+  private openRooms(): { code: string; name: string; mapMode: MapMode; rules?: 'night' }[] {
+    const out: { code: string; name: string; mapMode: MapMode; rules?: 'night' }[] = [];
     for (const r of this.rooms.values()) {
       const host = r.seats[0];
-      if (host && host.sock && !r.seats[1]) out.push({ code: r.code, name: host.name, mapMode: r.mapMode });
+      if (host && host.sock && !r.seats[1]) out.push({ code: r.code, name: host.name, mapMode: r.mapMode, ...(r.rules === 'night' ? { rules: 'night' as const } : {}) });
     }
     return out;
   }
@@ -449,17 +433,19 @@ export class Rooms {
     const seat = (r: SeatRec | null): { name: string; token: string } | null => (r ? { name: r.name, token: r.token } : null);
     return {
       v: 1, code: room.code, seats: [seat(room.seats[0]), seat(room.seats[1])],
-      game: room.game ? encodeGame(room.game) : null, rematch: [room.rematch[0], room.rematch[1]],
+      game: room.game ? this.sets[room.rules].encode(room.game) : null, rematch: [room.rematch[0], room.rematch[1]],
       gamesPlayed: room.gamesPlayed, firstSeed: room.firstSeed, mapMode: room.mapMode, savedAt: this.now(),
+      ...(room.rules === 'night' ? { rules: 'night' as const } : {}),
     };
   }
 
   private restore(store: RoomStore): void {
     for (const saved of store.load()) {
       if (this.rooms.size >= WIRE_LIMITS.rooms) break;
-      let game: GameState | null = null;
+      const rules: RulesetId = saved.rules === 'night' ? 'night' : 'pax';
+      let game: AnyGame | null = null;
       if (saved.game !== null) {
-        game = decodeGame(saved.game);
+        try { game = this.sets[rules].decode(saved.game); } catch { game = null; }
         if (!game) {
           store.remove(saved.code);
           continue;
@@ -471,7 +457,7 @@ export class Rooms {
       }
       const rec = (x: { name: string; token: string } | null): SeatRec | null => (x ? { name: x.name, token: x.token, sock: null } : null);
       this.rooms.set(saved.code, {
-        code: saved.code, seats: [rec(saved.seats[0]), rec(saved.seats[1])], game, rematch: saved.rematch,
+        code: saved.code, rules, seats: [rec(saved.seats[0]), rec(saved.seats[1])], game, rematch: saved.rematch,
         gamesPlayed: saved.gamesPlayed, firstSeed: saved.firstSeed,
         mapMode: saved.mapMode ?? 'different',      // rooms saved before the map mode existed kept two maps
         rev: 0,

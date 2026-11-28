@@ -57,3 +57,26 @@
 9. **Extra exports** beyond the plan, all inside engine2: `freshPlayer2`, `shapeOf`/`dirBetween`/`opposite` (board.ts, cached per-orientation
    exit tables used by the fast paths), `buildGraph` (graph.ts, group graph), `PLACE_NET`, `APART_PAIRS`, `netPatternOk`,
    `fixtureLayout`, `LONGEST_CAP`, `lastLongestExpansions`.
+
+## V2 (Hub and client shell)
+
+1. **`src/engine2/serialize.ts` is a placeholder** (throws `not implemented`). The import rules let `onlineSession.ts` reach only
+   `engine2/serialize`, which does not exist until V1 lands. V1 owns the file: on merge take V1's version (same exports,
+   `encodeGame2`/`decodeGame2`). `onlineSession` wraps the call in try/catch (a throwing decoder makes the frame invalid).
+   `onlineSession2.test.ts` mocks the module, so it passes with the placeholder and with V1's version.
+2. **Shell widgets live in `src/game2/shellBits.tsx`, not in `ui2`** (`RulesSwitch`, `HintsRow`, `roomBadgeText`, `nightName`),
+   and the v1 screens get them through re-exports of `game/sessionHost.ts`. Reason: `imports.test.ts` lets `ui` import only
+   `game` (never `game2`, `ui2` or `content2`) and 8.0 forbids editing that test. Same reason for `src/styles/shell2.css`
+   (compact switch; keeps the Title inside 360x640), imported by `main.tsx`.
+3. **`?rules=night|pax` is applied in `main.tsx`** by writing `settings.ruleset` (so it is stored like a click on the switch), not as
+   a non-persistent override. `activeRuleset()` in `host2.ts` reads the setting.
+4. **`HowTo2Screen`, `Game2Screen`, `Results2Screen` are placeholders** in `src/ui2/screens/` (HowTo2 is V5's file; V2 created it so
+   `App.tsx` can mount it). The first start of a night game opens `howto2` once (`seenHowTo2`), then `game2`.
+5. **Solo save key `chuh.solo2`** is computed in `host2.ts` (`solo2Key()`, with the `?slot=` suffix) because `state/persistence.ts`
+   `KEY_BASE` is not a V2 file. Title `btn-resume` shows for the selected ruleset only (night: `chuh.solo2`, pax: `chuh.solo`).
+6. `onlineSession.create(name, o)` also accepts a bare `MapMode` as `o` (v1 signature and tests). A night create frame carries
+   `rules: 'night'` and no `mapMode`; the hub stores `mapMode: 'same'` for night rooms and the lobby hides the map control for them.
+7. `RoomsOptions.rulesets?: { pax?, night? }` (any `ServerRuleset`) is the test hook of 8.3; `startHub` does not forward it.
+   `hub.ts` is unchanged.
+8. Night intents in a night room travel as `intent2`; a malformed `intent2` body is `bad_frame` like a malformed `intent`;
+   the wrong frame type for the room's ruleset is `bad_intent`.

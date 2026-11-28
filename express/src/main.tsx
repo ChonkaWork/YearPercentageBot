@@ -9,17 +9,24 @@ import '@fontsource/alegreya/latin-700.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/board.css';
+import './styles/shell2.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installDebugApi } from './game/debugApi';
+import { installDebugApi2 } from './game2/debugApi2';
 import { hasSavedSeat, openOnline, slotParam, startLoop, urlParams } from './game/sessionHost';
 import { installViewportGuards } from './platform';
-import { flushSaves, initState } from './state';
+import { flushSaves, initState, useGame } from './state';
 
 installViewportGuards();
 initState({ slot: slotParam() });
 startLoop();
-if (urlParams().has('debug')) installDebugApi();
+if (urlParams().has('debug')) { installDebugApi(); installDebugApi2(); }
+// `?rules=night|pax` picks the ruleset of this page (stored like a click on the Title switch)
+{
+  const r = urlParams().get('rules');
+  if (r === 'night' || r === 'pax') useGame.getState().updateSettings({ ruleset: r });
+}
 // a saved seat (reload, phone woke up, laptop restarted): rejoin the room at once
 if (hasSavedSeat()) openOnline();
 window.addEventListener('pagehide', flushSaves);

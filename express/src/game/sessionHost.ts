@@ -1,11 +1,18 @@
 // Owns the current Session, the completion director and the train runtime, and connects them to the client store.
 // The UI talks to this module and to the `Session` interface only; it does not know which session it has.
+import { clearHost2, handleSnapshot2, startSolo2 as startSoloNight } from '../game2/host2';
+
+// night shell bits for the v1 screens (`ui` reaches `game2` only through `game`)
+export { activeRuleset, hasResumable2 } from '../game2/host2';
+export { HintsRow, nightName, roomBadgeText, RulesSwitch } from '../game2/shellBits';
 import { createLocalSession } from '../session/localSession';
 import { createOnlineSession } from '../session/onlineSession';
-import type { Session, SessionSnapshot } from '../shared/session';
+import type { CreateOptions } from '../session/onlineSession';
+import type { Session, Session2Snapshot, SessionSnapshot } from '../shared/session';
 import type { GameState, Intent, Seat } from '../shared/types';
 import { ORDER_FIRST, ORDER_SECOND } from '../shared/constants';
 import { browserStorage, keyFor, parseSlot, useGame } from '../state';
+import { rulesetOf } from '../state/settings';
 import { vibrate, HAPTICS } from '../platform';
 import { gameAudio } from './audioHost';
 import { createDirector, type DirectorEvent, type Play } from './completionDirector';
@@ -13,7 +20,7 @@ import { createTrainRuntime } from './trainRuntime';
 import { useUi } from './uiStore';
 
 export type AnySession = Session & {
-  setFast?(on: boolean): void; create?(name?: string, mapMode?: 'same' | 'different'): void; join?(code: string, name?: string): void; debugCut?(ms: number): void;
+  setFast?(on: boolean): void; create?(name?: string, o?: CreateOptions | 'same' | 'different'): void; join?(code: string, name?: string): void; debugCut?(ms: number): void;
 };
 
 export function urlParams(): URLSearchParams {
@@ -74,6 +81,13 @@ export function latestSnapshot(): SessionSnapshot | null { return latest; }
 export function mySeat(): Seat { return latest?.seat ?? 0; }
 
 function handleSnapshot(s: SessionSnapshot): void {
+  if (s.rules === 'night') {
+    // a night game never reaches the v1 pipeline: v1 screens only see the lobby facts (game left out)
+    latest = { ...s, game: null };
+    useGame.getState().setSession(latest);
+    handleSnapshot2(s as unknown as Session2Snapshot);
+    return;
+  }
   latest = s;
   useGame.getState().setSession(s);
   if (s.game) {
@@ -86,6 +100,9 @@ function handleSnapshot(s: SessionSnapshot): void {
   if (s.status === 'playing' && (st.screen === 'title' || st.screen === 'lobby' || st.screen === 'results')) st.nav('game');
   if (s.status === 'idle' && st.screen === 'game') st.nav('title');
 }
+
+/** Makes `s` the current session (used by `game2/host2.ts` for the night solo session). */
+export function attachSession(s: AnySession): void { attach(s); }
 
 function attach(s: AnySession): void {
   detach();
@@ -103,6 +120,7 @@ export function detach(): void {
   latest = null;
   runtime.clear();
   useGame.getState().setSession(null);
+  clearHost2();
 }
 
 export function hasResumable(): boolean {
@@ -120,6 +138,7 @@ export function hasSavedSeat(): boolean {
 }
 
 export function startSolo(o: { seed?: number; bot?: 'greedy' | 'strong'; resume?: boolean } = {}): void {
+  if (rulesetOf(useGame.getState().settings) === 'night') return startSoloNight(o);
   const p = urlParams();
   const seedParam = p.get('seed');
   const seed = o.seed ?? (seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : Math.floor(Math.random() * 2 ** 31));

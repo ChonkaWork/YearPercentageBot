@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { UK } from '../../content/uk';
 import { gameAudio } from '../../game/audioHost';
-import { runtime } from '../../game/sessionHost';
+import { HintsRow, runtime } from '../../game/sessionHost';
 import { BOT_LEVELS, MAP_MODES, MUSIC_SOURCES, REDUCED_MOTION, TRAIN_AFTER, useGame } from '../../state';
 import { BackIcon } from '../components/Icons';
 
@@ -25,8 +25,9 @@ export function SettingsScreen() {
   const reset = useGame((x) => x.resetAll);
   const nav = useGame((x) => x.nav);
   const session = useGame((x) => x.session);
+  const session2 = useGame((x) => x.session2);
   const [ask, setAsk] = useState(false);
-  const back = (): void => { gameAudio.playSfx('back'); nav(session && session.status === 'playing' ? 'game' : 'title'); };
+  const back = (): void => { gameAudio.playSfx('back'); nav(session2 && session2.status === 'playing' ? 'game2' : session && session.status === 'playing' ? 'game' : 'title'); };
   const set = (patch: Parameters<typeof update>[0]): void => { update(patch); queueMicrotask(() => runtime.refresh()); };
 
   return (
@@ -78,6 +79,7 @@ export function SettingsScreen() {
             <span className="lab">{UK.set.mapMode}</span>
             <Seg id="mapMode" value={s.mapMode} options={MAP_MODES} labels={UK.setOptions.mapMode} onChange={(v) => update({ mapMode: v })} />
           </div>
+          <HintsRow />
         </div>
         {ask ? (
           <button className="btn" data-testid="set-reset-confirm" onClick={() => { reset(); setAsk(false); }}>{UK.confirmReset}</button>
