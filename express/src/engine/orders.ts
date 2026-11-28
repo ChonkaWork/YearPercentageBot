@@ -1,3 +1,4 @@
+import { GRID } from '../shared/constants';
 import { TUNING } from './tuning';
 import { shuffle } from '../shared/rng';
 import type { BoardState, Dir, MapDef, OrderId } from '../shared/types';
@@ -20,7 +21,7 @@ const frac = (n: number, of: number): number => clamp01(n / of);
 
 /** Manhattan distance between two cells. */
 const manhattan = (a: number, b: number): number =>
-  Math.abs((a % 7) - (b % 7)) + Math.abs(Math.floor(a / 7) - Math.floor(b / 7));
+  Math.abs((a % GRID) - (b % GRID)) + Math.abs(Math.floor(a / GRID) - Math.floor(b / GRID));
 
 interface Eval { fulfilled: boolean; raw: number }
 
@@ -31,14 +32,14 @@ function directHogwarts(map: MapDef, board: BoardState): Eval {
   for (const [a, b] of g.edges) uf.union(a, b);
   const root = uf.find(g.depotNode);
   if (h >= 0 && uf.find(g.base[h]) === root) return { fulfilled: true, raw: 1 };
-  let best = 12;
-  for (let c = 0; c < 49; c++) {
+  let best = 2 * (GRID - 1);
+  for (let c = 0; c < GRID * GRID; c++) {
     if (g.base[c] < 0) continue;
     for (let i = g.base[c]; i < g.nodeCount && g.cellOfNode[i] === c; i++) {
       if (uf.find(i) === root) best = Math.min(best, manhattan(c, h));
     }
   }
-  return { fulfilled: false, raw: 0.9 * (1 - best / 12) };
+  return { fulfilled: false, raw: 0.9 * (1 - best / (2 * (GRID - 1))) };
 }
 
 function hogwartsLoop(map: MapDef, board: BoardState): Eval {

@@ -48,7 +48,7 @@ export function evalWork(work: Work, ctx: EvalCtx, an: FastAnalysis = AN): numbe
     }
   }
   total += w.halt * TUNING.HALT * an.halts * L;
-  total -= w.loose[round] * TUNING.LOOSE_END * an.loose;
+  total -= w.loose[Math.min(round, w.loose.length - 1)] * TUNING.LOOSE_END * an.loose;
   for (const o of ctx.orders) {
     const p = progressFast(o.id, work, an);
     total += w.order * o.reward * p * p;

@@ -80,7 +80,7 @@ export function mapRuleViolations(map: MapDef): string[] {
     return ['0 malformed rows or depot'];
   }
   const [dx, dy] = xy(depot);
-  if (dx < 1 || dx > 5 || dy < 1 || dy > 5) bad.push('1 depot not in 1..5');
+  if (dx < 1 || dx > GRID - 2 || dy < 1 || dy > GRID - 2) bad.push(`1 depot not in 1..${GRID - 2}`);
   const st = map.stations;
   const stCells = st.map((s) => s.cell);
   if (st.length !== 8 || COLOURS.some((c) => st.filter((s) => s.color === c).length !== 2) || st.some((s) => ch[s.cell] !== s.color)
@@ -129,7 +129,7 @@ export function mapRuleViolations(map: MapDef): string[] {
 
 /** One rejection-sampling attempt; null on failure. */
 function attempt(rng: () => number): MapDef | null {
-  const depot = (1 + ri(rng, 5)) * GRID + (1 + ri(rng, 5));
+  const depot = (1 + ri(rng, GRID - 2)) * GRID + (1 + ri(rng, GRID - 2));
   const noGo = new Set<number>([depot, ...neighbours(depot)]);
   const lake = growBlob(rng, MAPGEN_PARAMS.lakeCells, noGo);
   if (!lake) return null;

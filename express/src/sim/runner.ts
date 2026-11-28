@@ -5,6 +5,13 @@ import { botRound } from '../ai';
 import type { BotLevel, Weights } from '../ai';
 import type { GameState, Intent, MapPair, OrderId, Seat } from '../shared/types';
 
+/** Experiment switch (Node only): CHUH_SAMEMAP=1 plays both seats on the pair's A map (B when swapped), as the shipped default does. */
+const SAME_MAP = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.CHUH_SAMEMAP === '1';
+
+/** Optional wall clock in ms (set by the scripts, which may use timers; the sim itself stays pure). Without it botMs stays 0. */
+let clock: (() => number) | null = null;
+export const setClock = (f: (() => number) | null): void => { clock = f; };
+
 export interface BotSpec { level: BotLevel; w?: Weights; beam?: number }
 
 export const FACES = ['straight', 'curve', 'switch', 'halt', 'cross', 'dcurve', 'bridge', 'tunnel', 'wand', 'owl', 'floo', 'willow'] as const;
@@ -29,6 +36,13 @@ export interface GameResult {
   faceRolled: number[];              // indexed by FACES, both seats
   faceSkipped: number[];
   wand: number[];                    // placements by PIECE_KINDS index
+  /** Round in which the seat first had all four colours delivering (0 = never). */
+  allFour: [number, number];
+  /** Pieces on the board at the end (Floo stations and willows not counted). */
+  pieces: [number, number];
+  /** Wall time spent inside botRound per seat, and the number of botRound calls (one per seat per round). */
+  botMs: [number, number];
+  botCalls: [number, number];
 }
 
 const faceOf = (g: GameState, die: number): FaceName => (die < 3 ? g.dice.track[die] : g.dice.magic);
@@ -41,11 +55,12 @@ function must(g: GameState, seat: Seat, i: Intent): GameState {
 
 /** botA plays seat 0, botB seat 1. swap=true gives seat 0 the pair's map B. */
 export function playGame(seed: number, pair: MapPair, swap: boolean, botA: BotSpec, botB: BotSpec): GameResult {
-  let g = newGame({ seed, pair, swap });
+  let g = newGame({ seed, pair, swap, sameMap: SAME_MAP });
   const bots = [botA, botB];
   const faceRolled = new Array(FACES.length).fill(0), faceSkipped = new Array(FACES.length).fill(0);
   const wand = new Array(PIECE_KINDS.length).fill(0);
   const skipped: [number, number] = [0, 0];
+  const botMs: [number, number] = [0, 0], botCalls: [number, number] = [0, 0];
   for (let guard = 0; guard < 200 && g.phase !== 'over'; guard++) {
     if (g.phase === 'willow') {
       for (const seat of [0, 1] as Seat[]) {
@@ -57,7 +72,11 @@ export function playGame(seed: number, pair: MapPair, swap: boolean, botA: BotSp
     for (let d = 0; d < 4; d++) faceRolled[FACES.indexOf(faceOf(g, d))] += 2;
     for (const seat of [0, 1] as Seat[]) {
       const b = bots[seat];
-      for (const i of botRound(g, seat, b.level, b.w, b.beam)) {
+      const t0 = clock ? clock() : 0;
+      const plan = botRound(g, seat, b.level, b.w, b.beam);
+      if (clock) botMs[seat] += clock() - t0;
+      botCalls[seat]++;
+      for (const i of plan) {
         if (i.t === 'done') {
           const used = usedDice(g.players[seat], g.dice);
           for (let d = 0; d < 4; d++) if (!used[d]) { faceSkipped[FACES.indexOf(faceOf(g, d))]++; skipped[seat]++; }
@@ -86,6 +105,9 @@ export function playGame(seed: number, pair: MapPair, swap: boolean, botA: BotSp
     orders: g.orders.slice(),
     ordersDone: per((s) => g.orders.map((id) => g.players[s].ordersDone[id] ?? 0)),
     faceRolled, faceSkipped, wand,
+    allFour: per((s) => g.players[s].rounds.find((r) => r.colours.length >= 4)?.round ?? 0),
+    pieces: per((s) => g.players[s].board.pieces.length),
+    botMs, botCalls,
   };
 }
 
