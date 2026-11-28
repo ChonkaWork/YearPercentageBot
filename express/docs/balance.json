@@ -1,0 +1,674 @@
+{
+  "generated": "2026-11-28",
+  "commit": "83ade44",
+  "constants": {
+    "DELIVERY": 2,
+    "HALT": 1,
+    "ORDER_FIRST": 10,
+    "ORDER_SECOND": 5,
+    "LOOSE_END": 1,
+    "ORDER_LONG_N": 14,
+    "ORDER_TIDY_N": 8,
+    "ORDER_N": {
+      "twoLines": 2,
+      "sixStations": 8,
+      "twoBridges": 2,
+      "twoTunnels": 2,
+      "junctions": 2,
+      "threeHalts": 3
+    },
+    "TRACK_WEIGHTS": {
+      "straight": 4,
+      "curve": 4,
+      "switch": 1,
+      "halt": 1,
+      "cross": 1,
+      "dcurve": 1
+    },
+    "MAGIC_WEIGHTS": {
+      "bridge": 1,
+      "tunnel": 1,
+      "wand": 1,
+      "owl": 1,
+      "floo": 1,
+      "willow": 1
+    },
+    "MAPGEN": {
+      "lakeCells": 3,
+      "forestCells": 3,
+      "sameColourMinDist": 5,
+      "sameColourMaxDist": 10,
+      "stationDepotMinDist": 4
+    },
+    "BEAM": 30,
+    "bot weights": {
+      "delivery": 1,
+      "future": 0.7,
+      "piecesPerRound": 2.5,
+      "halt": 0.8,
+      "order": 0.6,
+      "mobility": 0.15,
+      "loose": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1.2,
+        1.3,
+        1.3
+      ],
+      "pieceCost": 1,
+      "plainCost": 1,
+      "terrainCost": 3,
+      "colour": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "y": 1
+      }
+    },
+    "ORDER_POOL": 9
+  },
+  "targets": [
+    {
+      "id": "B1",
+      "target": "48-52%",
+      "result": "46.8-52.5% (12 pairs, 1200 games each)",
+      "pass": false
+    },
+    {
+      "id": "B2",
+      "target": "49-51%",
+      "result": "51.2%",
+      "pass": false
+    },
+    {
+      "id": "B3",
+      "target": "50-85",
+      "result": "54.1",
+      "pass": true
+    },
+    {
+      "id": "B4",
+      "target": "8-18",
+      "result": "16.9",
+      "pass": true
+    },
+    {
+      "id": "B5",
+      "target": "25-50%",
+      "result": "24.5%",
+      "pass": false
+    },
+    {
+      "id": "B6",
+      "target": "under 7%",
+      "result": "0.4%",
+      "pass": true
+    },
+    {
+      "id": "B7",
+      "target": "at least 65%",
+      "result": "94.7%",
+      "pass": true
+    },
+    {
+      "id": "B8",
+      "target": "at least 90%",
+      "result": "99.2%",
+      "pass": true
+    },
+    {
+      "id": "B9",
+      "target": "at least 65% each",
+      "result": "noDeliveries 65.8%, oneColour 61.9%, tidyOnly 53.7%, haltLover 55.4%",
+      "pass": false
+    },
+    {
+      "id": "B10",
+      "target": "55-85%",
+      "result": "63.7%",
+      "pass": true
+    },
+    {
+      "id": "B11",
+      "target": "deliveries 45-70, orders 12-30, halts 8-22",
+      "result": "deliveries 53.7, orders 27.1, halts 19.2",
+      "pass": true
+    },
+    {
+      "id": "B12",
+      "target": "2-8",
+      "result": "6.9",
+      "pass": true
+    },
+    {
+      "id": "B13",
+      "target": "under 10% each, under 4% for straight and curve",
+      "result": "worst dcurve 0.4%, straight 0.1%, curve 0.1%",
+      "pass": true
+    },
+    {
+      "id": "B14",
+      "target": "at most 1.5",
+      "result": "0.03",
+      "pass": true
+    },
+    {
+      "id": "B15",
+      "target": "25-92% each",
+      "result": "fourColours 93, sixStations 93.8, directHogwarts 97.6, hogwartsLoop 93.4, twoBridges 43.9, twoTunnels 44.6, junctions 78.8, threeHalts 59.9, tidy 61.1",
+      "pass": false
+    },
+    {
+      "id": "B16",
+      "target": "under 55% each",
+      "result": "fourColours 27.1, sixStations 27.6, directHogwarts 30.6, hogwartsLoop 15.1, twoBridges 31, twoTunnels 34, junctions 32, threeHalts 89.3, tidy 46.4",
+      "pass": false
+    },
+    {
+      "id": "B17",
+      "target": "2.2-3.6",
+      "result": "3.69",
+      "pass": false
+    },
+    {
+      "id": "B18",
+      "target": "2.0-4.0",
+      "result": "2.49",
+      "pass": true
+    },
+    {
+      "id": "B19",
+      "target": "at most 60%",
+      "result": "69%",
+      "pass": false
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "p01",
+      "games": 1200,
+      "winShareA": 0.50125,
+      "meanA": 53.24583333333333,
+      "meanB": 52.086666666666666,
+      "sdA": 16.114956070263155,
+      "sdB": 17.99237598401558,
+      "looseA": 7.280833333333334,
+      "looseB": 7.001666666666667,
+      "skippedA": 0.0025,
+      "skippedB": 0.0008333333333333334
+    },
+    {
+      "pair": "p02",
+      "games": 1200,
+      "winShareA": 0.48541666666666666,
+      "meanA": 53.961666666666666,
+      "meanB": 53.88333333333333,
+      "sdA": 17.38237574031633,
+      "sdB": 17.139560262558774,
+      "looseA": 6.925833333333333,
+      "looseB": 6.9191666666666665,
+      "skippedA": 0.0075,
+      "skippedB": 0.011666666666666667
+    },
+    {
+      "pair": "p03",
+      "games": 1200,
+      "winShareA": 0.5216666666666666,
+      "meanA": 52.571666666666665,
+      "meanB": 51.6725,
+      "sdA": 16.86332827239552,
+      "sdB": 16.966686991657916,
+      "looseA": 6.9783333333333335,
+      "looseB": 6.823333333333333,
+      "skippedA": 0.0016666666666666668,
+      "skippedB": 0.005
+    },
+    {
+      "pair": "p04",
+      "games": 1200,
+      "winShareA": 0.525,
+      "meanA": 51.1025,
+      "meanB": 50.56583333333333,
+      "sdA": 18.128868515290844,
+      "sdB": 17.807627362990786,
+      "looseA": 6.87,
+      "looseB": 7.074166666666667,
+      "skippedA": 0,
+      "skippedB": 0.004166666666666667
+    },
+    {
+      "pair": "p05",
+      "games": 1200,
+      "winShareA": 0.5079166666666667,
+      "meanA": 58.49583333333333,
+      "meanB": 57.87166666666667,
+      "sdA": 16.09484967706528,
+      "sdB": 15.799627234194656,
+      "looseA": 7.418333333333333,
+      "looseB": 7.0408333333333335,
+      "skippedA": 0.029166666666666667,
+      "skippedB": 0
+    },
+    {
+      "pair": "p06",
+      "games": 1200,
+      "winShareA": 0.5058333333333334,
+      "meanA": 53.60916666666667,
+      "meanB": 53.92583333333334,
+      "sdA": 17.44175818008511,
+      "sdB": 16.875850435226948,
+      "looseA": 6.8758333333333335,
+      "looseB": 6.71,
+      "skippedA": 0.07083333333333333,
+      "skippedB": 0.13
+    },
+    {
+      "pair": "p07",
+      "games": 1200,
+      "winShareA": 0.4675,
+      "meanA": 51.7375,
+      "meanB": 52.708333333333336,
+      "sdA": 16.865664408692105,
+      "sdB": 17.31101739716623,
+      "looseA": 6.883333333333334,
+      "looseB": 7.293333333333333,
+      "skippedA": 0.0125,
+      "skippedB": 0.15166666666666667
+    },
+    {
+      "pair": "p08",
+      "games": 1200,
+      "winShareA": 0.48,
+      "meanA": 50.235,
+      "meanB": 50.66416666666667,
+      "sdA": 17.35633823893219,
+      "sdB": 18.281727688549772,
+      "looseA": 6.748333333333333,
+      "looseB": 7.258333333333334,
+      "skippedA": 0.018333333333333333,
+      "skippedB": 0.05583333333333333
+    },
+    {
+      "pair": "p09",
+      "games": 1200,
+      "winShareA": 0.515,
+      "meanA": 62.13916666666667,
+      "meanB": 61.5675,
+      "sdA": 14.65106403542183,
+      "sdB": 14.921438207552853,
+      "looseA": 6.92,
+      "looseB": 6.545833333333333,
+      "skippedA": 0.005833333333333334,
+      "skippedB": 0.1375
+    },
+    {
+      "pair": "p10",
+      "games": 1200,
+      "winShareA": 0.5179166666666667,
+      "meanA": 55.685,
+      "meanB": 55.108333333333334,
+      "sdA": 17.669680897491702,
+      "sdB": 15.779969478831386,
+      "looseA": 6.515833333333333,
+      "looseB": 6.5841666666666665,
+      "skippedA": 0.004166666666666667,
+      "skippedB": 0.0008333333333333334
+    },
+    {
+      "pair": "p11",
+      "games": 1200,
+      "winShareA": 0.49,
+      "meanA": 56.2325,
+      "meanB": 56.138333333333335,
+      "sdA": 15.65096070189976,
+      "sdB": 17.482292641953602,
+      "looseA": 6.636666666666667,
+      "looseB": 6.93,
+      "skippedA": 0.014166666666666666,
+      "skippedB": 0.0225
+    },
+    {
+      "pair": "p12",
+      "games": 1200,
+      "winShareA": 0.5145833333333333,
+      "meanA": 56.3,
+      "meanB": 55.236666666666665,
+      "sdA": 16.623435731308028,
+      "sdB": 16.458930784157463,
+      "looseA": 7.043333333333333,
+      "looseB": 7.026666666666666,
+      "skippedA": 0.04416666666666667,
+      "skippedB": 0.09666666666666666
+    }
+  ],
+  "faces": {
+    "rows": [
+      {
+        "face": "straight",
+        "rolled": 41878,
+        "skipped": 46,
+        "skipRate": 0.0010984287692822007
+      },
+      {
+        "face": "curve",
+        "rolled": 41730,
+        "skipped": 36,
+        "skipRate": 0.0008626887131560029
+      },
+      {
+        "face": "switch",
+        "rolled": 10756,
+        "skipped": 25,
+        "skipRate": 0.0023242841204908888
+      },
+      {
+        "face": "halt",
+        "rolled": 10508,
+        "skipped": 0,
+        "skipRate": 0
+      },
+      {
+        "face": "cross",
+        "rolled": 10536,
+        "skipped": 38,
+        "skipRate": 0.00360668185269552
+      },
+      {
+        "face": "dcurve",
+        "rolled": 10592,
+        "skipped": 46,
+        "skipRate": 0.004342900302114804
+      },
+      {
+        "face": "bridge",
+        "rolled": 7112,
+        "skipped": 1,
+        "skipRate": 0.00014060742407199101
+      },
+      {
+        "face": "tunnel",
+        "rolled": 6986,
+        "skipped": 3,
+        "skipRate": 0.00042943028914972805
+      },
+      {
+        "face": "wand",
+        "rolled": 6904,
+        "skipped": 0,
+        "skipRate": 0
+      },
+      {
+        "face": "owl",
+        "rolled": 6992,
+        "skipped": 14,
+        "skipRate": 0.002002288329519451
+      },
+      {
+        "face": "floo",
+        "rolled": 6896,
+        "skipped": 0,
+        "skipRate": 0
+      },
+      {
+        "face": "willow",
+        "rolled": 7110,
+        "skipped": 0,
+        "skipRate": 0
+      }
+    ],
+    "wand": [
+      {
+        "kind": "straight",
+        "count": 1,
+        "share": 0.00014484356894553882
+      },
+      {
+        "kind": "curve",
+        "count": 93,
+        "share": 0.01347045191193511
+      },
+      {
+        "kind": "switch",
+        "count": 183,
+        "share": 0.026506373117033605
+      },
+      {
+        "kind": "cross",
+        "count": 2,
+        "share": 0.00028968713789107763
+      },
+      {
+        "kind": "dcurve",
+        "count": 0,
+        "share": 0
+      },
+      {
+        "kind": "halt",
+        "count": 4767,
+        "share": 0.6904692931633836
+      },
+      {
+        "kind": "bridge",
+        "count": 723,
+        "share": 0.10472190034762456
+      },
+      {
+        "kind": "tunnelS",
+        "count": 631,
+        "share": 0.09139629200463499
+      },
+      {
+        "kind": "tunnelC",
+        "count": 504,
+        "share": 0.07300115874855156
+      }
+    ]
+  },
+  "orders": [
+    {
+      "order": "fourColours",
+      "inPlay": 909,
+      "fulfilled": 0.9295929592959296,
+      "both": 0.6908690869086909,
+      "sameRound": 0.2710059171597633,
+      "meanFirstRound": 4.5065088757396445
+    },
+    {
+      "order": "sixStations",
+      "inPlay": 929,
+      "fulfilled": 0.93756727664155,
+      "both": 0.7072120559741658,
+      "sameRound": 0.2755453501722158,
+      "meanFirstRound": 4.369690011481056
+    },
+    {
+      "order": "directHogwarts",
+      "inPlay": 914,
+      "fulfilled": 0.975929978118162,
+      "both": 0.8227571115973742,
+      "sameRound": 0.3060538116591928,
+      "meanFirstRound": 2.562780269058296
+    },
+    {
+      "order": "hogwartsLoop",
+      "inPlay": 877,
+      "fulfilled": 0.9338654503990877,
+      "both": 0.4925883694412771,
+      "sameRound": 0.1514041514041514,
+      "meanFirstRound": 2.567765567765568
+    },
+    {
+      "order": "twoBridges",
+      "inPlay": 1067,
+      "fulfilled": 0.4386129334582943,
+      "both": 0.18088097469540768,
+      "sameRound": 0.30982905982905984,
+      "meanFirstRound": 5.4252136752136755
+    },
+    {
+      "order": "twoTunnels",
+      "inPlay": 1076,
+      "fulfilled": 0.44609665427509293,
+      "both": 0.22397769516728624,
+      "sameRound": 0.33958333333333335,
+      "meanFirstRound": 5.40625
+    },
+    {
+      "order": "junctions",
+      "inPlay": 1078,
+      "fulfilled": 0.7884972170686456,
+      "both": 0.5482374768089053,
+      "sameRound": 0.32,
+      "meanFirstRound": 3.8258823529411763
+    },
+    {
+      "order": "threeHalts",
+      "inPlay": 1106,
+      "fulfilled": 0.5994575045207957,
+      "both": 0.5641952983725136,
+      "sameRound": 0.8929110105580694,
+      "meanFirstRound": 4.675716440422323
+    },
+    {
+      "order": "tidy",
+      "inPlay": 1044,
+      "fulfilled": 0.6111111111111112,
+      "both": 0.32375478927203066,
+      "sameRound": 0.46394984326018807,
+      "meanFirstRound": 2.634796238244514
+    }
+  ],
+  "scores": {
+    "mean": 54.147333333333336,
+    "sd": 16.912154299479393,
+    "p10": 32,
+    "p50": 55,
+    "p90": 75,
+    "histogram": [
+      {
+        "from": 0,
+        "count": 33
+      },
+      {
+        "from": 5,
+        "count": 24
+      },
+      {
+        "from": 10,
+        "count": 46
+      },
+      {
+        "from": 15,
+        "count": 88
+      },
+      {
+        "from": 20,
+        "count": 109
+      },
+      {
+        "from": 25,
+        "count": 182
+      },
+      {
+        "from": 30,
+        "count": 291
+      },
+      {
+        "from": 35,
+        "count": 354
+      },
+      {
+        "from": 40,
+        "count": 476
+      },
+      {
+        "from": 45,
+        "count": 587
+      },
+      {
+        "from": 50,
+        "count": 692
+      },
+      {
+        "from": 55,
+        "count": 725
+      },
+      {
+        "from": 60,
+        "count": 667
+      },
+      {
+        "from": 65,
+        "count": 630
+      },
+      {
+        "from": 70,
+        "count": 460
+      },
+      {
+        "from": 75,
+        "count": 304
+      },
+      {
+        "from": 80,
+        "count": 198
+      },
+      {
+        "from": 85,
+        "count": 87
+      },
+      {
+        "from": 90,
+        "count": 39
+      },
+      {
+        "from": 95,
+        "count": 3
+      },
+      {
+        "from": 100,
+        "count": 3
+      },
+      {
+        "from": 105,
+        "count": 1
+      },
+      {
+        "from": 110,
+        "count": 1
+      }
+    ],
+    "closeShare": 0.24466666666666667,
+    "tieShare": 0.004
+  },
+  "variants": [
+    {
+      "opponent": "noDeliveries",
+      "games": 600,
+      "standardShare": 0.6575
+    },
+    {
+      "opponent": "oneColour",
+      "games": 600,
+      "standardShare": 0.6191666666666666
+    },
+    {
+      "opponent": "noOrders",
+      "games": 600,
+      "standardShare": 0.6366666666666667
+    },
+    {
+      "opponent": "tidyOnly",
+      "games": 600,
+      "standardShare": 0.5366666666666666
+    },
+    {
+      "opponent": "haltLover",
+      "games": 600,
+      "standardShare": 0.5541666666666667
+    }
+  ]
+}

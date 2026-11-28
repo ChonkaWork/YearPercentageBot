@@ -5,8 +5,10 @@ import {
   analyze, applyIntent, decideWinner, decodeGame, encodeGame, finalScore, newGame, redactFor, rollRound,
 } from './index';
 import {
-  H, V, boardOf, clone, deepFreeze, finishRound, findSeed, game, must, ordMap, randomGame, stdPair, withBoard,
+  H, V, boardOf, clone, deepFreeze, finishRound, findSeed, game, must, ordMap, randomGame, stdPair, usePlanDefaults, withBoard,
 } from './testkit';
+
+usePlanDefaults();
 
 const LINE = [H(22), V(16), H(24), V(18)];
 const rs = (total: number): RoundScore => ({ round: 1, deliveries: 0, colours: [], halts: 0, orders: [], total });

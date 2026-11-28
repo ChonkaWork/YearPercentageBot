@@ -1,4 +1,5 @@
-import { MAGIC_WEIGHTS, ROUNDS, TRACK_WEIGHTS } from '../shared/constants';
+import { ROUNDS } from '../shared/constants';
+import { TUNING } from './tuning';
 import { hash32, mulberry32, pickWeighted } from '../shared/rng';
 import type {
   Action, BoardState, Dice, GameState, Intent, IntentError, MapPair, PieceKind, PlayerState,
@@ -15,8 +16,8 @@ import { decideWinner, finalScore, scoreRound } from './scoring';
 export function rollRound(seed: number, round: number): Dice {
   const rng = mulberry32(hash32(seed, round));
   const track: TrackFace[] = [];
-  for (let i = 0; i < 3; i++) track.push(pickWeighted(rng, TRACK_WEIGHTS));
-  const magic = pickWeighted(rng, MAGIC_WEIGHTS);
+  for (let i = 0; i < 3; i++) track.push(pickWeighted(rng, TUNING.TRACK_WEIGHTS));
+  const magic = pickWeighted(rng, TUNING.MAGIC_WEIGHTS);
   return { track: track as Dice['track'], magic };
 }
 

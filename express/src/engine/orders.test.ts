@@ -3,7 +3,11 @@ import { mulberry32 } from '../shared/rng';
 import type { BoardState, GameState, MapDef, OrderId } from '../shared/types';
 import { ORDER_IDS, drawOrders, orderFulfilled, orderProgress } from './index';
 import type { Spec } from './testkit';
-import { H, V, boardOf, finishRound, game, mapOf, ordMap, withBoard } from './testkit';
+import { H, V, boardOf, finishRound, game, mapOf, ordMap, usePlanDefaults, withBoard } from './testkit';
+
+usePlanDefaults();
+const ALL_ORDERS: OrderId[] = ['twoLines', 'fourColours', 'sixStations', 'directHogwarts', 'hogwartsLoop', 'twoBridges', 'twoTunnels',
+  'junctions', 'longLine', 'threeHalts', 'tidy', 'square'];
 
 const LINE = [H(22), V(16), H(24), V(18)];
 const SNAKE: Spec[] = [
@@ -51,8 +55,10 @@ const CASES: Case[] = [
 
 describe('order detectors', () => {
   it('covers all 12 orders', () => {
-    expect(CASES.map((c) => c.id).sort()).toEqual([...ORDER_IDS].sort());
-    expect(ORDER_IDS).toHaveLength(12);
+    expect(CASES.map((c) => c.id).sort()).toEqual([...ALL_ORDERS].sort());
+    // the draw pool may be smaller after balance tuning (PLAN 4.4 keeps at least 9)
+    expect(ORDER_IDS.length).toBeGreaterThanOrEqual(9);
+    for (const id of ORDER_IDS) expect(ALL_ORDERS).toContain(id);
   });
 
   for (const c of CASES) {
