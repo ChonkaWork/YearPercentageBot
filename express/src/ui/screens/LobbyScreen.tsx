@@ -17,7 +17,7 @@ export function LobbyScreen() {
   const update = useGame((s) => s.updateSettings);
   const hubError = useUi((s) => s.hubError);
   const [name, setName] = useState(settings.name);
-  const [code, setCode] = useState(() => (urlParams().get('room') ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4));
+  const [code, setCode] = useState(() => (urlParams().get('room') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4));
   const opened = useRef(false);
 
   useEffect(() => {
@@ -91,8 +91,8 @@ export function LobbyScreen() {
             <div className="panel">
               <h2>{UK.lobbyCode}</h2>
               <div className="row">
-                <input className="field code-input" data-testid="code-input" value={code} placeholder="ABCD" maxLength={4} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-                  aria-label={UK.codeHint} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))} />
+                <input className="field code-input" data-testid="code-input" value={code} placeholder="1111" maxLength={4} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+                  aria-label={UK.codeHint} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))} />
                 <button className="btn primary small" data-testid="btn-join" disabled={code.length < 4 || noHub} onClick={() => join(code)}>{UK.lobbyJoin}</button>
               </div>
             </div>

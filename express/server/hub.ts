@@ -21,6 +21,7 @@ export interface HubOptions {
   dataDir?: string | null;        // null = no autosave (--no-save)
   log?: (line: string) => void;
   tickMs?: number;
+  homeCode?: string | null;       // fixed code for the first free room (CLI default '1111', --code to change, --code off to disable)
 }
 
 export interface HubHandle {
@@ -40,7 +41,7 @@ export async function startHub(opts: HubOptions = {}): Promise<HubHandle> {
   const root = opts.staticDir === null ? null : resolve(opts.staticDir ?? DEFAULT_DIST);
   const log = opts.log ?? ((l: string) => console.log(l));
   const store = opts.dataDir === null ? null : new RoomStore(resolve(opts.dataDir ?? DEFAULT_DATA), { log: (l) => console.error(l) });
-  const rooms = new Rooms({ store });
+  const rooms = new Rooms({ store, homeCode: opts.homeCode ?? null });
   const restored = rooms.stats().rooms;
   if (restored > 0) log(`  Відновлено кімнат: ${restored}`);
 
@@ -133,6 +134,7 @@ export interface CliArgs {
   noSave: boolean;
   dist: string | null;
   data: string;
+  code: string | null;
 }
 
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): CliArgs {
@@ -144,6 +146,7 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     noSave: false,
     dist: null,
     data: DEFAULT_DATA,
+    code: '1111',
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -154,8 +157,10 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
     else if (a === '--no-static') out.noStatic = true;
     else if (a === '--no-qr') out.noQr = true;
     else if (a === '--no-save') out.noSave = true;
+    else if (a === '--code') { const c = String(argv[++i]).toUpperCase(); out.code = c === 'OFF' ? null : c; }
   }
   if (!Number.isInteger(out.port) || out.port < 0 || out.port > 65535) throw new Error('Invalid --port');
+  if (out.code !== null && !/^[A-Z0-9]{4}$/.test(out.code)) throw new Error('Invalid --code (4 letters or digits, or off)');
   return out;
 }
 
@@ -175,9 +180,11 @@ async function main(): Promise<void> {
     host: args.host,
     staticDir: args.noStatic ? null : (args.dist ?? undefined),
     dataDir: args.noSave ? null : args.data,
+    homeCode: args.code,
   });
   const qr = !args.noQr && hub.urls[0] ? await renderQr(hub.urls[0]) : null;
   console.log(bannerLines(hub.urls, hub.port, qr).join('\n'));
+  if (args.code) console.log(`  Код кімнати: ${args.code} (друга людина просто тисне на гру у списку або вводить код)\n`);
   const stop = (): void => {
     void hub.close().then(() => process.exit(0));
   };
