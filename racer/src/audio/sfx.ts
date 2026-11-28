@@ -97,9 +97,10 @@ export const SFX_RECIPES: Record<SfxName, Recipe> = {
     [0, 4, 7, 12, 16].forEach((s, i) => tone(e, t, hz(s + 3), hz(s + 3), 0.22, 'triangle', 0.18 * k, i * 0.05));
     burst(e, t, 0.3, 'highpass', 5000, 8000, 0.05 * k);
   },
+  // a soft "whoomp": a low sine thump plus a low-passed whoosh. No sawtooth sweep (it sounded like revving).
   boost: (e, t, k) => {
-    burst(e, t, 0.5, 'bandpass', 500, 3500, 0.3 * k);
-    tone(e, t, 180, 520, 0.4, 'sawtooth', 0.1 * k);
+    tone(e, t, 110, 55, 0.28, 'sine', 0.22 * k);
+    burst(e, t, 0.55, 'lowpass', 350, 1600, 0.16 * k);
   },
   bump: (e, t, k) => {
     tone(e, t, 150, 55, 0.14, 'sine', 0.4 * k);

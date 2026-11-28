@@ -63,6 +63,7 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
   let pendingCar: CarId | null = null;
   let pendingMusic: PlayKey | null = null;
   let heldSuspend = false;
+  let lastBoostSfx = -10;
 
   function applyVolumes(): void {
     if (!g) return;
@@ -174,6 +175,13 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
     },
     playSfx(name: SfxName, intensity = 1, variant = 0) {
       if (!g || g.ctx.state !== 'running') return;
+      if (name === 'boost') {
+        // a held BOOST chains a new cell every 2 s: only a fresh boost gets the whoomp
+        const t = g.ctx.currentTime;
+        const chained = t - lastBoostSfx < 2.4;
+        lastBoostSfx = t;
+        if (chained) return;
+      }
       playSfxRecipe({ ctx: g.ctx, noise: g.noise, bus: g.sfxBus }, name, intensity, variant);
     },
     startEngine(car) {

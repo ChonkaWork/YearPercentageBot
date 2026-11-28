@@ -29,7 +29,8 @@ export const CAR_TIMBRE: Record<CarId, { detune: number; q: number; pitch: numbe
 
 const GEARS = 5;
 const TC = 0.06; // smoothing time constant, seconds
-const BOOST_RATIO = Math.pow(2, 3 / 12);
+// Boost no longer bends the engine pitch: a sudden +3 semitones (and the drop after) sounded like revving.
+const BOOST_RATIO = 1;
 
 /** rpm 0.25..1 from speed fraction; `gear` is the current gear index 0..4. */
 export function gearModel(speedFrac: number): { gear: number; rpm: number } {
@@ -54,6 +55,7 @@ interface Voice {
   out: GainNode;
   subGain: GainNode;
   boostGain: GainNode;
+  bp: BiquadFilterNode;
   roadGain: GainNode;
 }
 
@@ -81,7 +83,7 @@ export function createEngineSound(env: EngineEnv): EngineSound {
       }
     }
     v.osc1.onended = () => {
-      for (const n of [v.osc1, v.osc2, v.sub, v.noiseBoost, v.noiseRoad, v.lp, v.out, v.subGain, v.boostGain, v.roadGain]) {
+      for (const n of [v.osc1, v.osc2, v.sub, v.noiseBoost, v.noiseRoad, v.lp, v.out, v.subGain, v.boostGain, v.bp, v.roadGain]) {
         try {
           n.disconnect();
         } catch {
@@ -124,9 +126,10 @@ export function createEngineSound(env: EngineEnv): EngineSound {
 
       const noiseBoost = noiseSrc();
       const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 1400;
-      bp.Q.value = 0.8;
+      // a soft, low "wind" rather than a hiss: low-passed noise whose cutoff rises while boosting
+      bp.type = 'lowpass';
+      bp.frequency.value = 500;
+      bp.Q.value = 0.5;
       const boostGain = ctx.createGain();
       boostGain.gain.value = 0;
       noiseBoost.connect(bp).connect(boostGain).connect(env.bus);
@@ -142,7 +145,7 @@ export function createEngineSound(env: EngineEnv): EngineSound {
       for (const o of [osc1, osc2, sub]) o.frequency.value = 80;
       for (const n of [osc1, osc2, sub, noiseBoost, noiseRoad]) n.start(now);
       out.gain.setTargetAtTime(0.16, now, 0.15);
-      voice = { osc1, osc2, sub, noiseBoost, noiseRoad, lp, out, subGain, boostGain, roadGain };
+      voice = { osc1, osc2, sub, noiseBoost, noiseRoad, lp, out, subGain, boostGain, bp, roadGain };
       gear = 0;
       dip = 0;
       lastT = now;
@@ -165,8 +168,10 @@ export function createEngineSound(env: EngineEnv): EngineSound {
       v.sub.frequency.setTargetAtTime(Math.max(60, hz * 0.5), now, TC);
       const cutoff = 380 + 1500 * (0.25 * speedFrac + 0.55 * th * rpm + 0.2 * rpm);
       v.lp.frequency.setTargetAtTime(Math.min(2400, cutoff), now, TC);
-      v.out.gain.setTargetAtTime(0.1 + 0.08 * th + 0.03 * speedFrac, now, TC);
-      v.boostGain.gain.setTargetAtTime(boosting ? 0.18 : 0, now, 0.08);
+      // the engine ducks a little under the boost wind, so the boost feels like a push, not a scream
+      v.out.gain.setTargetAtTime((0.1 + 0.08 * th + 0.03 * speedFrac) * (boosting ? 0.7 : 1), now, boosting ? 0.15 : 0.3);
+      v.boostGain.gain.setTargetAtTime(boosting ? 0.11 : 0, now, boosting ? 0.18 : 0.35);
+      v.bp.frequency.setTargetAtTime(boosting ? 1100 : 500, now, boosting ? 0.6 : 0.3);
       v.roadGain.gain.setTargetAtTime(offroad ? 0.2 + 0.2 * speedFrac : 0, now, 0.08);
     },
     stop() {
