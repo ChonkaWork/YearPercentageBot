@@ -1,3 +1,4 @@
+import { GRID } from '../shared/constants';
 // Bots (PLAN 4.2): random, greedy, strong (beam search over the dice of one turn).
 import { hash32, mulberry32 } from '../shared/rng';
 import type { Action, GameState, Intent, PieceKind, Rot, Seat } from '../shared/types';
@@ -236,7 +237,7 @@ export function willowPick(g: GameState, seat: Seat, level: BotLevel): number | 
   for (let c = 0; c < CELLS; c++) if (an.looseCell[c]) loose.push(c);
   const dist = (a: number): number => {
     let best = 99;
-    for (const l of loose) best = Math.min(best, Math.abs((a % 7) - (l % 7)) + Math.abs(Math.floor(a / 7) - Math.floor(l / 7)));
+    for (const l of loose) best = Math.min(best, Math.abs((a % GRID) - (l % GRID)) + Math.abs(Math.floor(a / GRID) - Math.floor(l / GRID)));
     return loose.length ? best : 0;
   };
   let bestC = cells[0], bestNeed = -1, bestDist = 1e9;

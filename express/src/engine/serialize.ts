@@ -41,7 +41,7 @@ function parseMap(x: unknown): MapDef {
   need(typeof x.id === 'string' && x.id.length > 0 && x.id.length <= 32);
   const rows = arr(x.rows, GRID);
   need(rows.length === GRID);
-  rows.forEach((r) => need(typeof r === 'string' && r.length === GRID && /^[.~^Drgby]{7}$/.test(r)));
+  rows.forEach((r) => need(typeof r === 'string' && r.length === GRID && new RegExp(`^[.~^Drgby]{${GRID}}$`).test(r)));
   const rs = rows as string[];
   const stationsRaw = arr(x.stations, 8);
   need(stationsRaw.length === 8);

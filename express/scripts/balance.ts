@@ -65,6 +65,7 @@ for (const { id, games: gs } of pairedByPair) {
       seed: g.seed, pairId: id, swap: false, winner: g.a === 1 ? 0 : g.a === 0 ? 1 : 'tie', scores: [g.scoreA, g.scoreB],
       looseEnds: [g.looseA, g.looseB], skipped: [g.skippedA, g.skippedB], colours: [0, 0], deliveryPts: [0, 0], haltPts: [0, 0], orderPts: [0, 0],
       firstDelivery: [0, 0], orders: [], ordersDone: [[], []], faceRolled: [], faceSkipped: [], wand: [],
+      allFour: [0, 0], pieces: [0, 0], botMs: [0, 0], botCalls: [0, 0],
     });
   }
 }

@@ -1,3 +1,4 @@
+import { GRID } from '../shared/constants';
 import type { BoardState, Dir, MapDef } from '../shared/types';
 import { mapIndex, pieceGrid } from './board';
 import type { RouteStep } from './routes';
@@ -19,7 +20,7 @@ const ARC_LEN = 25 * Math.PI;
 function seg(
   hidden: boolean, cell: number, a: Dir | 'c', b: Dir | 'c',
 ): PathSeg {
-  const ox = (cell % 7) * 100, oy = Math.floor(cell / 7) * 100;
+  const ox = (cell % GRID) * 100, oy = Math.floor(cell / GRID) * 100;
   const pt = (s: Dir | 'c'): [number, number] => (s === 'c' ? [50, 50] : MID[s]);
   const [x0, y0] = pt(a), [x1, y1] = pt(b);
   if (a === 'c' || b === 'c' || (a + 2) % 4 === b) {
@@ -63,8 +64,8 @@ export function buildPath(map: MapDef, board: BoardState, steps: RouteStep[]): T
     if (st.floo && i + 1 < steps.length) {
       const nx = steps[i + 1].cell;
       segs.push({
-        kind: 'jump', x0: (st.cell % 7) * 100 + 50, y0: Math.floor(st.cell / 7) * 100 + 50,
-        x1: (nx % 7) * 100 + 50, y1: Math.floor(nx / 7) * 100 + 50, len: 0, cell: st.cell,
+        kind: 'jump', x0: (st.cell % GRID) * 100 + 50, y0: Math.floor(st.cell / GRID) * 100 + 50,
+        x1: (nx % GRID) * 100 + 50, y1: Math.floor(nx / GRID) * 100 + 50, len: 0, cell: st.cell,
       });
     }
   });

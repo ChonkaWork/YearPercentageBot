@@ -6,10 +6,12 @@
 import { ORDER_IDS } from '../../src/engine/orders';
 import { applyTuning } from '../../src/engine/tuning';
 import { MAPGEN_PARAMS } from '../../src/content/mapgen';
+import { setClock } from '../../src/sim/runner';
 import { DEFAULT_WEIGHTS } from '../../src/ai/weights';
 
 export function applyEnv(): void {
   const e = process.env;
+  if (e.CHUH_TIME) setClock(() => performance.now());   // bot time per turn (size8 experiment)
   if (e.CHUH_TUNING) applyTuning(JSON.parse(e.CHUH_TUNING));
   if (e.CHUH_MAPGEN) Object.assign(MAPGEN_PARAMS, JSON.parse(e.CHUH_MAPGEN));
   if (e.CHUH_REMOVE_ORDERS) {

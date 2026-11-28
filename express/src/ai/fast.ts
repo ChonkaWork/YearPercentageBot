@@ -309,9 +309,9 @@ export function progressFast(id: OrderId, w: Work, an: FastAnalysis): number {
       let vis = an.vis;
       if (w.nf > 0) { vis = SCR_VIS; vis.fill(0); START[0] = fm.depot * 2; flood(w, vis, START, 1, -1); }
       if (vis[fm.hog * 2]) { fulfilled = true; raw = 1; break; }
-      let best = 12;
+      let best = 2 * (GRID - 1);
       for (let c = 0; c < CELLS; c++) if (vis[c * 2] || vis[c * 2 + 1]) { const m = manhattan(c, fm.hog); if (m < best) best = m; }
-      raw = 0.9 * (1 - best / 12); break;
+      raw = 0.9 * (1 - best / (2 * (GRID - 1))); break;
     }
     case 'hogwartsLoop': {
       let na = 0;
