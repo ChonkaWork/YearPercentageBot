@@ -52,6 +52,7 @@ export function createLoop(target: LoopTarget, env: LoopEnv = browserEnv, initia
   let frames = 0;
   let steps = 0;
   let sum = 0;
+  let counted = 0;
   let max = 0;
 
   function frame(now: number): void {
@@ -70,6 +71,7 @@ export function createLoop(target: LoopTarget, env: LoopEnv = browserEnv, initia
     frames++;
     if (frames > 2) {
       sum += real;
+      counted++;
       if (real > max) max = real;
     }
     target.frameTime?.(real, now);
@@ -99,11 +101,12 @@ export function createLoop(target: LoopTarget, env: LoopEnv = browserEnv, initia
       scale = clampScale(n);
     },
     timeScale: () => scale,
-    stats: () => ({ frames, avgFrameMs: frames > 3 ? sum / (frames - 3) : 0, maxFrameMs: max, steps }),
+    stats: () => ({ frames, avgFrameMs: counted > 0 ? sum / counted : 0, maxFrameMs: max, steps }),
     resetStats() {
       frames = 0;
       steps = 0;
       sum = 0;
+      counted = 0;
       max = 0;
     },
     frame,

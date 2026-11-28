@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { agr, freshStart, startFirstRace, tap, waitForRacePhase, waitForScreen } from './helpers';
+import { agr, freshStart, tap, waitForRacePhase, waitForScreen } from './helpers';
 
 async function noHScroll(page: Page): Promise<void> {
   const o = await page.evaluate(() => {
