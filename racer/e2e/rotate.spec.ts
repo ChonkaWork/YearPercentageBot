@@ -41,7 +41,9 @@ test('portrait: becoming landscape removes the overlay by itself @portrait', asy
   await tap(page, 'btn-campaign');
   await tap(page, 'btn-start-race');
   await expect(page.getByTestId('rotate-overlay')).toBeVisible();
-  await page.setViewportSize({ width: 915, height: 412 });
+  // the phone is turned: emulate the new screen size (setViewportSize is refused under device emulation)
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 915, height: 412, deviceScaleFactor: 2.625, mobile: true });
   await expect(page.getByTestId('rotate-overlay')).toBeHidden();
   await expect.poll(() => agr<number>(page, 'agr.state().race.tick')).toBeGreaterThan(5);
 });

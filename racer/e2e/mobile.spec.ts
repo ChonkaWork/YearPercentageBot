@@ -46,6 +46,14 @@ test('mobile landscape: menus fit, controls work, HUD clear of controls @mobile'
   await waitForScreen(page, 'race-screen');
   await waitForRacePhase(page, 'racing', 20_000);
 
+  // boost first: a launch that rear-ends the car ahead costs 5 meter, so read the meter before anything slow
+  // boost burns a cell
+  const m0 = await agr<number>(page, 'agr.state().race.meter');
+  expect(m0).toBeGreaterThanOrEqual(25 - 1e-6);
+  await hold(page, 'touch-boost', 250);
+  const m1 = await agr<number>(page, 'agr.state().race.meter');
+  expect(m1).toBeLessThan(m0 - 10);
+
   const vp = page.viewportSize()!;
   const ids = ['touch-left', 'touch-right', 'touch-boost', 'touch-brake'];
   for (const id of ids) {
@@ -69,11 +77,4 @@ test('mobile landscape: menus fit, controls work, HUD clear of controls @mobile'
   await hold(page, 'touch-right', 700);
   const x1 = await agr<number>(page, 'agr.state().race.x');
   expect(x1).toBeGreaterThan(x0 + 0.1);
-
-  // boost burns a cell
-  const m0 = await agr<number>(page, 'agr.state().race.meter');
-  expect(m0).toBeGreaterThanOrEqual(25 - 1e-6);
-  await hold(page, 'touch-boost', 250);
-  const m1 = await agr<number>(page, 'agr.state().race.meter');
-  expect(m1).toBeLessThan(m0 - 10);
 });
