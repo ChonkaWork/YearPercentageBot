@@ -5,29 +5,30 @@ import { usePlanDefaults2 } from './testkit';
 import * as api from './index';
 
 describe('TUNING2', () => {
-  it('starts from the constants of PLAN-V2 4.2 (or the tuned values V4 recorded)', () => {
+  it('starts from the final constants of shared/constants2', () => {
     expect(TUNING2.NET_SCALE.length).toBe(C.NET_SCALE.length);
-    expect(TUNING2.QUEST_N.tidyPieces).toBeTypeOf('number');
+    expect(TUNING2.QUEST_N.fiveStops).toBe(C.QUEST_N.fiveStops);
+    expect(TUNING2.NET_SCALE).toEqual([...C.NET_SCALE]);
   });
   describe('with the plan defaults', () => {
     usePlanDefaults2();
     it('has exactly the plan numbers', () => {
       expect(TUNING2.NET_SCALE).toEqual([0, 0, 2, 5, 8, 12, 16, 21, 27, 33, 40]);
       expect([TUNING2.RIBBON, TUNING2.RIBBON_TIE, TUNING2.RIBBON_MIN, TUNING2.CASTLE_FULL, TUNING2.QUEST_FIRST, TUNING2.QUEST_SECOND]).toEqual([3, 1, 4, 2, 6, 3]);
-      expect(TUNING2.QUEST_N).toEqual({ fiveStops: 5, threeTransfers: 3, tidyPieces: 12, longBoth: 6 });
+      expect(TUNING2.QUEST_N).toEqual({ fiveStops: 5, longBoth: 6 });
       expect([TUNING2.SPECIALS_PER_ROUND, TUNING2.SPECIALS_PER_GAME, TUNING2.LOOSE2, TUNING2.LINE_POINT, TUNING2.CASTLE_CELL]).toEqual([1, 3, 1, 1, 1]);
       expect(TUNING2.MAGIC2_WEIGHTS).toEqual({ stS: 3, stC: 3, via: 2, owl: 1, wand: 1 });
     });
     it('merges objects, replaces arrays and clamps netPoints', () => {
-      applyTuning2({ QUEST_N: { tidyPieces: 10 }, NET_SCALE: [0, 0, 3] });
-      expect(TUNING2.QUEST_N).toEqual({ fiveStops: 5, threeTransfers: 3, tidyPieces: 10, longBoth: 6 });
+      applyTuning2({ QUEST_N: { longBoth: 5 }, NET_SCALE: [0, 0, 3] });
+      expect(TUNING2.QUEST_N).toEqual({ fiveStops: 5, longBoth: 5 });
       expect(netPoints(2)).toBe(3);
       expect(netPoints(9)).toBe(3);
       expect(netPoints(-1)).toBe(0);
     });
   });
   it('restores the previous values after usePlanDefaults2', () => {
-    expect(TUNING2.QUEST_N.tidyPieces).toBe(C.QUEST_N.tidyPieces);
+    expect(TUNING2.QUEST_N.longBoth).toBe(C.QUEST_N.longBoth);
   });
 });
 

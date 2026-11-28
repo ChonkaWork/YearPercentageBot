@@ -19,7 +19,7 @@ export function usePlanDefaults2(): void {
     applyTuning2({
       NET_SCALE: [0, 0, 2, 5, 8, 12, 16, 21, 27, 33, 40], LINE_POINT: 1, RIBBON: 3, RIBBON_TIE: 1, RIBBON_MIN: 4,
       CASTLE_CELL: 1, CASTLE_FULL: 2, QUEST_FIRST: 6, QUEST_SECOND: 3,
-      QUEST_N: { fiveStops: 5, threeTransfers: 3, tidyPieces: 12, longBoth: 6 }, LOOSE2: 1,
+      QUEST_N: { fiveStops: 5, longBoth: 6 }, LOOSE2: 1,
       SPECIALS_PER_ROUND: 1, SPECIALS_PER_GAME: 3,
       RAIL_WEIGHTS: { railS: 3, railC: 3, railT: 2 }, ROAD_WEIGHTS: { roadS: 3, roadC: 3, roadT: 2 },
       FREE_WEIGHTS: { S: 3, C: 3, T: 2 }, MAGIC2_WEIGHTS: { stS: 3, stC: 3, via: 2, owl: 1, wand: 1 },

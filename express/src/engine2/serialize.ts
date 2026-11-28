@@ -10,7 +10,7 @@ export function encodeGame2(g: Game2State): string { return JSON.stringify(g); }
 type Rec = Record<string, unknown>;
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
 const int = (x: unknown, lo: number, hi: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
-const ALL_QUESTS = ['express', 'nightBus', 'crossTown', 'fiveStops', 'fourSides', 'heart', 'threeTransfers', 'ring', 'tidy', 'longBoth'];
+const ALL_QUESTS = ['express', 'nightBus', 'fiveStops', 'fourSides', 'heart', 'ring', 'longBoth'];
 const DIE_KINDS_SET = new Set(['railS', 'railC', 'railT', 'roadS', 'roadC', 'roadT', 'stS', 'stC', 'via']);
 const KIND_SET = new Set<string>(KINDS2);
 const SPECIAL_SET = new Set<string>(SPECIAL_KINDS);

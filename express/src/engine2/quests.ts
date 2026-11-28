@@ -1,4 +1,4 @@
-// The ten quests (PLAN-V2 2.8). Pure.
+// The seven quests (PLAN-V2 2.8; `threeTransfers`, `crossTown` and `tidy` were dropped after balancing, docs/DEVIATIONS-V2.md V7). Pure.
 import { shuffle } from '../shared/rng';
 import type { Layout2, Placed2, PlaceId2, QuestId } from '../shared/types2';
 import { analyze2 } from './graph';
@@ -7,11 +7,10 @@ import { longestLine } from './longest';
 import { isStationKind } from './pieces';
 import { TUNING2 } from './tuning';
 
-/** The pool a game draws from (V4 may drop a quest after balancing; the pool keeps at least 7). */
-export const QUEST_IDS: QuestId[] = ['express', 'nightBus', 'crossTown', 'fiveStops', 'fourSides', 'heart', 'threeTransfers',
-  'ring', 'tidy', 'longBoth'];
+/** The pool a game draws from. */
+export const QUEST_IDS: QuestId[] = ['express', 'nightBus', 'fiveStops', 'fourSides', 'heart', 'ring', 'longBoth'];
 export const QUEST_GROUP: Partial<Record<QuestId, 'A' | 'B'>> = {
-  express: 'A', nightBus: 'A', crossTown: 'A', fiveStops: 'B', fourSides: 'B',
+  express: 'A', nightBus: 'A', fiveStops: 'B', fourSides: 'B',
 };
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
@@ -45,7 +44,6 @@ function evalQuest(id: QuestId, layout: Layout2, pieces: Placed2[]): { done: boo
   switch (id) {
     case 'express': return pairProgress(layout, pieces, 'platform', 'hogsmeade', 'rail');
     case 'nightBus': return pairProgress(layout, pieces, 'cauldron', 'privet', 'road');
-    case 'crossTown': return pairProgress(layout, pieces, 'burrow', 'quidditch');
     case 'fiveStops': {
       const best = Math.max(0, ...analyze2(layout, pieces).comps.map((c) => c.exits.length));
       return { done: best >= N.fiveStops, v: 0.9 * best / N.fiveStops };
@@ -66,22 +64,10 @@ function evalQuest(id: QuestId, layout: Layout2, pieces: Placed2[]): { done: boo
       const lit = analyze2(layout, pieces).lit.includes(24);
       return { done: station && lit, v: 0.3 + (station ? 0.3 : 0) + (lit ? 0.3 : 0) };
     }
-    case 'threeTransfers': {
-      const an = analyze2(layout, pieces);
-      const dirty = new Set(an.loose.map((l) => l.cell));
-      let clean = 0, open = 0;
-      for (const p of pieces) if (isStationKind(p.kind)) (dirty.has(p.cell) ? open++ : clean++);
-      return { done: clean >= N.threeTransfers, v: 0.9 * Math.min(1, (clean + 0.4 * open) / N.threeTransfers) };
-    }
     case 'ring': {
       const an = analyze2(layout, pieces);
       const big = Math.max(0, ...an.comps.map((c) => c.cells.length));
       return { done: an.cycles > 0, v: 0.9 * Math.min(1, big / 8) };
-    }
-    case 'tidy': {
-      const loose = analyze2(layout, pieces).loose.length;
-      const done = pieces.length >= N.tidyPieces && loose === 0;
-      return { done, v: 0.6 * Math.min(1, pieces.length / N.tidyPieces) + 0.3 * Math.max(0, 1 - loose / 6) };
     }
     case 'longBoth': {
       const a = longestLine(pieces, 'rail').length, b = longestLine(pieces, 'road').length;

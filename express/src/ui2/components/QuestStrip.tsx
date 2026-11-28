@@ -25,13 +25,10 @@ export function QuestIcon({ id }: { id: QuestId }) {
   switch (id) {
     case 'express': inner = <g><path d="M3 9h18M3 15h18" {...stroke} /><path d="M6 6v12M10 6v12M14 6v12M18 6v12" {...stroke} strokeWidth={1.2} opacity={0.7} /></g>; break;
     case 'nightBus': inner = <g><path d="M3 18L21 6" {...stroke} strokeWidth={5} opacity={0.35} /><rect x={5} y={7} width={14} height={9} rx={2.4} {...stroke} /><path d="M5 11h14" {...stroke} strokeWidth={1.4} /><circle cx={8.5} cy={17.5} r={1.4} fill="currentColor" /><circle cx={15.5} cy={17.5} r={1.4} fill="currentColor" /></g>; break;
-    case 'crossTown': inner = <g><path d="M3 8h8M13 16h8" {...stroke} /><path d="M11 8l2 8" {...stroke} strokeDasharray="1 3" /><circle cx={12} cy={12} r={2.4} {...stroke} /></g>; break;
     case 'fiveStops': inner = <g>{[4, 8.5, 12, 15.5, 20].map((x, i) => <circle key={x} cx={x} cy={i % 2 ? 15 : 9} r={2} {...stroke} />)}<path d="M4 9L8.5 15L12 9L15.5 15L20 9" {...stroke} strokeWidth={1.2} opacity={0.7} /></g>; break;
     case 'fourSides': inner = <g><circle cx={12} cy={12} r={3.2} {...stroke} /><path d="M12 3v4M12 17v4M3 12h4M17 12h4" {...stroke} /></g>; break;
     case 'heart': inner = <g><path d="M5 20V10l3-3 2 2 2-4 2 4 2-2 3 3v10z" {...stroke} /><rect x={10.5} y={13} width={3} height={7} {...stroke} strokeWidth={1.4} /></g>; break;
-    case 'threeTransfers': inner = <g>{[6, 12, 18].map((x) => <g key={x}><rect x={x - 2.4} y={8} width={4.8} height={8} rx={1.4} {...stroke} /><path d={`M${x} 17.5v2.5`} {...stroke} /></g>)}</g>; break;
     case 'ring': inner = <g><path d="M19 12a7 7 0 1 1-2.2-5.1" {...stroke} /><path d="M19 4v4h-4" {...stroke} /></g>; break;
-    case 'tidy': inner = <path d="M5 12.5l4.5 4.5L19 7" {...stroke} strokeWidth={2.8} />; break;
     default: inner = <g><path d="M3 9h10M3 15h10" {...stroke} /><path d="M14 18l7-12" {...stroke} strokeWidth={4} opacity={0.4} /><path d="M14 9h7M14 15h7" {...stroke} strokeWidth={1.6} /></g>;
   }
   return <svg viewBox="0 0 24 24" aria-hidden="true" className="qicon">{inner}</svg>;

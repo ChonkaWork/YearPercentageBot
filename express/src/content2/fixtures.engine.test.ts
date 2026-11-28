@@ -37,6 +37,6 @@ describe('fixtures against engine2', () => {
     const s = scoreBoard(FIXTURE_LAYOUT, FIXTURE_BOARD);
     expect(s.netPoints).toBe(5 + 2 + 2);
     expect(FIXTURE_BOARD.some((p) => isSpecial(p.kind))).toBe(true);
-    expect(questFulfilled('crossTown', FIXTURE_LAYOUT, FIXTURE_BOARD)).toBe(false);
+    expect(questFulfilled('express', FIXTURE_LAYOUT, FIXTURE_BOARD)).toBe(false);
   });
 });

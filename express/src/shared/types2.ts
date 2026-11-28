@@ -12,8 +12,7 @@ export type Shape = 'S' | 'C' | 'T';
 export type MagicFace2 = 'stS' | 'stC' | 'via' | 'owl' | 'wand';
 export type PlaceId2 = 'platform' | 'hogsmeade' | 'gringotts' | 'quidditch' | 'shack'
   | 'cauldron' | 'privet' | 'burrow' | 'godric' | 'diagon';
-export type QuestId = 'express' | 'nightBus' | 'crossTown' | 'fiveStops' | 'fourSides'
-  | 'heart' | 'threeTransfers' | 'ring' | 'tidy' | 'longBoth';
+export type QuestId = 'express' | 'nightBus' | 'fiveStops' | 'fourSides' | 'heart' | 'ring' | 'longBoth';
 
 /** One exit of a piece: a side and the net that leaves through it. */
 export interface Exit2 { dir: Dir; net: Net }

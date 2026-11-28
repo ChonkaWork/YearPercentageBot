@@ -75,9 +75,9 @@ describe('rollRound2 and newGame2', () => {
   });
   it('lets tests override layout and quests without changing the rest', () => {
     const a = newGame2({ seed: 12 });
-    const b = newGame2({ seed: 12, layout: L, quests: ['ring', 'tidy', 'heart'] });
+    const b = newGame2({ seed: 12, layout: L, quests: ['ring', 'fourSides', 'heart'] });
     expect(b.layout).toEqual(L);
-    expect(b.quests).toEqual(['ring', 'tidy', 'heart']);
+    expect(b.quests).toEqual(['ring', 'fourSides', 'heart']);
     expect(b.dice).toEqual(a.dice);
   });
 });
@@ -428,7 +428,7 @@ function finalTotal(g: Game2State, seat: Seat): number {
 
 describe('a ring board for the whole engine', () => {
   it('scores the full ring in a finished game', () => {
-    const g0 = gameWith([ringPieces(), []], { quests: ['ring', 'tidy', 'threeTransfers'] });
+    const g0 = gameWith([ringPieces(), []], { quests: ['ring', 'fourSides', 'longBoth'] });
     let g: Game2State = { ...g0, round: 7 };
     g = playRandom(playRandom(g, 0), 1);
     expect(g.phase).toBe('sealed');

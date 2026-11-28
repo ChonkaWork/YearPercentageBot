@@ -16,7 +16,6 @@ export function fmt2(template: string, vars: Record<string, string | number>): s
 const NUM_WORDS = ['нуль', 'один', 'два', 'три', 'чотири', "п'ять", 'шість', 'сім', 'вісім', "дев'ять", 'десять',
   'одинадцять', 'дванадцять', 'тринадцять', 'чотирнадцять'];
 const word = (n: number): string => NUM_WORDS[n] ?? String(n);
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** Plural of "бал" after a number (1 бал, 2-4 бали, otherwise балів). */
 const bal = (n: number): string => (n % 10 === 1 && n % 100 !== 11 ? 'бал' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'бали' : 'балів');
 
@@ -165,25 +164,19 @@ export const UK2 = {
   questTitle: {
     express: 'Гоґвортс-експрес',
     nightBus: 'Маршрут Лицарського автобуса',
-    crossTown: 'На матч із пересадкою',
     fiveStops: "П'ять зупинок",
     fourSides: 'Чотири сторони світу',
     heart: 'Серце замку',
-    threeTransfers: 'Три пересадки',
     ring: 'Кільцева',
-    tidy: 'Чиста робота',
     longBoth: 'Довга колія, довга дорога',
   } satisfies Record<QuestId, string>,
   questDesc: {
     express: "З'єднай Платформу 9¾ з Гоґсмідом самими коліями, без жодної пересадки.",
     nightBus: "З'єднай Дірявий Казан із Тисовою вулицею самими дорогами.",
-    crossTown: "Візлі їдуть на квідич: з'єднай Барліг із Квідичним полем в одну мережу. Без пересадки не обійтися.",
     fiveStops: `Одна мережа, що з'єднує ${word(QUEST_N.fiveStops)} зупинок.`,
     fourSides: 'Одна мережа з зупинками на всіх чотирьох краях мапи.',
     heart: 'Пересадка в самому центрі Гоґвортсу, до якої доїжджає транспорт.',
-    threeTransfers: `${cap(word(QUEST_N.threeTransfers))} пересадки, у яких жоден кінець не обірваний.`,
     ring: 'Замкнене кільце: маршрут, що повертається сам у себе.',
-    tidy: `${cap(word(QUEST_N.tidyPieces))} шматків на мапі й жодного обірваного кінця наприкінці раунду.`,
     longBoth: `І колія, і дорога завдовжки щонайменше ${word(QUEST_N.longBoth)} клітинок.`,
   } satisfies Record<QuestId, string>,
 } as const;

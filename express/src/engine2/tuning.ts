@@ -13,7 +13,7 @@ export interface Tuning2 {
   CASTLE_FULL: number;
   QUEST_FIRST: number;
   QUEST_SECOND: number;
-  QUEST_N: { fiveStops: number; threeTransfers: number; tidyPieces: number; longBoth: number };
+  QUEST_N: { fiveStops: number; longBoth: number };
   LOOSE2: number;
   SPECIALS_PER_ROUND: number;
   SPECIALS_PER_GAME: number;
@@ -27,17 +27,9 @@ type Tuning2Patch = Partial<{ [K in keyof Tuning2]: Tuning2[K] extends number ? 
 
 /**
  * Balance overrides on top of the shared constants (V4, `docs/BALANCE-V2.md`; every change is logged in `docs/DEVIATIONS-V2.md`).
- * V7 copies these into `shared/constants2.ts` and the section 9 texts.
+ * Empty since V7: the final values live in `shared/constants2.ts` (the single source for the engine, the bots and every UI text).
  */
-export const TUNED2: Tuning2Patch = {
-  NET_SCALE: [0, 0, 2, 5, 9, 14, 19, 24, 29, 34, 39],
-  QUEST_FIRST: 7,
-  QUEST_N: { fiveStops: 7, threeTransfers: 5, longBoth: 8 },
-  RAIL_WEIGHTS: { railT: 3 },
-  ROAD_WEIGHTS: { roadT: 3 },
-  FREE_WEIGHTS: { T: 3 },
-  MAGIC2_WEIGHTS: { via: 1 },
-};
+export const TUNED2: Tuning2Patch = {};
 
 export const TUNING2: Tuning2 = {
   NET_SCALE: [...C.NET_SCALE],
