@@ -5,7 +5,7 @@ import { CarFlag, type Quality, type RaceState } from '../shared/types';
 import { HORIZON_FRAC } from './background';
 import {
   CAM_BACK, CAM_HEIGHT, CAM_X_FACTOR, CURVE_K, DRAW_DISTANCE, MAX_DRAW, NEAR,
-  backingSize, focalLength, fogIndex, visibleFraction,
+  backingSize, focalLength, fogIndex, lowpassK, smoothHeight, visibleFraction,
 } from './projection';
 import { FOG_STEPS, type Scene, buildBackdrop, buildScene, carAnchors } from './scene';
 import type { MakeCanvas } from './sprites/atlas';
@@ -30,6 +30,8 @@ export interface RendererDebug {
   scratch: number[];
   drawDistance: number;
   backing: { w: number; h: number; dpr: number };
+  /** Last frame's camera: horizon row, eye height, focal length and the local car's ground row. */
+  cam: { cy: number; camY: number; f: number; carY: number };
 }
 
 export interface RendererOptions {
@@ -72,8 +74,14 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
   let lastNow = -1;
   let heading = 0;
   let pitchS = 0;
+  let pitchT = 0;
+  let curveS = 0;
   let boostK = 0;
   let wasOffroad = 0;
+  let telCy = 0;
+  let telCamY = 0;
+  let telF = 0;
+  let telCarY = 0;
 
   // scratch (sized once)
   const rX = new Float32Array(N + 1);
@@ -89,16 +97,19 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
   const clip = new Float32Array(N);
   const vis = new Uint8Array(N);
   const valid = new Uint8Array(N);
-  const fogIdx = new Uint8Array(N);
+  const fogQ = new Uint8Array((N + 1) * 8); // fog step per 1/8 segment of distance
   const carHead = new Int8Array(N);
   const carNext = new Int8Array(FIELD_SIZE);
   const carZ = new Float32Array(FIELD_SIZE);
   const carFrac = new Float32Array(FIELD_SIZE);
   const carSeg = new Int16Array(FIELD_SIZE);
   const carXi = new Float32Array(FIELD_SIZE);
+  const carFrameS = new Int8Array(FIELD_SIZE).fill(1); // steering sprite frame with hysteresis
+  let tiltS = 0;
+  const carRelY = new Float32Array(FIELD_SIZE); // ground height under the car relative to the eye (spline)
 
   function rebuildFog(): void {
-    for (let n = 0; n < N; n++) fogIdx[n] = fogIndex(Math.min(n, drawN - 1), drawN);
+    for (let q = 0; q < fogQ.length; q++) fogQ[q] = fogIndex(Math.min(q / 8, drawN - 1), drawN);
   }
   rebuildFog();
 
@@ -120,6 +131,8 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     setWeather(pools, race.trackDef.weather, quality);
     heading = 0;
     pitchS = 0;
+    pitchT = 0;
+    curveS = 0;
     boostK = 0;
     lastNow = -1;
   }
@@ -162,24 +175,27 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     const baseF = ws / SEG_LEN;
     const base = Math.floor(baseF) % segCount;
     const frac = baseF - Math.floor(baseF);
-    const y0 = yArr[base];
-    const y1c = yArr[base + 1];
-    const groundY = y0 + (y1c - y0) * frac;
-    // slope ahead drives the horizon pitch
-    let wa = (ws + 36) % len;
-    const ia = Math.floor(wa / SEG_LEN) % segCount;
-    wa = wa / SEG_LEN - Math.floor(wa / SEG_LEN);
-    const aheadY = yArr[ia] + (yArr[ia + 1] - yArr[ia]) * wa;
-    pitchS += (clamp((aheadY - groundY) / 36, -0.3, 0.3) - pitchS) * Math.min(1, dt * 3);
+    // Eye height and slope come from a C1 spline over the vertices (see smoothHeight), then the pitch is
+    // run through two cascaded low-passes so its acceleration is continuous too.
+    const groundY = smoothHeight(yArr, segCount, ws);
+    const aheadY = smoothHeight(yArr, segCount, (ws + 36) % len);
+    const kp = lowpassK(dt, 5);
+    pitchT += (clamp((aheadY - groundY) / 36, -0.3, 0.3) - pitchT) * kp;
+    pitchS += (pitchT - pitchS) * kp;
     const boosting = (me.flags & CarFlag.Boosting) !== 0;
-    boostK += ((boosting && !reduced ? 1 : 0) - boostK) * Math.min(1, dt * (boosting ? 6 : 3));
+    boostK += ((boosting && !reduced ? 1 : 0) - boostK) * lowpassK(dt, boosting ? 6 : 3);
     const f = focalLength(W, H) * (1 + 0.07 * boostK);
     // No camera shake: on phones even a 1-4 px oscillation reads as the whole picture trembling.
     const cxs = W * 0.5;
     const cy = H * HORIZON_FRAC + pitchS * f * 0.45;
     const camY = groundY + CAM_HEIGHT;
+    telCy = cy;
+    telCamY = camY;
+    telF = f;
     const camXm = myX * CAM_X_FACTOR * HW;
-    const curveHere = curve[base];
+    // curve is constant per segment; feeding it raw into heading/roll steps them every ~3 frames at speed
+    curveS += (curve[base] - curveS) * lowpassK(dt, 8);
+    const curveHere = curveS;
     heading += curveHere * Math.max(me.v, 0) * dt;
 
     // ---- pass 1: project front to back, find visible segments and crest clip rows
@@ -251,6 +267,9 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         continue;
       }
       carZ[s] = d;
+      let wc = (camS + d) % len;
+      if (wc < 0) wc += len;
+      carRelY[s] = smoothHeight(yArr, segCount, wc) - camY;
       carSeg[s] = n;
       carFrac[s] = u - n;
       carXi[s] = car.px + (car.x - car.px) * alpha;
@@ -261,15 +280,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     // ---- backdrop
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    const rollA = reduced ? 0 : clamp(curveHere * 0.0018 + me.steer * 0.003, -0.012, 0.012);
-    const rolled = Math.abs(rollA) > 0.0008;
-    if (rolled) {
-      ctx.save();
-      ctx.translate(W * 0.5, H);
-      ctx.rotate(rollA);
-      ctx.scale(1.035, 1.035);
-      ctx.translate(-W * 0.5, -H);
-    }
+    // No camera roll or any whole-scene transform: toggling one (the old roll + 1.035 zoom) popped the whole picture.
     const hyBd = bd.h * HORIZON_FRAC;
     if (cy > hyBd) {
       ctx.fillStyle = th.skyTop;
@@ -321,7 +332,9 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     for (let n = drawN - 1; n >= 0; n--) {
       if (!valid[n]) continue;
       const idx = (base + n) % segCount;
-      const fi = fogIdx[n];
+      // fog from the segment's real distance, so colour steps travel with the world instead of hopping a segment at a time
+      const fq = ((n + 0.5 - frac) * 8) | 0;
+      const fi = fogQ[fq > 0 ? fq : 0];
       const px1 = ax1[n];
       const py1 = ay1[n];
       const pw1 = aw1[n];
@@ -330,20 +343,27 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
       const pw2 = aw2[n];
       if (vis[n]) {
         segs++;
+        // Every horizontal edge is snapped to a whole pixel row (the near edge one row lower, so neighbours
+        // overlap): a fractional edge is anti-aliased, and the half-covered row let the lighter ground
+        // colour bleed through as a faint horizontal line crawling over the road.
         const dy = py1 - py2;
-        const ext = dy > 0.5 ? 1 / dy : 0;
-        const ey = py1 + 1;
-        const ex = px1 + (px1 - px2) * ext;
-        const ew = pw1 + (pw1 - pw2) * ext;
+        const ey = Math.round(py1) + 1;
+        const ty = Math.round(py2);
+        const kx = dy > 0.5 ? (px1 - px2) / dy : 0;
+        const kw = dy > 0.5 ? (pw1 - pw2) / dy : 0;
+        const ex = px2 + kx * (ey - py2);
+        const ew = pw2 + kw * (ey - py2);
+        const tx = px2 + kx * (ty - py2);
+        const tw = pw2 + kw * (ty - py2);
         // Uniform ground and road (no alternating bands): bands strobe as horizontal lines at speed.
         ctx.fillStyle = g0[fi];
-        ctx.fillRect(0, py2, W, ey - py2);
+        if (ey > ty) ctx.fillRect(0, ty, W, ey - ty);
         calls++;
         if (sea) {
           ctx.fillStyle = pal.sea0[fi];
           ctx.beginPath();
-          ctx.moveTo(0, py2);
-          ctx.lineTo(px2 - sea.shore * pw2, py2);
+          ctx.moveTo(0, ty);
+          ctx.lineTo(tx - sea.shore * tw, ty);
           ctx.lineTo(ex - sea.shore * ew, ey);
           ctx.lineTo(0, ey);
           ctx.closePath();
@@ -355,13 +375,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.beginPath();
         ctx.moveTo(ex - ew * 1.13, ey);
         ctx.lineTo(ex - ew, ey);
-        ctx.lineTo(px2 - pw2, py2);
-        ctx.lineTo(px2 - pw2 * 1.13, py2);
+        ctx.lineTo(tx - tw, ty);
+        ctx.lineTo(tx - tw * 1.13, ty);
         ctx.closePath();
         ctx.moveTo(ex + ew, ey);
         ctx.lineTo(ex + ew * 1.13, ey);
-        ctx.lineTo(px2 + pw2 * 1.13, py2);
-        ctx.lineTo(px2 + pw2, py2);
+        ctx.lineTo(tx + tw * 1.13, ty);
+        ctx.lineTo(tx + tw, ty);
         ctx.closePath();
         ctx.fill();
         calls++;
@@ -371,8 +391,8 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.beginPath();
         ctx.moveTo(ex - ew, ey);
         ctx.lineTo(ex + ew, ey);
-        ctx.lineTo(px2 + pw2, py2);
-        ctx.lineTo(px2 - pw2, py2);
+        ctx.lineTo(tx + tw, ty);
+        ctx.lineTo(tx - tw, ty);
         ctx.closePath();
         ctx.fill();
         calls++;
@@ -385,12 +405,12 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
           for (let r = 0; r < 2; r++) {
             const ta = r * 0.5;
             const tb = ta + 0.5;
-            const lxA = ex + (px2 - ex) * ta;
-            const lxB = ex + (px2 - ex) * tb;
-            const wA = ew + (pw2 - ew) * ta;
-            const wB = ew + (pw2 - ew) * tb;
-            const yA = ey + (py2 - ey) * ta;
-            const yB = ey + (py2 - ey) * tb;
+            const lxA = ex + (tx - ex) * ta;
+            const lxB = ex + (tx - ex) * tb;
+            const wA = ew + (tw - ew) * ta;
+            const wB = ew + (tw - ew) * tb;
+            const yA = ey + (ty - ey) * ta;
+            const yB = ey + (ty - ey) * tb;
             for (let c = (r + idx) & 1; c < 12; c += 2) {
               const u0 = -1 + c / 6;
               const u1 = -1 + (c + 1) / 6;
@@ -411,13 +431,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.beginPath();
         ctx.moveTo(ex - ew * (ew0 + lw), ey);
         ctx.lineTo(ex - ew * ew0, ey);
-        ctx.lineTo(px2 - pw2 * ew0, py2);
-        ctx.lineTo(px2 - pw2 * (ew0 + lw), py2);
+        ctx.lineTo(tx - tw * ew0, ty);
+        ctx.lineTo(tx - tw * (ew0 + lw), ty);
         ctx.closePath();
         ctx.moveTo(ex + ew * ew0, ey);
         ctx.lineTo(ex + ew * (ew0 + lw), ey);
-        ctx.lineTo(px2 + pw2 * (ew0 + lw), py2);
-        ctx.lineTo(px2 + pw2 * ew0, py2);
+        ctx.lineTo(tx + tw * (ew0 + lw), ty);
+        ctx.lineTo(tx + tw * ew0, ty);
         ctx.closePath();
         ctx.fill();
         calls++;
@@ -429,13 +449,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
           const l1 = 0.3 + 0.01;
           ctx.moveTo(ex - ew * l1, ey);
           ctx.lineTo(ex - ew * l0, ey);
-          ctx.lineTo(px2 - pw2 * l0, py2);
-          ctx.lineTo(px2 - pw2 * l1, py2);
+          ctx.lineTo(tx - tw * l0, ty);
+          ctx.lineTo(tx - tw * l1, ty);
           ctx.closePath();
           ctx.moveTo(ex + ew * l0, ey);
           ctx.lineTo(ex + ew * l1, ey);
-          ctx.lineTo(px2 + pw2 * l1, py2);
-          ctx.lineTo(px2 + pw2 * l0, py2);
+          ctx.lineTo(tx + tw * l1, ty);
+          ctx.lineTo(tx + tw * l0, ty);
           ctx.closePath();
           ctx.fill();
           calls++;
@@ -518,7 +538,6 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
       calls++;
     }
     calls += drawWeather(ctx, pools, W, H, dt, curveHere, dprUsed, reduced);
-    if (rolled) ctx.restore();
     if (boostK > 0.03) {
       ctx.strokeStyle = 'rgba(255,255,255,0.4)';
       ctx.globalAlpha = boostK;
@@ -551,7 +570,8 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     const scale = f / z;
     const fo = carFrac[slot];
     const sx = cxs + (rX[n] + (rX[n + 1] - rX[n]) * fo + carXi[slot] * HW) * scale;
-    const sy = cy - (rY[n] + (rY[n + 1] - rY[n]) * fo) * scale;
+    const sy = cy - carRelY[slot] * scale;
+    if (local) telCarY = sy;
     const u = scale / PX_PER_M;
     const dw = CELL_W * u;
     const dh = CELL_H * u;
@@ -563,7 +583,12 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     if (vf <= 0) return;
     const A = sc.cars;
     const P = sc.props;
-    const frame = steer < -0.28 ? 0 : steer > 0.28 ? 2 : 1;
+    // hysteresis: enter a side frame at 0.34, leave it below 0.22, so a steer hovering near 0.28 cannot flicker
+    let frame = carFrameS[slot];
+    if (frame === 1) frame = steer < -0.34 ? 0 : steer > 0.34 ? 2 : 1;
+    else if (frame === 0) frame = steer > -0.22 ? 1 : 0;
+    else frame = steer < 0.22 ? 1 : 2;
+    carFrameS[slot] = frame;
     const sp = sc.carBase[slot] + frame;
     let a = carAlpha[slot];
     if ((flags & CarFlag.Lost) !== 0 && a > 0.5) a = 0.5;
@@ -597,8 +622,9 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
       calls++;
     }
     // body (the local car tilts into the steering)
-    const tilt = local ? -steer * 0.045 : 0;
-    if (tilt > 0.002 || tilt < -0.002) {
+    if (local) tiltS += (-steer * 0.045 - tiltS) * 0.35;
+    const tilt = local ? tiltS : 0;
+    if (tilt > 0.0006 || tilt < -0.0006) {
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(tilt);
@@ -709,6 +735,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
       scratch: [rX.length, ay1.length, clip.length, carHead.length],
       drawDistance: drawN,
       backing: { w: W, h: H, dpr: dprUsed },
+      cam: { cy: telCy, camY: telCamY, f: telF, carY: telCarY },
     }),
   };
 }

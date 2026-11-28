@@ -1,4 +1,5 @@
 // Pure projection maths for the segment renderer (no canvas, fully testable).
+import { SEG_LEN } from '../shared/constants';
 import type { Quality } from '../shared/types';
 
 export const NEAR = 1; // metres; segments are clipped against this plane
@@ -64,4 +65,26 @@ export function backingSize(cssW: number, cssH: number, dpr: number, q: Quality)
   const cap = WIDTH_CAP[q];
   if (cssW * d > cap) d = cap / cssW;
   return { w: Math.max(1, Math.round(cssW * d)), h: Math.max(1, Math.round(cssH * d)), dpr: d };
+}
+
+/**
+ * Road height at `ws` metres (0..len) through a Catmull-Rom curve over the segment vertices. The track
+ * itself is piecewise linear, so the slope jumps at every 4 m vertex; a camera riding that would get a
+ * vertical-velocity kick every ~3 frames at speed. The spline is C1 and stays within millimetres of the
+ * chords, so the eye never sinks into the (linear) road.
+ */
+export function smoothHeight(y: ArrayLike<number>, segCount: number, wMeters: number): number {
+  const u = wMeters / SEG_LEN;
+  const i0 = Math.floor(u);
+  const t = u - i0;
+  const a = y[(i0 - 1 + segCount) % segCount];
+  const b = y[i0 % segCount];
+  const c = y[(i0 + 1) % segCount];
+  const d = y[(i0 + 2) % segCount];
+  return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+}
+
+/** Frame-rate independent one-pole low-pass coefficient. */
+export function lowpassK(dt: number, rate: number): number {
+  return 1 - Math.exp(-dt * rate);
 }
