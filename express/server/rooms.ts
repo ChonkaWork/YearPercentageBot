@@ -106,6 +106,8 @@ export interface RoomsOptions {
   now?: () => number;
   random?: () => number;
   pairs?: MapPair[];
+  /** Easy fixed code (e.g. '1111') given to a new room whenever it is free; other rooms get random codes. */
+  homeCode?: string | null;
 }
 
 export class Rooms {
@@ -121,6 +123,7 @@ export class Rooms {
     this.now = o.now ?? Date.now;
     this.random = o.random ?? Math.random;
     this.pairs = o.pairs ?? MAP_PAIRS;
+    this.homeCode = o.homeCode ?? null;
     this.store = o.store;
     if (this.store) this.restore(this.store);
   }
@@ -284,7 +287,10 @@ export class Rooms {
 
   // ---- room operations ----
 
+  private readonly homeCode: string | null;
+
   private newCode(): string {
+    if (this.homeCode && !this.rooms.has(this.homeCode)) return this.homeCode;
     for (let i = 0; i < 1000; i++) {
       let c = '';
       for (let k = 0; k < CODE_LEN; k++) c += ROOM_CODE_ALPHABET[Math.floor(this.random() * ROOM_CODE_ALPHABET.length)];

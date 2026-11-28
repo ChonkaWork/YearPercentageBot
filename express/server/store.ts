@@ -17,7 +17,7 @@ export interface SavedRoom {
 }
 
 export const SAVE_DEBOUNCE_MS = 200;
-const CODE_RE = /^[A-Z]{4}$/;
+const CODE_RE = /^[A-Z0-9]{4}$/;
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 

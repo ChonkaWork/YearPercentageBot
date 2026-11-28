@@ -17,24 +17,27 @@ export function LobbyScreen() {
   const update = useGame((s) => s.updateSettings);
   const hubError = useUi((s) => s.hubError);
   const [name, setName] = useState(settings.name);
-  const [code, setCode] = useState(() => (urlParams().get('room') ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4));
+  const [code, setCode] = useState(() => (urlParams().get('room') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4));
   const opened = useRef(false);
 
   useEffect(() => {
     if (!opened.current) { opened.current = true; openOnline(); }
   }, []);
 
-  // a changed name needs a fresh connection (the name is given when the session is created), unless a room is already open
+  // the name is sent with create/join, so a typed name only needs saving (no reconnect, which could drop a fresh room)
   useEffect(() => {
     const clean = sanitizeName(name);
     if (!clean || clean === settings.name) return undefined;
-    const t = setTimeout(() => {
-      update({ name: clean });
-      if (!snap?.code) { leave(); useGame.getState().nav('lobby'); openOnline(); }
-    }, 700);
+    const t = setTimeout(() => update({ name: clean }), 400);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
+
+  const typedName = (): string => {
+    const clean = sanitizeName(name);
+    if (clean && clean !== settings.name) update({ name: clean });
+    return clean || settings.name;
+  };
 
   const inRoom = !!snap?.code && snap.status === 'lobby';
   const sess = currentSession();
@@ -47,8 +50,8 @@ export function LobbyScreen() {
   else if (connecting) status = UK.connecting;
 
   const back = (): void => { gameAudio.playSfx('back'); leave(); };
-  const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(); };
-  const join = (c: string): void => { gameAudio.playSfx('click'); sess?.join?.(c); };
+  const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(typedName()); };
+  const join = (c: string): void => { gameAudio.playSfx('click'); sess?.join?.(c, typedName()); };
 
   return (
     <div className="screen lobby-screen" data-testid="lobby-screen">
@@ -88,8 +91,8 @@ export function LobbyScreen() {
             <div className="panel">
               <h2>{UK.lobbyCode}</h2>
               <div className="row">
-                <input className="field code-input" data-testid="code-input" value={code} placeholder="ABCD" maxLength={4} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-                  aria-label={UK.codeHint} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))} />
+                <input className="field code-input" data-testid="code-input" value={code} placeholder="1111" maxLength={4} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+                  aria-label={UK.codeHint} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))} />
                 <button className="btn primary small" data-testid="btn-join" disabled={code.length < 4 || noHub} onClick={() => join(code)}>{UK.lobbyJoin}</button>
               </div>
             </div>

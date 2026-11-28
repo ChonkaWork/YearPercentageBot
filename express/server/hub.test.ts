@@ -142,5 +142,9 @@ describe('parseArgs', () => {
   it('rejects an invalid port', () => {
     expect(() => parseArgs(['--port', '70000'], {})).toThrow();
     expect(() => parseArgs(['--port', 'x'], {})).toThrow();
+    expect(parseArgs([], {}).code).toBe('1111');
+    expect(parseArgs(['--code', 'abcd'], {}).code).toBe('ABCD');
+    expect(parseArgs(['--code', 'off'], {}).code).toBeNull();
+    expect(() => parseArgs(['--code', '12'], {})).toThrow();
   });
 });

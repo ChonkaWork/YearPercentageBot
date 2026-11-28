@@ -25,7 +25,7 @@ export interface OnlineOptions {
   target?: EventTargetLike | null;
 }
 
-export type OnlineSession = Session & { create(): void; join(code: string): void; debugCut(ms: number): void };
+export type OnlineSession = Session & { create(name?: string): void; join(code: string, name?: string): void; debugCut(ms: number): void };
 
 interface SeatRecord { code: string; token: string }
 
@@ -255,11 +255,12 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       listeners.clear();
       snap = build();
     },
-    create() {
-      request({ t: 'create', name: o.name });
+    // `name` lets the lobby pass a name typed after the session was opened (no reconnect needed)
+    create(name?: string) {
+      request({ t: 'create', name: name || o.name });
     },
-    join(code: string) {
-      request({ t: 'join', code: code.trim().toUpperCase(), name: o.name });
+    join(code: string, name?: string) {
+      request({ t: 'join', code: code.trim().toUpperCase(), name: name || o.name });
     },
     debugCut(ms: number) {
       socket.cut(ms);

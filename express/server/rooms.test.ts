@@ -120,6 +120,21 @@ describe('create / join / auto-start', () => {
     expect(Array.from(cleanName('ї'.repeat(40))).length).toBe(16);
   });
 
+  it('gives the home code to a new room whenever it is free', () => {
+    const rooms = new Rooms({ store: null, random: mulberry32(5), homeCode: '1111' });
+    const a = new FakeClient(rooms);
+    a.send({ t: 'create', name: 'a' });
+    a.view();
+    expect(a.code).toBe('1111');
+    const c = new FakeClient(rooms);
+    c.send({ t: 'create', name: 'c' });
+    c.view();
+    expect(c.code).toMatch(/^[A-Z]{4}$/);
+    const b = new FakeClient(rooms);
+    b.send({ t: 'join', code: '1111', name: 'b' });
+    expect(b.view()!.seats[1]!.name).toBe('b');
+  });
+
   it('picks pairs exactly like pairForGame', () => {
     const rooms = new Rooms({ store: null, random: mulberry32(5) });
     const a = new FakeClient(rooms);
