@@ -87,7 +87,8 @@ describe('longestLine on dense boards', () => {
         const line = longestLine(board, net);
         const ms = performance.now() - t0;
         expect(lastLongestExpansions()).toBeLessThanOrEqual(LONGEST_CAP);
-        expect(ms).toBeLessThan(50);
+        // wall clock is only a coarse guard (the suite runs in parallel); the expansion cap above is the real bound
+        expect(ms).toBeLessThan(250);
         expect(new Set(line).size).toBe(line.length);
       }
     }
