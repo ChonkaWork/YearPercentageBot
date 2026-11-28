@@ -261,8 +261,10 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     // ---- backdrop
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    const rollA = reduced ? 0 : clamp(curveHere * 0.0018 + me.steer * 0.003, -0.012, 0.012);
-    const rolled = Math.abs(rollA) > 0.0008;
+    // No camera roll: the roll switched on and off around a threshold together with a 1.035 zoom, so every
+    // steering press made the whole picture jump. A steady horizon reads much better on a phone.
+    const rollA = 0;
+    const rolled = false;
     if (rolled) {
       ctx.save();
       ctx.translate(W * 0.5, H);
