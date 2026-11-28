@@ -520,7 +520,9 @@ export function setRemoteCar(race: RaceState, slot: number, s: number, x: number
   c.s = s;
   c.x = x;
   c.v = v;
-  c.flags = flags | (c.flags & KEEP_FLAGS);
+  // Finished and Lost are only ever set locally (forceFinish / dropCar): a remote packet carrying Finished
+  // would otherwise turn the later forceFinish into a no-op and leave finishMs at -1.
+  c.flags = (flags & ~KEEP_FLAGS) | (c.flags & KEEP_FLAGS);
   c.meter = meter;
   if (!(c.flags & CarFlag.Finished)) c.lap = lapFor(race, s);
 }

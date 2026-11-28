@@ -869,6 +869,21 @@ describe('adoptCars', () => {
   });
 });
 
+describe('remote flags', () => {
+  it('a remote packet carrying Finished never blocks forceFinish (integration regression)', () => {
+    const race = mk({ mode: 'coop' });
+    const partner = race.cars.findIndex((c) => c.isPartner);
+    setRemoteCar(race, partner, 100, 0, 50, CarFlag.Finished | CarFlag.Boosting, 40);
+    expect(race.cars[partner].flags & CarFlag.Finished).toBe(0);
+    expect(race.cars[partner].flags & CarFlag.Boosting).toBe(CarFlag.Boosting);
+    forceFinish(race, partner, 91234);
+    expect(race.cars[partner].finishMs).toBe(91234);
+    expect(race.cars[partner].flags & CarFlag.Finished).toBe(CarFlag.Finished);
+    setRemoteCar(race, partner, 200, 0, 50, 0, 40); // finished stays finished
+    expect(race.cars[partner].flags & CarFlag.Finished).toBe(CarFlag.Finished);
+  });
+});
+
 describe('determinism and allocation', () => {
   function script(tick: number, rng: ReturnType<typeof mulberry32>): InputFrame {
     return {
