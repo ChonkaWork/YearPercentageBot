@@ -16,8 +16,8 @@
 
 /* ---- the board sheet ---- */
 .board2 { --rail-o: 15px; --rail-i: 9px; touch-action: none; }
-.board2 .sheet { fill: var(--sheet); stroke: var(--sheet-line); stroke-width: 3; }
-.board2 .sheet-glow { fill: url(#night-sheet-grad); }
+.board2 .sheet2 { fill: var(--sheet); stroke: var(--sheet-line); stroke-width: 3; }
+.board2 .sheet2-glow { fill: url(#night-sheet-grad); }
 .board2 .grid2 path { stroke: var(--silver-soft); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 8; opacity: .42; fill: none; }
 .board2 .zone { fill: none; stroke: var(--silver-soft); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 9; opacity: .75; }
 .board2 .castle-mark { fill: var(--silver); opacity: .1; stroke: none; }
@@ -74,7 +74,7 @@
 .board2 .sign-badge-road { fill: #8a5a1a; }
 .board2 .sign-glow { fill: url(#night-glow-lantern); }
 .board2 .exit-name-bg { fill: rgba(16, 20, 42, .86); stroke: var(--sheet-line); stroke-width: 1.5; }
-.board2 .exit-name { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: var(--silver); text-anchor: middle; }
+.board2 .exit-name { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: var(--silver); }
 .board2 .exit.lit .sign-plate { stroke: var(--lantern); stroke-width: 3.4; }
 
 /* ---- overlays ---- */

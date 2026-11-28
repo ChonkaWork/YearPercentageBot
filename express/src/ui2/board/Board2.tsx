@@ -10,7 +10,6 @@ import { ExitName, ExitSign } from './exits';
 import { cellX, cellY, MID, VIEW_BOX, vec } from './geometry2';
 import { Glyph2 } from './Glyph2';
 import { litCastleCells } from './litWindows';
-import '../../styles/night.css';
 
 export type Board2Variant = 'own' | 'mini' | 'full' | 'stage' | 'final';
 
@@ -133,8 +132,8 @@ function Board2Impl(p: Board2Props) {
         </radialGradient>
       </defs>
       <rect x={-4} y={-4} width={708} height={708} rx={mini ? 30 : 14} fill="none" stroke="var(--fog)" strokeWidth={12} opacity={0.1} />
-      <rect x={0} y={0} width={700} height={700} rx={mini ? 26 : 10} className="sheet" />
-      <rect x={0} y={0} width={700} height={700} rx={mini ? 26 : 10} className="sheet-glow" />
+      <rect x={0} y={0} width={700} height={700} rx={mini ? 26 : 10} className="sheet2" />
+      <rect x={0} y={0} width={700} height={700} rx={mini ? 26 : 10} className="sheet2-glow" />
       {!mini && (
         <g className="grid2">
           {[1, 2, 3, 4, 5, 6].map((i) => <g key={i}><path d={`M${i * 100} 12 V688`} /><path d={`M12 ${i * 100} H688`} /></g>)}
@@ -170,7 +169,7 @@ function Board2Impl(p: Board2Props) {
         <g className="loose2" pointerEvents="none">{p.looseMarks.map((l, i) => <Buffer key={i} cell={l.cell} dir={l.dir} />)}</g>
       )}
       {p.dots && p.dots.size > 0 && !mini && (
-        <g pointerEvents="none" className="dots">
+        <g pointerEvents="none" className="dots2">
           {[...p.dots].map((c) => <circle key={c} cx={cellX(c) + 50} cy={cellY(c) + 50} r={7} className="dot" />)}
         </g>
       )}

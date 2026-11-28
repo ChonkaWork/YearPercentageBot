@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Net } from '../../shared/types2';
 import { pointAt } from '../../engine/path';
-import { fixturePath, fixtureRailPath, fixtureRoadPath, fixtureTransferPath, fixtureTransferPathBack } from './vehicleFixtures';
+import { fixtureRailPath, fixtureRoadPath, fixtureTransferPath, fixtureTransferPathBack } from './vehicleFixtures';
 import {
   advanceVehicleRun, cancelVehicleRun, createVehicleRun, fillSprite, newSprite, SWAP_MS, vehicleFade,
   type VehicleAudio, type VehicleRun,

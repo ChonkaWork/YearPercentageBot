@@ -75,7 +75,7 @@ export function ExitSign({ exit, lit = false, mini = false, onTap }: { exit: Boa
 export function ExitName({ exit }: { exit: BoardExit }) {
   const name = PLACES2[exit.place].name;
   const p = exitEdgePoint(exit);
-  const w = name.length * 12.6 + 22;
+  const w = name.length * 10.6 + 22;
   const [vx, vy] = vec(exit.side);
   let x = p.x - vx * 16, y = p.y - vy * 16;
   let anchor = 'middle';

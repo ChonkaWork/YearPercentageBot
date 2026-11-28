@@ -5,7 +5,6 @@ import { memo } from 'react';
 import type { Rot } from '../../shared/types';
 import type { Kind2 } from '../../shared/types2';
 import { glyphPaths, type GlyphStroke, type GlyphStation } from './geometry2';
-import '../../styles/night.css';
 
 export type Tone2 = 'old' | 'cur' | 'ghost' | 'bad' | 'die';
 
