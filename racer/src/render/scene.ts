@@ -1,6 +1,6 @@
 // Everything that depends on the race's track and cars: theme, atlases, palettes, scenery, backdrop.
 import { PAINTS } from '../content';
-import { FIELD_SIZE, SEG_LEN } from '../shared/constants';
+import { FIELD_SIZE, PAINT_COUNT, SEG_LEN } from '../shared/constants';
 import type { CarId, RaceState } from '../shared/types';
 import {
   HORIZON_FRAC, LAYER_FRAC, paintAurora, paintHaze, paintHeat, paintLayer, paintSky, paintVignette,
@@ -118,6 +118,21 @@ export function paintFor(paint: number): { hex: string; hex2?: string } {
   return p ?? { hex: '#ffb000' };
 }
 
+/**
+ * The paint a slot is drawn with. Render-only: when the co-op partner has the same car and the same paint as the local
+ * player they would be indistinguishable, so this client draws the partner with the next paint. Simulation entries
+ * (and the other client's view) are untouched.
+ */
+export function renderPaint(race: RaceState, slot: number): number {
+  const car = race.cars[slot];
+  if (!car) return 0;
+  if (car.isPartner) {
+    const me = race.cars[race.cfg.localSlot];
+    if (me && me !== car && me.carId === car.carId && me.paint === car.paint) return (car.paint + 1) % PAINT_COUNT;
+  }
+  return car.paint;
+}
+
 export function buildScene(make: MakeCanvas, race: RaceState): Scene {
   const def = race.trackDef;
   const th = resolveTheme(def.region, def.weather);
@@ -166,12 +181,13 @@ export function buildScene(make: MakeCanvas, race: RaceState): Scene {
     const si = SHAPES.indexOf(shape);
     carShape[slot] = si;
     shapesUsed.add(si);
-    const key = id + '|' + car.paint;
+    const paint = renderPaint(race, slot);
+    const key = id + '|' + paint;
     let base = combos.get(key);
     if (base === undefined) {
       base = creqs.length;
       combos.set(key, base);
-      const pc = paintFor(car.paint);
+      const pc = paintFor(paint);
       for (let f = 0; f < 3; f++) {
         creqs.push({
           w: CELL_W, h: CELL_H, ppm: PX_PER_M, ay: BASE_Y,

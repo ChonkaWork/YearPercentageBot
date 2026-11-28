@@ -39,3 +39,23 @@ export function luma(hex: string): number {
   const c = parseHex(hex);
   return (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255;
 }
+
+/** Rotates the hue of a colour and sets saturation/lightness (0..1), keeping the original hue family. Scene-build time only. */
+export function tintHue(hex: string, degrees: number, sat: number, light: number): string {
+  const [r, g, b] = parseHex(hex).map((v) => v / 255);
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const d = mx - mn;
+  let h = 0;
+  if (d > 1e-6) {
+    if (mx === r) h = ((g - b) / d + 6) % 6;
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  h = (((h + degrees) % 360) + 360) % 360;
+  const k = (n: number): number => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n: number): number => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return toHex(f(0) * 255, f(8) * 255, f(4) * 255);
+}

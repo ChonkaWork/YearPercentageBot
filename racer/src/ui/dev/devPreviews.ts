@@ -2,7 +2,7 @@
 // WS4 is still a stub. Never imported by production code.
 import type { CarId, RegionId, TrackDef } from '../../shared/types';
 import type { PreviewApi } from '../env';
-import { FAKE_PAINTS } from './fakeContent';
+import { FAKE_CARS, FAKE_PAINTS } from './fakeContent';
 
 const PAL: Record<RegionId, [string, string, string, string, string]> = {
   saltglass: ['#2b3a67', '#ffb38a', '#e8d9a8', '#5a5f73', '#2ec4b6'],
@@ -134,7 +134,7 @@ function drawCarPreview(c: HTMLCanvasElement, carId: CarId, paint: number): void
     gr.addColorStop(1, p.hex2);
     body = gr;
   }
-  const tier = ['ember', 'tidewing', 'bruin', 'sable', 'voltaic', 'halcyon'].indexOf(carId);
+  const tier = FAKE_CARS.find((x) => x.id === carId)?.tier ?? 0;
   const cx = w / 2;
   const base = h * 0.82;
   const bw = w * (0.5 + tier * 0.012);

@@ -174,15 +174,25 @@ export interface CarVM {
   def: CarDef;
   unlocked: boolean;
   starsNeeded: number;
+  /** Short lock text for a thumbnail, e.g. "20 stars" or "2 tracks together" (empty when unlocked). */
+  lockLabel: string;
+  /** Longer lock text for the Select button (empty when unlocked). */
+  lockHint: string;
 }
 export function carVMs(content: ContentApi, results: Results): CarVM[] {
   const total = content.totalStars(results);
-  return content.cars.map((def) => ({
-    id: def.id,
-    def,
-    unlocked: content.isCarUnlocked(results, def.id),
-    starsNeeded: Math.max(0, def.unlockStars - total),
-  }));
+  return content.cars.map((def) => {
+    const unlocked = content.isCarUnlocked(results, def.id);
+    const coop = def.unlockCoopTracks;
+    const starsNeeded = coop !== undefined ? 0 : Math.max(0, def.unlockStars - total);
+    const lockLabel = unlocked ? '' : coop !== undefined ? `${coop} tracks together` : `${def.unlockStars}\u2605`;
+    const lockHint = unlocked
+      ? ''
+      : coop !== undefined
+        ? `Finish ${coop} tracks together`
+        : `${starsNeeded} more \u2605`;
+    return { id: def.id, def, unlocked, starsNeeded, lockLabel, lockHint };
+  });
 }
 
 export interface PaintVM extends PaintDef {

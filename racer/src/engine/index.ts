@@ -249,9 +249,14 @@ function stepRail(race: RaceState, c: CarState): void {
   c.steer = approach(c.steer, clamp((c.x - px) * 60, -1, 1), 8 * DT);
 }
 
+/** Bumps this soon after GO cost no glow meter. */
+const START_GRACE_MS = 3000;
+
 function collide(race: RaceState, ctx: Ctx, a: CarState): void {
   const cars = race.cars;
   const aHuman = isHumanCar(a);
+  // Start-grid grace: AI launch 100-400 ms late, so a human rear-ending them right after GO gets the soft partner-style response.
+  const grace = race.timeMs < START_GRACE_MS;
   for (let i = 0; i < FIELD_SIZE; i++) {
     const b = cars[i];
     if (b === a || b.flags & CarFlag.Lost) continue;
@@ -261,7 +266,7 @@ function collide(race: RaceState, ctx: Ctx, a: CarState): void {
     const bHuman = isHumanCar(b);
     if (ds > 0 && a.v > b.v) {
       // rear-end
-      if (aHuman && bHuman) a.v = b.v * 0.97;
+      if (aHuman && (bHuman || grace)) a.v = b.v * 0.97;
       else if (aHuman) {
         a.v = b.v * 0.9;
         a.meter = Math.max(0, a.meter - 5);

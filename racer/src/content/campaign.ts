@@ -38,9 +38,18 @@ export function isTrackUnlocked(results: Results, id: TrackId): boolean {
   return (results[prev]?.stars ?? 0) >= 1;
 }
 
+/** Number of different tracks finished in co-op. */
+export function coopTrackCount(results: Results): number {
+  let n = 0;
+  for (const r of Object.values(results)) if (r?.coop === true) n++;
+  return n;
+}
+
 export function isCarUnlocked(results: Results, id: CarId): boolean {
   if (!CAR_IDS.includes(id)) return false;
-  return totalStars(results) >= getCar(id).unlockStars;
+  const def = getCar(id);
+  if (def.unlockCoopTracks !== undefined) return coopTrackCount(results) >= def.unlockCoopTracks;
+  return totalStars(results) >= def.unlockStars;
 }
 
 export function isPaintUnlocked(results: Results, paint: number): boolean {

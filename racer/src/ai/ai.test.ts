@@ -119,15 +119,24 @@ describe('buildRoster', () => {
   });
 
   it('never exceeds the recommended car tier', () => {
-    const tier = CAR_IDS.indexOf(getTrack('saltglass-1').recommendedCar);
+    const tier = getCar(getTrack('saltglass-1').recommendedCar).tier;
     for (let seed = 0; seed < 50; seed++) {
-      for (const e of buildRoster('saltglass-1', seed, 7)) expect(CAR_IDS.indexOf(e.carId)).toBeLessThanOrEqual(tier);
+      for (const e of buildRoster('saltglass-1', seed, 7)) expect(getCar(e.carId).tier).toBeLessThanOrEqual(tier);
     }
     const ids: TrackId[] = ['afterglow-3', 'pinewake-2'];
     for (const id of ids) {
-      const t = CAR_IDS.indexOf(getTrack(id).recommendedCar);
-      for (const e of buildRoster(id, 5, 7)) expect(CAR_IDS.indexOf(e.carId)).toBeLessThanOrEqual(t);
+      const t = getCar(getTrack(id).recommendedCar).tier;
+      for (const e of buildRoster(id, 5, 7)) expect(getCar(e.carId).tier).toBeLessThanOrEqual(t);
     }
+  });
+
+  it('new cars show up in AI fields once the tier allows them', () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 200; seed++) for (const e of buildRoster('afterglow-3', seed, 7)) seen.add(e.carId);
+    for (const id of CAR_IDS) expect(seen.has(id)).toBe(true);
+    const early = new Set<string>();
+    for (let seed = 0; seed < 200; seed++) for (const e of buildRoster('saltglass-1', seed, 7)) early.add(e.carId);
+    expect([...early]).toEqual(['ember']); // tier 0 only
   });
 });
 

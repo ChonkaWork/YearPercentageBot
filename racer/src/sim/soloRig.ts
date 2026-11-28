@@ -1,8 +1,8 @@
 // Test helper: a full solo race with a bot-driven human, headless and fast.
 import { buildEntries } from '../ai';
-import { CAR_IDS, TRACK_IDS } from '../shared/constants';
+import { TRACK_IDS } from '../shared/constants';
 import { botInput } from '../ai';
-import { getTrack } from '../content';
+import { getCar, getTrack } from '../content';
 import { createRace, finalRows, isRaceOver, stepRace } from '../engine';
 import { CarKind, type CarId, FinalRow, InputFrame, TrackId } from '../shared/types';
 
@@ -16,8 +16,9 @@ export interface SoloResult {
 }
 
 export function carTiersBelow(trackId: TrackId, tiers: number): CarId | null {
-  const idx = CAR_IDS.indexOf(getTrack(trackId).recommendedCar);
-  return idx - tiers >= 0 ? CAR_IDS[idx - tiers] : null;
+  const tier = getCar(getTrack(trackId).recommendedCar).tier - tiers;
+  // the plain tier-ladder car (the original six); the garage extras share tiers with them
+  return tier >= 0 ? (['ember', 'tidewing', 'bruin', 'sable', 'voltaic', 'halcyon'] as const)[tier] : null;
 }
 
 export function runSolo(trackId: TrackId, skill: number, seed: number, carId?: CarId): SoloResult {

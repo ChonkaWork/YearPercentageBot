@@ -711,8 +711,12 @@
 .car-thumb-lock {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 13px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: center;
   color: var(--amber);
 }
 .car-thumb-lock svg {

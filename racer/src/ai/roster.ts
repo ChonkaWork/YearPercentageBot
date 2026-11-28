@@ -1,7 +1,7 @@
 import { CAR_IDS, FIELD_SIZE, PAINT_COUNT } from '../shared/constants';
 import { mulberry32, hashString, type Rng } from '../shared/rng';
 import { CarKind, type CarId, type RaceEntry, type TrackId } from '../shared/types';
-import { getTrack } from '../content';
+import { getCar, getTrack } from '../content';
 import { DRIVER_NAMES } from './names';
 
 /** AI pace indices on grid slots 0.. (P1 first), truncated to the AI count. */
@@ -23,10 +23,12 @@ export function buildRoster(trackId: TrackId, seed: number, aiCount: number): Ra
   const rng = mulberry32((seed ^ hashString(`roster:${trackId}`)) >>> 0);
   const names = shuffledIndices(DRIVER_NAMES.length, rng);
   const paints = shuffledIndices(PAINT_COUNT, rng);
-  const maxTier = Math.max(0, CAR_IDS.indexOf(getTrack(trackId).recommendedCar));
+  // cosmetic car choice: any car at or below the track's recommended tier (CAR_IDS is garage order, not tier order)
+  const maxTier = getCar(getTrack(trackId).recommendedCar).tier;
+  const pool = CAR_IDS.filter((id) => getCar(id).tier <= maxTier);
   const out: RaceEntry[] = [];
   for (let i = 0; i < aiCount; i++) {
-    const carId: CarId = CAR_IDS[rng.int(maxTier + 1)];
+    const carId: CarId = pool[rng.int(pool.length)];
     out.push({
       kind: CarKind.Ai,
       owned: true,

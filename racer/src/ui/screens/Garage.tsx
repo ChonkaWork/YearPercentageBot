@@ -39,7 +39,7 @@ export function GarageScreen(): JSX.Element {
         'Select'
       ) : (
         <>
-          <Icon name="lock" /> {view.starsNeeded} more {'\u2605'}
+          <Icon name="lock" /> {view.lockHint}
         </>
       )}
     </Button>
@@ -95,8 +95,7 @@ export function GarageScreen(): JSX.Element {
                 <span className="car-thumb-name">{c.def.name}</span>
                 {c.unlocked ? null : (
                   <span className="car-thumb-lock">
-                    <Icon name="lock" /> {c.def.unlockStars}
-                    <span className="star-glyph">{'★'}</span>
+                    <Icon name="lock" /> {c.lockLabel}
                   </span>
                 )}
               </button>

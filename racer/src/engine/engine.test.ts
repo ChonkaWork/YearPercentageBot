@@ -64,6 +64,11 @@ function go(race: RaceState): void {
   race.tick = GO_TICK;
 }
 
+/** Past the 3 s start-grid grace, where bumps cost glow meter. */
+function pastGrace(race: RaceState): void {
+  race.tick = GO_TICK + 200;
+}
+
 function me(race: RaceState) {
   return race.cars[LOCAL];
 }
@@ -460,6 +465,7 @@ describe('drafting, passes, Glow Link', () => {
     const race = mk({ def: straightDef });
     race.laps = 100;
     go(race);
+    pastGrace(race);
     const c = me(race);
     c.s = 0;
     c.x = 0;
@@ -552,6 +558,7 @@ describe('collisions', () => {
     const race = mk({ def: straightDef });
     race.laps = 100;
     go(race);
+    pastGrace(race);
     const c = me(race);
     c.s = 0;
     c.x = 0;
@@ -568,6 +575,31 @@ describe('collisions', () => {
     const other = race.cars[0];
     expect(other.s).toBe(3);
     expect(other.v).toBe(20);
+  });
+
+  it('start-grid grace: a human rear-ending an AI in the first 3 s loses no meter and slows softly', () => {
+    const race = mk({ def: straightDef });
+    race.laps = 100;
+    go(race);
+    const c = me(race);
+    c.s = 0;
+    c.x = 0;
+    c.v = 50;
+    c.meter = 30;
+    setRemoteCar(race, 0, 3, 0.1, 20, 0, 0);
+    stepRace(race, GAS);
+    expect(c.v).toBeCloseTo(19.4, 6);
+    expect(c.s).toBeCloseTo(3 - CAR_LEN, 6);
+    expect(c.meter).toBe(30);
+    expect(race.cars[0].v).toBe(20);
+    // the same bump after the grace window costs 5 meter again
+    pastGrace(race);
+    c.s = 0;
+    c.v = 50;
+    setRemoteCar(race, 0, 3, 0.1, 20, 0, 0);
+    stepRace(race, GAS);
+    expect(c.v).toBeCloseTo(18, 6);
+    expect(c.meter).toBe(25);
   });
 
   it('bumping the partner costs no meter and uses 0.97', () => {
@@ -618,6 +650,7 @@ describe('collisions', () => {
     const race = mk({ def: straightDef, isolate: false });
     race.laps = 100;
     go(race);
+    pastGrace(race);
     // slots 0 and 1 are owned AI; park the rest
     for (let i = 2; i < LOCAL; i++) {
       race.cars[i].s = race.cars[i].ps = -100000 - i * 50;

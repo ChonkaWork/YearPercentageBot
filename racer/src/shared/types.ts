@@ -2,7 +2,9 @@ import type { Rng } from './rng';
 
 export type RegionId = 'saltglass' | 'pinewake' | 'ochre' | 'neonhaven' | 'frostfell' | 'afterglow';
 export type TrackId = `${RegionId}-${1 | 2 | 3}`;
-export type CarId = 'ember' | 'tidewing' | 'bruin' | 'sable' | 'voltaic' | 'halcyon';
+export type CarId =
+  | 'ember' | 'tidewing' | 'daydream' | 'sundowner' | 'bruin'
+  | 'ironbark' | 'sable' | 'voltaic' | 'halcyon' | 'skylance';
 export type WeatherKind = 'clear' | 'mist' | 'dust' | 'rain' | 'snow' | 'aurora';
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -46,12 +48,14 @@ export interface OrbDef {
 export interface CarDef {
   id: CarId;
   name: string;
-  shape: 'hatch' | 'coupe' | 'muscle' | 'wedge' | 'fastback' | 'hyper';
+  shape: 'hatch' | 'coupe' | 'muscle' | 'wedge' | 'fastback' | 'hyper' | 'roadster' | 'brute' | 'van' | 'formula';
   topSpeed: number;
   accel: number;
   grip: number;
   boost: number;
   unlockStars: number;
+  /** When present, the car unlocks after finishing this many different tracks in co-op (stars are ignored). */
+  unlockCoopTracks?: number;
   tier: number; // tier 0..5
 }
 

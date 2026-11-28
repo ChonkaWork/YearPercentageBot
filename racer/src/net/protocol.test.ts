@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRACK_IDS } from '../shared/constants';
+import { CAR_IDS, TRACK_IDS } from '../shared/constants';
 import {
   clampMotion,
   encodeLobbyAd,
@@ -21,14 +21,14 @@ const RES = {
   orb: [999, 999] as [number, number],
   bl: [123456, 123456] as [number, number],
 };
-const BASE: RoomPresenceInput = { role: 'H', e: 12, n: 'ABCDEFGHIJKL', p: 9, c: 5, prog: 262143, rdy: 1, sug: 17, ack: 4, solo: 0 };
+const BASE: RoomPresenceInput = { role: 'H', e: 12, n: 'ABCDEFGHIJKL', p: 9, c: 9, prog: 262143, rdy: 1, sug: 17, ack: 4, solo: 0 };
 
 describe('room presence codec', () => {
   it('round-trips every field', () => {
     const wire = encodeRoomPresence({ ...BASE, k: K, fin: { raceId: 4, finishMs: 99999 }, g: G, ai: AI, res: RES });
     const msg = parseRoomPresence(JSON.parse(JSON.stringify(wire)));
     expect(msg).not.toBeNull();
-    expect(msg).toMatchObject({ v: 1, role: 'H', e: 12, n: 'ABCDEFGHIJKL', p: 9, c: 5, prog: 262143, rdy: 1, sug: 17, ack: 4, solo: 0 });
+    expect(msg).toMatchObject({ v: 2, role: 'H', e: 12, n: 'ABCDEFGHIJKL', p: 9, c: 9, prog: 262143, rdy: 1, sug: 17, ack: 4, solo: 0 });
     expect(msg!.k).toMatchObject({ raceId: 4, tMs: 123456, s: 12345.6, x: -1.234, v: 109.9, flags: 127, meter: 100, orbs: 999, lap: 3, bestLapMs: 123456 });
     expect(msg!.fin).toEqual({ raceId: 4, finishMs: 99999 });
     expect(msg!.g).toEqual({ ph: 'race', id: 4, trk: 17, seed: 4294967295, gp: 'abcdefghijklmnop', d: [99, 98] });
@@ -41,8 +41,8 @@ describe('room presence codec', () => {
     const wire = encodeRoomPresence({ k: K, ai: AI, g: G });
     expect(wire['k']).toEqual([4, 123456, 123456, -1234, 1099, 127, 100, 999, 3, 123456]);
     expect((wire['ai'] as number[]).length).toBe(24);
-    expect(encodeRoomPresence({ k: null, fin: null })).toEqual({ v: 1, k: null, fin: null });
-    expect(encodeRoomPresence({})).toEqual({ v: 1 });
+    expect(encodeRoomPresence({ k: null, fin: null })).toEqual({ v: 2, k: null, fin: null });
+    expect(encodeRoomPresence({})).toEqual({ v: 2 });
   });
 
   it('every phase stays under 1024 bytes at maximal values', () => {
@@ -63,16 +63,16 @@ describe('room presence codec', () => {
     expect(parseRoomPresence(good)).not.toBeNull();
     expect(parseRoomPresence({ ...good, role: 'X' })).toBeNull();
     expect(parseRoomPresence({ ...good, role: undefined })).toBeNull();
-    expect(parseRoomPresence({ ...good, v: 2 })).toBeNull();
+    expect(parseRoomPresence({ ...good, v: 1 })).toBeNull();
     expect(parseRoomPresence({ ...good, v: '1' })).toBeNull();
     expect(parseRoomPresence({ ...good, g: { ...(good['g'] as object), ph: 'finished' } })).toBeNull();
     expect(parseRoomPresence({ ...good, g: { ...(good['g'] as object), trk: TRACK_IDS.length } })).toBeNull();
     expect(parseRoomPresence({ ...good, g: { ...(good['g'] as object), trk: -1 } })).toBeNull();
     expect(parseRoomPresence({ ...good, g: 'nope' })).toBeNull();
     for (const bad of [null, undefined, 5, 'x', [], [1]]) expect(parseRoomPresence(bad)).toBeNull();
-    expect(isVersionMismatch({ ...good, v: 2 })).toBe(true);
+    expect(isVersionMismatch({ ...good, v: 1 })).toBe(true);
     expect(isVersionMismatch(good)).toBe(false);
-    expect(isVersionMismatch({ v: 2 })).toBe(false);
+    expect(isVersionMismatch({ v: 1 })).toBe(false);
   });
 
   it('drops malformed blocks instead of trusting them', () => {
@@ -91,7 +91,7 @@ describe('room presence codec', () => {
 
   it('clamps numbers into range and never produces non-finite values', () => {
     const msg = parseRoomPresence({
-      v: 1,
+      v: 2,
       role: 'G',
       e: -5,
       p: 99,
@@ -106,7 +106,11 @@ describe('room presence codec', () => {
     expect(msg).toMatchObject({ e: 1, p: 9, c: 0, prog: 262143, rdy: 0, sug: 17, solo: 0 });
     expect(msg.ack).toBe(1e9);
     expect(msg.k).toMatchObject({ x: 2.5, v: 110, flags: 127, meter: 100, orbs: 9999, lap: 99 });
-    expect(parseRoomPresence({ v: 1, role: 'G', e: Infinity, n: 5, p: NaN })).toMatchObject({ e: 1, n: '', p: 0 });
+    expect(parseRoomPresence({ v: 2, role: 'G', e: Infinity, n: 5, p: NaN })).toMatchObject({ e: 1, n: '', p: 0 });
+    // the car index follows CAR_IDS (10 cars), both ways
+    expect(parseRoomPresence({ v: 2, role: 'G', c: 99 })!.c).toBe(CAR_IDS.length - 1);
+    expect(encodeRoomPresence({ c: 99 })['c']).toBe(CAR_IDS.length - 1);
+    expect(encodeRoomPresence({ c: CAR_IDS.indexOf('skylance') })['c']).toBe(9);
   });
 
   it('strips control and invisible characters and cuts nicknames to 12 code points', () => {
@@ -114,7 +118,7 @@ describe('room presence codec', () => {
     expect(sanitizeText('\u{1F600}'.repeat(20))).toBe('\u{1F600}'.repeat(12));
     expect(sanitizeText('abcdefghijklmnop')).toBe('abcdefghijkl');
     expect(sanitizeText(42)).toBe('');
-    expect(parseRoomPresence({ v: 1, role: 'G', n: 'x\u0007‏yz' })!.n).toBe('xyz');
+    expect(parseRoomPresence({ v: 2, role: 'G', n: 'x\u0007‏yz' })!.n).toBe('xyz');
     expect(encodeRoomPresence({ n: 'a\u0000b' })['n']).toBe('ab');
   });
 });
@@ -132,7 +136,7 @@ describe('lobby ad codec', () => {
     expect(parseLobbyAd({ ag: { ...w, code: 'abio' } })).toBeNull(); // i, o and l are not in the alphabet
     expect(parseLobbyAd({ ag: { ...w, code: 'abcde' } })).toBeNull();
     expect(parseLobbyAd({ ag: { ...w, st: 'closed' } })).toBeNull();
-    expect(parseLobbyAd({ ag: { ...w, v: 2 } })).toBeNull();
+    expect(parseLobbyAd({ ag: { ...w, v: 1 } })).toBeNull();
     expect(parseLobbyAd({ ag: { ...w, trk: 'x' } })).toBeNull();
     expect(parseLobbyAd({ ag: { ...w, trk: 999, p: 99, n: 'a\u0000'.repeat(20) } })).toEqual({ n: 'aaaaaaaaaaaa', p: 9, code: 'k7mq', st: 'open', trk: 17 });
   });

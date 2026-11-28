@@ -46,7 +46,7 @@ const starsOf = (n: number): Results => {
 };
 
 describe('data tables', () => {
-  it('has 18 tracks in TRACK_IDS order, 6 regions, 6 cars, 10 paints', () => {
+  it('has 18 tracks in TRACK_IDS order, 6 regions, 10 cars, 10 paints', () => {
     expect(TRACKS.map((t) => t.id)).toEqual([...TRACK_IDS]);
     expect(REGIONS).toHaveLength(6);
     expect(CARS.map((c) => c.id)).toEqual([...CAR_IDS]);
@@ -64,7 +64,18 @@ describe('data tables', () => {
   });
   it('region unlock thresholds and car thresholds follow the plan', () => {
     expect(REGIONS.map((r) => r.unlockStars)).toEqual([0, 4, 10, 17, 25, 34]);
-    expect(CARS.map((c) => c.unlockStars)).toEqual([0, 6, 14, 23, 32, 42]);
+    // garage order: ember, tidewing, daydream (co-op), sundowner, bruin, ironbark, sable, voltaic, halcyon, skylance
+    expect(CARS.map((c) => c.unlockStars)).toEqual([0, 6, 0, 10, 14, 20, 23, 32, 42, 50]);
+    expect(CARS.map((c) => c.id)).toEqual(['ember', 'tidewing', 'daydream', 'sundowner', 'bruin', 'ironbark', 'sable', 'voltaic', 'halcyon', 'skylance']);
+    expect(CARS.map((c) => c.tier)).toEqual([0, 1, 1, 1, 2, 3, 3, 4, 5, 5]);
+    expect(CARS.filter((c) => c.unlockCoopTracks !== undefined).map((c) => [c.id, c.unlockCoopTracks])).toEqual([['daydream', 2]]);
+  });
+  it('the four archetype cars carry the specified stats', () => {
+    const pick = (id: string) => CARS.find((c) => c.id === id)!;
+    expect(pick('sundowner')).toMatchObject({ shape: 'roadster', topSpeed: 69, accel: 11, grip: 0.92, boost: 0.22, tier: 1 });
+    expect(pick('ironbark')).toMatchObject({ shape: 'brute', topSpeed: 73, accel: 11.5, grip: 0.86, boost: 0.28, tier: 3 });
+    expect(pick('daydream')).toMatchObject({ shape: 'van', topSpeed: 63, accel: 10, grip: 0.95, boost: 0.32, tier: 1 });
+    expect(pick('skylance')).toMatchObject({ shape: 'formula', topSpeed: 82, accel: 16.5, grip: 1.3, boost: 0.12, tier: 5 });
   });
 });
 
@@ -193,10 +204,27 @@ describe('campaign unlocks', () => {
     }
   });
   it('cars at boundaries', () => {
-    for (const c of CARS) {
+    for (const c of CARS.filter((x) => x.unlockCoopTracks === undefined)) {
       expect(isCarUnlocked(starsOf(c.unlockStars), c.id)).toBe(true);
       if (c.unlockStars > 0) expect(isCarUnlocked(starsOf(c.unlockStars - 1), c.id)).toBe(false);
     }
+  });
+  it('the van unlocks by finishing 2 different tracks in co-op, never by stars', () => {
+    const coop = (ids: TrackId[], stars = 0): Results => {
+      const o: Results = {};
+      for (const id of ids) o[id] = { stars, badge: false, bestPlace: 5, bestTimeMs: 1, bestLapMs: 1, coop: true };
+      return o;
+    };
+    expect(isCarUnlocked({}, 'daydream')).toBe(false);
+    expect(isCarUnlocked(starsOf(54), 'daydream')).toBe(false); // solo stars do not count
+    expect(isCarUnlocked(coop(['saltglass-1']), 'daydream')).toBe(false);
+    expect(isCarUnlocked(coop(['saltglass-1', 'saltglass-2']), 'daydream')).toBe(true);
+    // two solo results do not count either
+    expect(isCarUnlocked(res({ 'saltglass-1': 3, 'saltglass-2': 3 }), 'daydream')).toBe(false);
+    // newUnlocks reports it when the second co-op track lands
+    expect(newUnlocks(coop(['saltglass-1']), coop(['saltglass-1', 'saltglass-2'])).cars).toEqual(['daydream']);
+    expect(newUnlocks(coop(['saltglass-1']), coop(['saltglass-1'])).cars).toEqual([]);
+    expect(newUnlocks(coop(['saltglass-1', 'saltglass-2']), coop(['saltglass-1', 'saltglass-2', 'saltglass-3'])).cars).toEqual([]);
   });
   it('paints: 0-3 free, 4+k at 3(k+1) badges', () => {
     const withBadges = (n: number): Results => {
@@ -244,7 +272,7 @@ describe('campaign unlocks', () => {
     const after = starsOf(6);
     const u = newUnlocks(before, after);
     expect(u.regions).toEqual(['pinewake']);
-    expect(u.cars).toEqual(['tidewing']);
+    expect(u.cars).toEqual(['tidewing']); // 6 stars (the sundowner follows at 10)
     expect(u.paints).toEqual([]);
     const none = newUnlocks(after, after);
     expect(none).toEqual({ regions: [], tracks: [], cars: [], paints: [] });

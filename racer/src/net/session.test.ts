@@ -188,7 +188,7 @@ describe('pairing', () => {
     await p;
     const name = roomName(host);
     const old = await rawPeer(rig, 'old', name);
-    old.room.setPresence({ v: 2, role: 'G', n: 'OLD' });
+    old.room.setPresence({ v: 1, role: 'G', n: 'OLD' }); // protocol v1: the car index meant something else
     await rig.run(300);
     expect(host.s.view().room?.notice).toContain('different game version');
     expect(host.s.view().room?.partner).toBeNull();
@@ -701,7 +701,7 @@ describe('garbage', () => {
       if (r < 0.45) return null;
       if (d < 4 && r < 0.7) return Array.from({ length: [0, 2, 10, 24, 8][Math.floor(rnd() * 5)] }, () => gen(d + 1));
       if (d < 4) {
-        const o: Record<string, unknown> = { v: 1, role: rnd() < 0.8 ? 'H' : 'x' };
+        const o: Record<string, unknown> = { v: 2, role: rnd() < 0.8 ? 'H' : 'x' };
         for (const k of ['e', 'n', 'p', 'c', 'prog', 'rdy', 'sug', 'ack', 'k', 'fin', 'solo', 'g', 'ai', 'res']) if (rnd() < 0.7) o[k] = gen(d + 1);
         return o;
       }
@@ -718,7 +718,7 @@ describe('garbage', () => {
         expect(m.k === null || (m.k.x >= -2.5 && m.k.x <= 2.5 && m.k.v >= 0 && m.k.v <= 110)).toBe(true);
       }
     }
-    expect(parseRoomPresence(JSON.parse('{"v":1,"role":"H","__proto__":{"x":1},"g":{"ph":"race","id":1,"trk":2,"seed":3,"gp":"","d":[0,0]}}'))).not.toBeNull();
+    expect(parseRoomPresence(JSON.parse('{"v":2,"role":"H","__proto__":{"x":1},"g":{"ph":"race","id":1,"trk":2,"seed":3,"gp":"","d":[0,0]}}'))).not.toBeNull();
   });
 });
 

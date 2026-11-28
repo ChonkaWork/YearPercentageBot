@@ -1,8 +1,9 @@
 // Wire format of the presence-only protocol (PLAN 3.3-3.5). Everything read from another peer is
 // untrusted: every parser here type-checks, clamps and returns null (or drops a block) instead of throwing.
-import { TRACK_IDS } from '../shared/constants';
+import { CAR_IDS, TRACK_IDS } from '../shared/constants';
 
-export const PROTOCOL_VERSION = 1;
+/** v2: the `c` car index follows CAR_IDS (garage order, 10 cars). */
+export const PROTOCOL_VERSION = 2;
 export const ROOM_CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const CODE_RE = /^[abcdefghjkmnpqrstuvwxyz23456789]{4}$/;
 export const ROOM_NAME_RE = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
@@ -56,7 +57,7 @@ export interface RaceResult {
   bl: [number, number];
 }
 export interface RoomPeerMsg {
-  v: 1;
+  v: typeof PROTOCOL_VERSION;
   role: 'H' | 'G';
   e: number;
   n: string;
@@ -283,7 +284,7 @@ export function encodeRoomPresence(s: RoomPresenceInput): Record<string, unknown
   if (s.e !== undefined) out['e'] = intOr(s.e, 1, 1e9, 1);
   if (s.n !== undefined) out['n'] = sanitizeText(s.n);
   if (s.p !== undefined) out['p'] = intOr(s.p, 0, 9, 0);
-  if (s.c !== undefined) out['c'] = intOr(s.c, 0, 5, 0);
+  if (s.c !== undefined) out['c'] = intOr(s.c, 0, CAR_IDS.length - 1, 0);
   if (s.prog !== undefined) out['prog'] = intOr(s.prog, 0, MASK_MAX, 0);
   if (s.rdy !== undefined) out['rdy'] = s.rdy ? 1 : 0;
   if (s.sug !== undefined) out['sug'] = intOr(s.sug, -1, TRACK_IDS.length - 1, -1);
@@ -323,12 +324,12 @@ export function parseRoomPresence(raw: unknown): RoomPeerMsg | null {
       if (raceId !== null && ms !== null) fin = { raceId, finishMs: ms };
     }
     return {
-      v: 1,
+      v: PROTOCOL_VERSION,
       role,
       e: intOr(raw['e'], 1, 1e9, 1),
       n: sanitizeText(raw['n']),
       p: intOr(raw['p'], 0, 9, 0),
-      c: intOr(raw['c'], 0, 5, 0),
+      c: intOr(raw['c'], 0, CAR_IDS.length - 1, 0),
       prog: intOr(raw['prog'], 0, MASK_MAX, 0),
       rdy: raw['rdy'] === 1 ? 1 : 0,
       sug: intOr(raw['sug'], -1, TRACK_IDS.length - 1, -1),

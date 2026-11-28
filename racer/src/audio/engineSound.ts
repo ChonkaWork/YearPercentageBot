@@ -17,10 +17,14 @@ export interface EngineSound {
 export const CAR_TIMBRE: Record<CarId, { detune: number; q: number; pitch: number; sub: number }> = {
   ember: { detune: 7, q: 2.0, pitch: 1.0, sub: 0.3 },
   tidewing: { detune: 4, q: 1.2, pitch: 1.06, sub: 0.25 },
+  daydream: { detune: 10, q: 1.4, pitch: 0.88, sub: 0.4 },
+  sundowner: { detune: 11, q: 2.4, pitch: 0.94, sub: 0.36 },
   bruin: { detune: 12, q: 2.6, pitch: 0.92, sub: 0.38 },
+  ironbark: { detune: 14, q: 2.8, pitch: 0.86, sub: 0.42 },
   sable: { detune: 6, q: 3.0, pitch: 1.0, sub: 0.3 },
   voltaic: { detune: 3, q: 3.8, pitch: 1.12, sub: 0.2 },
   halcyon: { detune: 9, q: 2.2, pitch: 1.04, sub: 0.3 },
+  skylance: { detune: 2, q: 4.2, pitch: 1.24, sub: 0.14 },
 };
 
 const GEARS = 5;

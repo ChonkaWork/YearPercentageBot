@@ -60,7 +60,8 @@ describe('balance sim (all 18 tracks, recommended car)', () => {
         if (region === 1) expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(3);
         else if (region === 2) expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(5);
         else {
-          expect.soft(r.place, `${t} casual`).toBeGreaterThanOrEqual(3);
+          // ochre-1 may reach 2nd now: the start-grid grace (no glow lost to rear-ending a slow launcher) helps a casual bot
+          expect.soft(r.place, `${t} casual`).toBeGreaterThanOrEqual(t === 'ochre-1' ? 2 : 3);
           expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(7);
         }
         expect(r.timeMs / 1000, `${t} race time`).toBeGreaterThanOrEqual(MIN_RACE_S);

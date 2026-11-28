@@ -82,11 +82,15 @@ describe('garage view-models', () => {
     expect(normalizeStat(1, 1, 1)).toBe(1);
   });
   it('bars: fastest car tops speed, slowest sits at the floor', () => {
-    const halcyon = carStatBars(FAKE_CARS[5], FAKE_CARS);
-    const ember = carStatBars(FAKE_CARS[0], FAKE_CARS);
-    expect(halcyon[0].value).toBe(1);
-    expect(ember[0].value).toBeCloseTo(0.12);
-    expect(halcyon[0].text).toBe('284 km/h');
+    const skylance = carStatBars(FAKE_CARS[9], FAKE_CARS);
+    const daydream = carStatBars(FAKE_CARS[2], FAKE_CARS);
+    expect(skylance[0].value).toBe(1);
+    expect(skylance[0].text).toBe('295 km/h');
+    expect(skylance[1].value).toBe(1); // accel 16.5 is the top of the range
+    expect(skylance[2].value).toBe(1); // grip 1.3
+    expect(skylance[3].value).toBeCloseTo(0.12); // boost 0.12 is the bottom
+    expect(daydream[0].value).toBeCloseTo(0.12); // 63 is now the slowest
+    expect(daydream[3].value).toBe(1); // boost 0.32
     for (const car of FAKE_CARS) for (const b of carStatBars(car, FAKE_CARS)) {
       expect(b.value).toBeGreaterThanOrEqual(0.12);
       expect(b.value).toBeLessThanOrEqual(1);
@@ -94,8 +98,14 @@ describe('garage view-models', () => {
   });
   it('car and paint locks follow the star and badge totals', () => {
     const cars = carVMs(fakeContent, midResults());
-    expect(cars.map((c) => c.unlocked)).toEqual([true, true, false, false, false, false]);
-    expect(cars[2].starsNeeded).toBe(2);
+    // 12 stars: ember, tidewing and sundowner (10) are open; daydream needs co-op finishes, the rest need more stars
+    expect(cars.map((c) => c.unlocked)).toEqual([true, true, false, true, false, false, false, false, false, false]);
+    expect(cars[4].starsNeeded).toBe(2);
+    expect(cars[2].lockHint).toBe('Finish 2 tracks together');
+    expect(cars[2].lockLabel).toBe('2 tracks together');
+    expect(cars[4].lockLabel).toBe('14\u2605');
+    expect(cars[4].lockHint).toBe('2 more \u2605');
+    expect(cars[3].lockLabel).toBe('');
     const paints = paintVMs(fakeContent, midResults());
     expect(paints.slice(0, 4).every((p) => p.unlocked)).toBe(true);
     expect(paints[4].unlocked).toBe(false);

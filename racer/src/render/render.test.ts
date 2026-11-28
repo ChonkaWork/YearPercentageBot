@@ -8,7 +8,8 @@ import {
   CAM_HEIGHT, DRAW_DISTANCE, backingSize, fogIndex, focalLength, projectX, projectY, scaleAt, segmentHidden, visibleFraction,
 } from './projection';
 import { createRendererWith } from './renderer';
-import { buildPalette, FOG_STEPS } from './scene';
+import { buildPalette, buildScene, FOG_STEPS, renderPaint } from './scene';
+import { SHAPES, SHAPE_OF } from './sprites/cars';
 import { PROPS } from './sprites/props';
 import { createFakeCanvas, createFakeContext, fakeCanvasFactory } from './testing';
 import { localTrackDef, makeHarnessRace } from './testTracks';
@@ -251,5 +252,78 @@ describe('themes and art', () => {
     const log = ctx.fake.log ?? [];
     expect(log.some((e) => e[0] === 'closePath')).toBe(true);
     expect(log.filter((e) => e[0] === 'stroke').length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('garage cars', () => {
+  it('every car id maps to a distinct shape and every shape is drawable', () => {
+    expect(new Set(CAR_IDS.map((id) => SHAPE_OF[id])).size).toBe(CAR_IDS.length);
+    for (const id of CAR_IDS) expect(SHAPES).toContain(SHAPE_OF[id]);
+  });
+
+  it('builds a scene with all 10 cars on the grid inside the atlas bounds', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    const field = [CAR_IDS[2], CAR_IDS[3], CAR_IDS[5], CAR_IDS[9], CAR_IDS[0], CAR_IDS[8], CAR_IDS[6], CAR_IDS[4]];
+    field.forEach((id, i) => { race.cars[i].carId = id; race.cars[i].paint = i; });
+    const sc = buildScene(fakeCanvasFactory(), race);
+    expect(sc.cars.canvas.width).toBeLessThanOrEqual(1040);
+    expect(sc.cars.canvas.height).toBeLessThanOrEqual(2048);
+    // 8 distinct (car, paint) combos x 3 steering frames + 3 brake overlays per distinct shape
+    expect(sc.cars.count).toBe(8 * 3 + new Set(field.map((id) => SHAPE_OF[id])).size * 3);
+    for (let slot = 0; slot < 8; slot++) expect(SHAPES[sc.carShape[slot]]).toBe(SHAPE_OF[field[slot]]);
+  });
+
+  it('draws a field of the four new cars with boost, brake and ghosting without throwing', () => {
+    const race = makeHarnessRace(localTrackDef('neonhaven-1'));
+    const ids = ['daydream', 'sundowner', 'ironbark', 'skylance'] as const;
+    for (let i = 0; i < 7; i++) race.cars[i].carId = ids[i % 4];
+    race.cars[7].carId = 'skylance';
+    const { r, ctx } = setup(race);
+    place(race, 25);
+    race.cars[1].flags = CarFlag.Braking | CarFlag.Boosting;
+    race.cars[2].flags = CarFlag.Lost;
+    race.cars[7].flags = CarFlag.Boosting | CarFlag.Braking;
+    r.setCarAlpha(3, 0.4);
+    ctx.fake.reset();
+    expect(() => r.draw(race, 1, 100, false)).not.toThrow();
+    expect(r.stats().spritesDrawn).toBeGreaterThan(4);
+  });
+});
+
+describe('co-op partner paint', () => {
+  it('draws the partner with the next paint when car and paint match the local car', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    race.cars[7].carId = 'ember'; race.cars[7].paint = 3;
+    race.cars[6].carId = 'ember'; race.cars[6].paint = 3;
+    expect(renderPaint(race, 6)).toBe(4);
+    expect(renderPaint(race, 7)).toBe(3); // the local car keeps its paint
+    race.cars[6].paint = 9;
+    race.cars[7].paint = 9;
+    expect(renderPaint(race, 6)).toBe(0); // wraps
+    // the simulation entries are untouched
+    expect(race.cars[6].paint).toBe(9);
+  });
+
+  it('leaves the partner alone when the car or the paint differs, and never touches AI cars', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    race.cars[7].carId = 'ember'; race.cars[7].paint = 3;
+    race.cars[6].carId = 'bruin'; race.cars[6].paint = 3;
+    expect(renderPaint(race, 6)).toBe(3);
+    race.cars[6].carId = 'ember'; race.cars[6].paint = 5;
+    expect(renderPaint(race, 6)).toBe(5);
+    race.cars[0].carId = 'ember'; race.cars[0].paint = 3; // an AI twin is not special-cased
+    expect(renderPaint(race, 0)).toBe(3);
+  });
+
+  it('builds distinct sprite sets for the local car and a same-looking partner', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    race.cars[7].carId = 'daydream'; race.cars[7].paint = 2;
+    race.cars[6].carId = 'daydream'; race.cars[6].paint = 2;
+    const sc = buildScene(fakeCanvasFactory(), race);
+    expect(sc.carBase[6]).not.toBe(sc.carBase[7]);
+    // and the same pair on a partner-less (solo) slot shares one sprite set
+    race.cars[6].isPartner = false;
+    const sc2 = buildScene(fakeCanvasFactory(), race);
+    expect(sc2.carBase[6]).toBe(sc2.carBase[7]);
   });
 });

@@ -1,9 +1,11 @@
 // `?harness=render&track=<id>`: a full-window canvas with the camera flying along a local test track.
-// Extra query params: s=<metres> start, freeze=1, q=low|medium|high, reduced=1, boost=1, brake=1, speed=<m/s>, dpr=<n>.
+// Extra query params: car=<carId> paint=<n> (the local car), field=<id,id,...> (cars in slots 0..6), gallery=1, s=<metres> start, freeze=1, q=low|medium|high, reduced=1, boost=1, brake=1, speed=<m/s>, dpr=<n>.
 import { SEG_LEN } from '../shared/constants';
 import { clamp } from '../shared/math';
 import { CarFlag, CarKind, type Quality, type RaceState } from '../shared/types';
 import { CAR_IDS, REGION_IDS } from '../shared/constants';
+import { paintFor } from './scene';
+import { CELL_H, CELL_W, SHAPE_OF, paintCar } from './sprites/cars';
 import { drawCarPreview, drawRegionThumb, drawTrackMinimap } from './previews';
 import { createRenderer } from './renderer';
 import { localTrackDef, makeHarnessRace } from './testTracks';
@@ -69,6 +71,24 @@ function mountGallery(root: HTMLElement): void {
     draw(c);
     root.appendChild(c);
   };
+  const only = CAR_IDS.find((id) => id === new URLSearchParams(location.search).get('car'));
+  if (only) {
+    // `car=<id>`: one car, 3 steering frames at 3x plus the garage preview, in the paints given by `paints=0,3,9`
+    const paints = (new URLSearchParams(location.search).get('paints') ?? '0').split(',').map((x) => clamp(Number(x) || 0, 0, 9));
+    for (const pt of paints) {
+      for (const yaw of [-0.9, 0, 0.9]) {
+        add(CELL_W * 3, CELL_H * 3, (cv) => {
+          const g = cv.getContext('2d') as CanvasRenderingContext2D;
+          g.scale(3, 3);
+          const pc = paintFor(pt);
+          paintCar(g, SHAPE_OF[only], pc.hex, pc.hex2, yaw, false);
+        });
+      }
+      add(480, 300, (cv) => drawCarPreview(cv, only, pt));
+    }
+    window.__renderHarness = { setS() {}, stats: () => ({ drawCalls: 0, segmentsDrawn: 0, spritesDrawn: 0 }), ready: true };
+    return;
+  }
   for (const id of CAR_IDS) add(320, 200, (c) => drawCarPreview(c, id, CAR_IDS.indexOf(id) * 2 % 10));
   for (let p = 0; p < 10; p++) add(220, 140, (c) => drawCarPreview(c, 'voltaic', p));
   for (const r of REGION_IDS) add(300, 180, (c) => drawRegionThumb(c, r));
@@ -92,8 +112,16 @@ export function mountRenderHarness(root: HTMLElement, trackId: string, _seed: nu
   const resize = (): void => r.resize(window.innerWidth, window.innerHeight, dprOverride || window.devicePixelRatio || 1);
   window.addEventListener('resize', resize);
   resize();
-  r.setScene(race);
   const me = race.cars[7];
+  const carQ = CAR_IDS.find((id) => id === q.get('car'));
+  if (carQ) me.carId = carQ;
+  if (q.get('paint') !== null) me.paint = clamp(Math.round(Number(q.get('paint')) || 0), 0, 9);
+  const fieldQ = (q.get('field') ?? '').split(',');
+  for (let i = 0; i < 7; i++) {
+    const id = CAR_IDS.find((x) => x === fieldQ[i]);
+    if (id) race.cars[i].carId = id;
+  }
+  r.setScene(race);
   me.s = Number(q.get('s')) || 120;
   me.ps = me.s;
   const speed = Number(q.get('speed')) || 60;

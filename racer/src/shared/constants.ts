@@ -40,7 +40,10 @@ export const TRACK_IDS: readonly TrackId[] = [
 ];
 
 /** In tier order. */
-export const CAR_IDS: readonly CarId[] = ['ember', 'tidewing', 'bruin', 'sable', 'voltaic', 'halcyon'];
+/** Garage order (not tier order: AI fields pick by `CarDef.tier`). The index is the wire value in the net protocol. */
+export const CAR_IDS: readonly CarId[] = [
+  'ember', 'tidewing', 'daydream', 'sundowner', 'bruin', 'ironbark', 'sable', 'voltaic', 'halcyon', 'skylance',
+];
 
 export const PAINT_COUNT = 10;
 
