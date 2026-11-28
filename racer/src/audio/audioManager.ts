@@ -19,7 +19,7 @@ export interface ManagerOpts {
   /** Hook the page visibility API (browser only). */
   watchVisibility?: boolean;
   /** Creates a media element for a music url. Defaults to `new Audio(url)` where available. */
-  createAudio?: ((url: string) => MediaLike | null) | null;
+  createAudio?: (() => MediaLike | null) | null;
   /** Timer hooks for the music load timeout and fade cleanup (tests). */
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (h: unknown) => void;

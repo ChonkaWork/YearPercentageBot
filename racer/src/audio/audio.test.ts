@@ -279,17 +279,17 @@ describe('file music', () => {
     const els: FakeMedia[] = [];
     const m = createAudioManager({
       createContext: () => asCtx(f),
-      createAudio: (url) => {
-        const e = new FakeMedia(url);
+      createAudio: () => {
+        const e = new FakeMedia();
         els.push(e);
         return e;
       },
       setTimer: t.set,
       clearTimer: t.clear,
     });
-    const el = (name: string) => els.find((e) => e.url === `./music/${name}.mp3`);
+    const el = (name: string) => els.find((e) => e.src === `./music/${name}.mp3`);
     const gainOf = (name: string) => {
-      const src = f.created.find((n) => n.kind === 'mediasrc' && (n as FakeNode & { el: FakeMedia }).el.url === `./music/${name}.mp3`)!;
+      const src = f.created.find((n) => n.kind === 'mediasrc' && (n as FakeNode & { el: FakeMedia }).el.src === `./music/${name}.mp3`)!;
       return src.connections[0] as FakeNode;
     };
     return { f, t, els, m, el, gainOf };
@@ -301,7 +301,7 @@ describe('file music', () => {
     m.playMusic('menu');
     expect(els.length).toBe(0);
     m.unlock();
-    expect(els.length).toBe(1);
+    expect(els.length).toBe(2);
     const e = el('menu')!;
     expect(e.loop).toBe(true);
     expect(e.preload).toBe('auto');
@@ -342,6 +342,37 @@ describe('file music', () => {
     expect(m.graph!.music.key).toBe('pinewake');
   });
 
+  it('uses exactly two elements and sources, switching src and crossfading A/B', () => {
+    const { m, els, el, gainOf, f, t } = fileSetup();
+    m.playMusic('menu');
+    m.unlock();
+    expect(els.length).toBe(2);
+    const [a, b] = els as [FakeMedia, FakeMedia];
+    // pending key's element plays; the other is primed muted (play then pause, silent src)
+    expect(el('menu')).toBe(a);
+    expect(b.playCalls).toBe(1);
+    expect(b.pauseCalls).toBe(1);
+    expect(b.src.startsWith('data:audio')).toBe(true);
+    a.fire('canplay');
+    for (const k of ['pinewake', 'finalLap', 'ochre', 'results'] as const) {
+      m.playMusic(k);
+      const e = el(k.toLowerCase())!;
+      expect(els).toContain(e);
+      e.fire('canplay');
+      t.advance(1000);
+    }
+    expect(els.length).toBe(2);
+    expect(f.created.filter((n) => n.kind === 'mediasrc').length).toBe(2);
+    // alternating: menu on A, pinewake on B, finallap on A, ochre on B, results on A
+    expect(a.src).toBe('./music/results.mp3');
+    expect(b.src).toBe('./music/ochre.mp3');
+    expect(a.srcHistory).toEqual(['./music/menu.mp3', './music/finallap.mp3', './music/results.mp3']);
+    expect(lastRamp(gainOf('results'))!.value).toBe(1);
+    expect(lastRamp(gainOf('ochre'))!.value).toBe(0);
+    expect(b.paused).toBe(true);
+    expect(a.paused).toBe(false);
+  });
+
   it('falls back to procedural on error and never throws', () => {
     const { m, el, f } = fileSetup();
     m.unlock();
@@ -378,7 +409,7 @@ describe('file music', () => {
     el('afterglow')!.fire('canplay');
     m.playMusic('finalLap');
     
-    expect(el('finallap')!.url).toBe('./music/finallap.mp3');
+    expect(el('finallap')!.src).toBe('./music/finallap.mp3');
     el('finallap')!.fire('error');
     expect(m.graph!.music.key).toBe('finalLap');
     expect(m.graph!.music.playing).toBe(true);

@@ -138,11 +138,23 @@ export class FakeMedia {
   preload = '';
   paused = true;
   readyState = 0;
+  srcHistory: string[] = [];
+  private _src = '';
+  get src(): string {
+    return this._src;
+  }
+  set src(v: string) {
+    this._src = v;
+    this.readyState = 0;
+    this.srcHistory.push(v);
+  }
   playCalls = 0;
   pauseCalls = 0;
   rejectPlay = false;
   private ls: Record<string, (() => void)[]> = {};
-  constructor(public url: string) {}
+  get url(): string {
+    return this._src;
+  }
   addEventListener(t: string, fn: () => void): void {
     (this.ls[t] ??= []).push(fn);
   }
