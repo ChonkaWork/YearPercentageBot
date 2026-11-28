@@ -1,7 +1,8 @@
-import type { CarId, RegionId } from '../shared/types';
+import type { CarId } from '../shared/types';
 import { mulberry32 } from '../shared/rng';
 import { createEngineSound, type EngineSound } from './engineSound';
-import { createMusic, type Music } from './music';
+import { createFileMusic, defaultCreateAudio, type FileMusic, type MediaLike, type PlayKey } from './fileMusic';
+import { createMusic } from './music';
 import { playSfxRecipe } from './sfx';
 import type { AudioManager, SfxName } from './index';
 
@@ -17,6 +18,11 @@ export interface ManagerOpts {
   createContext?: () => AudioContext | null;
   /** Hook the page visibility API (browser only). */
   watchVisibility?: boolean;
+  /** Creates a media element for a music url. Defaults to `new Audio(url)` where available. */
+  createAudio?: (() => MediaLike | null) | null;
+  /** Timer hooks for the music load timeout and fade cleanup (tests). */
+  setTimer?: (fn: () => void, ms: number) => unknown;
+  clearTimer?: (h: unknown) => void;
 }
 
 // Mix: music sits under engine and sfx.
@@ -46,7 +52,7 @@ interface Graph {
   sfxBus: GainNode;
   musicBus: GainNode;
   engine: EngineSound;
-  music: Music;
+  music: FileMusic;
   noise: AudioBuffer;
 }
 
@@ -55,7 +61,7 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
   let g: Graph | null = null;
   let vol: Volumes = { master: 0.8, music: 0.7, sfx: 0.9, muted: false };
   let pendingCar: CarId | null = null;
-  let pendingMusic: RegionId | 'menu' | 'results' | null = null;
+  let pendingMusic: PlayKey | null = null;
   let heldSuspend = false;
 
   function applyVolumes(): void {
@@ -96,7 +102,15 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
     for (let i = 0; i < data.length; i++) data[i] = rng.next() * 2 - 1;
 
     const engine = createEngineSound({ ctx, noise, bus: engineBus });
-    const music = createMusic({ ctx, noise, bus: musicBus });
+    const procedural = createMusic({ ctx, noise, bus: musicBus });
+    const music = createFileMusic({
+      ctx,
+      procedural,
+      bus: musicBus,
+      createAudio: opts.createAudio === undefined ? defaultCreateAudio() : opts.createAudio,
+      setTimer: opts.setTimer,
+      clearTimer: opts.clearTimer,
+    });
     return { ctx, master, engineBus, sfxBus, musicBus, engine, music, noise };
   }
 
@@ -149,7 +163,10 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
         if (pendingCar) g.engine.start(pendingCar);
         if (pendingMusic) g.music.play(pendingMusic);
       }
-      if (!heldSuspend) kick(g.ctx);
+      if (!heldSuspend) {
+        kick(g.ctx);
+        g.music.nudge();
+      }
     },
     setVolumes(v) {
       vol = { ...v };
@@ -181,6 +198,7 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
     suspend() {
       heldSuspend = true;
       if (!g) return;
+      g.music.suspend();
       try {
         const p = g.ctx.suspend();
         if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -190,7 +208,10 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
     },
     resume() {
       heldSuspend = false;
-      if (g) kick(g.ctx);
+      if (g) {
+        kick(g.ctx);
+        g.music.resume();
+      }
     },
   };
 

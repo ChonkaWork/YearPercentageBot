@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAudioManager } from './audioManager';
-import { asCtx, FakeAudioContext, type FakeNode } from './fakeAudio';
+import { asCtx, FakeAudioContext, FakeMedia, FakeTimers, type FakeNode } from './fakeAudio';
 import { compose, createScheduler, MUSIC_KEYS, planStep, type MusicKey } from './music';
 import { SFX_NAMES, SFX_RECIPES } from './sfx';
 import { audio } from './index';
@@ -269,5 +269,185 @@ describe('no AudioContext', () => {
       a.resume();
     }
     expect(m.graph).toBeNull();
+  });
+});
+
+describe('file music', () => {
+  function fileSetup() {
+    const f = new FakeAudioContext();
+    const t = new FakeTimers();
+    const els: FakeMedia[] = [];
+    const m = createAudioManager({
+      createContext: () => asCtx(f),
+      createAudio: () => {
+        const e = new FakeMedia();
+        els.push(e);
+        return e;
+      },
+      setTimer: t.set,
+      clearTimer: t.clear,
+    });
+    const el = (name: string) => els.find((e) => e.src === `./music/${name}.mp3`);
+    const gainOf = (name: string) => {
+      const src = f.created.find((n) => n.kind === 'mediasrc' && (n as FakeNode & { el: FakeMedia }).el.src === `./music/${name}.mp3`)!;
+      return src.connections[0] as FakeNode;
+    };
+    return { f, t, els, m, el, gainOf };
+  }
+  const lastRamp = (g: FakeNode) => g.gain.calls.filter((c) => c.kind === 'lin').pop();
+
+  it('creates no elements before unlock, then plays the pending key from unlock', () => {
+    const { els, m, el } = fileSetup();
+    m.playMusic('menu');
+    expect(els.length).toBe(0);
+    m.unlock();
+    expect(els.length).toBe(2);
+    const e = el('menu')!;
+    expect(e.loop).toBe(true);
+    expect(e.preload).toBe('auto');
+    expect(e.playCalls).toBe(1);
+  });
+
+  it('selects the file for each key and fades in on canplay', () => {
+    const { m, el, gainOf, f } = fileSetup();
+    m.unlock();
+    m.playMusic('ochre');
+    expect(el('ochre')).toBeDefined();
+    expect(m.graph!.music.playing).toBe(false);
+    el('ochre')!.fire('canplay');
+    expect(lastRamp(gainOf('ochre'))).toMatchObject({ value: 1, time: f.currentTime + 0.8 });
+    expect(m.graph!.music.playing).toBe(true);
+    expect(gainOf('ochre').connections).toContain(m.graph!.musicBus);
+    // no procedural nodes were started
+    expect(f.created.filter((n) => n.kind === 'osc').length).toBe(0);
+  });
+
+  it('same key is a no-op and crossfades on change', () => {
+    const { m, el, gainOf, t, f } = fileSetup();
+    m.unlock();
+    m.playMusic('menu');
+    el('menu')!.fire('canplay');
+    const n = f.count();
+    const calls = el('menu')!.playCalls;
+    m.playMusic('menu');
+    expect(f.count()).toBe(n);
+    expect(el('menu')!.playCalls).toBe(calls);
+    m.playMusic('pinewake');
+    el('pinewake')!.fire('canplay');
+    expect(lastRamp(gainOf('menu'))!.value).toBe(0);
+    expect(lastRamp(gainOf('pinewake'))!.value).toBe(1);
+    expect(el('menu')!.paused).toBe(false); // still audible during the fade
+    t.advance(1000);
+    expect(el('menu')!.paused).toBe(true);
+    expect(m.graph!.music.key).toBe('pinewake');
+  });
+
+  it('uses exactly two elements and sources, switching src and crossfading A/B', () => {
+    const { m, els, el, gainOf, f, t } = fileSetup();
+    m.playMusic('menu');
+    m.unlock();
+    expect(els.length).toBe(2);
+    const [a, b] = els as [FakeMedia, FakeMedia];
+    // pending key's element plays; the other is primed muted (play then pause, silent src)
+    expect(el('menu')).toBe(a);
+    expect(b.playCalls).toBe(1);
+    expect(b.pauseCalls).toBe(1);
+    expect(b.src.startsWith('data:audio')).toBe(true);
+    a.fire('canplay');
+    for (const k of ['pinewake', 'finalLap', 'ochre', 'results'] as const) {
+      m.playMusic(k);
+      const e = el(k.toLowerCase())!;
+      expect(els).toContain(e);
+      e.fire('canplay');
+      t.advance(1000);
+    }
+    expect(els.length).toBe(2);
+    expect(f.created.filter((n) => n.kind === 'mediasrc').length).toBe(2);
+    // alternating: menu on A, pinewake on B, finallap on A, ochre on B, results on A
+    expect(a.src).toBe('./music/results.mp3');
+    expect(b.src).toBe('./music/ochre.mp3');
+    expect(a.srcHistory).toEqual(['./music/menu.mp3', './music/finallap.mp3', './music/results.mp3']);
+    expect(lastRamp(gainOf('results'))!.value).toBe(1);
+    expect(lastRamp(gainOf('ochre'))!.value).toBe(0);
+    expect(b.paused).toBe(true);
+    expect(a.paused).toBe(false);
+  });
+
+  it('falls back to procedural on error and never throws', () => {
+    const { m, el, f } = fileSetup();
+    m.unlock();
+    m.playMusic('neonhaven');
+    el('neonhaven')!.fire('error');
+    expect(m.graph!.music.playing).toBe(true);
+    expect(f.created.some((n) => n.kind === 'gain')).toBe(true);
+    // a failed key goes straight to procedural afterwards
+    m.playMusic('menu');
+    el('menu')!.fire('canplay');
+    m.playMusic('neonhaven');
+    expect(m.graph!.music.key).toBe('neonhaven');
+    expect(m.graph!.music.playing).toBe(true);
+    m.stopMusic(0);
+    expect(m.graph!.music.playing).toBe(false);
+  });
+
+  it('falls back after the 4 s timeout, and switches to the file if it arrives later', () => {
+    const { m, el, t, gainOf } = fileSetup();
+    m.unlock();
+    m.playMusic('frostfell');
+    t.advance(3900);
+    expect(m.graph!.music.playing).toBe(false);
+    t.advance(200);
+    expect(m.graph!.music.playing).toBe(true); // procedural
+    el('frostfell')!.fire('canplay');
+    expect(lastRamp(gainOf('frostfell'))!.value).toBe(1);
+  });
+
+  it('finalLap uses the region procedural loop as fallback', () => {
+    const { m, el } = fileSetup();
+    m.unlock();
+    m.playMusic('afterglow');
+    el('afterglow')!.fire('canplay');
+    m.playMusic('finalLap');
+    
+    expect(el('finallap')!.src).toBe('./music/finallap.mp3');
+    el('finallap')!.fire('error');
+    expect(m.graph!.music.key).toBe('finalLap');
+    expect(m.graph!.music.playing).toBe(true);
+  });
+
+  it('suspend pauses the element and resume restarts it', () => {
+    const { m, el } = fileSetup();
+    m.unlock();
+    m.playMusic('menu');
+    const e = el('menu')!;
+    e.fire('canplay');
+    m.suspend();
+    expect(e.paused).toBe(true);
+    m.resume();
+    expect(e.paused).toBe(false);
+  });
+
+  it('survives a rejected play() and retries on a later gesture', async () => {
+    const { m, el } = fileSetup();
+    m.playMusic('menu');
+    m.unlock();
+    const e = el('menu')!;
+    e.rejectPlay = true;
+    e.paused = true;
+    e.fire('canplay');
+    await Promise.resolve();
+    e.rejectPlay = false;
+    m.unlock();
+    expect(e.paused).toBe(false);
+  });
+
+  it('keeps procedural music when media elements are unavailable', () => {
+    const { m } = (() => {
+      const f = new FakeAudioContext();
+      return { m: createAudioManager({ createContext: () => asCtx(f), createAudio: null }) };
+    })();
+    m.unlock();
+    m.playMusic('finalLap');
+    expect(m.graph!.music.playing).toBe(true);
   });
 });

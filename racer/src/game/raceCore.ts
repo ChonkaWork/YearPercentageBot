@@ -187,7 +187,10 @@ export class RaceCore {
         if (mine) this.sfx('lap');
         break;
       case 'finalLap':
-        if (mine) this.finalLapUntil = this.race.timeMs + FINAL_LAP_MS;
+        if (mine) {
+          this.finalLapUntil = this.race.timeMs + FINAL_LAP_MS;
+          this.audio.playMusic('finalLap');
+        }
         break;
       case 'finish':
         if (mine) {

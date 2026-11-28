@@ -14,6 +14,10 @@ export const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
 };
 
 export function text(res: ServerResponse, status: number, body: string): void {
@@ -58,15 +62,60 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
   const type = TYPES[extname(file).toLowerCase()];
   if (!type) return text(res, 404, 'Not found');
   const rel = file.slice(root.length).split(sep).join('/');
-  const cache = rel.startsWith('/assets/') ? 'max-age=31536000, immutable' : 'no-cache';
-  res.writeHead(200, {
+  const media = type.startsWith('audio/');
+  const cache = rel.startsWith('/assets/') ? 'max-age=31536000, immutable' : media ? 'max-age=86400' : 'no-cache';
+  const headers: Record<string, string | number> = {
     'Content-Type': type,
-    'Content-Length': size,
     'Cache-Control': cache,
     'X-Content-Type-Options': 'nosniff',
-  });
+  };
+  let status = 200;
+  let range: { start: number; end: number } | null = null;
+  if (media) {
+    headers['Accept-Ranges'] = 'bytes';
+    const hdr = req.headers.range;
+    if (typeof hdr === 'string') {
+      const r = parseRange(hdr, size);
+      if (r === 'unsatisfiable') {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}`, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+        return void res.end('Range not satisfiable');
+      }
+      range = r;
+    }
+  }
+  if (range) {
+    status = 206;
+    headers['Content-Range'] = `bytes ${range.start}-${range.end}/${size}`;
+    headers['Content-Length'] = range.end - range.start + 1;
+  } else headers['Content-Length'] = size;
+  res.writeHead(status, headers);
   if (req.method === 'HEAD') return void res.end();
-  const stream = createReadStream(file);
+  const stream = range ? createReadStream(file, { start: range.start, end: range.end }) : createReadStream(file);
   stream.on('error', () => res.destroy());
   stream.pipe(res);
+}
+
+/**
+ * Parse a single `bytes=` range. Returns null when the header should be ignored (serve the whole file),
+ * or 'unsatisfiable' for a 416. Multi-range requests are ignored (full 200), which the spec allows.
+ */
+export function parseRange(header: string, size: number): { start: number; end: number } | 'unsatisfiable' | null {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!m) return null;
+  const [, a, b] = m;
+  if (a === '' && b === '') return null;
+  let start: number;
+  let end: number;
+  if (a === '') {
+    const n = Number(b);
+    if (n === 0) return 'unsatisfiable';
+    start = Math.max(0, size - n);
+    end = size - 1;
+  } else {
+    start = Number(a);
+    end = b === '' ? size - 1 : Math.min(Number(b), size - 1);
+    if (b !== '' && Number(b) < start) return null; // malformed: ignore
+  }
+  if (size === 0 || start >= size) return 'unsatisfiable';
+  return { start, end };
 }

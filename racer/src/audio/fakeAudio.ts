@@ -111,6 +111,11 @@ export class FakeAudioContext {
   createBufferSource(): FakeNode {
     return new FakeNode('bufsrc', this);
   }
+  createMediaElementSource(el: unknown): FakeNode {
+    const n = new FakeNode('mediasrc', this);
+    (n as FakeNode & { el: unknown }).el = el;
+    return n;
+  }
   createDynamicsCompressor(): FakeNode {
     return new FakeNode('comp', this);
   }
@@ -125,4 +130,73 @@ export class FakeAudioContext {
 
 export function asCtx(f: FakeAudioContext): AudioContext {
   return f as unknown as AudioContext;
+}
+
+/** Fake media element: tests fire events by hand. */
+export class FakeMedia {
+  loop = false;
+  preload = '';
+  paused = true;
+  readyState = 0;
+  srcHistory: string[] = [];
+  private _src = '';
+  get src(): string {
+    return this._src;
+  }
+  set src(v: string) {
+    this._src = v;
+    this.readyState = 0;
+    this.srcHistory.push(v);
+  }
+  playCalls = 0;
+  pauseCalls = 0;
+  rejectPlay = false;
+  private ls: Record<string, (() => void)[]> = {};
+  get url(): string {
+    return this._src;
+  }
+  addEventListener(t: string, fn: () => void): void {
+    (this.ls[t] ??= []).push(fn);
+  }
+  fire(t: string): void {
+    if (t === 'canplay') this.readyState = 4;
+    for (const f of this.ls[t] ?? []) f();
+  }
+  play(): Promise<void> {
+    this.playCalls++;
+    if (this.rejectPlay) return Promise.reject(new Error('NotAllowedError'));
+    this.paused = false;
+    return Promise.resolve();
+  }
+  pause(): void {
+    this.pauseCalls++;
+    this.paused = true;
+  }
+}
+
+/** Manual timer queue so tests can advance the load timeout and fade cleanup. */
+export class FakeTimers {
+  now = 0;
+  private q: { id: number; at: number; fn: () => void }[] = [];
+  private n = 0;
+  set = (fn: () => void, ms: number): unknown => {
+    const id = ++this.n;
+    this.q.push({ id, at: this.now + ms, fn });
+    return id;
+  };
+  clear = (h: unknown): void => {
+    this.q = this.q.filter((t) => t.id !== h);
+  };
+  advance(ms: number): void {
+    const end = this.now + ms;
+    for (;;) {
+      this.q.sort((a, b) => a.at - b.at);
+      const t = this.q[0];
+      if (!t || t.at > end) break;
+      this.q.shift();
+      this.now = t.at;
+      t.fn();
+    }
+    this.now = end;
+  }
 }

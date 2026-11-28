@@ -22,6 +22,9 @@ const files = [
   'manifest.webmanifest',
   'icon.svg',
   ...readdirSync(join(dist, 'assets')).map((f) => `assets/${f}`),
+  ...readdirSync(join(dist, 'music'))
+    .filter((f) => f.endsWith('.mp3') || f === 'CREDITS.md')
+    .map((f) => `music/${f}`),
 ];
 writeFileSync(join(dist, 'artifact-files.json'), JSON.stringify(files, null, 2));
 console.log(`artifact.html written, ${files.length} supporting files`);
