@@ -174,9 +174,9 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     const boosting = (me.flags & CarFlag.Boosting) !== 0;
     boostK += ((boosting && !reduced ? 1 : 0) - boostK) * Math.min(1, dt * (boosting ? 6 : 3));
     const f = focalLength(W, H) * (1 + 0.07 * boostK);
-    const amp = reduced ? 0 : (0.25 + boostK * 1.4 + clamp(me.v / 80, 0, 1) * 0.5) * dprUsed;
-    const cxs = W * 0.5 + Math.sin(nowMs * 0.093) * amp;
-    const cy = H * HORIZON_FRAC + pitchS * f * 0.45 + Math.sin(nowMs * 0.131) * amp * 0.7;
+    // No camera shake: on phones even a 1-4 px oscillation reads as the whole picture trembling.
+    const cxs = W * 0.5;
+    const cy = H * HORIZON_FRAC + pitchS * f * 0.45;
     const camY = groundY + CAM_HEIGHT;
     const camXm = myX * CAM_X_FACTOR * HW;
     const curveHere = curve[base];
@@ -307,9 +307,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
 
     // ---- pass 2: back to front
     const g0 = pal.ground0;
-    const g1 = pal.ground1;
     const rd0 = pal.road0;
-    const rd1 = pal.road1;
     const ru0 = pal.rumble0;
     const ru1 = pal.rumble1;
     const sea = th.sea;
@@ -337,12 +335,12 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         const ey = py1 + 1;
         const ex = px1 + (px1 - px2) * ext;
         const ew = pw1 + (pw1 - pw2) * ext;
-        const band = (idx >> 2) & 1;
-        ctx.fillStyle = band ? g1[fi] : g0[fi];
+        // Uniform ground and road (no alternating bands): bands strobe as horizontal lines at speed.
+        ctx.fillStyle = g0[fi];
         ctx.fillRect(0, py2, W, ey - py2);
         calls++;
         if (sea) {
-          ctx.fillStyle = band ? pal.sea1[fi] : pal.sea0[fi];
+          ctx.fillStyle = pal.sea0[fi];
           ctx.beginPath();
           ctx.moveTo(0, py2);
           ctx.lineTo(px2 - sea.shore * pw2, py2);
@@ -368,7 +366,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.fill();
         calls++;
         // road
-        const roadCol = (idx >> 2) & 1 ? rd1[fi] : rd0[fi];
+        const roadCol = rd0[fi];
         ctx.fillStyle = roadCol;
         ctx.beginPath();
         ctx.moveTo(ex - ew, ey);
