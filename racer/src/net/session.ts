@@ -1044,6 +1044,10 @@ class LiveSession implements CoopSession {
     const mine = me !== null && g.gp === me;
     if (!mine) {
       if (this.admitted) {
+        // After a long cut the host may briefly hold our stale peer in `gp` before it re-admits us under the new
+        // label. A race of ours that is still running (or waiting for results) must survive that window.
+        const racing = this.ctx !== null && !this.ctx.resultsFired;
+        if (racing) return;
         if (g.gp !== '') {
           this.finishOp('That game is full');
           return;
