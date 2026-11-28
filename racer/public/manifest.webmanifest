@@ -1,0 +1,11 @@
+{
+  "name": "Afterglow Rally",
+  "short_name": "Afterglow",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0a14",
+  "theme_color": "#0b0a14",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
