@@ -1,6 +1,7 @@
 // One-shot sound effects (PLAN 5.6 table). Each recipe builds short WebAudio nodes and stops every
 // source it starts. `e.rand` is injectable so tests are deterministic; the game never calls it.
-import type { SfxName } from './index';
+import type { SfxName, SfxName1 } from './index';
+import { SFX_RECIPES2 } from './sfx2';
 
 export interface SfxEnv {
   ctx: AudioContext;
@@ -124,7 +125,7 @@ const bell: Recipe = (e, t, k) => {
   }
 };
 
-export const SFX_RECIPES: Record<SfxName, Recipe> = {
+export const SFX_RECIPES: Record<SfxName1, Recipe> = {
   click: (e, t, k) => tone(e, t, 900, 700, 0.05, 'square', 0.12 * k),
   back: (e, t, k) => tone(e, t, 600, 380, 0.07, 'square', 0.12 * k),
   undo: (e, t, k) => tone(e, t, 520, 340, 0.09, 'triangle', 0.14 * k),
@@ -196,11 +197,12 @@ export const SFX_RECIPES: Record<SfxName, Recipe> = {
   },
 };
 
-export const SFX_NAMES = Object.keys(SFX_RECIPES) as SfxName[];
+/** The 19 names of v1 (pinned by the v1 audio test). The night names are `SFX_NAMES2` in sfx2.ts. */
+export const SFX_NAMES = Object.keys(SFX_RECIPES) as SfxName1[];
 
 /** Plays one recipe on the bus, a few milliseconds ahead so the first node is not clipped. */
 export function playSfxRecipe(e: SfxEnv, name: SfxName, intensity: number): void {
-  const r = SFX_RECIPES[name];
+  const r: Recipe | undefined = (SFX_RECIPES as Partial<Record<SfxName, Recipe>>)[name] ?? (SFX_RECIPES2 as Partial<Record<SfxName, Recipe>>)[name];
   if (!r) return;
   r(e, e.ctx.currentTime + 0.005, Math.min(1.5, Math.max(0.1, Number.isFinite(intensity) ? intensity : 1)));
 }

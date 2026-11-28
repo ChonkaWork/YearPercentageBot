@@ -80,3 +80,19 @@
    `hub.ts` is unchanged.
 8. Night intents in a night room travel as `intent2`; a malformed `intent2` body is `bad_frame` like a malformed `intent`;
    the wrong frame type for the room's ruleset is `bad_intent`.
+## V3 (Drawing kit)
+
+1. **`SFX_NAMES` / `SFX_RECIPES` stay at the 19 v1 names.** The unedited v1 test `audio.test.ts` pins both at exactly 19, so the five night sounds
+   (`horn`, `drum`, `stamp`, `minus`, `seal`) live in a second table `SFX_RECIPES2` / `SFX_NAMES2` in `src/audio/sfx2.ts`. `SfxName` is the union
+   `SfxName1 | SfxName2` (`index.ts`); `playSfxRecipe` looks in the v1 table first, then the night table. `playSfx(name)` works for all 24.
+2. **`hum`** is `AudioManager.hum` (same interface as `chuff`), recipe in `src/audio/hum.ts`; the manager logs `hum:start` / `hum:stop` and ducks music like a near chuff.
+   `fakeAudio.ts` needed no change (the existing fake nodes cover the voice).
+3. **`night.css` must be imported by `main.tsx`** (V2's shell edit, see `docs/requests/v2-v3-night-css.md`): `imports.test.ts` forbids components from importing styles.
+4. **Dice component is `DiceRow2`** (file `Dice2.tsx`): the name `Dice2` is the shared type of the four faces. `SpecialsRow` shows `specialsCountText(specialsUsed.length)`, i.e. used of three.
+5. **`litWindows` default** is computed by a small local graph walk (`ui2/board/litWindows.ts`) because `analyze2` is a stub; callers that hold an `Analysis2` pass `litWindows`. V7: either keep it or pass `analyze2(...).lit` everywhere; a test pins it to the fixture board (cells 16 and 23).
+6. **`ghost2` takes legality through `GhostCtx.canPlace`** (default: the engine's `canPlace2`). Tests use a local fake of the 2.5 rule. **V7 must re-run "legal dots equal cells where canPlace2 is ok"**:
+   `ghost2.test.ts` has a block `describe.skipIf(!engineReady)` that runs it, and a fake-vs-real agreement check, automatically once `canPlace2` stops throwing; confirm it is not skipped after the merge.
+7. **Vehicle paths** use local fixtures (`vehicles/vehicleFixtures.ts`: `fixturePath`, `fixtureTransferPath` and friends) until V1's `buildPath2` lands. `targetMs` means "from start until the arrival event" (departure, ride and transfer holds included).
+   `vehicleRun` fires exactly one arrival sound (`whistle` on rail, `horn` on road); the `bell` is left to the caller (the link director plays it at the pop).
+8. **Bus is a side view** mirrored vertically by `VehicleLayer` when it heads west (wheels stay down); `VehicleLayer` renders both bodies per sprite and shows the one of the current net (so the swap needs no React re-render).
+9. Extra `Board2Props` (additive): `testId`, `names`, `labelSlot`, `onExit`, `onCellDown`, `svgRef`, `className`, `playArea`. Exit signs always carry `data-testid="exit-<slot>"`.
