@@ -21,8 +21,8 @@ describe('UK2', () => {
   });
   it('names every piece kind, quest, magic face and hint', () => {
     for (const k of KINDS2) expect(UK2.kind[k]).toBeTruthy();
-    expect(Object.keys(UK2.questTitle)).toHaveLength(10);
-    expect(Object.keys(UK2.questDesc)).toHaveLength(10);
+    expect(Object.keys(UK2.questTitle)).toHaveLength(7);
+    expect(Object.keys(UK2.questDesc)).toHaveLength(7);
     for (const k of ['stS', 'stC', 'via', 'owl', 'wand'] as const) expect(UK2.face[k]).toBeTruthy();
     for (const k of ['free', 'stS', 'stC', 'via', 'owl', 'wand', 'kingsX', 'kazan', 'weave', 'twinRail', 'twinRoad', 'duo'] as const) expect(UK2.hint[k]).toBeTruthy();
   });
@@ -38,8 +38,7 @@ describe('UK2', () => {
     const cards = howTo2Cards();
     expect(cards).toHaveLength(6);
     expect(cards[4].body).toContain(`${NET_SCALE[10]}`);
-    expect(UK2.questDesc.tidy.startsWith('Дванадцять')).toBe(true);
-    expect(UK2.questDesc.threeTransfers.startsWith('Три пересадки')).toBe(true);
+    expect(UK2.questDesc.fiveStops).toContain('сім зупинок');
   });
   it('v2 error texts exist for the v2 errors and fall through for the rest', () => {
     for (const e of ['occupied', 'mismatch', 'no_link', 'special_round', 'special_limit', 'special_used', 'bad_kind']) expect(errorText2(e)).toBeTruthy();

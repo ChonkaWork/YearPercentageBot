@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { NET_SCALE } from '../shared/constants2';
 import type { Final2, Placed2, QuestId } from '../shared/types2';
 import { fixtureLayout } from './layout';
 import { decideWinner2, finalScores, questPoints, scoreBoard } from './scoring';
@@ -8,6 +7,8 @@ import { gameWith, lineOf, piecesOf, ringArc, ringPieces, serpentine, usePlanDef
 
 usePlanDefaults2();
 const L = fixtureLayout();
+/** The scale of PLAN-V2 4.2, which `usePlanDefaults2` installs (the shipped scale is tuned, see constants2). */
+const NET_SCALE = [0, 0, 2, 5, 8, 12, 16, 21, 27, 33, 40];
 
 describe('network points', () => {
   it('scores NET_SCALE for every n on constructed boards', () => {

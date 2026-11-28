@@ -10,7 +10,6 @@ import { useUi } from '../game/uiStore';
 import { HAPTICS, vibrate } from '../platform';
 import { browserStorage, useGame } from '../state';
 import { rulesetOf, seenHowTo2Of } from '../state/settings';
-import { createDevSession2 } from './devSession';
 import { createLinkDirector, type LinkDirector, type LinkEvent } from './linkDirector';
 import { createLinkRuntime } from './linkRuntime';
 
@@ -97,16 +96,10 @@ export function startSolo2(o: { seed?: number; bot?: 'greedy' | 'strong'; resume
   const seed = o.seed ?? (seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : Math.floor(Math.random() * 2 ** 31));
   const settings = useGame.getState().settings;
   const fast = useUi.getState().fast;
-  let s: Session2 & { setFast(on: boolean): void };
-  try {
-    s = createLocalSession2({
-      seed, name: settings.name, botLevel: o.bot ?? settings.botLevel, storage: browserStorage(),
-      resume: o.resume, fast, slot: slotParam(),
-    });
-  } catch {
-    // V4's session has not landed yet: the random-opponent stand-in (V7 deletes it with this fallback)
-    s = createDevSession2({ seed, name: settings.name, fast });
-  }
+  const s: Session2 & { setFast(on: boolean): void } = createLocalSession2({
+    seed, name: settings.name, botLevel: o.bot ?? settings.botLevel, storage: browserStorage(),
+    resume: o.resume, fast, slot: slotParam(),
+  });
   useUi.getState().setHubError(false);
   attachSession(s as unknown as Parameters<typeof attachSession>[0]);
 }

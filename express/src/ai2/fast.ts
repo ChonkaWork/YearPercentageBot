@@ -379,7 +379,6 @@ function evalQuestFast(id: QuestId, w: Work, an: FastAnalysis, qs: QuestScratch)
   switch (id) {
     case 'express': analyzeFast(w, anOnly, 1); return pairProgress(w, anOnly, 'platform', 'hogsmeade');
     case 'nightBus': analyzeFast(w, anOnly, 2); return pairProgress(w, anOnly, 'cauldron', 'privet');
-    case 'crossTown': return pairProgress(w, an, 'burrow', 'quidditch');
     case 'fiveStops': {
       let best = 0;
       for (let i = 0; i < an.nRoots; i++) best = Math.max(best, POP[an.mask[an.roots[i]]]);
@@ -404,15 +403,6 @@ function evalQuestFast(id: QuestId, w: Work, an: FastAnalysis, qs: QuestScratch)
       const lit = an.litCell[24] === 1;
       return { done: station && lit, v: 0.3 + (station ? 0.3 : 0) + (lit ? 0.3 : 0) };
     }
-    case 'threeTransfers': {
-      const dirty = looseCells(w);
-      let clean = 0, open = 0;
-      for (let i = 0; i < w.n; i++) {
-        const c = w.cells[i];
-        if (STATION_KIND[kindOfSi(w.shp[c])]) { if (dirty[c]) open++; else clean++; }
-      }
-      return { done: clean >= N.threeTransfers, v: 0.9 * Math.min(1, (clean + 0.4 * open) / N.threeTransfers) };
-    }
     case 'ring': {
       // largest component by distinct cells
       let big = 0;
@@ -428,32 +418,12 @@ function evalQuestFast(id: QuestId, w: Work, an: FastAnalysis, qs: QuestScratch)
       }
       return { done: an.cycles > 0, v: 0.9 * Math.min(1, big / 8) };
     }
-    case 'tidy': {
-      const done = w.n >= N.tidyPieces && an.loose === 0;
-      return { done, v: 0.6 * Math.min(1, w.n / N.tidyPieces) + 0.3 * Math.max(0, 1 - an.loose / 6) };
-    }
     case 'longBoth': {
       lens(w, qs);
       const a = qs.railLen, b = qs.roadLen;
       return { done: a >= N.longBoth && b >= N.longBoth, v: 0.95 * (Math.min(a, N.longBoth) + Math.min(b, N.longBoth)) / (2 * N.longBoth) };
     }
   }
-}
-
-const LOOSE_CELLS = new Uint8Array(49);
-function looseCells(w: Work): Uint8Array {
-  LOOSE_CELLS.fill(0);
-  for (let i = 0; i < w.n; i++) {
-    const c = w.cells[i], si = w.shp[c];
-    for (let d = 0; d < 4; d++) {
-      if (FACING[si * 4 + d] === 0) continue;
-      const n = NB[c * 4 + d];
-      if (n < 0) continue;
-      const s2 = w.shp[n];
-      if (s2 < 0 || FACING[s2 * 4 + ((d + 2) & 3)] === 0) LOOSE_CELLS[c] = 1;
-    }
-  }
-  return LOOSE_CELLS;
 }
 
 /** `questProgress` of the engine on a working board (`an` = `analyzeFast(w, an, 0)` of the same board). */

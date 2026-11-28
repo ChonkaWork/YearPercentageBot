@@ -1,6 +1,7 @@
 // `window.__chuh.v2` (PLAN-V2 7.4), installed with `?debug` next to v1's `window.__chuh`. V5 implements everything except the two
 // reveal calls: V6 registers them through `registerRevealDebug`.
-import { legalActions2, legalSpecials2, randomRound2, scoreBoard, type BoardScore } from '../engine2';
+import { botRound2, DEFAULT_WEIGHTS2, SIM_NOISE, withNoise } from '../ai2';
+import { legalActions2, legalSpecials2, scoreBoard, type BoardScore } from '../engine2';
 import { audioLog } from '../game/audioHost';
 import { currentSession, setFast } from '../game/sessionHost';
 import { useUi } from '../game/uiStore';
@@ -82,8 +83,8 @@ export function installDebugApi2(): void {
     async playRound() {
       const s = snap();
       if (!s?.game) return;
-      // TODO(V7): the strong bot of ai2 instead of random play (V4's `botRound2`), as 7.4 says
-      for (const intent of randomRound2(s.game, s.seat)) await sendAndWait(intent);
+      // the strong bot (safe on the redacted snapshot game); `ready` in `sealed`, nothing in `over`
+      for (const intent of botRound2(s.game, s.seat, 'strong', withNoise(DEFAULT_WEIGHTS2, SIM_NOISE))) await sendAndWait(intent);
       await sleep(0);
     },
     async playToSealed() {

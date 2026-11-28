@@ -1,14 +1,15 @@
-// Constants of «Нічний рейс» (PLAN-V2 4.2). Tunables live in engine2/tuning.ts at run time (PLAN-V2 5.5).
+// Constants of «Нічний рейс» (PLAN-V2 4.2) with the final balance values (docs/BALANCE-V2.md; plan values in docs/DEVIATIONS-V2.md).
+// Tunables are read at run time through engine2/tuning.ts (PLAN-V2 5.5).
 export const ROUNDS2 = 7;
-export const RAIL_WEIGHTS = { railS: 3, railC: 3, railT: 2 } as const;
-export const ROAD_WEIGHTS = { roadS: 3, roadC: 3, roadT: 2 } as const;
-export const FREE_WEIGHTS = { S: 3, C: 3, T: 2 } as const;
-export const MAGIC2_WEIGHTS = { stS: 3, stC: 3, via: 2, owl: 1, wand: 1 } as const;
-export const NET_SCALE = [0, 0, 2, 5, 8, 12, 16, 21, 27, 33, 40] as const;   // index = exits in the network
+export const RAIL_WEIGHTS = { railS: 3, railC: 3, railT: 3 } as const;
+export const ROAD_WEIGHTS = { roadS: 3, roadC: 3, roadT: 3 } as const;
+export const FREE_WEIGHTS = { S: 3, C: 3, T: 3 } as const;
+export const MAGIC2_WEIGHTS = { stS: 3, stC: 3, via: 1, owl: 1, wand: 1 } as const;
+export const NET_SCALE = [0, 0, 2, 5, 9, 14, 19, 24, 29, 34, 39] as const;   // index = exits in the network
 export const LINE_POINT = 1, RIBBON = 3, RIBBON_TIE = 1, RIBBON_MIN = 4;
 export const CASTLE_CELL = 1, CASTLE_FULL = 2;
-export const QUEST_FIRST = 6, QUEST_SECOND = 3;
-export const QUEST_N = { fiveStops: 5, threeTransfers: 3, tidyPieces: 12, longBoth: 6 } as const;
+export const QUEST_FIRST = 7, QUEST_SECOND = 3;
+export const QUEST_N = { fiveStops: 7, longBoth: 8 } as const;
 export const LOOSE2 = 1;
 export const SPECIALS_PER_ROUND = 1, SPECIALS_PER_GAME = 3;
 export const CASTLE_CELLS = [16, 17, 18, 23, 24, 25, 30, 31, 32] as const;
