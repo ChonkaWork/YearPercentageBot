@@ -1,0 +1,26 @@
+:root {
+  --night-1: #1d1733;
+  --night-2: #33264f;
+  --parchment: #f1e3c2;
+  --parchment-shade: #dcc79a;
+  --ink: #2b2140;
+  --ink-soft: #5b4f73;
+  --gold: #e9b44c;
+  --ember: #ff9d5c;
+  --floo: #4fd08a;
+  --lake: #7fb3c8;
+  --forest: #557f4e;
+  --c-r: #c2402e;
+  --c-g: #2f8a5f;
+  --c-b: #3478c0;
+  --c-y: #d8a11c;
+  --lake-wash: #adcdd6;
+  --forest-wash: #bccb9d;
+  --font-display: 'Caveat', cursive;
+  --font-body: 'Alegreya', serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
