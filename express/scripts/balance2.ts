@@ -57,7 +57,7 @@ const report = buildReport({
   main: pick<GameResult2>('main'), vsGreedy: pick<MatchResult2>('greedy'), greedyVsRandom: pick<MatchResult2>('random'), variants,
 });
 for (const t of report.targets) console.log(`${t.pass ? 'ok  ' : 'FAIL'} ${t.id.padEnd(4)} ${t.metric}: ${t.result} (target ${t.target})`);
-if (args.includes('--json')) console.log(JSON.stringify({ categories: report.categories, stages: report.stages, quests: report.quests, specials: report.specials, faces: report.faces }));
+if (args.includes('--json')) console.log(JSON.stringify({ categories: report.categories, stages: report.stages, quests: report.quests, specials: report.specials, magicFaces: report.magicFaces }));
 if (!noWrite) {
   if (outDirArg >= 0) mkdirSync(docsDir, { recursive: true });
   writeFileSync(join(docsDir, 'BALANCE-V2.md'), renderMarkdown(report));

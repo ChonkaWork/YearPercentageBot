@@ -25,8 +25,19 @@ export interface Tuning2 {
 
 type Tuning2Patch = Partial<{ [K in keyof Tuning2]: Tuning2[K] extends number ? number : Tuning2[K] extends number[] ? number[] : Partial<Tuning2[K]> }>;
 
-/** Balance overrides on top of the shared constants (V4 fills this in after tuning). */
-export const TUNED2: Tuning2Patch = {};
+/**
+ * Balance overrides on top of the shared constants (V4, `docs/BALANCE-V2.md`; every change is logged in `docs/DEVIATIONS-V2.md`).
+ * V7 copies these into `shared/constants2.ts` and the section 9 texts.
+ */
+export const TUNED2: Tuning2Patch = {
+  NET_SCALE: [0, 0, 2, 5, 9, 14, 19, 24, 29, 34, 39],
+  QUEST_FIRST: 7,
+  QUEST_N: { fiveStops: 7, threeTransfers: 5, longBoth: 8 },
+  RAIL_WEIGHTS: { railT: 3 },
+  ROAD_WEIGHTS: { roadT: 3 },
+  FREE_WEIGHTS: { T: 3 },
+  MAGIC2_WEIGHTS: { via: 1 },
+};
 
 export const TUNING2: Tuning2 = {
   NET_SCALE: [...C.NET_SCALE],

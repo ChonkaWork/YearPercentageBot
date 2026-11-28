@@ -80,3 +80,51 @@
    `hub.ts` is unchanged.
 8. Night intents in a night room travel as `intent2`; a malformed `intent2` body is `bad_frame` like a malformed `intent`;
    the wrong frame type for the room's ruleset is `bad_intent`.
+
+## V4 (Bots, sim, balance, solo session)
+
+Numbers: `docs/BALANCE-V2.md` / `docs/balance-v2.json` (3000 strong-vs-strong games, variants 600 games each, strong vs greedy 600, greedy vs random 300).
+22 of 27 targets pass. Strong bot: 95% vs greedy, greedy 100% vs random, about 0.36 s per strong-vs-strong game on one core.
+
+### Tuned constants (all through `TUNED2` in `src/engine2/tuning.ts`; V7 copies them into `constants2.ts` and the section 9 texts)
+
+| Constant | Plan | Tuned | Why |
+|---|---|---|---|
+| `NET_SCALE` | 2 5 8 12 16 21 27 33 40 | 2 5 9 14 19 24 29 34 39 | Flatter top, richer middle: networks 37-39% of positive points and lines at 32.5% (N8), a smaller premium for the three-way merges of the station specials. `[2]`, `[3]` stay because the existing `fixtures.engine.test.ts` asserts 5+2+2. Convex, increments 2..5, equal to `4(n-1)` only at n = 7. |
+| `QUEST_FIRST` | 6 | 7 | Quests 15.5% of points, noQuests loses to the standard bot 60% (N18). |
+| `QUEST_N.fiveStops`, `threeTransfers`, `longBoth` | 5, 3, 6 | 7, 5, 8 | Strong bots build big networks; the largest allowed steps (+-2). `tidyPieces` stays 12 (the existing `tuning.test.ts` asserts the plan value). |
+| `RAIL_WEIGHTS.railT`, `ROAD_WEIGHTS.roadT`, `FREE_WEIGHTS.T` | 2 | 3 | N20: a wand face was worth +6 points over a plain game; more T pieces on the dice bring it to +3.3. |
+| `MAGIC2_WEIGHTS.via` | 2 | 1 | The viaduct was the weakest magic face; the face table in the report shows the stations and the viaduct are within -1.2..0 points, owl +2.2, wand +3.3. |
+| bot weights | `specialHold 2.2`, `quest 0.6` | `5.5`, `1.1` | First special in round 2.9 on average instead of round 1 (N14); quests are pursued. |
+
+`SPECIALS_PER_GAME` stays 3 (4 was no better for N13 and breaks N12). Everything else of 5.5 is at its plan value.
+
+### Targets that miss, and why (kept as measured)
+
+- **N13 (kind shares) and N15 (noSpecials 88%).** `kingsX` and `kazan` are used in 93% of games, `twinRail`/`twinRoad` in 13%. The marginal power of each special
+  (one bot may place only that kind, against a bot with no special) is `kazan` 72%, `kingsX` 71%, `twinRail` 65%, `twinRoad` 62%, `weave` 61%, `duo` 58% win share,
+  and all three together 90%. The two three-exit stations are worth about four ordinary pieces each. No allowed number moves them (dice weights, `NET_SCALE`,
+  ribbons, `SPECIALS_PER_GAME`, bot weights were tried); a rule change is needed. See `docs/requests/v2-v4-specials-and-quests.md`.
+- **N22 and N23 (quests).** With strong bots `threeTransfers` (99%), `crossTown` (97%), `fourSides` (97%), `fiveStops` (91%) are too easy and `tidy` (14%), `express`
+  and `nightBus` (21-22%) too hard; the named-pair quests need a rail-only or road-only path, which bots that build mixed networks rarely walk.
+  `heart` is fulfilled by both players in the same round in 81% of the games where both fulfil it (identical dice). Thresholds went to their allowed limits.
+  5.5 says to drop such quests from `QUEST_IDS`; V4 did not, because the existing `quests.test.ts` asserts all ten ids are in the pool and appear in 300 draws.
+  Recommended removal (leaves 7): `threeTransfers`, `crossTown`, `tidy`. See the request file.
+- **N24.** Mean scoring networks 1.06 (target 1.2-2.2): strong bots merge everything into one network (largest network 7.3 exits, all ten in 1.5% of games, both fine).
+  Making small networks more valuable would break the existing fixtures test and the convexity rule.
+
+### Other deviations and notes
+
+1. `Weights2` gained optional fields: `net` (multiplier of the network points now, for `longOnly`/`castleOnly`), `noSpecials`, `railOnly`, `specialKinds` (experiments). `variants.ts` follows the table of 5.2.
+2. The bots use only information a player has: my board, and the opponent's board through `redactFor2` (so the ribbon term sees last round's lines only).
+3. Evaluation simplifications of 5.1: a loose end is "permanent" (weight 1 in every round) when it faces an occupied cell's blank side; the dead-pocket rule is not implemented.
+   Network potential walks empty cells with one BFS per net from the open ends of the best network (a net change costs `transferCost`).
+4. `strong`: the beam expands the dice only; specials are expanded at the root (best 12) and, for the best 4 finished boards, as a last step followed by a greedy fill of dice a special may have opened.
+   Seeded noise is a hash of the board key, the game seed, the round and the seat, so equal boards get equal noise.
+5. `random` is the engine's `randomRound2`.
+6. `localSession2` writes its own envelope under `chuh.solo2` / `chuh.solo2.<slot>` (state/persistence has no `solo2` key base), same envelope shape and version.
+   The bot sends `ready` with no delay in `sealed`; all other intents 500-900 ms apart (0 when `fast`).
+7. `scripts/balance2.ts` takes `--only <tags>` and the `CHUH2_TUNING` / `CHUH2_WEIGHTS` environment overrides (`scripts/lib2/env2.ts`); `scripts/special-power2.ts` measures the per-special table.
+   A variant match uses the same seed in both seat orders (game i: seed `seedBase + floor(i/2)`, subject in seat `i % 2`).
+8. N10 counts games where the networks stage (after castle and networks) has a strict leader who does not end as the winner (a tie counts as not winning); N11 compares the sign of the lead before and after the loose-end stage.
+9. The report has one extra table (`Magic face power`), used for N20 and the per-face neutrality check.

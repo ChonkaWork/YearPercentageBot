@@ -34,7 +34,7 @@ export const SIM_NOISE = 0.6;
 
 export const DEFAULT_WEIGHTS2: Weights2 = {
   future: 0.75, piecesPerRound: 4, transferCost: 1.5, line: 1, lineOpen: 0.3, ribbon: 0.6, castle: 1, castleReach: 0.3,
-  quest: 0.6, specialHold: 2.2, mobility: 0.15, noise: 0, specialMin: 1.5,
+  quest: 1.1, specialHold: 5.5, mobility: 0.15, noise: 0, specialMin: 1.5,
   loose: [0, 0.15, 0.2, 0.3, 0.45, 0.65, 0.85, 1],
 };
 
