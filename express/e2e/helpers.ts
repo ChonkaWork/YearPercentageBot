@@ -64,7 +64,8 @@ export async function playByTaps(page: Page, opts: { done?: boolean } = {}): Pro
       if (legal.length === 0) continue;
       const a = legal[0];
       const before = await pendingCount(page);
-      await page.getByTestId(`die-${die}`).click();
+      const dieBtn = page.getByTestId(`die-${die}`);
+      if ((await dieBtn.getAttribute('aria-pressed')) !== 'true') await dieBtn.click();
       if (a.kind) {
         const kind = page.getByTestId(`kind-${a.kind}`);
         if (await kind.count()) await kind.click();
@@ -144,3 +145,4 @@ export async function settleWillow(a: Page, b: Page): Promise<void> {
   }
   for (const p of [a, b]) await expect.poll(() => dbg(p, (api) => api.state().game?.phase)).toBe('place');
 }
+

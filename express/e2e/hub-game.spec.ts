@@ -15,7 +15,7 @@ async function createRoom(a: Page): Promise<string> {
   await a.getByTestId('btn-together').click();
   await a.getByTestId('btn-create').click();
   const code = (await a.getByTestId('room-code').textContent())?.trim() ?? '';
-  expect(code).toMatch(/^[A-Z]{4}$/);
+  expect(code).toMatch(/^[A-Z0-9]{4}$/);
   return code;
 }
 
@@ -57,11 +57,13 @@ for (const variant of ['list', 'code'] as const) {
       const piecesBefore = await miniPieces.count();
       const legal = await dbg(a, (api) => api.legal(0));
       expect(legal.length).toBeGreaterThan(0);
-      await a.getByTestId('die-0').click();
+      // die 0 is auto-selected at the start of a round; tapping a selected die would deselect it
+      if ((await a.getByTestId('die-0').getAttribute('aria-pressed')) !== 'true') await a.getByTestId('die-0').click();
       await a.getByTestId(`cell-${legal[0].cell}`).click();
       await a.getByTestId('btn-confirm').click();
       await expect(miniPieces).toHaveCount(piecesBefore + 1);
       expect(await dbg(b, (api) => api.state().game?.players[0].done)).toBe(false);
+      await expect.poll(() => dbg(a, (api) => api.state().game?.players[0].pending.length)).toBe(1);
       await playByTaps(a);   // A finishes its dice and presses Done
 
       const maps0 = await dbg(a, (api) => JSON.stringify((api.state().game as unknown as { maps: unknown[] }).maps));
