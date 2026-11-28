@@ -31,3 +31,25 @@ export async function waitForRacePhase(page: Page, phase: string, timeout = 30_0
     { timeout },
   );
 }
+
+export async function waitForScreen(page: Page, testid: string, timeout = 30_000): Promise<void> {
+  await expect(page.getByTestId(testid)).toBeVisible({ timeout });
+}
+
+/** From the title screen: Campaign -> (default track) -> Start race. */
+export async function startFirstRace(page: Page): Promise<void> {
+  await tap(page, 'btn-campaign');
+  await waitForScreen(page, 'campaign-screen');
+  await tap(page, 'btn-start-race');
+  await waitForScreen(page, 'race-screen');
+}
+
+/** Console errors and unhandled rejections for the whole test. */
+export function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  return errors;
+}

@@ -47,6 +47,18 @@ describe('unavailable', () => {
   });
 });
 
+describe('react bindings', () => {
+  it('view and subscribe work as bare functions (useSyncExternalStore)', () => {
+    const rig = new Rig();
+    const side = rig.addSide('a');
+    const { view, subscribe } = side.s;
+    expect(view().status).toBe('idle');
+    const un = subscribe(() => undefined);
+    expect(typeof un).toBe('function');
+    un();
+  });
+});
+
 describe('pairing', () => {
   it('creates, lists the lobby ad, joins by code and admits exactly one guest', async () => {
     const rig = new Rig();

@@ -360,6 +360,9 @@ class LiveSession implements CoopSession {
     this.lobbyUn.push(t.lobby.onConnection(() => this.refresh()));
     this.cur = this.buildView();
     this.curJson = JSON.stringify(this.cur);
+    // React hands these to useSyncExternalStore as bare functions
+    this.view = this.view.bind(this);
+    this.subscribe = this.subscribe.bind(this);
   }
 
   // ---- view ----
