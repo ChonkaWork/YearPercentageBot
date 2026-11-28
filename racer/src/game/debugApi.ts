@@ -47,6 +47,9 @@ export interface AgrState {
     partner: string | null;
     link: string | null;
     sentPerSec: number;
+    /** lan only: the peer label and how often the socket had to reconnect */
+    peer: string | null;
+    reconnects: number;
   };
   profile: Profile;
   settings: Settings;
@@ -131,6 +134,7 @@ export function installDebugApi(): AgrDebug {
       const st = useGame.getState();
       const view = runtime.session?.view();
       const room = view?.room ?? null;
+      const ls = (runtime.transport as { stats?: () => { peer: string; reconnects: number } } | null)?.stats?.();
       return {
         screen: st.screen,
         race: raceSnapshot(),
@@ -144,6 +148,8 @@ export function installDebugApi(): AgrDebug {
           partner: room?.partner ? room.partner.nick : null,
           link: room?.partner ? room.partner.link : null,
           sentPerSec: rate,
+          peer: ls?.peer ?? null,
+          reconnects: ls?.reconnects ?? 0,
         },
         profile: st.profile,
         settings: st.settings,
