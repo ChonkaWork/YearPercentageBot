@@ -1,0 +1,41 @@
+{
+  "name": "chuh-chuh-express",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Chuh-Chuh Express - a two-player roll-and-write railway game for phones",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "sim": "tsx scripts/balance.ts --games 3000",
+    "maps": "tsx scripts/gen-maps.ts",
+    "hub": "tsx server/hub.ts --no-static",
+    "lan": "npm run build && tsx server/hub.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "5.3.0",
+    "@fontsource/caveat": "5.3.0",
+    "qrcode-terminal": "0.12.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "ws": "8.23.1",
+    "zustand": "4.5.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/ws": "8.18.2",
+    "@vitejs/plugin-react": "4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
+  }
+}

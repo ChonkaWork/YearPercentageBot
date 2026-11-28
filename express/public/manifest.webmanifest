@@ -1,0 +1,12 @@
+{
+  "name": "Чух-Чух Експрес",
+  "short_name": "Чух-Чух",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#1d1733",
+  "theme_color": "#1d1733",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
