@@ -52,10 +52,10 @@
   pointer-events: none;
   font-weight: 700;
   letter-spacing: 0.08em;
-  background: rgba(244, 241, 255, 0.1);
+  /* No backdrop-filter: over a moving canvas phones lag the blur and leave a smeared trail under the buttons. */
+  background: rgba(11, 10, 20, 0.22);
   border: 0.5vmin solid rgba(244, 241, 255, 0.32);
-  box-shadow: 0 0 0 0.3vmin rgba(11, 10, 20, 0.35), inset 0 0 4vmin rgba(244, 241, 255, 0.04);
-  backdrop-filter: blur(2px);
+  box-shadow: 0 0 0 0.3vmin rgba(11, 10, 20, 0.35), inset 0 0 4vmin rgba(244, 241, 255, 0.06);
   transform: scale(1);
   transition: transform 60ms ease-out, background-color 60ms ease-out, border-color 60ms ease-out;
 }
