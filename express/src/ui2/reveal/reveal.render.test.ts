@@ -51,9 +51,11 @@ describe('Ledger', () => {
 
 describe('stage panels', () => {
   const g0 = gameWith([FIXTURE_BOARD, lineOf('rail', 14, 5, true)], { layout: FIXTURE_LAYOUT, quests: ['express', 'fiveStops', 'heart'], questsDone: [{ express: 3 }, { express: 4, heart: 6 }] });
-  const g = { ...g0, phase: 'over' as const, final: finalScores(g0), winner: 0 as const };
-  const steps = buildRevealScript(g, 0);
+  const finished = () => ({ ...g0, phase: 'over' as const, final: finalScores(g0), winner: 0 as const });
+  // built lazily: the script reads TUNING2, and usePlanDefaults2 applies the plan's numbers only in beforeAll
+  let stepsCache: ReturnType<typeof buildRevealScript> | null = null;
   const view = (cat: string, t: number) => {
+    const steps = (stepsCache ??= buildRevealScript(finished(), 0));
     const st = steps.find((s) => s.cat === cat) as (typeof steps)[number];
     const tl = timelineOf(st, false);
     return { st, v: stageView(st, tl, t, { reduced: false, rideCells: 0, prevRunning: [0, 0] }) };
