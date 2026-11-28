@@ -51,7 +51,7 @@ interface Spec {
 }
 
 const SPECS: Record<CarShape, Spec> = {
-  hatch: { bw: 74, bh: 36, ww: 64, deckD: 14, cw: 60, ctw: 52, ch: 36, cabOff: 6, cabD: 62, tail: 'pair', wing: 'lip', twin: false },
+  hatch: { bw: 74, bh: 34, ww: 64, deckD: 20, cw: 56, ctw: 42, ch: 28, cabOff: 10, cabD: 46, tail: 'pair', wing: 'lip', twin: false },
   coupe: { bw: 82, bh: 32, ww: 72, deckD: 52, cw: 56, ctw: 44, ch: 26, cabOff: 34, cabD: 40, tail: 'slim', wing: 'duck', twin: false },
   muscle: { bw: 92, bh: 36, ww: 84, deckD: 62, cw: 62, ctw: 50, ch: 26, cabOff: 40, cabD: 44, tail: 'tri', wing: 'lip', twin: true },
   wedge: { bw: 86, bh: 28, ww: 72, deckD: 64, cw: 50, ctw: 32, ch: 24, cabOff: 48, cabD: 36, tail: 'slim', wing: 'split', twin: false },
