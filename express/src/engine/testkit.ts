@@ -1,10 +1,12 @@
 // Test helpers for the engine tests (not imported by production code).
+import { afterAll, beforeAll } from 'vitest';
 import { mulberry32 } from '../shared/rng';
 import type {
   Action, BoardState, Dice, GameState, Intent, MapDef, MapPair, PieceKind, PlaceId, PlayerState, Rot, Seat,
 } from '../shared/types';
 import { exitMask } from './pieces';
 import { applyIntent, newGame } from './game';
+import { TUNING, applyTuning } from './tuning';
 import { legalActions, legalWillowCells } from './legal';
 import type { DieIndex } from './legal';
 
@@ -156,4 +158,18 @@ export function randomGame(seed: number, check?: (before: GameState) => void): G
   }
   if (g.phase !== 'over') throw new Error('game did not finish');
   return g;
+}
+
+/** The engine tests state the rules with the numbers of PLAN section 1; run them on those numbers whatever WS2 tuned. */
+export function usePlanDefaults(): void {
+  let saved = '';
+  beforeAll(() => {
+    saved = JSON.stringify(TUNING);
+    applyTuning({
+      DELIVERY: 3, HALT: 1, ORDER_FIRST: 8, ORDER_SECOND: 4, LOOSE_END: 1, ORDER_LONG_N: 14, ORDER_TIDY_N: 10,
+      ORDER_N: { twoLines: 2, sixStations: 6, twoBridges: 2, twoTunnels: 2, junctions: 2, threeHalts: 3 },
+      TRACK_WEIGHTS: { straight: 3, curve: 3, switch: 2, halt: 2, cross: 1, dcurve: 1 },
+    });
+  });
+  afterAll(() => { applyTuning(JSON.parse(saved)); });
 }

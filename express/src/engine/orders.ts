@@ -1,12 +1,14 @@
-import { ORDER_LONG_N, ORDER_TIDY_N } from '../shared/constants';
+import { TUNING } from './tuning';
 import { shuffle } from '../shared/rng';
 import type { BoardState, Dir, MapDef, OrderId } from '../shared/types';
 import { hogwartsCell, mapIndex, neighbour } from './board';
 import { UnionFind, analyze, buildGraph } from './graph';
 import { exitMask, groupIndexOf, opposite } from './pieces';
 
-export const ORDER_IDS: OrderId[] = ['twoLines', 'fourColours', 'sixStations', 'directHogwarts', 'hogwartsLoop',
-  'twoBridges', 'twoTunnels', 'junctions', 'longLine', 'threeHalts', 'tidy', 'square'];
+/** The pool a game draws from. longLine, square and twoLines were taken out by the balance tuning (4.4: too easy to miss at any
+ *  threshold; docs/DEVIATIONS.md). Their evaluators below stay, so old saves and tests that name them keep working. */
+export const ORDER_IDS: OrderId[] = ['fourColours', 'sixStations', 'directHogwarts', 'hogwartsLoop',
+  'twoBridges', 'twoTunnels', 'junctions', 'threeHalts', 'tidy'];
 
 /** Orders of one group are never drawn together (1.8). */
 export const ORDER_GROUP: Partial<Record<OrderId, 'A' | 'B'>> = {
@@ -71,27 +73,27 @@ function evaluate(id: OrderId, map: MapDef, board: BoardState): Eval {
   const mi = mapIndex(map);
   const done = (n: number, of: number): Eval => ({ fulfilled: n >= of, raw: frac(n, of) });
   switch (id) {
-    case 'twoLines': return done(a.delivering.length, 2);
+    case 'twoLines': return done(a.delivering.length, TUNING.ORDER_N.twoLines);
     case 'fourColours': return done(a.delivering.length, 4);
-    case 'sixStations': return done(a.stationsInN.length, 6);
+    case 'sixStations': return done(a.stationsInN.length, TUNING.ORDER_N.sixStations);
     case 'twoBridges':
       return done(board.pieces.filter((p) => p.kind === 'bridge' && mi.terrain[p.cell] === 'lake' && a.network[p.cell]
-        && a.groupInN(p.cell, 0)).length, 2);
+        && a.groupInN(p.cell, 0)).length, TUNING.ORDER_N.twoBridges);
     case 'twoTunnels':
       return done(board.pieces.filter((p) => (p.kind === 'tunnelS' || p.kind === 'tunnelC')
-        && (mi.terrain[p.cell] === 'forest' || board.willows.includes(p.cell)) && a.groupInN(p.cell, 0)).length, 2);
+        && (mi.terrain[p.cell] === 'forest' || board.willows.includes(p.cell)) && a.groupInN(p.cell, 0)).length, TUNING.ORDER_N.twoTunnels);
     case 'junctions': {
       const loose = new Set(a.looseEnds.map((l) => l.cell));
       const js = board.pieces.filter((p) => (p.kind === 'switch' || p.kind === 'cross') && a.groupInN(p.cell, 0));
       const full = js.filter((p) => !loose.has(p.cell)).length;
       const partial = js.length - full;
-      return { fulfilled: full >= 2, raw: frac(full + 0.5 * partial, 2) };
+      return { fulfilled: full >= TUNING.ORDER_N.junctions, raw: frac(full + 0.5 * partial, TUNING.ORDER_N.junctions) };
     }
-    case 'longLine': return done(a.piecesInN, ORDER_LONG_N);
-    case 'threeHalts': return done(a.haltsInN, 3);
+    case 'longLine': return done(a.piecesInN, TUNING.ORDER_LONG_N);
+    case 'threeHalts': return done(a.haltsInN, TUNING.ORDER_N.threeHalts);
     case 'tidy': {
       const ok = a.looseEnds.length <= 1;
-      return { fulfilled: a.piecesInN >= ORDER_TIDY_N && ok, raw: frac(a.piecesInN, ORDER_TIDY_N) * (ok ? 1 : 0.7) };
+      return { fulfilled: a.piecesInN >= TUNING.ORDER_TIDY_N && ok, raw: frac(a.piecesInN, TUNING.ORDER_TIDY_N) * (ok ? 1 : 0.7) };
     }
     case 'square': {
       let best = 0;

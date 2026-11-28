@@ -1,4 +1,4 @@
-import { DELIVERY, HALT, LOOSE_END, ORDER_FIRST, ORDER_SECOND } from '../shared/constants';
+import { TUNING } from './tuning';
 import type { FinalScore, GameState, RoundScore, Seat } from '../shared/types';
 import { analyze } from './graph';
 
@@ -11,13 +11,13 @@ export function scoreRound(g: GameState, seat: Seat): RoundScore {
   const p = g.players[seat];
   const opp = g.players[seat === 0 ? 1 : 0];
   const a = analyze(g.maps[seat], p.board);
-  const deliveries = a.delivering.length * DELIVERY;
-  const halts = a.haltsInN * HALT;
+  const deliveries = a.delivering.length * TUNING.DELIVERY;
+  const halts = a.haltsInN * TUNING.HALT;
   const orders: { id: typeof g.orders[number]; points: number }[] = [];
   for (const id of g.orders) {
     if (p.ordersDone[id] !== g.round) continue;
     const theirs = opp.ordersDone[id];
-    orders.push({ id, points: theirs !== undefined && theirs < g.round ? ORDER_SECOND : ORDER_FIRST });
+    orders.push({ id, points: theirs !== undefined && theirs < g.round ? TUNING.ORDER_SECOND : TUNING.ORDER_FIRST });
   }
   const total = deliveries + halts + orders.reduce((s, o) => s + o.points, 0);
   return { round: g.round, deliveries, colours: a.delivering, halts, orders, total };
@@ -26,7 +26,7 @@ export function scoreRound(g: GameState, seat: Seat): RoundScore {
 export function finalScore(g: GameState, seat: Seat): FinalScore {
   const p = g.players[seat];
   const rounds = p.rounds.reduce((s, r) => s + r.total, 0);
-  const looseEnds = analyze(g.maps[seat], p.board).looseEnds.length * LOOSE_END;
+  const looseEnds = analyze(g.maps[seat], p.board).looseEnds.length * TUNING.LOOSE_END;
   return { rounds, looseEnds, total: Math.max(0, rounds - looseEnds) };
 }
 
