@@ -1,0 +1,187 @@
+/* Two-thumb controls (PLAN 1.10). Sizes in vmin; edges use the Stage's remapped --safe-* variables. */
+.touch-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  --tc-amber: #ffb000;
+  --tc-teal: #19c3b1;
+  --tc-text: #f4f1ff;
+  --tc-sl: var(--safe-l, max(12px, env(safe-area-inset-left)));
+  --tc-sr: var(--safe-r, max(12px, env(safe-area-inset-right)));
+  --tc-sb: var(--safe-b, max(12px, env(safe-area-inset-bottom)));
+  color: var(--tc-text);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-controls * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.tc-zone {
+  position: absolute;
+  bottom: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tc-zone--left {
+  left: 0;
+  width: calc(var(--tc-sl) + 3vmin + 46vmin + 4vmin);
+  height: calc(var(--tc-sb) + 3vmin + 26vmin + 6vmin);
+}
+.tc-zone--left.tc-zone--pad {
+  width: 50%;
+  height: 75%;
+}
+.tc-zone--right {
+  right: 0;
+  width: calc(var(--tc-sr) + 3vmin + 24vmin + 17vmin + 8vmin);
+  height: calc(var(--tc-sb) + 3vmin + 24vmin + 17vmin + 6vmin);
+}
+
+.tc-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: rgba(244, 241, 255, 0.1);
+  border: 0.5vmin solid rgba(244, 241, 255, 0.32);
+  box-shadow: 0 0 0 0.3vmin rgba(11, 10, 20, 0.35), inset 0 0 4vmin rgba(244, 241, 255, 0.04);
+  backdrop-filter: blur(2px);
+  transform: scale(1);
+  transition: transform 60ms ease-out, background-color 60ms ease-out, border-color 60ms ease-out;
+}
+.tc-btn.is-pressed {
+  transform: scale(0.94);
+}
+
+.tc-steer {
+  width: 22vmin;
+  height: 26vmin;
+  bottom: calc(var(--tc-sb) + 3vmin);
+  border-radius: 4vmin;
+  border-color: rgba(25, 195, 177, 0.5);
+}
+.tc-steer--left {
+  left: calc(var(--tc-sl) + 3vmin);
+}
+.tc-steer--right {
+  left: calc(var(--tc-sl) + 3vmin + 22vmin + 2vmin);
+}
+.tc-steer.is-pressed {
+  background: rgba(25, 195, 177, 0.32);
+  border-color: var(--tc-teal);
+}
+.tc-chev {
+  width: 11vmin;
+  height: 11vmin;
+  fill: none;
+  stroke: var(--tc-teal);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+.tc-round {
+  border-radius: 50%;
+  font-size: 3.1vmin;
+}
+.tc-boost {
+  width: 24vmin;
+  height: 24vmin;
+  right: calc(var(--tc-sr) + 3vmin);
+  bottom: calc(var(--tc-sb) + 3vmin);
+  color: var(--tc-amber);
+  border-color: rgba(255, 176, 0, 0.5);
+  font-size: 3.6vmin;
+}
+.tc-boost.is-pressed {
+  background: rgba(255, 176, 0, 0.3);
+  border-color: var(--tc-amber);
+}
+.tc-brake {
+  width: 17vmin;
+  height: 17vmin;
+  right: calc(var(--tc-sr) + 3vmin + 24vmin + 2vmin);
+  bottom: calc(var(--tc-sb) + 7vmin);
+  border-color: rgba(244, 241, 255, 0.4);
+}
+.tc-brake.is-pressed {
+  background: rgba(244, 241, 255, 0.28);
+  border-color: var(--tc-text);
+}
+.tc-gas {
+  width: 17vmin;
+  height: 17vmin;
+  right: calc(var(--tc-sr) + 3vmin + 3.5vmin);
+  bottom: calc(var(--tc-sb) + 3vmin + 24vmin + 2vmin);
+  color: var(--tc-teal);
+  border-color: rgba(25, 195, 177, 0.5);
+}
+.tc-gas.is-pressed {
+  background: rgba(25, 195, 177, 0.3);
+  border-color: var(--tc-teal);
+}
+
+.tc-ring {
+  position: absolute;
+  inset: -1vmin;
+  width: calc(100% + 2vmin);
+  height: calc(100% + 2vmin);
+  overflow: visible;
+}
+.tc-ring circle {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: butt;
+}
+.tc-ring-track {
+  stroke: rgba(255, 176, 0, 0.18);
+}
+.tc-ring-fill {
+  stroke: var(--tc-amber);
+  filter: drop-shadow(0 0 1.2vmin rgba(255, 176, 0, 0.7));
+}
+.tc-boost.is-ready {
+  animation: tc-pulse 1.1s ease-in-out infinite;
+}
+@keyframes tc-pulse {
+  0%, 100% { box-shadow: 0 0 0 0.3vmin rgba(11, 10, 20, 0.35), 0 0 0 rgba(255, 176, 0, 0); }
+  50% { box-shadow: 0 0 0 0.3vmin rgba(11, 10, 20, 0.35), 0 0 4vmin rgba(255, 176, 0, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-boost.is-ready { animation: none; box-shadow: 0 0 3vmin rgba(255, 176, 0, 0.45); }
+  .tc-btn { transition: none; }
+}
+
+/* slide scheme pad */
+.tc-pad {
+  position: absolute;
+  left: calc(var(--tc-sl) + 3vmin);
+  bottom: calc(var(--tc-sb) + 3vmin);
+  width: 46vmin;
+  height: 18vmin;
+  border-radius: 9vmin;
+  border: 0.5vmin dashed rgba(25, 195, 177, 0.4);
+  background: rgba(25, 195, 177, 0.07);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tc-pad-knob {
+  width: 11vmin;
+  height: 11vmin;
+  border-radius: 50%;
+  background: rgba(25, 195, 177, 0.4);
+  border: 0.5vmin solid var(--tc-teal);
+}
