@@ -411,3 +411,111 @@
     font-size: calc(var(--hud-u) * 13);
   }
 }
+
+/* co-op reactions: the partner chip opens a row of 5 thumb-sized buttons right under it (top centre, clear of the
+   bottom thumb zones and the speed/meter readout). */
+.hud-partner {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-weight: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  margin: 0;
+}
+.hud-partner[data-react='1'] {
+  pointer-events: auto;
+  cursor: pointer;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud-partner[data-react='1']::after {
+  content: '';
+  position: absolute;
+  inset: -10px -10px;
+}
+.hud-partner[data-react='1'][aria-expanded='true'] {
+  border-color: var(--amber);
+}
+.hud-react {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-top: -2px;
+  width: max-content;
+  max-width: 96vw;
+  border-radius: 12px;
+  background: rgba(2, 26, 23, 0.82);
+  border: 1px solid rgba(25, 195, 177, 0.55);
+  pointer-events: auto;
+  touch-action: manipulation;
+  animation: hud-react-in 0.16s var(--ease);
+}
+.hud-react[data-rm='1'] {
+  animation: none;
+}
+.hud-react-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 241, 255, 0.25);
+  background: rgba(244, 241, 255, 0.1);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  text-shadow: none;
+}
+.hud-react-btn:active {
+  background: rgba(25, 195, 177, 0.35);
+}
+.hud-react-btn.is-shake {
+  animation: hud-react-shake 0.36s linear;
+  border-color: #6a6594;
+  opacity: 0.7;
+}
+.hud-react[data-rm='1'] .hud-react-btn.is-shake {
+  animation: none;
+}
+@keyframes hud-react-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hud-react-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+.hud-chipnote {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(11, 10, 20, 0.72);
+  border: 1px solid rgba(255, 176, 0, 0.7);
+  font-size: calc(var(--hud-u) * 3.6);
+  line-height: 1.3;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

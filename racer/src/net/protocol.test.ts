@@ -7,6 +7,7 @@ import {
   isVersionMismatch,
   parseLobbyAd,
   parseRoomPresence,
+  parseRx,
   presenceBytes,
   sanitizeText,
   type RoomPresenceInput,
@@ -51,7 +52,7 @@ describe('room presence codec', () => {
       const lobby = encodeRoomPresence({ ...BASE, n });
       const count = { ...lobby, ...encodeRoomPresence({ k: K, g: { ...G, ph: 'count' } }) };
       const race = { ...lobby, ...encodeRoomPresence({ k: K, ai: AI, g: G, fin: { raceId: 4, finishMs: 7200000 } }) };
-      const results = { ...lobby, ...encodeRoomPresence({ k: K, ai: AI, g: { ...G, ph: 'results' }, res: RES, fin: { raceId: 4, finishMs: 7200000 } }) };
+      const results = { ...lobby, ...encodeRoomPresence({ k: K, ai: AI, g: { ...G, ph: 'results' }, res: RES, fin: { raceId: 4, finishMs: 7200000 }, rx: { seq: 999999999, kind: 4 } }) };
       for (const o of [lobby, count, race, results]) expect(presenceBytes(o)).toBeLessThan(1024);
       expect(presenceBytes(results)).toBeLessThan(900);
     }
@@ -155,5 +156,49 @@ describe('motion plausibility', () => {
   it('presenceBytes counts UTF-8 bytes', () => {
     expect(presenceBytes({ a: 1 })).toBe(7);
     expect(presenceBytes({ a: 'é' })).toBe(10);
+  });
+});
+
+describe('rx (reaction) field', () => {
+  it('round-trips, keeps v at 2 and is optional', () => {
+    const wire = encodeRoomPresence({ ...BASE, rx: { seq: 7, kind: 3 } });
+    expect(wire['rx']).toEqual([7, 3]);
+    expect(wire['v']).toBe(2);
+    expect(parseRoomPresence(JSON.parse(JSON.stringify(wire)))!.rx).toEqual({ seq: 7, kind: 3 });
+    expect(parseRoomPresence(encodeRoomPresence(BASE))!.rx).toBeNull();
+    expect(encodeRoomPresence({ rx: null })).toEqual({ v: 2, rx: null });
+  });
+
+  it('requires the exact shape and clamps numbers', () => {
+    expect(parseRx([1])).toBeNull();
+    expect(parseRx([1, 2, 3])).toBeNull();
+    expect(parseRx({ 0: 1, 1: 2, length: 2 })).toBeNull();
+    expect(parseRx(['1', 2])).toBeNull();
+    expect(parseRx([1, null])).toBeNull();
+    expect(parseRx([NaN, 1])).toBeNull();
+    expect(parseRx([1, 5])).toBeNull(); // unknown kinds are dropped, not remapped to the horn
+    expect(parseRx([1, -1])).toBeNull();
+    expect(parseRx([0, 1])).toEqual({ seq: 1, kind: 1 });
+    expect(parseRx([2.6, 1.2])).toEqual({ seq: 3, kind: 1 });
+    expect(parseRx([1e12, 4])).toEqual({ seq: 1e9, kind: 4 });
+  });
+
+  it('survives fuzz: null or in range, never throws, and never harms the rest of the presence', () => {
+    let seed = 12345;
+    const rnd = (): number => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const junk: unknown[] = [null, undefined, NaN, Infinity, -Infinity, 1e300, -1e300, 0, -1, 3, 4.5, 'x', '', true, [], {}, [1], [[]], { a: 1 }, () => 1, Symbol.iterator];
+    const pick = (): unknown => (rnd() < 0.4 ? junk[Math.floor(rnd() * junk.length)] : Math.floor((rnd() - 0.3) * 20));
+    const good = encodeRoomPresence({ ...BASE, g: G });
+    for (let i = 0; i < 3000; i++) {
+      const raw: unknown = rnd() < 0.2 ? pick() : rnd() < 0.5 ? [pick(), pick()] : [pick(), pick(), pick()].slice(0, Math.floor(rnd() * 4));
+      const r = parseRx(raw);
+      if (r) {
+        expect(Number.isInteger(r.seq) && r.seq >= 1 && r.seq <= 1e9).toBe(true);
+        expect(Number.isInteger(r.kind) && r.kind >= 0 && r.kind <= 4).toBe(true);
+      }
+      const msg = parseRoomPresence({ ...good, rx: raw });
+      expect(msg).not.toBeNull();
+      expect(msg!.n).toBe('ABCDEFGHIJKL');
+    }
   });
 });

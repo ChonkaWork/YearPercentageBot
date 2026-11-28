@@ -10,6 +10,7 @@ import {
 import { FOG_STEPS, type Scene, buildBackdrop, buildScene, carAnchors } from './scene';
 import type { MakeCanvas } from './sprites/atlas';
 import { BASE_Y, CELL_H, CELL_W, PX_PER_M, SHAPES } from './sprites/cars';
+import { createBubbleLayer } from './bubbles';
 import { createPools, drawWeather, emitPuff, poolSizes, setWeather } from './weather';
 
 export interface Renderer {
@@ -20,11 +21,14 @@ export interface Renderer {
   stats(): { drawCalls: number; segmentsDrawn: number; spritesDrawn: number };
   /** Per-car alpha (0..1), used for the ghosted partner (Lost flag or weak link). */
   setCarAlpha(slot: number, a: number): void;
+  /** Co-op reaction bubble (kind 0..4) above a car for ~2 s. */
+  showBubble(slot: number, kind: number): void;
   dispose(): void;
 }
 
 export interface RendererDebug {
   atlasBuilds: number;
+  bubbleBuilds: number;
   canvasesCreated: number;
   pools: number[];
   scratch: number[];
@@ -68,6 +72,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
   let scene: Scene | null = null;
   const pools = createPools();
   const carAlpha = new Float32Array(FIELD_SIZE).fill(1);
+  const bubbles = createBubbleLayer();
   let calls = 0;
   let segs = 0;
   let sprs = 0;
@@ -127,6 +132,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
 
   function setScene(race: RaceState): void {
     scene = buildScene(make, race);
+    bubbles.build(make);
     scene.backdrop = buildBackdrop(make, scene.theme, W, H);
     setWeather(pools, race.trackDef.weather, quality);
     heading = 0;
@@ -147,6 +153,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     calls = 0;
     segs = 0;
     sprs = 0;
+    bubbles.reduced = reduced;
     if (!scene || scene.track.id !== race.track.id) {
       if (race.track) setScene(race);
       if (!scene) return clearOnly();
@@ -699,6 +706,7 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
       ctx.globalAlpha = 1;
       calls++;
     }
+    calls += bubbles.draw(ctx, slot, sx, dy, tag && z < 220 ? tag.height : 0, W, z, nowMs);
   }
 
   function me_v(race: RaceState): number {
@@ -726,11 +734,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
     setCarAlpha(slot, a) {
       if (slot >= 0 && slot < FIELD_SIZE) carAlpha[slot] = a < 0 ? 0 : a > 1 ? 1 : a;
     },
+    showBubble: bubbles.show,
     dispose() {
       scene = null;
     },
     debug: () => ({
       atlasBuilds: scene ? scene.atlasBuilds : 0,
+      bubbleBuilds: bubbles.builds,
       canvasesCreated: created,
       pools: poolSizes(pools),
       scratch: [rX.length, ay1.length, clip.length, carHead.length],

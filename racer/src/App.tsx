@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { buildEntries } from './ai';
+import { audio } from './audio';
 import { adoptCars, createRace, dropCar, finalRows, forceFinish, setRemoteCar } from './engine';
 import { unlockedTrackMask } from './content';
 import { GameCanvas } from './game/GameCanvas';
@@ -13,16 +14,18 @@ import {
   type SessionDeps,
   type SessionIdentity,
 } from './net';
-import { Stage } from './platform';
+import { Stage, vibrate } from './platform';
 import { flags } from './shared/flags';
-import { useGame } from './state';
+import { coopLoadout, useGame } from './state';
+import { CAR_IDS } from './shared/constants';
 import { AppShell } from './ui';
 
 const SESSION_DEPS: SessionDeps = { setRemoteCar, forceFinish, dropCar, adoptCars, finalRows, buildEntries };
 
 function identity(): SessionIdentity {
-  const p = useGame.getState().profile;
-  return { nick: p.nickname, paint: p.paint, carId: p.carId, progMask: unlockedTrackMask(p.results) };
+  const { profile: p, settings } = useGame.getState();
+  const loadout = coopLoadout(p, settings);
+  return { nick: p.nickname, paint: loadout.paint, carId: loadout.carId, progMask: unlockedTrackMask(p.results) };
 }
 
 /** The session asked for a race: build it now, ack the load, and show the race screen. */
@@ -74,9 +77,32 @@ export function App(): JSX.Element {
   const paint = useGame((s) => s.profile.paint);
   const carId = useGame((s) => s.profile.carId);
   const results = useGame((s) => s.profile.results);
+  const coopCar = useGame((s) => s.settings.coopCar);
+  const coopPaint = useGame((s) => s.settings.coopPaint);
   useEffect(() => {
-    session.setIdentity({ nick: nickname, paint, carId, progMask: unlockedTrackMask(results) });
-  }, [session, nickname, paint, carId, results]);
+    // in a room the co-op loadout (everything unlocked) replaces the solo garage pick
+    const l = coopLoadout({ carId, paint }, { coopCar, coopPaint });
+    session.setIdentity({ nick: nickname, paint: l.paint, carId: l.carId, progMask: unlockedTrackMask(results) });
+  }, [session, nickname, paint, carId, results, coopCar, coopPaint]);
+
+  // reactions: sound and haptic tick here (once, for every screen); bubbles are drawn by the race and the room
+  useEffect(
+    () =>
+      session.onReaction((from, kind) => {
+        const st = useGame.getState();
+        const partnerCar = session.view().room?.partner?.carIndex ?? 0;
+        const myCar = Math.max(0, CAR_IDS.indexOf(coopLoadout(st.profile, st.settings).carId));
+        if (kind === 0) audio.playSfx('horn', 1, from === 'me' ? myCar : partnerCar);
+        else audio.playSfx('pop', 1, kind);
+        if (from === 'partner' && st.settings.haptics) vibrate(10);
+        const r = runtime.reactions;
+        r.n++;
+        if (from === 'me') r.sent++;
+        else r.received++;
+        r.last = { from, kind, n: r.n };
+      }),
+    [session],
+  );
 
   // race start from the room, and the session's timers outside races
   useEffect(() => {

@@ -18,6 +18,8 @@ describe('defaultSettings', () => {
       haptics: true,
       showFps: false,
       hintsSeen: false,
+      coopCar: '',
+      coopPaint: -1,
     });
   });
 
@@ -73,5 +75,30 @@ describe('sanitizeSettings', () => {
 
   it('keeps unknown fields out of the result', () => {
     expect(sanitizeSettings({ junk: 1 }, env)).not.toHaveProperty('junk');
+  });
+});
+
+describe('co-op loadout settings', () => {
+  const env = { isTouch: false, reducedMotion: false };
+  it('defaults to following the garage', () => {
+    const d = defaultSettings(env);
+    expect(d.coopCar).toBe('');
+    expect(d.coopPaint).toBe(-1);
+  });
+  it('keeps valid choices, including locked-in-solo cars', () => {
+    const s = sanitizeSettings({ coopCar: 'skylance', coopPaint: 9 }, env);
+    expect(s.coopCar).toBe('skylance');
+    expect(s.coopPaint).toBe(9);
+  });
+  it('sanitizes garbage back to follow-the-garage or clamps', () => {
+    for (const bad of [null, 5, 'warp', {}, [], 'EMBER']) expect(sanitizeSettings({ coopCar: bad }, env).coopCar).toBe('');
+    for (const bad of ['x', NaN, null, undefined, {}]) expect(sanitizeSettings({ coopPaint: bad }, env).coopPaint).toBe(-1);
+    expect(sanitizeSettings({ coopPaint: 99 }, env).coopPaint).toBe(9);
+    expect(sanitizeSettings({ coopPaint: -50 }, env).coopPaint).toBe(-1);
+    expect(sanitizeSettings({ coopPaint: 3.6 }, env).coopPaint).toBe(4);
+  });
+  it('is independent of the solo garage fields', () => {
+    const s = sanitizeSettings({ coopCar: 'halcyon' }, env);
+    expect(Object.keys(s)).not.toContain('carId');
   });
 });

@@ -874,3 +874,133 @@ describe('guest against a scripted host (raw)', () => {
     expect(guest.s.view().room?.duel).toEqual([0, 3]);
   });
 });
+
+describe('reactions (rx presence field)', () => {
+  async function pairUp(): Promise<{ rig: Rig; host: Side; guest: Side; got: { h: [string, number][]; g: [string, number][] } }> {
+    const rig = new Rig(7);
+    const host = rig.addSide('host');
+    const guest = rig.addSide('guest');
+    await rig.pair(host, guest);
+    const got = { h: [] as [string, number][], g: [] as [string, number][] };
+    host.s.onReaction((f, k) => got.h.push([f, k]));
+    guest.s.onReaction((f, k) => got.g.push([f, k]));
+    return { rig, host, guest, got };
+  }
+
+  it('delivers a send to the partner once and echoes it to me', async () => {
+    const { rig, host, guest, got } = await pairUp();
+    expect(host.s.sendReaction(2)).toBe(true);
+    await rig.run(600);
+    expect(got.h).toEqual([['me', 2]]);
+    expect(got.g).toEqual([['partner', 2]]);
+    await rig.run(3000); // re-assertions and refreshes never replay it
+    expect(got.g).toHaveLength(1);
+    expect(guest.s.sendReaction(0)).toBe(true);
+    await rig.run(600);
+    expect(got.h).toEqual([['me', 2], ['partner', 0]]);
+    expect(got.g).toEqual([['partner', 2], ['me', 0]]);
+  });
+
+  it('rate limits local sends to one per 1.2 s and ignores bad kinds', async () => {
+    const { rig, host, got } = await pairUp();
+    expect(host.s.sendReaction(1)).toBe(true);
+    expect(host.s.sendReaction(2)).toBe(false);
+    await rig.run(1000);
+    expect(host.s.sendReaction(2)).toBe(false);
+    await rig.run(300);
+    expect(host.s.sendReaction(5)).toBe(false);
+    expect(host.s.sendReaction(-1)).toBe(false);
+    expect(host.s.sendReaction(1.5)).toBe(false);
+    expect(host.s.sendReaction(Number.NaN)).toBe(false);
+    expect(host.s.sendReaction(2)).toBe(true);
+    await rig.run(600);
+    expect(got.h.map((e) => e[1])).toEqual([1, 2]);
+  });
+
+  it('does not send outside a room', () => {
+    const rig = new Rig();
+    const a = rig.addSide('a');
+    expect(a.s.sendReaction(1)).toBe(false);
+  });
+
+  it('coalesced sends fire once for the latest seq and never twice', async () => {
+    const rig = new Rig(3);
+    const host = rig.addSide('host');
+    const code0 = host.s.create();
+    await rig.run(1700);
+    await code0;
+    const raw = await rawPeer(rig, 'raw', roomName(host));
+    const base = { ...encodeRoomPresence({ role: 'G', n: 'RAW', p: 1, c: 0, prog: 7, rdy: 1, sug: -1, ack: 0, solo: 0 }) };
+    raw.room.setPresence(base);
+    await rig.run(1000);
+    const got: [string, number][] = [];
+    host.s.onReaction((f, k) => got.push([f, k]));
+    // seq jumps 0 -> 5 (intermediate values coalesced away)
+    raw.room.setPresence({ rx: [5, 3] });
+    await rig.run(1000);
+    expect(host.s.view().room?.partner?.nick).toBe('RAW');
+    expect(got).toEqual([['partner', 3]]);
+    raw.room.setPresence({ rx: [5, 3] });
+    raw.room.setPresence({ ...base });
+    await rig.run(1000);
+    expect(got).toHaveLength(1);
+    raw.room.setPresence({ rx: [6, 1] });
+    raw.room.setPresence({ rx: [9, 4] });
+    await rig.run(1000);
+    expect(got).toEqual([['partner', 3], ['partner', 4]]);
+  });
+
+  it('a reset (smaller seq) is new, and a re-join starts fresh', async () => {
+    const rig = new Rig(4);
+    const host = rig.addSide('host');
+    const p = host.s.create();
+    await rig.run(1700);
+    await p;
+    const raw = await rawPeer(rig, 'raw', roomName(host));
+    const base = encodeRoomPresence({ role: 'G', n: 'RAW', p: 1, c: 0, prog: 7, rdy: 1, sug: -1, ack: 0, solo: 0 });
+    raw.room.setPresence(base);
+    await rig.run(1000);
+    const got: number[] = [];
+    host.s.onReaction((f, k) => f === 'partner' && got.push(k));
+    raw.room.setPresence({ rx: [40, 1] });
+    await rig.run(500);
+    raw.room.setPresence({ rx: [2, 2] });
+    await rig.run(500);
+    expect(got).toEqual([1, 2]);
+    raw.room.leave();
+    await rig.run(500);
+    const raw2 = await rawPeer(rig, 'raw2', roomName(host));
+    raw2.room.setPresence({ ...base });
+    await rig.run(1000);
+    raw2.room.setPresence({ rx: [1, 4] }); // seq 1 is below the old peer's 2: still new after a re-join
+    await rig.run(500);
+    expect(got).toEqual([1, 2, 4]);
+  });
+
+  it('a peer that first appears with an old rx does not replay it', async () => {
+    const rig = new Rig(5);
+    const host = rig.addSide('host');
+    const p = host.s.create();
+    await rig.run(1700);
+    await p;
+    const got: number[] = [];
+    host.s.onReaction((f, k) => f === 'partner' && got.push(k));
+    const raw = await rawPeer(rig, 'raw', roomName(host));
+    raw.room.setPresence({ ...encodeRoomPresence({ role: 'G', n: 'RAW', p: 1, c: 0, prog: 7, rdy: 1, sug: -1, ack: 0, solo: 0 }), rx: [9, 1] });
+    await rig.run(1500);
+    expect(host.s.view().room?.partner?.nick).toBe('RAW');
+    expect(got).toEqual([]);
+  });
+
+  it('garbage rx is ignored without throwing', async () => {
+    const { rig, host, guest, got } = await pairUp();
+    void host;
+    void guest;
+    const raw = await rawPeer(rig, 'raw', roomName(host));
+    raw.room.setPresence({ rx: 'x' });
+    raw.room.setPresence({ rx: [1, 2, 3] });
+    await rig.run(500);
+    expect(got.h).toEqual([]);
+    expect(got.g).toEqual([]);
+  });
+});

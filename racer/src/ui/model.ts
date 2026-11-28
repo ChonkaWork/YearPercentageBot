@@ -212,6 +212,29 @@ export function paintVMs(content: ContentApi, results: Results): PaintVM[] {
 
 /* ---------------- multiplayer / room ---------------- */
 
+/** Co-op: every track is open for both players (solo campaign rules are untouched). */
+export const ALL_TRACKS_MASK = (1 << TRACK_IDS.length) - 1;
+export function coopMask(): { a: number; b: number } {
+  return { a: ALL_TRACKS_MASK, b: ALL_TRACKS_MASK };
+}
+
+export interface CoopCarVM {
+  id: CarId;
+  def: CarDef;
+  selected: boolean;
+}
+export interface CoopPaintVM extends PaintDef {
+  index: number;
+  selected: boolean;
+}
+/** Car and paint options of the room's picker: every car and paint, whatever the garage says. */
+export function coopPickerVM(content: ContentApi, sel: { carId: CarId; paint: number }): { cars: CoopCarVM[]; paints: CoopPaintVM[] } {
+  return {
+    cars: content.cars.map((def) => ({ id: def.id, def, selected: def.id === sel.carId })),
+    paints: content.paints.map((p, index) => ({ ...p, index, selected: index === sel.paint })),
+  };
+}
+
 export const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const CODE_LENGTH = 4;
 

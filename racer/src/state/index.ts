@@ -13,3 +13,4 @@ export {
 export { defaultProfile, type UnlockChecks } from './profile';
 export { defaultSettings, detectSettingsEnv, type SettingsEnv } from './settings';
 export { browserStorage, parseSlot, type StorageLike } from './persistence';
+export { coopLoadout } from './coop';

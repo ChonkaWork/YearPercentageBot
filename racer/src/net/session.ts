@@ -22,6 +22,7 @@ import {
   type RaceResult,
   type RoomPeerMsg,
   type RoomPresenceInput,
+  REACTION_KINDS,
 } from './protocol';
 import type { NetPeer, NetRoom, NetTransport, Unsub } from './transport';
 
@@ -88,8 +89,13 @@ export interface CoopSession {
   onSplit(cb: (reason: 'partner-lost' | 'host-lost') => void): Unsub;
   onResults(cb: (res: { rows: FinalRow[]; partner: { orbs: number; bestLapMs: number } | null }) => void): Unsub;
   update(nowMs: number): void; // call at >= 4 Hz outside races (timers: promotion, join timeouts)
+  /** Horn (0) or reaction (1..4). False when ignored: not in a room, bad kind, or sent less than REACTION_GAP_MS ago. Echoed to onReaction as 'me'. */
+  sendReaction(kind: number): boolean;
+  /** Fires once per new partner `rx.seq` ('partner') and for every accepted local send ('me'). */
+  onReaction(cb: (from: 'partner' | 'me', kind: number) => void): Unsub;
   dispose(): void;
 }
+export const REACTION_GAP_MS = 1200;
 
 /** Engine and ai functions the session needs; injected so `net` never imports them. */
 export interface SessionDeps {
@@ -140,6 +146,8 @@ function unavailableSession(): CoopSession {
     onSplit: () => noopUnsub,
     onResults: () => noopUnsub,
     update: noop,
+    sendReaction: () => false,
+    onReaction: () => noopUnsub,
     dispose: noop,
   };
 }
@@ -300,6 +308,10 @@ class LiveSession implements CoopSession {
   private listeners = new Set<() => void>();
   private startCbs = new Set<(i: RaceStartInfo) => void>();
   private splitCbs = new Set<(r: 'partner-lost' | 'host-lost') => void>();
+  private reactionCbs = new Set<(from: 'partner' | 'me', kind: number) => void>();
+  private rxSeq = 0;
+  private rxSentAt = -1e9;
+  private rxSeen = new Map<string, number>();
   private resultCbs = new Set<(r: { rows: FinalRow[]; partner: { orbs: number; bestLapMs: number } | null }) => void>();
   private cur: SessionView;
   private curJson: string;
@@ -655,6 +667,8 @@ class LiveSession implements CoopSession {
     this.pub.clear();
     this.parsed.clear();
     this.seenAt.clear();
+    this.rxSeen.clear();
+    this.pub.delete('rx');
     this.role = 'H';
     this.epoch = 1;
     this.phase = 'lobby';
@@ -849,6 +863,47 @@ class LiveSession implements CoopSession {
     this.reconcile(nowMs);
   }
 
+  onReaction(cb: (from: 'partner' | 'me', kind: number) => void): Unsub {
+    this.reactionCbs.add(cb);
+    return () => this.reactionCbs.delete(cb);
+  }
+  private fireReaction(from: 'partner' | 'me', kind: number): void {
+    for (const cb of [...this.reactionCbs]) {
+      try {
+        cb(from, kind);
+      } catch {
+        /* a listener never breaks the session */
+      }
+    }
+  }
+  sendReaction(kind: number): boolean {
+    if (this.disposed || !this.room || this.op || this.ended) return false;
+    if (typeof kind !== 'number' || !Number.isInteger(kind) || kind < 0 || kind >= REACTION_KINDS) return false;
+    const now = this.t.now();
+    if (now - this.rxSentAt < REACTION_GAP_MS) return false;
+    this.rxSentAt = now;
+    this.rxSeq = this.rxSeq >= 999_999_999 ? 1 : this.rxSeq + 1;
+    this.publish({ rx: { seq: this.rxSeq, kind } });
+    this.fireReaction('me', kind);
+    return true;
+  }
+  /** Presence is latest-value-wins: fire once per new `seq` of a peer. First sight only records (no stale replay). */
+  private ingestReactions(others: Parsed[]): void {
+    const partner = this.partnerParsed();
+    for (const o of others) {
+      if (!o.msg) continue; // not a usable presence yet: nothing to baseline against
+      const rx = o.msg.rx;
+      const seen = this.rxSeen.get(o.peer);
+      if (seen === undefined) {
+        this.rxSeen.set(o.peer, rx ? rx.seq : 0);
+        continue;
+      }
+      if (!rx || rx.seq === seen) continue;
+      this.rxSeen.set(o.peer, rx.seq); // greater = new; smaller = the sender restarted its counter: new as well
+      if (o === partner) this.fireReaction('partner', rx.kind);
+    }
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.leaveInternal();
@@ -859,6 +914,7 @@ class LiveSession implements CoopSession {
     this.startCbs.clear();
     this.splitCbs.clear();
     this.resultCbs.clear();
+    this.reactionCbs.clear();
   }
 
   // ---- reconcile: derive everything from the set of current presence states ----
@@ -898,6 +954,7 @@ class LiveSession implements CoopSession {
       out.push(e);
     }
     for (const k of [...this.parsed.keys()]) if (!seen.has(k)) this.parsed.delete(k);
+    for (const k of [...this.rxSeen.keys()]) if (!seen.has(k)) this.rxSeen.delete(k);
     return out;
   }
 
@@ -913,6 +970,7 @@ class LiveSession implements CoopSession {
     if (this.role === 'H') this.stepHost(now, others, me);
     else this.stepGuest(now, others, me);
     if (!this.room) return;
+    this.ingestReactions(others);
     this.ingestRace(now);
     if (this.role === 'G') this.tryGuestResults(now);
   }

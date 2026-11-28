@@ -17,6 +17,7 @@ import { flags } from '../shared/flags';
 import type { HudModel, RaceState, TrackId } from '../shared/types';
 import { useGame } from '../state';
 import { Hud, PauseMenu } from '../ui';
+import { reactionForKey } from '../ui/reactions';
 import './game.css';
 import { CoopController } from './coopController';
 import { createLoop } from './loop';
@@ -200,6 +201,21 @@ function RaceView(props: { trackId: TrackId; mode: 'solo' | 'coop'; session: Coo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ---- co-op reactions: tap target for the HUD chip, and H / 1..4 on a keyboard
+  const reactions = useMemo(() => (mode === 'coop' ? { send: (k: number) => session.sendReaction(k) } : undefined), [mode, session]);
+  useEffect(() => {
+    if (mode !== 'coop') return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || menuRef.current) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      const kind = reactionForKey(e.code);
+      if (kind !== null) session.sendReaction(kind);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode, session]);
+
   // ---- live settings
   useEffect(() => {
     input.setScheme(settings.controlScheme);
@@ -227,7 +243,7 @@ function RaceView(props: { trackId: TrackId; mode: 'solo' | 'coop'; session: Coo
   return (
     <div className="race-canvas-wrap play-area" ref={wrapRef} data-testid="race-view" data-mode={mode}>
       <canvas ref={canvasRef} className="race-canvas" data-testid="race-canvas" />
-      <Hud modelRef={modelRef} onPause={() => openMenu(true)} onFullscreen={toggleFullscreen} />
+      <Hud modelRef={modelRef} onPause={() => openMenu(true)} onFullscreen={toggleFullscreen} reactions={reactions} />
       {touch ? <TouchControls input={input} scheme={settings.controlScheme} autoAccel={settings.autoAccel} meter={meter} /> : null}
       {hint !== 'off' ? (
         <div className={`race-hint${hint === 'leaving' ? ' is-leaving' : ''}`} data-testid="race-hint" role="status">

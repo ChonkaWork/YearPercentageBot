@@ -8,6 +8,8 @@ import { finalDashLeftMs, stepRace } from '../engine';
 import type { InputManager } from '../input';
 import { releaseWakeLock, requestWakeLock, vibrate } from '../platform';
 import type { Renderer } from '../render';
+import { carOnScreen } from '../render/bubbles';
+import { REACTION_SHOW_MS, reactionEmoji } from '../shared/reactions';
 import { FIELD_SIZE } from '../shared/constants';
 import { useGame } from '../state';
 import { mergeOutcome } from '../state/profile';
@@ -39,6 +41,7 @@ export function createHudModel(): HudModel {
     partner: null,
     banner: '',
     wrongWayOrOffroad: false,
+    chipNote: '',
   };
 }
 
@@ -66,6 +69,9 @@ export class RaceCore {
   private dashText = '';
   private partnerAlpha = 1;
   private engineOn = false;
+  private noteText = '';
+  private noteUntil = -1;
+  private notePending = false;
   private readonly onEvent = (e: RaceEvent): void => this.handle(e);
   partnerName = '';
   /** Co-op: the grid is shown but the room is still loading. */
@@ -212,8 +218,24 @@ export class RaceCore {
     }
   }
 
+  /** A co-op reaction: a bubble above the sender's car, or a chip banner when the partner is off screen. */
+  onReaction(from: 'partner' | 'me', kind: number): void {
+    const slot = from === 'me' ? this.localSlot : this.partnerSlot;
+    if (slot < 0) return;
+    this.env.renderer.showBubble(slot, kind);
+    if (from === 'partner' && !carOnScreen(this.race, slot)) {
+      this.noteText = `${this.partnerName || 'Partner'} ${reactionEmoji(kind)}`;
+      this.notePending = true;
+    }
+  }
+
   /** Per rendered frame: HUD model, engine sound, renderer. */
   render(alpha: number, nowMs: number): void {
+    if (this.notePending) {
+      this.notePending = false;
+      this.noteUntil = nowMs + REACTION_SHOW_MS;
+    }
+    this.env.hud.chipNote = nowMs < this.noteUntil ? this.noteText : '';
     this.updateHud();
     const me = this.race.cars[this.localSlot];
     if (this.engineOn) {

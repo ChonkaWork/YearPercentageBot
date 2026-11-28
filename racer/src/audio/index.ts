@@ -20,12 +20,14 @@ export type SfxName =
   | 'unlock'
   | 'link'
   | 'join'
-  | 'leave';
+  | 'leave'
+  | 'horn'
+  | 'pop';
 
 export interface AudioManager {
   unlock(): void; // call from every pointerdown/keydown until running
   setVolumes(v: { master: number; music: number; sfx: number; muted: boolean }): void;
-  playSfx(name: SfxName, intensity?: number): void;
+  playSfx(name: SfxName, intensity?: number, variant?: number): void; // variant: car index for horn, reaction kind for pop
   startEngine(car: CarId): void;
   updateEngine(speedFrac: number, throttle: number, boosting: boolean, offroad: boolean): void;
   stopEngine(): void;

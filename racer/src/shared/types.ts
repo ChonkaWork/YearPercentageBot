@@ -231,6 +231,8 @@ export interface HudModel {
   partner: null | { name: string; gapM: number; link: 'ok' | 'weak' | 'lost'; finished: boolean };
   banner: string; // '' or 'FINAL LAP', 'FINAL DASH 14', 'WAITING FOR PARTNER'
   wrongWayOrOffroad: boolean;
+  /** Co-op: "NICK \u{1F525}" for 2 s when the partner reacted from off screen; '' otherwise. */
+  chipNote?: string;
 }
 
 export interface TrackResult {
@@ -273,4 +275,7 @@ export interface Settings {
   haptics: boolean;
   showFps: boolean;
   hintsSeen: boolean; // first-run hint overlay has been shown (added by WS0 for WS10)
+  /** Co-op loadout, separate from the solo garage: everything is unlocked in a room. '' / -1 = follow the garage. */
+  coopCar: CarId | '';
+  coopPaint: number;
 }

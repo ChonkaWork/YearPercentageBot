@@ -40,6 +40,7 @@ export class CoopController implements RaceController {
           .showToast(reason === 'host-lost' ? 'Host disconnected - finishing solo' : 'Partner disconnected - finishing solo');
       }),
     );
+    this.un.push(s.onReaction((from, kind) => this.core.onReaction(from, kind)));
     this.un.push(
       s.onResults((res) => {
         if (this.over) return;

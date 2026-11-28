@@ -172,9 +172,9 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & { rea
       vol = { ...v };
       applyVolumes();
     },
-    playSfx(name: SfxName, intensity = 1) {
+    playSfx(name: SfxName, intensity = 1, variant = 0) {
       if (!g || g.ctx.state !== 'running') return;
-      playSfxRecipe({ ctx: g.ctx, noise: g.noise, bus: g.sfxBus }, name, intensity);
+      playSfxRecipe({ ctx: g.ctx, noise: g.noise, bus: g.sfxBus }, name, intensity, variant);
     },
     startEngine(car) {
       pendingCar = car;

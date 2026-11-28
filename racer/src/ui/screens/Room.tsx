@@ -1,13 +1,16 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CAR_IDS, TRACK_IDS } from '../../shared/constants';
 import type { CarId, TrackId } from '../../shared/types';
 import type { CoopSession } from '../../net/session';
 import { enterFullscreen, fullscreenSupported, isTouchDevice } from '../../platform';
-import { useGame } from '../../state';
+import { coopLoadout, useGame } from '../../state';
+import { reactionEmoji, REACTION_SHOW_MS } from '../../shared/reactions';
 import { CampaignBrowser } from '../components/CampaignBrowser';
 import { Button, Icon, PaintDot, PreviewCanvas, ScreenFrame } from '../components/common';
 import { useEnv } from '../env';
-import { codeCells, roomVM, trackAtIndex, trackIndexOf } from '../model';
+import { codeCells, coopMask, coopPickerVM, roomVM, trackAtIndex, trackIndexOf } from '../model';
+import { ReactionBar } from '../components/ReactionBar';
+import { reactionForKey } from '../reactions';
 
 function PlayerCard(props: {
   testid: string;
@@ -19,6 +22,10 @@ function PlayerCard(props: {
   link: 'ok' | 'weak' | 'lost' | null;
   empty?: boolean;
   role: string;
+  /** a horn / reaction bubble to show for 2 s; `n` changes for every new one so it restarts */
+  bubble?: { kind: number; n: number } | null;
+  /** own card only: opens the co-op car picker */
+  onCar?: () => void;
 }): JSX.Element {
   const { content, previews } = useEnv();
   const paint = content.paints[props.paint] ?? content.paints[0];
@@ -33,6 +40,11 @@ function PlayerCard(props: {
           </span>
         ) : null}
       </div>
+      {props.bubble ? (
+        <div className="player-bubble" key={props.bubble.n} data-testid={`${props.testid}-bubble`} data-kind={props.bubble.kind} role="status">
+          <span aria-hidden="true">{reactionEmoji(props.bubble.kind)}</span>
+        </div>
+      ) : null}
       {props.empty ? (
         <div className="player-wait">
           <span className="wait-dots" aria-hidden="true">
@@ -50,6 +62,11 @@ function PlayerCard(props: {
           <div className="player-nick display">{props.nick}</div>
           <div className="player-sub muted">
             <PaintDot paint={paint} size={12} /> {car.name}
+            {props.onCar ? (
+              <button type="button" className="chip chip-teal car-pick-btn" data-testid="btn-coop-car" onClick={props.onCar}>
+                Car
+              </button>
+            ) : null}
             {props.link ? (
               <span className={`link-chip link-${props.link}`} data-testid={`${props.testid}-link`}>
                 {props.link === 'ok' ? 'Link good' : props.link === 'weak' ? 'Link weak' : 'Link lost'}
@@ -62,22 +79,105 @@ function PlayerCard(props: {
   );
 }
 
+function CarSheet(props: { carId: CarId; paint: number; onClose(): void }): JSX.Element {
+  const { content, previews } = useEnv();
+  const updateSettings = useGame((s) => s.updateSettings);
+  const vm = coopPickerVM(content, { carId: props.carId, paint: props.paint });
+  return (
+    <div className="car-sheet-veil" data-testid="coop-car-sheet" onClick={props.onClose}>
+      <div className="car-sheet panel" role="dialog" aria-label="Co-op car and paint" onClick={(e) => e.stopPropagation()}>
+        <div className="car-sheet-head">
+          <span className="display">Your co-op car</span>
+          <span className="muted">Everything is unlocked together</span>
+          <div className="spacer" />
+          <Button size="sm" variant="primary" data-testid="btn-car-done" onClick={props.onClose}>
+            Done
+          </Button>
+        </div>
+        <div className="car-sheet-strip scroll-x" role="radiogroup" aria-label="Car">
+          {vm.cars.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={c.selected}
+              className={`car-sheet-car${c.selected ? ' is-active' : ''}`}
+              data-testid={`coop-car-${c.id}`}
+              onClick={() => updateSettings({ coopCar: c.id })}
+            >
+              <PreviewCanvas draw={(cv) => previews.drawCarPreview(cv, c.id, props.paint)} drawKey={`${c.id}:${props.paint}`} w={120} h={64} label={c.def.name} />
+              <span className="car-thumb-name">{c.def.name}</span>
+            </button>
+          ))}
+        </div>
+        <div className="car-sheet-paints" role="radiogroup" aria-label="Paint">
+          {vm.paints.map((p) => (
+            <button
+              key={p.index}
+              type="button"
+              role="radio"
+              aria-checked={p.selected}
+              aria-label={p.name}
+              className={`paint-swatch${p.selected ? ' is-active' : ''}`}
+              data-testid={`coop-paint-${p.index}`}
+              onClick={() => updateSettings({ coopPaint: p.index })}
+            >
+              <span className="swatch-fill" style={{ background: p.hex2 ? `linear-gradient(135deg, ${p.hex}, ${p.hex2})` : p.hex }} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function RoomScreen({ session }: { session: CoopSession }): JSX.Element | null {
   const { content } = useEnv();
   const view = useSyncExternalStore(session.subscribe, session.view);
   const profile = useGame((s) => s.profile);
   const autoFs = useGame((s) => s.settings.autoFullscreen);
   const nav = useGame((s) => s.nav);
+  const settings = useGame((s) => s.settings);
   const room = view.room;
+  const loadout = coopLoadout(profile, settings);
+  const [carOpen, setCarOpen] = useState(false);
+  const [bubbles, setBubbles] = useState<{ me: { kind: number; n: number } | null; partner: { kind: number; n: number } | null }>({ me: null, partner: null });
   const [copied, setCopied] = useState(false);
   const [browse, setBrowse] = useState<TrackId | null>(null);
   const [suggested, setSuggested] = useState<TrackId | null>(null);
 
-  const myMask = useMemo(() => content.unlockedTrackMask(profile.results), [content, profile.results]);
+  // reactions: bubble on the sender's card for 2 s (sound and haptic are handled app-wide)
+  useEffect(() => {
+    let n = 0;
+    const timers: Record<'me' | 'partner', number> = { me: 0, partner: 0 };
+    const off = session.onReaction((from, kind) => {
+      const n1 = ++n;
+      setBubbles((b) => ({ ...b, [from]: { kind, n: n1 } }));
+      window.clearTimeout(timers[from]);
+      timers[from] = window.setTimeout(() => setBubbles((b) => (b[from]?.n === n1 ? { ...b, [from]: null } : b)), REACTION_SHOW_MS);
+    });
+    return () => {
+      off();
+      window.clearTimeout(timers.me);
+      window.clearTimeout(timers.partner);
+    };
+  }, [session]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || carOpen) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      const kind = reactionForKey(e.code);
+      if (kind !== null) session.sendReaction(kind);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [session, carOpen]);
+
   if (!room) return null;
   const vm = roomVM(room);
   const partner = room.partner;
-  const mask = { a: myMask, b: partner?.progMask ?? 0 };
+  const mask = coopMask(); // co-op: every track is open for both players
   const hostPick: TrackId = TRACK_IDS[Math.max(0, Math.min(TRACK_IDS.length - 1, room.trackIndex))];
   const selected: TrackId = vm.isHost ? hostPick : (browse ?? hostPick);
   const hostTrack = trackAtIndex(content, room.trackIndex);
@@ -221,7 +321,18 @@ export function RoomScreen({ session }: { session: CoopSession }): JSX.Element |
           </div>
 
           <div className="players">
-            <PlayerCard testid="player-me" who="me" role="You" nick={profile.nickname} carId={profile.carId} paint={profile.paint} ready={vm.isHost ? true : room.meReady} link={null} />
+            <PlayerCard
+              testid="player-me"
+              who="me"
+              role="You"
+              nick={profile.nickname}
+              carId={loadout.carId}
+              paint={loadout.paint}
+              ready={vm.isHost ? true : room.meReady}
+              link={null}
+              bubble={bubbles.me}
+              onCar={() => setCarOpen(true)}
+            />
             <PlayerCard
               testid="player-partner"
               who="partner"
@@ -232,10 +343,12 @@ export function RoomScreen({ session }: { session: CoopSession }): JSX.Element |
               ready={partner ? (vm.isHost ? partner.ready : true) : null}
               link={partner?.link ?? null}
               empty={!partner}
+              bubble={bubbles.partner}
             />
           </div>
 
           <div className="room-actions">
+            <ReactionBar send={(k) => session.sendReaction(k)} />
             {vm.isHost ? (
               <>
                 <Button
@@ -286,6 +399,7 @@ export function RoomScreen({ session }: { session: CoopSession }): JSX.Element |
           {pickPanel}
         </section>
       </div>
+      {carOpen ? <CarSheet carId={loadout.carId} paint={loadout.paint} onClose={() => setCarOpen(false)} /> : null}
     </ScreenFrame>
   );
 }

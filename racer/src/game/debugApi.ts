@@ -18,6 +18,8 @@ export interface AgrCar {
   place: number;
   finished: boolean;
   name: string;
+  carId: CarId;
+  paint: number;
 }
 export interface AgrRace {
   trackId: TrackId;
@@ -50,6 +52,10 @@ export interface AgrState {
     /** lan only: the peer label and how often the socket had to reconnect */
     peer: string | null;
     reconnects: number;
+    /** co-op reactions seen on this page: the latest, and how many were sent / received */
+    lastReaction: { from: 'partner' | 'me'; kind: number; n: number } | null;
+    reactionsSent: number;
+    reactionsReceived: number;
   };
   profile: Profile;
   settings: Settings;
@@ -66,6 +72,8 @@ export interface AgrDebug {
   resetProfile(): void;
   perf(): { frames: number; avgFrameMs: number; maxFrameMs: number; steps: number; heapMB: number | null; drawCalls: number };
   net: { simulate(o: { lag?: number; jitter?: number; drop?: number }): void; cut(ms: number): void };
+  /** Send a reaction through the real session (same path as the buttons). */
+  react(kind: number): boolean;
   input(frame: Partial<InputFrame> | null): void;
 }
 
@@ -97,6 +105,8 @@ function raceSnapshot(): AgrRace | null {
       place: c.place,
       finished: c.finishMs >= 0,
       name: c.name,
+      carId: c.carId,
+      paint: c.paint,
     })),
   };
 }
@@ -150,6 +160,9 @@ export function installDebugApi(): AgrDebug {
           sentPerSec: rate,
           peer: ls?.peer ?? null,
           reconnects: ls?.reconnects ?? 0,
+          lastReaction: runtime.reactions.last,
+          reactionsSent: runtime.reactions.sent,
+          reactionsReceived: runtime.reactions.received,
         },
         profile: st.profile,
         settings: st.settings,
@@ -186,6 +199,7 @@ export function installDebugApi(): AgrDebug {
       simulate: (o) => lanDebug(runtime.transport)?.simulate(o),
       cut: (ms) => lanDebug(runtime.transport)?.cut(ms),
     },
+    react: (kind) => runtime.session?.sendReaction(kind) ?? false,
     input(frame) {
       runtime.inputOverride = frame ? { ...frame } : null;
     },

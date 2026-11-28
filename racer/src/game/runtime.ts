@@ -48,6 +48,8 @@ export interface Runtime {
   /** The last race's heap/frame stats survive controller changes. */
   drawCalls: number;
   quality: string;
+  /** Debug/e2e: co-op reactions seen by this page (`n` counts all, sent and received). */
+  reactions: { sent: number; received: number; n: number; last: { from: 'partner' | 'me'; kind: number; n: number } | null };
 }
 
 export const runtime: Runtime = {
@@ -64,4 +66,5 @@ export const runtime: Runtime = {
   pendingCoop: null,
   drawCalls: 0,
   quality: '',
+  reactions: { sent: 0, received: 0, n: 0, last: null },
 };

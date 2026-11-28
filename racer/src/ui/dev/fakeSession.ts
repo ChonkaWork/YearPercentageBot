@@ -89,6 +89,11 @@ export function createFakeSession(initial: SessionView): FakeSession {
     onSplit: () => noop,
     onResults: () => noop,
     update: noop,
+    sendReaction: (k) => {
+      calls.push(`react:${k}`);
+      return true;
+    },
+    onReaction: () => noop,
     dispose: noop,
   };
 }
