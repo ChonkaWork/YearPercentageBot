@@ -1,60 +1,24 @@
-// WS0 stub. WS9 replaces the contents (keeping these exports and props).
-import { useEffect, useRef, type ReactNode } from 'react';
-import type { CoopSession } from '../net';
-import { useGame } from '../state';
-import type { HudModel } from '../shared/types';
+// WS9: screens, HUD and visual identity. `AppShell` and `Hud` keep the signatures from PLAN 2.3.
+import { lazy, Suspense, type ReactNode } from 'react';
+import type { CoopSession } from '../net/session';
+import { Shell } from './Shell';
+
+// The dev host (fixtures for 6 regions / 18 tracks, fake sessions) is only compiled in when the
+// build sets VITE_UIDEV=1. In a normal build this constant is false and the import is dropped.
+const UIDEV = import.meta.env.VITE_UIDEV === '1';
+const DevHost = UIDEV ? lazy(() => import('./dev/DevHost').then((m) => ({ default: m.DevHost }))) : null;
 
 export function AppShell(props: { session: CoopSession; raceSlot: ReactNode }): JSX.Element {
-  const screen = useGame((s) => s.screen);
-  const requestRace = useGame((s) => s.requestRace);
-  if (screen === 'race') return <div data-testid="race-screen">{props.raceSlot}</div>;
-  return (
-    <div
-      data-testid="title-screen"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 16,
-        height: '100%',
-        fontFamily: 'sans-serif',
-      }}
-    >
-      <h1 style={{ margin: 0, letterSpacing: '0.1em' }}>AFTERGLOW RALLY</h1>
-      <button data-testid="btn-test-race" onClick={() => requestRace('saltglass-1', 'solo')}>
-        Start test race
-      </button>
-    </div>
-  );
+  if (DevHost && typeof location !== 'undefined' && new URLSearchParams(location.search).has('uidev')) {
+    return (
+      <Suspense fallback={null}>
+        <DevHost />
+      </Suspense>
+    );
+  }
+  return <Shell session={props.session} raceSlot={props.raceSlot} />;
 }
 
-export function Hud(props: {
-  modelRef: { current: HudModel };
-  onPause(): void;
-  onFullscreen(): void;
-}): JSX.Element {
-  const place = useRef<HTMLSpanElement>(null);
-  const speed = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const loop = (): void => {
-      const m = props.modelRef.current;
-      if (place.current) place.current.textContent = `${m.place}/${m.field}`;
-      if (speed.current) speed.current.textContent = `${m.speedKmh} km/h`;
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [props.modelRef]);
-  return (
-    <div data-testid="hud">
-      <span data-testid="hud-place" ref={place} />
-      <span data-testid="hud-speed" ref={speed} />
-      <button data-testid="btn-pause" onClick={props.onPause}>
-        Pause
-      </button>
-      <button onClick={props.onFullscreen}>Fullscreen</button>
-    </div>
-  );
-}
+export { Hud } from './hud/Hud';
+export { PauseMenu, type PauseMenuProps } from './screens/PauseMenu';
+export { formatTime, formatClock, formatGap, formatPlace } from './format';
