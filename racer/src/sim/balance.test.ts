@@ -35,35 +35,53 @@ function aiGapS(r: SoloResult, n: number): number {
 }
 
 describe('balance sim (all 18 tracks, recommended car)', () => {
-  it('skill 0.9 places 1-3 and race time is 95-190 s', () => {
+  it('skill 0.9: region 1 usually wins by a few seconds, regions 2-6 place 1-4 with a median near P2, race time 95-190 s', () => {
     const rows: string[] = [];
+    const later: number[] = [];
+    let r1Wins = 0;
+    let r1Total = 0;
     for (const t of TRACK_IDS) {
       const rs = SEEDS.map((s) => race(t, 0.9, s));
-      rows.push(`${t.padEnd(13)} L=${getTrack(t).aiLevel.toFixed(3)} place ${places(rs)}  time ${rs.map((r) => (r.timeMs / 1000).toFixed(1)).join('/')}  avg ${rs[0].avgSpeed.toFixed(1)} m/s`);
+      rows.push(`${t.padEnd(13)} L=${getTrack(t).aiLevel.toFixed(3)} place ${places(rs)}  gap ${rs.map((r) => aiGapS(r, 0).toFixed(1)).join('/')} s  time ${rs.map((r) => (r.timeMs / 1000).toFixed(1)).join('/')}`);
+      const region = regionOf(t);
       for (const r of rs) {
-        expect.soft(r.place, `${t} skill 0.9`).toBeGreaterThanOrEqual(1);
-        expect.soft(r.place, `${t} skill 0.9`).toBeLessThanOrEqual(3);
+        if (region === 1) {
+          r1Total++;
+          if (r.place === 1) {
+            r1Wins++;
+            // a win is by a few seconds, not a landslide
+            expect.soft(aiGapS(r, 0), `${t} winning margin`).toBeLessThan(5);
+          }
+          expect.soft(r.place, `${t} skill 0.9`).toBeLessThanOrEqual(2);
+        } else {
+          later.push(r.place);
+          expect.soft(r.place, `${t} skill 0.9`).toBeGreaterThanOrEqual(1);
+          expect.soft(r.place, `${t} skill 0.9`).toBeLessThanOrEqual(4);
+        }
         expect(r.timeMs / 1000, `${t} race time`).toBeGreaterThanOrEqual(MIN_RACE_S);
         expect(r.timeMs / 1000, `${t} race time`).toBeLessThanOrEqual(MAX_RACE_S);
       }
     }
+    later.sort((a, b) => a - b);
+    const median = later[later.length >> 1];
+    const winShare = later.filter((p) => p === 1).length / later.length;
+    rows.push(`region 1 wins ${r1Wins}/${r1Total}; regions 2-6 median P${median}, win share ${(winShare * 100).toFixed(0)} %`);
+    expect(r1Wins / r1Total, 'region 1 usually wins').toBeGreaterThanOrEqual(0.75);
+    expect(median, 'regions 2-6 median place').toBeGreaterThanOrEqual(2);
+    expect(median, 'regions 2-6 median place').toBeLessThanOrEqual(3);
+    expect(winShare, 'P1 is not automatic in regions 2-6').toBeLessThanOrEqual(0.5);
     console.log(`BALANCE skill 0.9 (seeds ${SEEDS.join(',')})\n${rows.join('\n')}`);
   }, 120000);
 
-  it('skill 0.6: podium in region 1, top five in region 2, places 3-7 in regions 3-6', () => {
+  it('skill 0.6: P2-P5 in region 1, P4-P7 in regions 2-6', () => {
     const rows: string[] = [];
     for (const t of TRACK_IDS) {
       const rs = SEEDS.map((s) => race(t, 0.6, s));
       rows.push(`${t.padEnd(13)} place ${places(rs)}  time ${rs.map((r) => (r.timeMs / 1000).toFixed(1)).join('/')}`);
       const region = regionOf(t);
       for (const r of rs) {
-        if (region === 1) expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(3);
-        else if (region === 2) expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(5);
-        else {
-          // ochre-1 may reach 2nd now: the start-grid grace (no glow lost to rear-ending a slow launcher) helps a casual bot
-          expect.soft(r.place, `${t} casual`).toBeGreaterThanOrEqual(t === 'ochre-1' ? 2 : 3);
-          expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(7);
-        }
+        expect.soft(r.place, `${t} casual`).toBeGreaterThanOrEqual(region === 1 ? 2 : 4);
+        expect.soft(r.place, `${t} casual`).toBeLessThanOrEqual(region === 1 ? 5 : 7);
         expect(r.timeMs / 1000, `${t} race time`).toBeGreaterThanOrEqual(MIN_RACE_S);
         expect(r.timeMs / 1000, `${t} race time`).toBeLessThanOrEqual(MAX_RACE_S);
       }
@@ -94,11 +112,11 @@ describe('balance sim (all 18 tracks, recommended car)', () => {
       rows.push(
         `${t.padEnd(13)} .9: nearest AI ${aiGapS(r, 0).toFixed(1)} s, 4th ${aiGapS(r, 3).toFixed(1)} s, last ${worstAiGapS(r).toFixed(1)} s | .6: nearest ${aiGapS(r6, 0).toFixed(1)} s, last ${worstAiGapS(r6).toFixed(1)} s`,
       );
-      // the four rubber-banded cars are within 20 s of a good player, the whole field within 45 s
-      expect(Math.abs(aiGapS(r, 0)), `${t} nearest AI`).toBeLessThan(10);
-      expect(aiGapS(r, 3), `${t} 4th AI`).toBeLessThan(20);
-      expect(worstAiGapS(r), `${t} last AI`).toBeLessThan(45);
-      expect(worstAiGapS(r6), `${t} last AI (casual)`).toBeLessThan(45);
+      // nearest AI within about 3 s of a good player, the last AI within about 12 s
+      expect(Math.abs(aiGapS(r, 0)), `${t} nearest AI`).toBeLessThan(3.5);
+      expect(aiGapS(r, 3), `${t} 4th AI`).toBeLessThan(10);
+      expect(worstAiGapS(r), `${t} last AI`).toBeLessThan(13);
+      expect(worstAiGapS(r6), `${t} last AI (casual)`).toBeLessThan(20);
     }
     console.log(`BALANCE field spread (positive = AI behind the human at the line)\n${rows.join('\n')}`);
   }, 120000);

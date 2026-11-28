@@ -87,6 +87,57 @@ Notes:
 - Two tiers below the recommended car at 0.9 (ochre-2 to afterglow-3, 11 tracks): P3-P8 over seeds 1-3, never P1 or P2. The
   closest calls are neonhaven-1 with Ember (P3-P4) and frostfell-2 / afterglow-1 with Bruin (P4-P5).
 
+### Retune 2026-11-28: bots one notch harder (feedback "raise the bots' difficulty a bit")
+
+Targets (enforced in `src/sim/balance.test.ts`, seeds 1-4, and the new `src/sim/coopBalance.test.ts`): skill 0.9 wins region 1
+(at least 75 % of races, margin under 5 s, never worse than P2) and places P1-P4 in regions 2-6 with a median of P2-P3 and at
+most half of them wins; skill 0.6 places P2-P5 in region 1 and P4-P7 in regions 2-6; two tiers below never wins; nearest AI
+within 3.5 s of a good player at the line, last AI within 13 s (casual: 20 s).
+
+| Lever | Was | Now |
+|---|---|---|
+| `AI_TOP_BASE` (`ai/driver.ts`) | 61 | 62.5 (about +2 % AI pace, every track) |
+| rubber-band reference (`ai/driver.ts`) | best human | best human in solo; the mean of both humans in co-op |
+| `aiLevel` (`content/tracks.ts`) | pinewake-3 0.39, neonhaven-1 0.53, frostfell-1 0.79, frostfell-2 0.64, frostfell-3 0.88 | 0.38, 0.50, 0.76, 0.60, 0.85 (these five came out too hard after the global bump) |
+
+Unchanged: `AI_TOP_SPAN`, `PACE_STEP`, the rubber-band curve itself, `SURGE_*`, the corner factor, bot skill model, physics, tracks.
+The global bump alone made the rubber band do the rest, so no asymmetry change was needed.
+
+Co-op: the mean of both humans stops a strong partner from dragging the bots away from a weaker one, and stops a weak one
+from letting them coast. It is identical to the old rule in solo.
+
+Before / after, skill 0.9 and 0.6, places over seeds 1-4 (before = the table above, regions 2-6 median of 0.9 was P1):
+
+| Track | .9 before | .9 after | gap now (s) | .6 before | .6 after |
+|---|---|---|---|---|---|
+| saltglass-1 | 1/1/1/1 | 1/1/1/1 | 1.6-2.5 | 1/2/1/1 | 4/3/3/2 |
+| saltglass-2 | 1/1/1/1 | 1/1/1/1 | 1.9-2.5 | 2/2/1/1 | 2/3/4/4 |
+| saltglass-3 | 1/1/1/1 | 1/1/1/1 | 0.3-2.1 | 3/2/1/2 | 4/3/4/4 |
+| pinewake-1 | 1/1/1/1 | 1/1/2/1 | -0.3-0.9 | 3/3/2/2 | 4/4/4/4 |
+| pinewake-2 | 1/1/1/1 | 2/2/2/2 | -1.1-0 | 3/3/3/3 | 5/5/5/6 |
+| pinewake-3 | 1/2/1/2 | 1/3/1/1 | -1.8-0.2 | 2/5/4/3 | 6/4/6/5 |
+| ochre-1 | 2/2/1/1 | 3/2/2/2 | -1.5-(-0.3) | 4/5/5/4 | 5/6/7/5 |
+| ochre-2 | 1/2/2/2 | 3/3/4/3 | -2.6-(-1.2) | 5/4/3/4 | 5/6/6/6 |
+| ochre-3 | 1/1/1/1 | 1/2/3/2 | -1.7-0.1 | 4/4/4/4 | 6/5/4/5 |
+| neonhaven-1 | 1/1/1/3 | 2/3/3/1 | -2.3-0.1 | 4/4/3/5 | 6/6/5/6 |
+| neonhaven-2 | 1/1/1/2 | 2/3/3/2 | -2.8-(-0.1) | 4/4/4/4 | 5/4/6/5 |
+| neonhaven-3 | 1/1/2/1 | 2/3/4/3 | -3.6-(-0.6) | 4/5/4/3 | 5/6/6/5 |
+| frostfell-1 | 1/2/2/2 | 3/3/3/3 | -2.6-(-1.9) | 4/4/4/4 | 5/5/5/5 |
+| frostfell-2 | 2/1/2/1 | 2/2/2/1 | -1.9-0.2 | 4/4/4/5 | 4/4/5/4 |
+| frostfell-3 | 2/1/1/1 | 3/2/2/2 | -1.4-(-0.3) | 5/5/4/4 | 5/6/5/5 |
+| afterglow-1 | 1/1/2/1 | 2/2/2/2 | -1.5-(-1.1) | 5/4/4/4 | 5/5/5/5 |
+| afterglow-2 | 2/1/1/1 | 2/3/3/2 | -3-(-0.1) | 5/4/4/5 | 6/6/5/5 |
+| afterglow-3 | 1/1/1/1 | 2/3/3/2 | -2.2-(-0.3) | 4/3/4/4 | 6/5/5/6 |
+
+Summary: region 1 wins 12/12 at 0.9 by 0.3-2.5 s. Regions 2-6 at 0.9: P1-P4, median P2, 15 % wins (before: median P1). Casual:
+P2-P4 in region 1, P4-P7 elsewhere (median P5). Two tiers below at 0.9: P4-P8, never P1-P3. Field at the line (0.9, seed 1):
+nearest AI 0-2.5 s from the player (one ahead or behind), last AI 6-12 s behind.
+
+Co-op (`coopBalance.test.ts`, six tracks, one per region, seeds 11/21/31, real net rig, authored laps): a good pair gets team
+place 1 or 2 in 17 of 18 races (worst P3, ochre-2) and the tandem bonus in all 18; a casual pair gets team place 2-5, and the
+tandem bonus only on saltglass-2 (3 of 18). The tandem bonus is thus certain for a good pair on these tracks but out of reach
+for a casual one; it is not guaranteed in general.
+
 ## Co-op sim (WS10 task 5)
 
 `src/sim/coopRig.ts` runs two real stacks over a `MemoryHub` (lag 80, jitter 30, drop 0.03), laps overridden to 2 on

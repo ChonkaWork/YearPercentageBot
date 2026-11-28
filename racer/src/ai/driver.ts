@@ -4,7 +4,7 @@ import { curveAt, maxCurveAhead } from '../shared/track';
 import { CarFlag, CarKind, type CarState, type RaceState } from '../shared/types';
 
 // Tunables (1.8). WS10 may change these.
-export const AI_TOP_BASE = 61;
+export const AI_TOP_BASE = 62.5;
 export const AI_TOP_SPAN = 23;
 export const PACE_STEP = 0.011;
 export const CORNER_LOOKAHEAD = 60;
@@ -100,19 +100,27 @@ export function aiDecide(race: RaceState, car: CarState): void {
 
   const c = maxCurveAhead(track, car.s, CORNER_LOOKAHEAD);
 
-  // best human (humans are every non-AI car, including the remote partner)
+  // best human (humans are every non-AI car, including the remote partner). refS is the reference the rubber band keys on:
+  // the best human in solo, the mean of both humans in co-op so a pair is judged together (the stronger one cannot
+  // drag the field away from the weaker one, nor the weaker one let the bots coast).
   let bestS = -Infinity;
+  let sumS = 0;
+  let nHuman = 0;
   let best: CarState | null = null;
   for (let i = 0; i < cars.length; i++) {
     const o = cars[i];
-    if (o.kind !== CarKind.Ai && o.s > bestS) {
+    if (o.kind === CarKind.Ai) continue;
+    sumS += o.s;
+    nHuman++;
+    if (o.s > bestS) {
       bestS = o.s;
       best = o;
     }
   }
+  const refS = nHuman > 1 ? sumS / nHuman : bestS;
 
   let band = 1;
-  if (car.paceIndex <= 3 && best !== null) band = rubberBand(car.s - bestS);
+  if (car.paceIndex <= 3 && best !== null) band = rubberBand(car.s - refS);
 
   let surge = 1;
   if (level >= 0.5 && car.paceIndex <= 2 && c < 1 && surgeActive(race.cfg.seed, car.slot, race.timeMs)) {

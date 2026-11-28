@@ -53,7 +53,7 @@ const META: Meta[] = [
   },
   {
     id: 'pinewake-3', name: 'Cloudrest Summit', blurb: 'Climb above the clouds, then a blind summit drop.',
-    segs: 820, laps: 3, aiLevel: 0.39, maxCurve: 4.5, maxHill: 55, weather: 'mist', car: 'tidewing',
+    segs: 820, laps: 3, aiLevel: 0.38, maxCurve: 4.5, maxHill: 55, weather: 'mist', car: 'tidewing',
     sections: [
       st(40), hill(100, 25), turn(60, 3), hill(60, 15), sweep(70, -3.5, 10), st(50), hill(40, 5), hill(80, -30),
       turn(40, 4.5), hill(70, -25), st(60), turn(50, -3.5), st(40), turn(36, 2.5), st(24),
@@ -81,7 +81,7 @@ const META: Meta[] = [
   // ---- Neonhaven: city grid, right angles, overpasses ----
   {
     id: 'neonhaven-1', name: 'Arcade Avenue', blurb: 'City blocks: back-to-back right-angle corners.',
-    segs: 620, laps: 3, aiLevel: 0.53, maxCurve: 5.5, maxHill: 10, weather: 'clear', car: 'bruin',
+    segs: 620, laps: 3, aiLevel: 0.50, maxCurve: 5.5, maxHill: 10, weather: 'clear', car: 'bruin',
     sections: [
       st(40), turn(30, 5.5), st(44), turn(30, -5.5), st(50), turn(30, 5.5), st(40), turn(30, 5.5), st(60), turn(30, -5.5),
       st(44), hill(40, 8), hill(40, -8), st(50), turn(38, -5), st(24),
@@ -106,7 +106,7 @@ const META: Meta[] = [
   // ---- Frostfell Pass: elevation and ice ----
   {
     id: 'frostfell-1', name: 'Icicle Bend', blurb: 'A falling three-turn corkscrew on glass-smooth ice.',
-    segs: 700, laps: 3, aiLevel: 0.79, maxCurve: 5, maxHill: 45, weather: 'clear', car: 'sable',
+    segs: 700, laps: 3, aiLevel: 0.76, maxCurve: 5, maxHill: 45, weather: 'clear', car: 'sable',
     sections: [
       st(40), hill(80, 30), turn(40, 3), st(40), sweep(60, 4, -12), sweep(60, 4.5, -12), sweep(60, 5, -12), st(50), hill(60, 12),
       turn(50, -4), hill(60, -6), turn(36, 3), st(40), st(24),
@@ -114,7 +114,7 @@ const META: Meta[] = [
   },
   {
     id: 'frostfell-2', name: 'Whiteout Ridge', blurb: 'Snowy ridge-top zigzag, blind on both ends.',
-    segs: 860, laps: 3, aiLevel: 0.64, maxCurve: 5, maxHill: 60, weather: 'snow', car: 'voltaic',
+    segs: 860, laps: 3, aiLevel: 0.60, maxCurve: 5, maxHill: 60, weather: 'snow', car: 'voltaic',
     sections: [
       st(40), hill(120, 40), turn(50, 3), hill(60, 20), turn(34, 5), turn(34, -5), turn(34, 5), turn(34, -5), st(50), hill(100, -40),
       turn(50, -4), hill(60, -20), st(60), turn(50, 3.5), st(60), st(24),
@@ -131,7 +131,7 @@ const META: Meta[] = [
   // ---- Afterglow Ring: everything, fast ----
   {
     id: 'afterglow-1', name: 'Cinder Shore', blurb: 'Linked shoreline esses past glowing vents.',
-    segs: 800, laps: 3, aiLevel: 0.88, maxCurve: 5.5, maxHill: 30, weather: 'clear', car: 'voltaic',
+    segs: 800, laps: 3, aiLevel: 0.85, maxCurve: 5.5, maxHill: 30, weather: 'clear', car: 'voltaic',
     sections: [
       st(40), sweep(70, 3, 6), sweep(70, -4, -6), sweep(70, 5, 10), sweep(70, -5.5, -10), st(60), hill(60, 25), turn(40, 4), hill(60, -25),
       st(70), turn(60, -4.5), turn(50, 4.5), st(56), st(24),
