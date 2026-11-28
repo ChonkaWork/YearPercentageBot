@@ -21,6 +21,8 @@ beforeAll(async () => {
   writeFileSync(join(dist, 'assets', 'app-abc123.js'), 'console.log(1)');
   writeFileSync(join(dist, 'icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
   writeFileSync(join(dist, 'manifest.webmanifest'), '{}');
+  mkdirSync(join(dist, 'music'), { recursive: true });
+  writeFileSync(join(dist, 'music', 'a.mp3'), Buffer.from(Array.from({ length: 1000 }, (_, i) => i % 256)));
   writeFileSync(join(dist, 'notes.txt'), 'not a served type');
   writeFileSync(join(base, 'secret.json'), SECRET);
   hub = await startHub({ port: 0, host: '127.0.0.1', staticDir: dist });
@@ -319,5 +321,89 @@ describe('websocket relay', () => {
     const fresh = mk();
     await fresh.hello();
     expect(hub.stats().peers).toBeGreaterThan(0);
+  });
+});
+
+describe('static media ranges', () => {
+  function rawBin(port: number, path: string, method = 'GET', headers: Record<string, string> = {}): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }> {
+    return new Promise((ok, fail) => {
+      const req = request({ host: '127.0.0.1', port, path, method, headers }, (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (d: Buffer) => chunks.push(d));
+        res.on('end', () => ok({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks) }));
+      });
+      req.on('error', fail);
+      req.end();
+    });
+  }
+  const bytes = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => (from + i) % 256);
+
+  it('serves the full file as audio/mpeg with Accept-Ranges and a day of cache', async () => {
+    const r = await rawBin(hub.port, '/music/a.mp3');
+    expect(r.status).toBe(200);
+    expect(r.headers['content-type']).toBe('audio/mpeg');
+    expect(r.headers['accept-ranges']).toBe('bytes');
+    expect(r.headers['content-length']).toBe('1000');
+    expect(r.headers['cache-control']).toBe('max-age=86400');
+    expect(r.body.length).toBe(1000);
+  });
+
+  it('answers bytes=a-b with 206', async () => {
+    const r = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=10-19' });
+    expect(r.status).toBe(206);
+    expect(r.headers['content-range']).toBe('bytes 10-19/1000');
+    expect(r.headers['content-length']).toBe('10');
+    expect([...r.body]).toEqual(bytes(10, 19));
+  });
+
+  it('answers open-ended, suffix and clamped ranges', async () => {
+    const open = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=990-' });
+    expect(open.status).toBe(206);
+    expect(open.headers['content-range']).toBe('bytes 990-999/1000');
+    expect([...open.body]).toEqual(bytes(990, 999));
+    const suffix = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=-5' });
+    expect(suffix.status).toBe(206);
+    expect(suffix.headers['content-range']).toBe('bytes 995-999/1000');
+    expect(suffix.body.length).toBe(5);
+    const big = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=-5000' });
+    expect(big.headers['content-range']).toBe('bytes 0-999/1000');
+    const clamp = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=900-5000' });
+    expect(clamp.headers['content-range']).toBe('bytes 900-999/1000');
+    const zero = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=0-0' });
+    expect(zero.status).toBe(206);
+    expect(zero.body.length).toBe(1);
+  });
+
+  it('answers unsatisfiable ranges with 416', async () => {
+    for (const range of ['bytes=1000-', 'bytes=5000-6000', 'bytes=-0']) {
+      const r = await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: range });
+      expect(r.status, range).toBe(416);
+      expect(r.headers['content-range'], range).toBe('bytes */1000');
+    }
+  });
+
+  it('ignores malformed ranges and non-media ranges', async () => {
+    expect((await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=abc' })).status).toBe(200);
+    expect((await rawBin(hub.port, '/music/a.mp3', 'GET', { Range: 'bytes=0-1,5-6' })).status).toBe(200);
+    expect((await rawBin(hub.port, '/assets/app-abc123.js', 'GET', { Range: 'bytes=0-3' })).status).toBe(200);
+  });
+
+  it('supports HEAD with and without a range', async () => {
+    const h = await rawBin(hub.port, '/music/a.mp3', 'HEAD');
+    expect(h.status).toBe(200);
+    expect(h.headers['content-length']).toBe('1000');
+    expect(h.body.length).toBe(0);
+    const hr = await rawBin(hub.port, '/music/a.mp3', 'HEAD', { Range: 'bytes=0-9' });
+    expect(hr.status).toBe(206);
+    expect(hr.headers['content-length']).toBe('10');
+    expect(hr.body.length).toBe(0);
+  });
+
+  it('keeps the traversal guard for media paths', async () => {
+    for (const p of ['/music/../../secret.json', '/music/..%2f..%2fsecret.json', '/../music/a.mp3']) {
+      const r = await rawBin(hub.port, p, 'GET', { Range: 'bytes=0-5' });
+      expect([400, 404], p).toContain(r.status);
+      expect(r.body.toString()).not.toContain(SECRET);
+    }
   });
 });

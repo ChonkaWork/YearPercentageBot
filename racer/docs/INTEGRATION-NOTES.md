@@ -29,3 +29,12 @@
 
 - Auto-accelerating straight off the grid rear-ends the car ahead (P8 behind P7 8 m ahead in the same lane band) and costs 5 glow meter before the first corner. It is the design as specified (human starts from the back); the hint tells players to steer. Candidate for the balance agent: a small human launch delay or a wider grid offset.
 - `playwright.config.ts`: the `desktop` project now skips `@mobile` / `@portrait` tests (those need the touch and portrait projects).
+
+## Music
+
+- Real tracks (CC0, OpenGameArt; credits and licenses in `public/music/CREDITS.md`) live in `public/music/<key>.mp3`, served at `./music/<key>.mp3`.
+- Mapping: `menu` (menus), `results`, one file per region (`saltglass`, `pinewake`, `ochre`, `neonhaven`, `frostfell`, `afterglow`) and `finalLap` (all regions; `raceCore` calls `audio.playMusic('finalLap')` when the local car starts its last lap; the next race plays the region track again).
+- `src/audio/fileMusic.ts`: one lazily created `HTMLAudioElement` per key (loop, preload auto) routed through `createMediaElementSource` into the music bus, so volume and mute work on iOS. 0.8 s crossfade between keys, same key is a no-op, elements are only created after `unlock()` and `play()` runs inside the unlock gesture (retried on later gestures).
+- Fallback: on `error`, or no `canplay` within 4 s, the procedural generator for that key plays (`finalLap` falls back to the current region's loop). A file arriving late takes over with a crossfade. Without `Audio`/`document` (node tests) only procedural music is used.
+- `server/static.ts` serves audio with `Accept-Ranges` and single-range `206`/`416` responses; iOS Safari will not play media from a server without them. Media gets `max-age=86400` (not hashed).
+- `prepare-artifact.mjs` lists `music/*.mp3` and `music/CREDITS.md` in `artifact-files.json`.

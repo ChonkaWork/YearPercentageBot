@@ -29,7 +29,7 @@ export interface AudioManager {
   startEngine(car: CarId): void;
   updateEngine(speedFrac: number, throttle: number, boosting: boolean, offroad: boolean): void;
   stopEngine(): void;
-  playMusic(key: RegionId | 'menu' | 'results'): void;
+  playMusic(key: RegionId | 'menu' | 'results' | 'finalLap'): void;
   stopMusic(fadeMs?: number): void;
   suspend(): void;
   resume(): void;
