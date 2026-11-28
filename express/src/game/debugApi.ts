@@ -1,11 +1,10 @@
 // Debug API of PLAN 5.8: `window.__chuh`, installed only with `?debug`.
 import { legalActions } from '../engine';
-import { mulberry32 } from '../shared/rng';
+import { botRound } from '../ai';
 import type { SessionSnapshot } from '../shared/session';
-import type { Action, Intent, PieceKind, Rot, Seat } from '../shared/types';
+import type { Action, Intent, Seat } from '../shared/types';
 import { useGame } from '../state';
 import { audioLog } from './audioHost';
-import { botTurn } from './devBot';
 import { director, currentSession, latestSnapshot, runtime, setFast, startSolo } from './sessionHost';
 import { useUi } from './uiStore';
 
@@ -20,9 +19,8 @@ export interface DebugApi {
   trains(): { board: 'own' | 'opp'; mode: 'run' | 'ambient' | 'parked'; x: number; y: number }[];
   audioLog(): { name: string; t: number; far: boolean }[];
   net: { cut(ms: number): void };
-  /** Extra (not in 5.8): sends an intent as my seat; `dev.addPiece` works on the dev session only. */
+  /** Extra (not in 5.8): sends an intent as my seat. */
   send(intent: Intent): void;
-  dev: { addPiece(seat: Seat, pc: { kind: PieceKind; cell: number; rot: Rot }): void };
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -41,7 +39,6 @@ function until(pred: (s: SessionSnapshot) => boolean, ms: number): Promise<boole
 }
 
 export function installDebugApi(): void {
-  const rng = mulberry32(0xc0ffee);
   const api: DebugApi = {
     state: () => (latestSnapshot() ?? useGame.getState().session) as SessionSnapshot,
     startSolo: (o) => { startSolo(o); },
@@ -58,7 +55,7 @@ export function installDebugApi(): void {
       const phase0 = first.game.phase;
       // wait for the phase we can act in
       const seat = first.seat;
-      const intents = botTurn(first.game, seat, rng);
+      const intents = botRound(first.game, seat, 'strong');
       for (const intent of intents) {
         const before = sess.get().game;
         sess.send(intent);
@@ -90,7 +87,6 @@ export function installDebugApi(): void {
     audioLog: () => audioLog.map((e) => ({ name: e.name, t: e.t, far: e.far })),
     net: { cut: (ms) => { currentSession()?.debugCut?.(ms); } },
     send: (intent) => { currentSession()?.send(intent); },
-    dev: { addPiece: (seat, pc) => { currentSession()?.devAddPiece?.(seat, pc); } },
   };
   (window as unknown as { __chuh: DebugApi }).__chuh = api;
   useUi.setState({ debug: true });

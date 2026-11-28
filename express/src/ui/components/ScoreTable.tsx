@@ -1,7 +1,6 @@
 import type { FinalScore, GameState, RoundScore, Seat } from '../../shared/types';
 import { UK } from '../../content/uk';
 import { SymbolIcon } from '../board/symbols';
-import { T } from '../text';
 
 function Row({ r }: { r: RoundScore }) {
   const orders = r.orders.reduce((s, o) => s + o.points, 0);
@@ -28,7 +27,7 @@ export function ScoreTable({ g, seat, name, final }: { g: GameState; seat: Seat;
       <h3 className="display" style={{ fontSize: 24, margin: '6px 0 2px' }}>{name}</h3>
       <table className="sheet-table">
         <thead>
-          <tr><th className="l">{T.round}</th><th>{UK.sheetDeliveries}</th><th>{UK.sheetHalts}</th><th>{UK.sheetOrders}</th><th>{UK.sheetTotal}</th></tr>
+          <tr><th className="l">{UK.round}</th><th>{UK.sheetDeliveries}</th><th>{UK.sheetHalts}</th><th>{UK.sheetOrders}</th><th>{UK.sheetTotal}</th></tr>
         </thead>
         <tbody>
           {p.rounds.map((r) => <Row key={r.round} r={r} />)}

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { UK } from '../../content/uk';
 import { gameAudio } from '../../game/audioHost';
 import { useGame } from '../../state';
-import { T } from '../text';
 import { DEMOS } from './HowToDemos';
 
 export function HowToScreen() {
@@ -49,8 +48,8 @@ export function HowToScreen() {
         </div>
         <div className="dots">{cards.map((_, n) => <i key={n} className={n === i ? 'on' : ''} />)}</div>
         <div className="howto-actions">
-          <button className="btn quiet" data-testid="howto-close" onClick={close}>{T.close}</button>
-          <button className="btn primary" data-testid="howto-next" onClick={next}>{last ? T.start : T.next}</button>
+          <button className="btn quiet" data-testid="howto-close" onClick={close}>{UK.close}</button>
+          <button className="btn primary" data-testid="howto-next" onClick={next}>{last ? UK.start : UK.next}</button>
         </div>
       </div>
     </div>

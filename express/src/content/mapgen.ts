@@ -3,9 +3,9 @@ import { GRID, MAPGEN } from '../shared/constants';
 import { shuffle } from '../shared/rng';
 import type { Color, MapDef, MapPair, PlaceId, StationDef } from '../shared/types';
 
-/** Generator parameters (PLAN 4.4). Defaults are shared MAPGEN; tuned values go in MAPGEN_TUNED (see docs/requests/ws2-constants.md). */
+/** Generator parameters (PLAN 4.4). Values are shared MAPGEN (tuned); MAPGEN_TUNED is for experiments. */
 export interface MapgenParams { lakeCells: number; forestCells: number; sameColourMinDist: number; sameColourMaxDist: number; stationDepotMinDist: number }
-export const MAPGEN_TUNED: Partial<MapgenParams> = { sameColourMinDist: 5, sameColourMaxDist: 10, stationDepotMinDist: 4 };
+export const MAPGEN_TUNED: Partial<MapgenParams> = {};
 export const MAPGEN_PARAMS: MapgenParams = { ...MAPGEN, ...MAPGEN_TUNED };
 
 const CELLS = GRID * GRID;

@@ -4,7 +4,6 @@ import { gameAudio } from '../../game/audioHost';
 import { runtime } from '../../game/sessionHost';
 import { BOT_LEVELS, MUSIC_SOURCES, REDUCED_MOTION, TRAIN_AFTER, useGame } from '../../state';
 import { BackIcon } from '../components/Icons';
-import { T } from '../text';
 
 function Seg<K extends string>({ id, value, options, labels, onChange }: { id: string; value: K; options: readonly K[]; labels: Record<K, string>; onChange(v: K): void }) {
   return (
@@ -33,7 +32,7 @@ export function SettingsScreen() {
   return (
     <div className="screen settings-screen" data-testid="settings-screen">
       <div className="topnav">
-        <button className="iconbtn" onClick={back} aria-label={T.back} data-testid="btn-back"><BackIcon /></button>
+        <button className="iconbtn" onClick={back} aria-label={UK.back} data-testid="btn-back"><BackIcon /></button>
         <h2 className="display" style={{ fontSize: 30 }}>{UK.btnSettings}</h2>
         <span style={{ width: 44 }} />
       </div>
@@ -77,7 +76,7 @@ export function SettingsScreen() {
           </div>
         </div>
         {ask ? (
-          <button className="btn" data-testid="set-reset-confirm" onClick={() => { reset(); setAsk(false); }}>{T.confirmReset}</button>
+          <button className="btn" data-testid="set-reset-confirm" onClick={() => { reset(); setAsk(false); }}>{UK.confirmReset}</button>
         ) : (
           <button className="btn quiet" data-testid="set-reset" onClick={() => setAsk(true)}>{UK.set.reset}</button>
         )}

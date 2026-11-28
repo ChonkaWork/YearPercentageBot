@@ -3,19 +3,17 @@
 import { createLocalSession } from '../session/localSession';
 import { createOnlineSession } from '../session/onlineSession';
 import type { Session, SessionSnapshot } from '../shared/session';
-import type { GameState, Intent, PieceKind, Rot, Seat } from '../shared/types';
+import type { GameState, Intent, Seat } from '../shared/types';
 import { ORDER_FIRST, ORDER_SECOND } from '../shared/constants';
 import { browserStorage, keyFor, parseSlot, useGame } from '../state';
 import { vibrate, HAPTICS } from '../platform';
 import { gameAudio } from './audioHost';
 import { createDirector, type DirectorEvent, type Play } from './completionDirector';
-import { createDevSession } from './devSession';
 import { createTrainRuntime } from './trainRuntime';
 import { useUi } from './uiStore';
 
 export type AnySession = Session & {
   setFast?(on: boolean): void; create?(): void; join?(code: string): void; debugCut?(ms: number): void;
-  devAddPiece?(seat: Seat, pc: { kind: PieceKind; cell: number; rot: Rot }): void;
 };
 
 export function urlParams(): URLSearchParams {
@@ -120,14 +118,10 @@ export function startSolo(o: { seed?: number; bot?: 'greedy' | 'strong'; resume?
   const settings = useGame.getState().settings;
   const pairId = p.get('pair') ?? undefined;
   const storage = browserStorage();
-  let s: AnySession;
-  try {
-    s = createLocalSession({
-      seed, name: settings.name, botLevel: o.bot ?? settings.botLevel, storage, resume: o.resume, pairId, fast: useUi.getState().fast,
-    });
-  } catch {
-    s = createDevSession({ seed, name: settings.name, pairId, fast: useUi.getState().fast });
-  }
+  const s: AnySession = createLocalSession({
+    seed, name: settings.name, botLevel: o.bot ?? settings.botLevel, storage, resume: o.resume, pairId,
+    fast: useUi.getState().fast, slot: slotParam(),
+  });
   useUi.getState().setHubError(false);
   attach(s);
 }
@@ -144,7 +138,9 @@ export function openOnline(): AnySession | null {
   if (session && session.get().mode === 'online') return session;
   const settings = useGame.getState().settings;
   try {
-    const s = createOnlineSession({ url: hubUrl(), name: settings.name, storage: browserStorage() });
+    const s = createOnlineSession({
+      url: hubUrl(), name: settings.name, storage: browserStorage(), seatKey: keyFor('seat', slotParam()),
+    });
     useUi.getState().setHubError(false);
     attach(s);
     return s;

@@ -23,7 +23,6 @@ import { OrderIcon, OrdersStrip, type OrderView } from '../components/OrdersStri
 import { RollNumber } from '../components/RollNumber';
 import { ScoreTable } from '../components/ScoreTable';
 import { Sheet } from '../components/Sheet';
-import { T } from '../text';
 import { TrainLayer } from '../train/TrainLayer';
 
 
@@ -451,7 +450,7 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
           </div>
           <div className="roundbox">
             <div className="round-label" data-testid="round-label">{fmt(UK.roundLabel, { n: g.round })}</div>
-            <button type="button" className="menu-dot" onClick={() => setSheet({ t: 'menu' })} aria-label={T.menu} data-testid="btn-menu"><DotsIcon /></button>
+            <button type="button" className="menu-dot" onClick={() => setSheet({ t: 'menu' })} aria-label={UK.menu} data-testid="btn-menu"><DotsIcon /></button>
           </div>
         </div>
 
@@ -487,7 +486,7 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
             </span>
             {confirmMode ? (
               <button type="button" className="btn primary" data-testid={mustPick && oppOpen ? 'btn-plant-tray' : 'btn-confirm'} disabled={!confirmEnabled} onClick={doConfirm}>
-                {mustPick ? T.plant : UK.confirm}
+                {mustPick ? UK.plant : UK.confirm}
               </button>
             ) : (
               <button type="button" className="btn primary" data-testid="btn-done" aria-disabled={!canDone} data-enabled={canDone ? '1' : '0'}
@@ -517,8 +516,8 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
             </Board>
           </div>
           <div className="overlay-actions" onClick={(e) => e.stopPropagation()}>
-            {mustPick && <button type="button" className="btn primary" data-testid="btn-confirm" disabled={willowCell === null} onClick={doConfirm}>{T.plant}</button>}
-            <button type="button" className="btn" data-testid="btn-opp-close" onClick={() => setOppOpen(false)}>{T.close}</button>
+            {mustPick && <button type="button" className="btn primary" data-testid="btn-confirm" disabled={willowCell === null} onClick={doConfirm}>{UK.plant}</button>}
+            <button type="button" className="btn" data-testid="btn-opp-close" onClick={() => setOppOpen(false)}>{UK.close}</button>
           </div>
         </div>
       )}
@@ -539,7 +538,7 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
       )}
       {sheet?.t === 'menu' && (
         <Sheet onClose={() => setSheet(null)} center testId="menu-sheet">
-          <h2>{T.menu}</h2>
+          <h2>{UK.menu}</h2>
           <div className="menu-col" style={{ marginTop: 10 }}>
             <button type="button" className="btn" data-testid="btn-menu-settings" onClick={() => { setSheet(null); nav('settings'); }}>{UK.btnSettings}</button>
             <button type="button" className="btn" data-testid="btn-menu-howto" onClick={() => { setSheet(null); nav('howto'); }}>{UK.btnHowTo}</button>

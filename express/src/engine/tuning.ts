@@ -1,6 +1,5 @@
 // Balance constants as the engine and the bots read them (PLAN 4.4).
-// Defaults come from shared/constants.ts (frozen after WS0). WS2's tuned values live in TUNED below and are requested
-// for shared/constants.ts in docs/requests/ws2-constants.md; once WS5 has moved them, TUNED can be emptied.
+// Values come from shared/constants.ts (tuned by WS2, moved there by WS5); ORDER_N has no home in shared.
 import * as C from '../shared/constants';
 import type { MagicFace, TrackFace } from '../shared/types';
 
@@ -20,15 +19,8 @@ export interface Tuning {
 
 type TuningPatch = Partial<{ [K in keyof Tuning]: Tuning[K] extends object ? Partial<Tuning[K]> : Tuning[K] }>;
 
-/** WS2 balance tuning (BALANCE.md, DEVIATIONS.md). Everything not listed keeps the shared default. */
-export const TUNED: TuningPatch = {
-  DELIVERY: 2,
-  ORDER_FIRST: 10,
-  ORDER_SECOND: 5,
-  ORDER_TIDY_N: 8,
-  TRACK_WEIGHTS: { straight: 4, curve: 4, switch: 1, halt: 1, cross: 1, dcurve: 1 },
-  ORDER_N: { sixStations: 8 },
-};
+/** Balance overrides on top of the shared constants. Empty since WS5 moved the tuned values into shared/constants.ts. */
+export const TUNED: TuningPatch = {};
 
 export const TUNING: Tuning = {
   DELIVERY: C.DELIVERY,
@@ -38,7 +30,7 @@ export const TUNING: Tuning = {
   LOOSE_END: C.LOOSE_END,
   ORDER_LONG_N: C.ORDER_LONG_N,
   ORDER_TIDY_N: C.ORDER_TIDY_N,
-  ORDER_N: { twoLines: 2, sixStations: 6, twoBridges: 2, twoTunnels: 2, junctions: 2, threeHalts: 3 },
+  ORDER_N: { twoLines: 2, sixStations: 8, twoBridges: 2, twoTunnels: 2, junctions: 2, threeHalts: 3 },
   TRACK_WEIGHTS: { ...C.TRACK_WEIGHTS },
   MAGIC_WEIGHTS: { ...C.MAGIC_WEIGHTS },
 };

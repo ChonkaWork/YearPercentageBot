@@ -5,7 +5,6 @@ import { currentSession, leave, openOnline, urlParams } from '../../game/session
 import { useUi } from '../../game/uiStore';
 import { sanitizeName, useGame } from '../../state';
 import { BackIcon } from '../components/Icons';
-import { T } from '../text';
 
 /** Renders `code` segments (between backticks) as <code>. */
 function ticks(text: string): (string | JSX.Element)[] {
@@ -45,7 +44,7 @@ export function LobbyScreen() {
   let status = '';
   if (noHub) status = UK.lobbyNoHub;
   else if (snap?.lastError) status = errorText(snap.lastError);
-  else if (connecting) status = T.connecting;
+  else if (connecting) status = UK.connecting;
 
   const back = (): void => { gameAudio.playSfx('back'); leave(); };
   const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(); };
@@ -54,7 +53,7 @@ export function LobbyScreen() {
   return (
     <div className="screen lobby-screen" data-testid="lobby-screen">
       <div className="topnav">
-        <button className="iconbtn" onClick={back} aria-label={T.back} data-testid="btn-back"><BackIcon /></button>
+        <button className="iconbtn" onClick={back} aria-label={UK.back} data-testid="btn-back"><BackIcon /></button>
         <h2 className="display" style={{ fontSize: 30 }}>{UK.btnTogether}</h2>
         <span style={{ width: 44 }} />
       </div>
@@ -90,7 +89,7 @@ export function LobbyScreen() {
               <h2>{UK.lobbyCode}</h2>
               <div className="row">
                 <input className="field code-input" data-testid="code-input" value={code} placeholder="ABCD" maxLength={4} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-                  aria-label={T.codeHint} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))} />
+                  aria-label={UK.codeHint} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))} />
                 <button className="btn primary small" data-testid="btn-join" disabled={code.length < 4 || noHub} onClick={() => join(code)}>{UK.lobbyJoin}</button>
               </div>
             </div>
