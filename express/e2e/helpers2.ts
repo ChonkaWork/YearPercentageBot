@@ -79,6 +79,7 @@ export async function createNightRoom(a: Page): Promise<string> {
   await expect(a.getByTestId('lobby-screen')).toBeVisible();
   await a.getByTestId('rules-night').click();
   await a.getByTestId('btn-create').click();
+  await expect(a.getByTestId('room-code')).toBeVisible();
   const code = (await a.getByTestId('room-code').textContent())?.trim() ?? '';
   expect(code).toMatch(/^[A-Z0-9]{4}$/);
   return code;
