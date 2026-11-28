@@ -946,10 +946,12 @@ describe('scripted race', () => {
     }
     expect(isRaceOver(race)).toBe(true);
     const rows = finalRows(race);
-    expect(rows.every((r) => r.timeMs > 0)).toBe(true);
-    expect(race.cars.every((c) => c.flags & CarFlag.Finished)).toBe(true);
+    // With the real AI the race may end (3 s after the last human) before every AI crosses the line.
+    expect(race.cars[LOCAL].flags & CarFlag.Finished).toBeTruthy();
     expect(rows.map((r) => r.place)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    for (let i = 1; i < rows.length; i++) expect(rows[i].timeMs).toBeGreaterThanOrEqual(rows[i - 1].timeMs);
+    const finished = rows.filter((r) => r.timeMs > 0);
+    for (let i = 1; i < finished.length; i++) expect(finished[i].timeMs).toBeGreaterThanOrEqual(finished[i - 1].timeMs);
+    expect(rows.slice(finished.length).every((r) => r.timeMs === -1)).toBe(true);
   });
 });
 
