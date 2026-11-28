@@ -4,8 +4,8 @@ import { curveAt, maxCurveAhead } from '../shared/track';
 import { CarFlag, CarKind, type CarState, type RaceState } from '../shared/types';
 
 // Tunables (1.8). WS10 may change these.
-export const AI_TOP_BASE = 54;
-export const AI_TOP_SPAN = 24;
+export const AI_TOP_BASE = 61;
+export const AI_TOP_SPAN = 23;
 export const PACE_STEP = 0.011;
 export const CORNER_LOOKAHEAD = 60;
 export const LANE_PERIOD = 30; // ticks

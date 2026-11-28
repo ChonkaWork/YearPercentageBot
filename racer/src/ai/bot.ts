@@ -7,6 +7,23 @@ import { getCar } from '../content';
 
 const X_LIMIT = 0.88;
 
+// Skill levers (WS10 tuning): a casual bot (0.6) misses orbs and boosts conservatively.
+/** Fraction of orbs a bot of this skill notices: all of them at 0.9 and above, two thirds at 0.6. */
+export const ORB_NOTICE_SCALE = 0.9;
+/** A bot only boosts when no curve above this is within 150 m: 2 at skill 0.9, tighter for lower skill. */
+export const BOOST_CURVE_BASE = 2;
+export const BOOST_CURVE_SKILL_SLOPE = 3;
+/** A cautious bot never quite uses the full top speed: cap = 1 - this * (0.9 - skill). */
+export const CAUTION_SPEED_SLOPE = 0.12; // curve limit drops by this per 1.0 of missing skill below 0.9
+
+function noticeHash(i: number): number {
+  let h = Math.imul(i + 1, 0x9e3779b1) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+
 /** Autopilot for a human car (debug autopilot, finished cars, balance sim, e2e). Allocation free. */
 export function botInput(race: RaceState, slot: number, skill: number, out: InputFrame): void {
   const car = race.cars[slot];
@@ -38,6 +55,7 @@ export function botInput(race: RaceState, slot: number, skill: number, out: Inpu
     if (d < -lapLen / 2) d += lapLen;
     if (d < 4 || d > look + 20 || d >= bestD) continue;
     if (isLocal && race.orbTaken[i] !== 0) continue;
+    if (noticeHash(i) >= skill / ORB_NOTICE_SCALE) continue;
     if (Math.abs(o.x - tx) < 0.3 && Math.abs(o.x) <= X_LIMIT) {
       aim = true;
       aimX = o.x;
@@ -104,10 +122,13 @@ export function botInput(race: RaceState, slot: number, skill: number, out: Inpu
     out.brake = clamp(r * 4, 0, 1);
   }
 
+  const missing = Math.max(0, 0.9 - skill);
+  if (missing > 0 && v > def.topSpeed * (1 + (car.boostT > 0 ? def.boost : 0)) * (1 - CAUTION_SPEED_SLOPE * missing)) out.throttle = 0;
+
   out.boost =
     race.phase === 'racing' &&
     car.boostT <= 0 &&
     car.meter >= 25 &&
     v > 0.7 * def.topSpeed &&
-    maxCurveAhead(track, car.s, 150) < 2;
+    maxCurveAhead(track, car.s, 150) < BOOST_CURVE_BASE - BOOST_CURVE_SKILL_SLOPE * Math.max(0, 0.9 - skill);
 }

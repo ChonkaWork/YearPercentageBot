@@ -753,6 +753,25 @@ describe('laps and finish', () => {
   });
 });
 
+describe('remote finish regression (found by the WS10 co-op sim)', () => {
+  it('a partner state carrying the Finished flag does not block forceFinish or fake a finish time', () => {
+    const race = mk({ mode: 'coop', def: straightDef, laps: 3 });
+    go(race);
+    setRemoteCar(race, 6, race.laps * race.track.length + 5, 0.2, 50, CarFlag.Finished | CarFlag.Boosting, 40);
+    expect(race.cars[6].flags & CarFlag.Finished).toBe(0); // the flag is ours to set
+    expect(race.cars[6].flags & CarFlag.Boosting).toBeTruthy();
+    forceFinish(race, 6, 91234);
+    expect(race.cars[6].finishMs).toBe(91234);
+    setRemoteCar(race, 6, race.laps * race.track.length + 9, 0.2, 50, CarFlag.Finished, 40);
+    expect(race.cars[6].flags & CarFlag.Finished).toBeTruthy(); // our own Finished survives later partner updates
+    // a car that is flagged Finished without a time (stale flag) still accepts its time
+    const c = race.cars[5];
+    c.flags |= CarFlag.Finished;
+    forceFinish(race, 5, 77000);
+    expect(c.finishMs).toBe(77000);
+  });
+});
+
 describe('standings', () => {
   it('ranks finished by time, running by distance, lost last', () => {
     const race = mk({ isolate: false });
