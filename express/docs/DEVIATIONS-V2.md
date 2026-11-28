@@ -96,3 +96,41 @@
    `vehicleRun` fires exactly one arrival sound (`whistle` on rail, `horn` on road); the `bell` is left to the caller (the link director plays it at the pop).
 8. **Bus is a side view** mirrored vertically by `VehicleLayer` when it heads west (wheels stay down); `VehicleLayer` renders both bodies per sprite and shows the one of the current net (so the swap needs no React re-render).
 9. Extra `Board2Props` (additive): `testId`, `names`, `labelSlot`, `onExit`, `onCellDown`, `svgRef`, `className`, `playArea`. Exit signs always carry `data-testid="exit-<slot>"`.
+
+## V6 (Sealed phase, reveal, results)
+
+1. **`reveal.css` must be imported by `main.tsx`** (`imports.test.ts` forbids components from importing styles), see
+   `docs/requests/v2-v6-reveal-css.md`: add `import './styles/reveal.css';` after the `night.css` import. Without it the overlay, the
+   reveal and the results render unstyled.
+2. **`registerRevealDebug` is not on this base.** V5's `debugApi2.ts` is a stub here. The two debug methods are implemented as
+   `revealDebug` (`src/game2/revealFlow.ts`, `reveal()` and `revealSkip()`, backed by the player of the mounted results screen) and the
+   registration lives in one place, `src/game2/revealDebug.ts` (`registerReveal()`, called once by `Results2Screen`). After V5 merges, replace
+   its body by `registerRevealDebug(revealDebug)` (the file says so). The call is a no-op until then.
+3. **`SealedSlot` / `SealedOverlay` take no props**: they read `session2` from the store and send `{ t: 'ready' }` through `send2`.
+   `SealedSlot` renders `SealedOverlay` only while the phase is `sealed`, so V5 mounts `<SealedSlot />` unconditionally.
+4. **Who plays the reveal** (`src/game2/revealFlow.ts`): a store subscription (installed when the module is first imported, which the results
+   screen does at app start) records `sealed -> over` for one game seed; `Results2Screen` plays the reveal only then. A page that loads into an
+   already finished game shows the results at once with `btn-replay`. It does not depend on V5 mounting the overlay.
+5. **Script additions (all additive to the plan's types):** `RevealVisual.network` has `exitAt` (wave distance of each exit's cell, so the signs
+   light when the glow reaches them); `RevealVisual.total` carries `winner`, `viewer` and `totals` (the player needs them for `win`/`lose`
+   and the panel). Castle windows are ordered centre first. `ledger` values are by absolute seat (not viewer-first), like `delta` and `running`.
+   The «Мережі» ledger value is cumulative over the seat's network steps; the loose row value is `-count`. A seat with no network gets
+   one `networksRest` step with `count: 0`. The reduced script has no rides (`ride: null`).
+6. **Player additions:** `view()` (the stage state, a new object only when something visible changed, used with `useSyncExternalStore`),
+   `script()`, and the option `startDone` (finished state without a sound, used for a reload). A tap jumps to the last 350 ms of the step
+   (the end state stays visible, the ledger has landed) and a second tap moves on; `skip` and `fast` finish at once and fire `win`/`lose`
+   once. The ledger row lands before the end of its step (`landAt`), not at the end, so the counter and the ledger agree.
+   `ledger` «Разом» shows `null` until the first row has landed, then the running sum.
+7. **Sounds:** castle `tick` per window and `chime` for a full castle, exit `bell` dings in the wave, `tick` per line cell (from the vehicle's cell),
+   `stamp` when a counter lands (not in ribbons, where the two ribbon stamps are the landing and each follows a `drum`), `minus` per loose end,
+   `chime` for «no loose ends», `fanfare` per quest row somebody fulfilled, `win`/`lose` (a tie sounds as `win`, as in v1). The opening `drum`
+   roll is played by the results screen when the reveal starts, not by the player.
+8. **Layout at 360x640:** the stage board is `min(100vw - 16px, 100dvh - 338px)` (302 px at 360x640, plan: `100dvh - 300px`) so that R7 holds
+   (the whole ledger is visible under the board with no scroll). Larger phones use the full width. The two small boards of the ribbons, quests
+   and total stages are about 137 px at 360 wide. Landscape: stage left, ledger right (`min-aspect-ratio: 1/1`).
+9. **Strings:** no new strings; the lead is shown with a crown and a highlighted column, not text. Quest cells use `revQuestFirst`/`revQuestSecond`.
+10. **Profile stats are not recorded** for night games (v1's results screen calls `recordGame`; the `best score` of a night total would mix with
+   pax scores). V7 decides whether the profile should count them.
+11. Vehicles on the stage are drawn at 1.7x (`sprite.scale`) because the stage board is the whole show; the cell highlight is steady (no pulse),
+   the loose ends flash red (ring, cell outline, a short red inner glow on the board) on top of the buffer mark.
+12. The tests that render components use `react-dom/server` inside `*.test.ts` files (the vitest include is `*.test.ts` only, no DOM).
