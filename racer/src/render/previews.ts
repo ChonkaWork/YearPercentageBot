@@ -30,7 +30,7 @@ export function drawCarPreview(canvas: HTMLCanvasElement, carId: CarId, paint: n
   ell(c, 'rgba(122,231,255,0.08)', CELL_W / 2, 111, 96, 20);
   ell(c, 'rgba(122,231,255,0.12)', CELL_W / 2, 111, 74, 14);
   ell(c, 'rgba(8,6,20,0.45)', CELL_W / 2, 111, 82, 10);
-  paintCar(c, SHAPE_OF[carId] ?? 'hatch', pc.hex, pc.hex2, 0.7, true);
+  paintCar(c, SHAPE_OF[carId] ?? 'hatch', pc.hex, pc.hex2, 0.8, true);
   c.restore();
 }
 

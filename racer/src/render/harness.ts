@@ -5,7 +5,7 @@ import { clamp } from '../shared/math';
 import { CarFlag, CarKind, type Quality, type RaceState } from '../shared/types';
 import { CAR_IDS, REGION_IDS } from '../shared/constants';
 import { paintFor } from './scene';
-import { CELL_H, CELL_W, SHAPE_OF, paintCar } from './sprites/cars';
+import { CELL_H, CELL_W, SHAPE_OF, STEER_YAW, paintCar } from './sprites/cars';
 import { drawCarPreview, drawRegionThumb, drawTrackMinimap } from './previews';
 import { createRenderer } from './renderer';
 import { localTrackDef, makeHarnessRace } from './testTracks';
@@ -76,7 +76,7 @@ function mountGallery(root: HTMLElement): void {
     // `car=<id>`: one car, 3 steering frames at 3x plus the garage preview, in the paints given by `paints=0,3,9`
     const paints = (new URLSearchParams(location.search).get('paints') ?? '0').split(',').map((x) => clamp(Number(x) || 0, 0, 9));
     for (const pt of paints) {
-      for (const yaw of [-0.9, 0, 0.9]) {
+      for (const yaw of [-STEER_YAW, 0, STEER_YAW]) {
         add(CELL_W * 3, CELL_H * 3, (cv) => {
           const g = cv.getContext('2d') as CanvasRenderingContext2D;
           g.scale(3, 3);

@@ -9,7 +9,7 @@ import { mix, shade } from './colors';
 import { type OrbBuckets, type Scenery, bucketOrbs, buildScenery } from './scenery';
 import { type Atlas, type MakeCanvas, type SpriteReq, buildAtlas, metreSprite } from './sprites/atlas';
 import {
-  BASE_Y, CELL_H, CELL_W, type CarShape, PX_PER_M, SHAPES, SHAPE_OF, carAnchors, paintBrake, paintCar,
+  BASE_Y, CELL_H, CELL_W, type CarShape, PX_PER_M, SHAPES, SHAPE_OF, carAnchors, STEER_YAW, paintBrake, paintCar,
 } from './sprites/cars';
 import type { Ctx2D } from './sprites/draw';
 import {
@@ -191,7 +191,7 @@ export function buildScene(make: MakeCanvas, race: RaceState): Scene {
       for (let f = 0; f < 3; f++) {
         creqs.push({
           w: CELL_W, h: CELL_H, ppm: PX_PER_M, ay: BASE_Y,
-          paint: (c) => paintCar(c, shape, pc.hex, pc.hex2, (f - 1) * 0.9),
+          paint: (c) => paintCar(c, shape, pc.hex, pc.hex2, (f - 1) * STEER_YAW),
         });
       }
     }
@@ -201,7 +201,7 @@ export function buildScene(make: MakeCanvas, race: RaceState): Scene {
   for (const si of shapesUsed) {
     brakeBase[si] = creqs.length;
     for (let f = 0; f < 3; f++) {
-      creqs.push({ w: CELL_W, h: CELL_H, ppm: PX_PER_M, ay: BASE_Y, paint: (c) => paintBrake(c, SHAPES[si], (f - 1) * 0.9) });
+      creqs.push({ w: CELL_W, h: CELL_H, ppm: PX_PER_M, ay: BASE_Y, paint: (c) => paintBrake(c, SHAPES[si], (f - 1) * STEER_YAW) });
     }
   }
   const cars = buildAtlas(make, creqs, 1040);

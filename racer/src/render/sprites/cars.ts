@@ -25,8 +25,13 @@ export const CELL_H = 124;
 export const BASE_Y = 110; // ground contact row inside a cell
 export const PX_PER_M = 85;
 const OX = CELL_W / 2;
-const KX = 0.3;
-const KY = 0.17;
+const KX = 0.6;
+/** Perspective: a point at depth d is scaled by 1/(1+KP*d) about the ground-centre origin, so the far end shrinks and drops. */
+const KP = 0.0045;
+/** Screen rise per unit depth. Larger than a plain oblique rise because the foreshortening pulls the far end down. */
+const KY = 0.36;
+/** Steering frames lean by +-STEER_YAW (frames 0 and 2); the garage preview uses a bigger angle. */
+export const STEER_YAW = 0.6;
 const GAP = 9; // ground clearance under the body
 
 interface Spec {
@@ -68,10 +73,22 @@ export interface CarAnchors {
 
 interface Cols { top: string; mid: string; side: string }
 
+interface Far { f: number; vx: number; vy: number }
+
+/** Far-end transform for a face `depth` beyond a section that already sits at depth `d0` (local coords are scaled by f(d0)). */
+function farOf(yaw: number, depth: number, d0 = 0, kp = KP, ky = KY, kx = KX): Far {
+  const s0 = 1 / (1 + kp * d0);
+  return { f: 1 / (1 + kp * (d0 + depth)) / s0, vx: (yaw * kx * depth) / s0, vy: (-ky * depth) / s0 };
+}
+
+/** Far-end image of a near point (x, y) under `fr`. */
+function farPt(fr: Far, x: number, y: number): [number, number] {
+  return [x * fr.f + fr.vx, y * fr.f + fr.vy];
+}
+
 /** Sweep each visible edge of a clockwise polygon (screen coords, y down) along the depth vector. */
-function sweep(c: Ctx2D, pts: number[], depth: number, yaw: number, cols: Cols): void {
-  const vx = yaw * KX * depth;
-  const vy = -KY * depth;
+function sweep(c: Ctx2D, pts: number[], depth: number, yaw: number, cols: Cols, d0 = 0): void {
+  const fr = farOf(yaw, depth, d0);
   const n = pts.length / 2;
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
@@ -80,9 +97,12 @@ function sweep(c: Ctx2D, pts: number[], depth: number, yaw: number, cols: Cols):
     const dx = x2 - x1; const dy = y2 - y1;
     const len = Math.hypot(dx, dy) || 1;
     const nx = dy / len; const ny = -dx / len;
-    if (nx * vx + ny * vy <= 0.0001) continue;
+    const [fx, fy] = farPt(fr, (x1 + x2) / 2, (y1 + y2) / 2);
+    if (nx * (fx - (x1 + x2) / 2) + ny * (fy - (y1 + y2) / 2) <= 0.0001) continue;
     const col = ny < -0.75 ? cols.top : Math.abs(nx) > 0.75 ? cols.side : cols.mid;
-    poly(c, col, [x1, y1, x2, y2, x2 + vx, y2 + vy, x1 + vx, y1 + vy]);
+    const a = farPt(fr, x2, y2);
+    const b = farPt(fr, x1, y1);
+    poly(c, col, [x1, y1, x2, y2, a[0], a[1], b[0], b[1]]);
   }
 }
 
@@ -121,11 +141,20 @@ export function carAnchors(shape: CarShape): CarAnchors {
 
 // ---- oblique-prism toolkit for the hand-built cars (roadster cockpit, van, formula) ----
 
-type Pt = (x: number, d: number, h?: number) => [number, number];
+interface Pt {
+  (x: number, d: number, h?: number): [number, number];
+  /** Perspective scale at depth d, for sizing things drawn on a far face. */
+  f(d: number): number;
+}
 
-/** Projection of (x, depth, height) onto the cell around a base row `y0` (ground = 0, y down). */
-function makeP(y0: number, yaw: number, sq: number, ky = KY, kx = KX): Pt {
-  return (x, d, h = 0) => [x * sq + yaw * kx * d, y0 - ky * d - h];
+/** Projection of (x, depth, height) onto the cell around a base row `y0` (ground = 0, y down), with perspective about the ground centre. */
+function makeP(y0: number, yaw: number, sq: number, ky = KY, kx = KX, kp = KP): Pt {
+  const P = ((x: number, d: number, h = 0): [number, number] => {
+    const f = 1 / (1 + kp * d);
+    return [x * sq * f + yaw * kx * d, (y0 - h) * f - ky * d];
+  }) as Pt;
+  P.f = (d) => 1 / (1 + kp * d);
+  return P;
 }
 
 function flat(pts: Array<[number, number]>): number[] {
@@ -208,7 +237,7 @@ function paintCockpit(c: Ctx2D, sp: Spec, mid: string, yaw: number, sq: number, 
   c.strokeStyle = '#0d0b14';
   c.lineWidth = 3;
   c.beginPath();
-  c.ellipse(wx, wy, 10 * sq, 4.4, 0, 0, Math.PI * 2);
+  c.ellipse(wx, wy, 10 * sq * P.f(46), 4.4 * P.f(46), 0, 0, Math.PI * 2);
   c.stroke();
   // driver torso (shirt) and shoulders
   const shirt = luma(mid) > 0.5 ? '#2f4fa8' : '#f4f0e4';
@@ -343,26 +372,27 @@ function tyrePrism(c: Ctx2D, P: Pt, yaw: number, x0: number, x1: number, d0: num
     c.stroke();
   }
   const [lx, ly] = P(x0, d0, 0);
-  const w = (x1 - x0) * sq;
+  const fs = P.f(d0);
+  const w = (x1 - x0) * sq * fs;
+  const th = h * fs;
   const r = Math.min(7, w * 0.3);
   c.fillStyle = '#201e2c';
   c.beginPath();
   c.moveTo(lx, ly);
-  c.lineTo(lx, ly - h + r);
-  c.quadraticCurveTo(lx, ly - h, lx + r, ly - h);
-  c.lineTo(lx + w - r, ly - h);
-  c.quadraticCurveTo(lx + w, ly - h, lx + w, ly - h + r);
+  c.lineTo(lx, ly - th + r);
+  c.quadraticCurveTo(lx, ly - th, lx + r, ly - th);
+  c.lineTo(lx + w - r, ly - th);
+  c.quadraticCurveTo(lx + w, ly - th, lx + w, ly - th + r);
   c.lineTo(lx + w, ly);
   c.closePath();
   c.fill();
-  rect(c, '#2e2c3d', lx + w * 0.12, ly - h * 0.55, w * 0.76, 2);
-  rect(c, '#2e2c3d', lx + w * 0.12, ly - h * 0.25, w * 0.76, 2);
+  rect(c, '#2e2c3d', lx + w * 0.12, ly - th * 0.55, w * 0.76, 2);
+  rect(c, '#2e2c3d', lx + w * 0.12, ly - th * 0.25, w * 0.76, 2);
 }
 
 /** Open-wheel single-seater: exposed wheels, wings, airbox, helmet; very low. Seen from a slightly higher camera. */
 function paintFormula(c: Ctx2D, sp: Spec, hex: string, hex2: string | undefined, yaw: number, sq: number): void {
-  const KYF = 0.3;
-  const P = makeP(0, yaw, sq, KYF, 0.19);
+  const P = makeP(0, yaw, sq, 0.4, 0.3, 0.003);
   const mid = hex2 ? mix(hex, hex2, 0.5) : hex;
   const carbon: PrismCols = { top: '#3b3d52', back: '#232434', side: '#12121c' };
   const body = cols3(mid, 0.25, -0.34);
@@ -494,16 +524,31 @@ export function paintCar(c: Ctx2D, shape: CarShape, hex: string, hex2: string | 
     rect(c, '#2b2938', s < 0 ? -bw - 3 : bw + 3 - tw, -36, tw, 5);
   }
 
+  // front wheel peeking out below the visible flank, smaller than the rear one (drawn behind the body)
+  if (Math.abs(yaw) > 0.1) {
+    const sx = yaw < 0 ? -1 : 1;
+    const dw = (sp.deckD + 8) * 0.72;
+    const fw = farOf(yaw, dw);
+    const [wx, wy] = farPt(fw, sx * ww, 0);
+    const ww2 = tw * fw.f * 0.6;
+    const wh = 24 * fw.f;
+    const x0 = wx - ww2 / 2 + sx * 2 * fw.f;
+    rect(c, '#100f18', x0, wy - wh, ww2, wh);
+    rect(c, '#2b2938', x0, wy - wh, ww2, 3);
+  }
+
   // body shell
   const body = [-ww, -GAP, -bw, -GAP - sp.bh * 0.38, -bw + 3, topY, bw - 3, topY, bw, -GAP - sp.bh * 0.38, ww, -GAP];
   sweep(c, body, sp.deckD + 8, yaw, cols);
   // deck stripes
   const stripe = luma(mid) > 0.78 ? '#2a2d3a' : '#fbf6ea';
-  const deckV = [yaw * KX * (sp.deckD + 8), -KY * (sp.deckD + 8)];
+  const deckF = farOf(yaw, sp.deckD + 8);
   const stripes = sp.twin ? [-22, 12] : [-6];
   for (const sx of stripes) {
     const wdt = sp.twin ? 10 : 12;
-    poly(c, stripe, [sx * sq, topY, (sx + wdt) * sq, topY, (sx + wdt) * sq + deckV[0], topY + deckV[1], sx * sq + deckV[0], topY + deckV[1]]);
+    const a = farPt(deckF, (sx + wdt) * sq, topY);
+    const b = farPt(deckF, sx * sq, topY);
+    poly(c, stripe, [sx * sq, topY, (sx + wdt) * sq, topY, a[0], a[1], b[0], b[1]]);
   }
 
   if (sp.scoop) paintScoop(c, sp, mid, cols, yaw, sq, topY);
@@ -511,21 +556,26 @@ export function paintCar(c: Ctx2D, shape: CarShape, hex: string, hex2: string | 
   // cabin
   if (!sp.open) {
   c.save();
-  c.translate(yaw * KX * sp.cabOff, topY - KY * sp.cabOff);
+  const cabF = 1 / (1 + KP * sp.cabOff);
+  c.translate(yaw * KX * sp.cabOff, topY * cabF - KY * sp.cabOff);
+  c.scale(cabF, cabF);
   const cw = sp.cw * sq;
   const ctw = sp.ctw * sq;
   const cab = [-cw, 0, -ctw, -sp.ch, ctw, -sp.ch, cw, 0];
   const cabCols: Cols = { top: shade(mid, 0.18), mid: shade(mid, -0.12), side: shade(mid, -0.4) };
-  sweep(c, cab, sp.cabD, yaw, cabCols);
+  sweep(c, cab, sp.cabD, yaw, cabCols, sp.cabOff);
   poly(c, shade(mid, -0.18), cab);
   const g = [-cw + 6, -3, -ctw + 5, -sp.ch + 6, ctw - 5, -sp.ch + 6, cw - 6, -3];
   poly(c, '#141a30', g);
   poly(c, 'rgba(120,150,230,0.35)', [g[0] + 4, g[1], g[2] + 3, g[3], g[2] + 20, g[3], g[0] + 24, g[1]]);
   if (shape === 'hyper') poly(c, 'rgba(255,255,255,0.12)', [-ctw + 6, -sp.ch + 7, ctw - 6, -sp.ch + 7, 0, -sp.ch * 0.45]);
   // roof stripe
+  const roofF = farOf(yaw, sp.cabD, sp.cabOff);
   for (const rx of sp.roofTwin ? [-16, 6] : [-6]) {
     const rw = sp.roofTwin ? 10 : 12;
-    poly(c, stripe, [rx * sq, -sp.ch, (rx + rw) * sq, -sp.ch, (rx + rw) * sq + yaw * KX * sp.cabD, -sp.ch - KY * sp.cabD, rx * sq + yaw * KX * sp.cabD, -sp.ch - KY * sp.cabD]);
+    const a = farPt(roofF, (rx + rw) * sq, -sp.ch);
+    const b = farPt(roofF, rx * sq, -sp.ch);
+    poly(c, stripe, [rx * sq, -sp.ch, (rx + rw) * sq, -sp.ch, a[0], a[1], b[0], b[1]]);
   }
   if (sp.wing === 'lip') {
     rect(c, dark, -ctw - 4, -sp.ch - 4, ctw * 2 + 8, 5);
@@ -536,17 +586,22 @@ export function paintCar(c: Ctx2D, shape: CarShape, hex: string, hex2: string | 
 
   // wings and fins sit in front of the cabin from the camera
   if (sp.wing === 'duck') {
-    const wv = [yaw * KX * 12, -KY * 12];
+    const wf = farOf(yaw, 12);
     const wh = sp.wingH ?? 9;
     if (wh > 9) {
       // pronounced ducktail: a thin kicked-up lip with a lit top edge and end caps
       const lip = 4 * (1 + Math.abs(yaw) * 0.5);
-      poly(c, cols.top, [-bw + 8, topY - wh, bw - 8, topY - wh, bw - 8 + wv[0] * 0.35, topY - wh + wv[1] * 0.35, -bw + 8 + wv[0] * 0.35, topY - wh + wv[1] * 0.35]);
+      const wf2 = farOf(yaw, 12 * 0.35);
+      const l1 = farPt(wf2, bw - 8, topY - wh);
+      const l2 = farPt(wf2, -bw + 8, topY - wh);
+      poly(c, cols.top, [-bw + 8, topY - wh, bw - 8, topY - wh, l1[0], l1[1], l2[0], l2[1]]);
       rect(c, shade(mid, -0.12), -bw + 8, topY - wh + lip * 0.4, bw * 2 - 16, wh - lip * 0.4 + 2);
       rect(c, shade(mid, -0.42), -bw + 8, topY - 1, bw * 2 - 16, 3);
       for (const s2 of [-1, 1]) rect(c, shade(mid, -0.3), s2 < 0 ? -bw + 6 : bw - 10, topY - wh - 2, 4, wh + 4);
     } else {
-      poly(c, cols.top, [-bw + 6, topY, -bw + 10, topY - wh, bw - 10, topY - wh, bw - 6, topY, bw - 6 + wv[0], topY + wv[1], -bw + 6 + wv[0], topY + wv[1]]);
+      const w1 = farPt(wf, bw - 6, topY);
+      const w2 = farPt(wf, -bw + 6, topY);
+      poly(c, cols.top, [-bw + 6, topY, -bw + 10, topY - wh, bw - 10, topY - wh, bw - 6, topY, w1[0], w1[1], w2[0], w2[1]]);
       poly(c, shade(mid, -0.05), [-bw + 6, topY, -bw + 10, topY - wh, bw - 10, topY - wh, bw - 6, topY]);
     }
   } else if (sp.wing === 'split') {
@@ -555,14 +610,20 @@ export function paintCar(c: Ctx2D, shape: CarShape, hex: string, hex2: string | 
       const x1 = s < 0 ? -6 : bw - 2;
       rect(c, dark, s * bw * 0.5 - 3, topY - 24, 6, 26);
       poly(c, '#1b1a28', [x0, topY - 24, x1, topY - 24, x1, topY - 32, x0 + (s < 0 ? 0 : 0), topY - 32]);
-      poly(c, cols.top, [x0, topY - 32, x1, topY - 32, x1 + yaw * KX * 8, topY - 32 - KY * 8, x0 + yaw * KX * 8, topY - 32 - KY * 8]);
+      const sf = farOf(yaw, 8);
+      const s1 = farPt(sf, x1, topY - 32);
+      const s2 = farPt(sf, x0, topY - 32);
+      poly(c, cols.top, [x0, topY - 32, x1, topY - 32, s1[0], s1[1], s2[0], s2[1]]);
       rect(c, hex, s < 0 ? x0 : x1 - 5, topY - 32, 5, 8);
     }
   } else if (sp.wing === 'fins') {
     for (const s of [-1, 1]) {
       const fx = s * (bw - 16);
       poly(c, shade(mid, -0.15), [fx - 5, topY, fx + 5, topY, fx + 3, topY - 36, fx - 3, topY - 36]);
-      poly(c, cols.top, [fx - 3, topY - 36, fx + 3, topY - 36, fx + 3 + yaw * KX * 20, topY - 36 - KY * 20, fx - 3 + yaw * KX * 20, topY - 36 - KY * 20]);
+      const ff = farOf(yaw, 20);
+      const f1 = farPt(ff, fx + 3, topY - 36);
+      const f2 = farPt(ff, fx - 3, topY - 36);
+      poly(c, cols.top, [fx - 3, topY - 36, fx + 3, topY - 36, f1[0], f1[1], f2[0], f2[1]]);
       poly(c, '#17151f', [fx - 4, topY - 6, fx + 4, topY - 6, fx + 3, topY - 12, fx - 3, topY - 12]);
     }
     rect(c, dark, -bw + 14, topY - 4, bw * 2 - 28, 4);
