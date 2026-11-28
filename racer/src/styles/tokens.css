@@ -1,0 +1,62 @@
+/* Afterglow design tokens. Every colour, size and font used by the UI comes from here. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0a14;
+  --bg-2: #110f20;
+  --panel: #17152b;
+  --panel-2: #1e1b38;
+  --panel-3: #262246;
+  --border: #2c2850;
+  --border-strong: #433d7a;
+
+  --amber: #ffb000;
+  --amber-bright: #ffc94d;
+  --amber-deep: #c98600;
+  --magenta: #ff3fa4;
+  --teal: #19c3b1;
+  --teal-deep: #0f8a7d;
+  --orange: #ff6b3d;
+  --dusk: #3a1e5c;
+  --red: #ff5d5d;
+  --green: #7be495;
+
+  --text: #f4f1ff;
+  --muted: #9a95c0;
+  --faint: #6a6594;
+
+  --dusk-gradient: linear-gradient(100deg, #ff6b3d 0%, #ff3fa4 52%, #3a1e5c 100%);
+  --dusk-gradient-v: linear-gradient(180deg, #ff6b3d 0%, #ff3fa4 48%, #3a1e5c 100%);
+  --dusk-text: linear-gradient(100deg, #ff7a3d 0%, #ff3fa4 55%, #c46bff 100%);
+  --dusk-text-v: linear-gradient(180deg, #ffd23f 0%, #ff6b3d 38%, #ff3fa4 100%);
+  --sky-gradient: linear-gradient(180deg, #0b0a14 0%, #1d1240 38%, #4a1d5c 62%, #ff3fa4 86%, #ff6b3d 100%);
+
+  --font: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --skew: -8deg;
+  --unskew: 8deg;
+  --tap: 46px;
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  --glow-amber: 0 0 22px rgba(255, 176, 0, 0.35);
+  --glow-magenta: 0 0 22px rgba(255, 63, 164, 0.35);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Stage variables with fallbacks, so the UI also works with a plain full-viewport stage. */
+  --sl: max(12px, var(--safe-l, env(safe-area-inset-left, 0px)));
+  --sr: max(12px, var(--safe-r, env(safe-area-inset-right, 0px)));
+  --st: max(8px, var(--safe-t, env(safe-area-inset-top, 0px)));
+  --sb: max(8px, var(--safe-b, env(safe-area-inset-bottom, 0px)));
+  /* 1vmin of the stage (correct when the stage is rotated) */
+  --vm: calc(min(var(--stage-w, 100vw), var(--stage-h, 100vh)) / 100);
+}
+
+/* Short landscape screens (phones): everything tightens up. */
+@media (max-height: 520px) {
+  :root {
+    --radius: 11px;
+    --tap: 44px;
+  }
+}
