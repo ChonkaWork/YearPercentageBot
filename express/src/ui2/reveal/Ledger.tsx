@@ -50,7 +50,7 @@ export function Ledger({ rows, seat, names, active, running, showLead }: LedgerP
         <tr>
           <th className="l" />
           {cols.map((s, i) => (
-            <th key={s} className={`who ${i === 0 ? 'own' : 'opp'}${lead === (i === 0 ? 'own' : 'opp') ? ' lead' : ''}`} data-testid={`ledger-name-${i === 0 ? 'own' : 'opp'}`}>
+            <th key={s} className={`rv-who ${i === 0 ? 'own' : 'opp'}${lead === (i === 0 ? 'own' : 'opp') ? ' lead' : ''}`} data-testid={`ledger-name-${i === 0 ? 'own' : 'opp'}`}>
               {lead === (i === 0 ? 'own' : 'opp') && <Crown key={lead} />}
               <span className="nm">{names[s]}</span>
             </th>

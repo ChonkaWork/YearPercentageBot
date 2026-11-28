@@ -100,12 +100,6 @@ button.nbrow:not(:disabled):active { background: #ffe7a5; }
 .nbscale td b { display: block; font-family: var(--font-display); font-size: 17px; line-height: 1; }
 .nbscale td i { display: block; font-style: normal; font-size: 16px; font-weight: 700; color: #3b6b3a; line-height: 1.1; }
 
-/* ---- sealed stand-in (V6 replaces it) ---- */
-.sealed-stub { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(10, 14, 32, .86); padding: 16px; }
-.sealed-stub .sealed-card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; text-align: center; padding: 18px; border-radius: 18px; background: #1f2748; border: 2px solid var(--sheet-line); color: var(--silver); }
-.sealed-stub h2 { font-size: 32px; color: var(--lantern); }
-.sealed-stub p { margin: 0; font-size: 18px; }
-
 /* ---- how to play 2 ---- */
 .howto2-screen { padding: 0; }
 .howto2-screen .howto-card { padding: 6px 16px; overflow-y: auto; justify-content: flex-start; }

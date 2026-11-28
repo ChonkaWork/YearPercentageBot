@@ -13,7 +13,7 @@ import { reducedMotion } from '../../game/sessionHost';
 import { useUi } from '../../game/uiStore';
 import { linkRuntime, onLinkEvents } from '../../game2/host2';
 import { leave2, send2 } from '../../game2/host2';
-import { SealedSlot } from '../../game2/sealedStub';
+import { SealedSlot } from '../reveal';
 import { HAPTICS, vibrate } from '../../platform';
 import { CASTLE_CELLS } from '../../shared/constants2';
 import type { Session2Snapshot } from '../../shared/session';

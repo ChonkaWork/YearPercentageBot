@@ -122,8 +122,8 @@
 .rv-ledger th, .rv-ledger td { padding: 0 5px; height: 20px; border-bottom: 1px solid rgba(154, 166, 214, .16); }
 .rv-ledger tbody tr:last-child td { border-bottom: 0; }
 .rv-ledger th.l, .rv-ledger td.l { width: 42%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rv-ledger th.who { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--silver-soft); position: relative; background: rgba(0, 0, 0, .16); height: 24px; padding: 5px 2px 0; vertical-align: middle; }
-.rv-ledger th.who.own { color: var(--lantern); }
+.rv-ledger th.rv-who { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--silver-soft); position: relative; background: rgba(0, 0, 0, .16); height: 24px; padding: 5px 2px 0; vertical-align: middle; }
+.rv-ledger th.rv-who.own { color: var(--lantern); }
 .rv-ledger th .nm { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rv-ledger th.lead { color: var(--castle-glow); }
 .rv-crown { position: absolute; left: 50%; top: 0; width: 14px; height: 9px; margin-left: -7px; animation: rv-crown .7s var(--ease) both; }

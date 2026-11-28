@@ -11,6 +11,7 @@ import './styles/base.css';
 import './styles/board.css';
 import './styles/shell2.css';
 import './styles/night.css';
+import './styles/reveal.css';
 import './styles/game2.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

@@ -4,9 +4,10 @@
 //     import { registerRevealDebug } from './debugApi2';
 //     registerRevealDebug(revealDebug);
 // (the impl has exactly the two methods of the plan's `Debug2`: `reveal()` and `revealSkip()`).
+import { registerRevealDebug } from './debugApi2';
 import { revealDebug } from './revealFlow';
 
 export { revealDebug };
 export function registerReveal(): void {
-  // intentionally empty until V5's hook exists on the base
+  registerRevealDebug(revealDebug);
 }
