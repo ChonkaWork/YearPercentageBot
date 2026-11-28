@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FIELD_SIZE } from '../../shared/constants';
 import type { HudModel } from '../../shared/types';
 import { fullscreenSupported } from '../../platform';
 import { Icon } from '../components/common';
 import { clamp01, formatClock, formatGap, initials } from '../format';
+import { REACTION_EMOJI, REACTION_LABELS } from '../../shared/reactions';
+import { useGame } from '../../state';
+import { ReactionRow, SHAKE_MS } from '../reactions';
 
 const CELLS = 4;
 const MAX_TICKS = 3;
@@ -24,14 +27,55 @@ interface Last {
   bannerKind: string;
   partner: string;
   partnerLink: string;
+  note: string;
   kinds: string;
   dots: number[];
   tickLaps: number;
 }
 
 /** In-race overlay. Everything is written to DOM refs by one rAF loop with compare-and-set: no React re-render per frame. */
-export function Hud(props: { modelRef: { current: HudModel }; onPause(): void; onFullscreen(): void }): JSX.Element {
+export function Hud(props: {
+  modelRef: { current: HudModel };
+  onPause(): void;
+  onFullscreen(): void;
+  /** Co-op only: makes the partner chip tappable. `send` returns false when the tap was rate limited. */
+  reactions?: { send(kind: number): boolean };
+}): JSX.Element {
   const { modelRef } = props;
+  const reactions = props.reactions;
+  const reducedMotion = useGame((s) => s.settings.reducedMotion);
+  const rowRef = useRef(new ReactionRow());
+  const [, bump] = useState(0);
+  const [shake, setShake] = useState(-1);
+  const noteEl = useRef<HTMLDivElement>(null);
+  const rowOpen = rowRef.current.open;
+  useEffect(() => {
+    if (!rowOpen) return;
+    const row = rowRef.current;
+    const t = window.setTimeout(() => {
+      if (row.tick(performance.now())) bump((n) => n + 1);
+    }, row.remaining(performance.now()) + 5);
+    return () => window.clearTimeout(t);
+  }, [rowOpen]);
+  useEffect(() => {
+    if (!reactions && rowRef.current.open) {
+      rowRef.current.close();
+      bump((n) => n + 1);
+    }
+  }, [reactions]);
+  const toggleRow = (): void => {
+    if (!reactions) return;
+    rowRef.current.toggle(performance.now());
+    bump((n) => n + 1);
+  };
+  const choose = (kind: number): void => {
+    if (!reactions) return;
+    const r = rowRef.current.choose(kind, reactions.send);
+    if (r === 'limited') {
+      setShake(kind);
+      window.setTimeout(() => setShake((k) => (k === kind ? -1 : k)), SHAKE_MS);
+    } else bump((n) => n + 1);
+  };
   const root = useRef<HTMLDivElement>(null);
   const placeNum = useRef<HTMLElement>(null);
   const placeField = useRef<HTMLElement>(null);
@@ -43,7 +87,7 @@ export function Hud(props: { modelRef: { current: HudModel }; onPause(): void; o
   const time = useRef<HTMLSpanElement>(null);
   const dots = useRef<(HTMLElement | null)[]>([]);
   const ticks = useRef<(HTMLElement | null)[]>([]);
-  const partner = useRef<HTMLDivElement>(null);
+  const partner = useRef<HTMLButtonElement>(null);
   const banner = useRef<HTMLDivElement>(null);
   const warn = useRef<HTMLDivElement>(null);
   const draft = useRef<HTMLDivElement>(null);
@@ -65,6 +109,7 @@ export function Hud(props: { modelRef: { current: HudModel }; onPause(): void; o
       bannerKind: '',
       partner: '\u0000',
       partnerLink: '',
+      note: '\u0000',
       kinds: '',
       dots: new Array<number>(FIELD_SIZE).fill(-1),
       tickLaps: -1,
@@ -195,6 +240,14 @@ export function Hud(props: { modelRef: { current: HudModel }; onPause(): void; o
         }
       }
 
+      // Reaction note under the partner chip.
+      const nt = m.chipNote ?? '';
+      if (nt !== last.note && noteEl.current) {
+        last.note = nt;
+        noteEl.current.textContent = nt;
+        noteEl.current.hidden = nt === '';
+      }
+
       // Banner: countdown wins over the text banner.
       const bt = m.countdown >= 0 ? (m.countdown === 0 ? 'GO' : String(m.countdown)) : m.banner;
       if (bt !== last.banner && banner.current) {
@@ -237,10 +290,38 @@ export function Hud(props: { modelRef: { current: HudModel }; onPause(): void; o
             <span key={`d${i}`} className="pdot ai" ref={(el) => (dots.current[i] = el)} />
           ))}
         </div>
-        <div className="hud-partner" data-testid="hud-partner" ref={partner} hidden>
+        <button
+          type="button"
+          className="hud-partner"
+          data-testid="hud-partner"
+          data-react={reactions ? '1' : '0'}
+          aria-expanded={reactions ? rowOpen : undefined}
+          aria-label={reactions ? 'Partner: send a horn or reaction' : undefined}
+          tabIndex={reactions ? 0 : -1}
+          onClick={toggleRow}
+          ref={partner}
+          hidden
+        >
           <b />
           <span />
-        </div>
+        </button>
+        {reactions && rowOpen ? (
+          <div className="hud-react" data-testid="react-row" data-rm={reducedMotion ? '1' : '0'} role="group" aria-label="Horn and reactions">
+            {REACTION_EMOJI.map((emoji, kind) => (
+              <button
+                key={kind}
+                type="button"
+                className={`hud-react-btn${shake === kind ? ' is-shake' : ''}`}
+                data-testid={`react-${kind}`}
+                aria-label={REACTION_LABELS[kind]}
+                onClick={() => choose(kind)}
+              >
+                <span aria-hidden="true">{emoji}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="hud-chipnote" data-testid="hud-chipnote" ref={noteEl} hidden />
       </div>
 
       <div className="hud-tr">

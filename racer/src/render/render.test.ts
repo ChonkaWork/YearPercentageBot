@@ -8,6 +8,7 @@ import {
   CAM_HEIGHT, DRAW_DISTANCE, backingSize, fogIndex, focalLength, projectX, projectY, scaleAt, segmentHidden, visibleFraction,
 } from './projection';
 import { createRendererWith } from './renderer';
+import { BUBBLE_FAR_M, BUBBLE_LIFE_MS, bubbleLook, carOnScreen, createBubbleLayer } from './bubbles';
 import { buildPalette, buildScene, FOG_STEPS, renderPaint } from './scene';
 import { SHAPES, SHAPE_OF } from './sprites/cars';
 import { PROPS } from './sprites/props';
@@ -325,5 +326,91 @@ describe('co-op partner paint', () => {
     race.cars[6].isPartner = false;
     const sc2 = buildScene(fakeCanvasFactory(), race);
     expect(sc2.carBase[6]).toBe(sc2.carBase[7]);
+  });
+});
+
+describe('co-op reaction bubbles', () => {
+  it('pre-renders the 5 sprites once per scene and never again while drawing', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    const { r, ctx } = setup(race);
+    place(race, 25);
+    expect(r.debug().bubbleBuilds).toBe(1);
+    const made = r.debug().canvasesCreated;
+    r.showBubble(6, 2);
+    r.showBubble(7, 0);
+    for (let i = 0; i < 300; i++) r.draw(race, 1, 100 + i * 7, false);
+    expect(r.debug().bubbleBuilds).toBe(1);
+    expect(r.debug().canvasesCreated).toBe(made); // no canvas created by drawing
+    expect(ctx.fake.counts.get('drawImage')).toBeGreaterThan(0);
+    r.setScene(race);
+    expect(r.debug().bubbleBuilds).toBe(2);
+  });
+
+  it('draws a bubble only for its 2 s, then stops; garbage is ignored', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    const { r } = setup(race);
+    place(race, 25);
+    r.draw(race, 1, 0, false);
+    const base = r.stats().spritesDrawn;
+    r.showBubble(6, 3);
+    r.showBubble(-1, 3);
+    r.showBubble(99, 3);
+    r.showBubble(6, 9);
+    r.draw(race, 1, 1000, false); // starts here
+    const during = r.stats().drawCalls;
+    r.draw(race, 1, 1000 + BUBBLE_LIFE_MS + 50, false);
+    const after = r.stats().drawCalls;
+    r.draw(race, 1, 1000 + BUBBLE_LIFE_MS + 100, false);
+    expect(during).toBe(after + 1);
+    expect(r.stats().drawCalls).toBe(after);
+    expect(base).toBeGreaterThan(0);
+  });
+
+  it('pops in, floats and fades; reduced motion removes pop and float but keeps the fade', () => {
+    const a = bubbleLook(0, false);
+    expect(a.scale).toBeLessThan(0.5);
+    expect(bubbleLook(400, false).scale).toBeCloseTo(1, 5);
+    expect(bubbleLook(1500, false).rise).toBeGreaterThan(bubbleLook(300, false).rise);
+    expect(bubbleLook(BUBBLE_LIFE_MS - 100, false).alpha).toBeLessThan(0.5);
+    expect(bubbleLook(BUBBLE_LIFE_MS, false).alpha).toBe(0);
+    for (const t of [0, 100, 1000, 1900]) {
+      const l = bubbleLook(t, true);
+      expect(l.scale).toBe(1);
+      expect(l.rise).toBe(0);
+    }
+    expect(bubbleLook(BUBBLE_LIFE_MS - 100, true).alpha).toBeLessThan(0.5);
+  });
+
+  it('layer state is fixed-size: repeated show/draw allocates no new canvases', () => {
+    let n = 0;
+    const layer = createBubbleLayer();
+    layer.build((w, h) => {
+      n++;
+      return createFakeCanvas(w, h);
+    });
+    expect(n).toBe(5);
+    const ctx = createFakeContext();
+    for (let i = 0; i < 1000; i++) {
+      layer.show(i % 8, i % 5);
+      layer.draw(ctx, i % 8, 100, 100, 20, 960, 30, i * 16);
+    }
+    expect(n).toBe(5);
+  });
+
+  it('detects off-screen cars: behind the camera, too far ahead, and the local car always visible', () => {
+    const race = makeHarnessRace(localTrackDef('saltglass-1'));
+    const me = race.cars[7];
+    me.s = 500;
+    const p = race.cars[6];
+    p.s = me.s + 40;
+    expect(carOnScreen(race, 6)).toBe(true);
+    p.s = me.s - 30;
+    expect(carOnScreen(race, 6)).toBe(false);
+    p.s = me.s + BUBBLE_FAR_M + 20;
+    expect(carOnScreen(race, 6)).toBe(false);
+    p.s = me.s + 2;
+    expect(carOnScreen(race, 6)).toBe(true); // between the camera and the car: still in front of the lens
+    expect(carOnScreen(race, 7)).toBe(true);
+    expect(carOnScreen(race, 99)).toBe(false);
   });
 });

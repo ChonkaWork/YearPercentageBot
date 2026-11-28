@@ -1,4 +1,5 @@
-import type { Settings } from '../shared/types';
+import { CAR_IDS, PAINT_COUNT } from '../shared/constants';
+import type { CarId, Settings } from '../shared/types';
 import { boolIn, isObject, numberIn, oneOf } from './clamp';
 
 /** Device facts used for defaults. Passed in so the sanitizers stay pure. */
@@ -46,6 +47,8 @@ export function defaultSettings(env: SettingsEnv = detectSettingsEnv()): Setting
     haptics: true,
     showFps: false,
     hintsSeen: false,
+    coopCar: '',
+    coopPaint: -1,
   };
 }
 
@@ -68,5 +71,7 @@ export function sanitizeSettings(raw: unknown, env: SettingsEnv = detectSettings
     haptics: boolIn(raw.haptics, d.haptics),
     showFps: boolIn(raw.showFps, d.showFps),
     hintsSeen: boolIn(raw.hintsSeen, d.hintsSeen),
+    coopCar: oneOf<CarId | ''>(raw.coopCar, ['', ...CAR_IDS], ''),
+    coopPaint: Math.round(numberIn(raw.coopPaint, -1, PAINT_COUNT - 1, -1)),
   };
 }

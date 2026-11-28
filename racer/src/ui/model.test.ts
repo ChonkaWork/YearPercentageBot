@@ -5,8 +5,11 @@ import type { SessionView } from './../net/session';
 import { allResults, fakeContent, FAKE_CARS, midResults } from './dev/fakeContent';
 import { formatTime } from './format';
 import {
+  ALL_TRACKS_MASK,
   carStatBars,
   carVMs,
+  coopMask,
+  coopPickerVM,
   codeCells,
   connectionLabel,
   defaultTrack,
@@ -223,5 +226,35 @@ describe('results view-model', () => {
     );
     expect(vm.unlocks.map((u) => u.label)).toEqual(['Pinewake Highlands', 'Lighthouse Loop', 'Tidewing', 'Violet Hour']);
     expect(vm.stars).toBe(3);
+  });
+});
+
+describe('co-op unlocks everything', () => {
+  it('all 18 tracks in all 6 regions are selectable on a fresh profile', () => {
+    expect(ALL_TRACKS_MASK).toBe((1 << 18) - 1);
+    const m = coopMask();
+    let open = 0;
+    for (const r of fakeContent.regions) {
+      const t = trackVMs(fakeContent, {}, r.id, m);
+      expect(t.every((x) => x.unlocked), r.id).toBe(true);
+      open += t.length;
+    }
+    expect(open).toBe(18);
+    for (const id of TRACK_IDS) expect(fakeContent.trackFromMask(m.a, m.b, id)).toBe(true);
+  });
+  it('solo rules are unchanged by it', () => {
+    const t = trackVMs(fakeContent, {}, 'afterglow');
+    expect(t.every((x) => !x.unlocked)).toBe(true);
+    expect(carVMs(fakeContent, {}).filter((c) => c.unlocked).length).toBeLessThan(FAKE_CARS.length);
+  });
+  it('car picker offers every car and paint with the current choice marked', () => {
+    const vm = coopPickerVM(fakeContent, { carId: 'skylance', paint: 7 });
+    expect(vm.cars.map((c) => c.id)).toEqual(FAKE_CARS.map((c) => c.id));
+    expect(vm.cars).toHaveLength(10);
+    expect(vm.paints).toHaveLength(10);
+    expect(vm.cars.filter((c) => c.selected).map((c) => c.id)).toEqual(['skylance']);
+    expect(vm.paints.filter((p) => p.selected).map((p) => p.index)).toEqual([7]);
+    // locked in the solo garage, available here
+    expect(carVMs(fakeContent, {}).find((c) => c.id === 'skylance')!.unlocked).toBe(false);
   });
 });

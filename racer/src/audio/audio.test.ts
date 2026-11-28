@@ -134,7 +134,7 @@ describe('engine', () => {
 describe('sfx', () => {
   it('every SfxName has a recipe that builds nodes', () => {
     const names = Object.keys(SFX_RECIPES);
-    expect(names).toHaveLength(16);
+    expect(names).toHaveLength(18);
     expect(SFX_NAMES.sort()).toEqual(names.sort());
     for (const name of SFX_NAMES) {
       const { f, m } = setup();
@@ -145,6 +145,32 @@ describe('sfx', () => {
       // every started source is stopped
       for (const n of f.created) if (n.started.length) expect(n.stopped.length, name).toBeGreaterThan(0);
     }
+  });
+
+  it('horn: a recipe exists, makes nothing before unlock, two tones that differ per car, cheerful van', () => {
+    expect(SFX_NAMES).toContain('horn');
+    const cold = setup();
+    cold.m.playSfx('horn', 1, 3);
+    cold.m.playSfx('pop', 1, 2);
+    expect(cold.f.count()).toBe(0);
+    const oscFreqs = (car: number): number[] => {
+      const { f, m } = setup();
+      m.unlock();
+      const before = f.created.length;
+      m.playSfx('horn', 1, car);
+      return f.created
+        .slice(before)
+        .filter((n) => n.kind === 'osc')
+        .map((n) => n.frequency.calls[0]?.value ?? 0);
+    };
+    const ember = oscFreqs(0);
+    expect(ember).toHaveLength(2);
+    expect(ember[1]! / ember[0]!).toBeCloseTo(1.26, 2);
+    const other = oscFreqs(7);
+    expect(other[0]).not.toBe(ember[0]);
+    expect(Math.abs(Math.log2(other[0]! / ember[0]!))).toBeLessThan(0.25); // a little, not a different note
+    expect(oscFreqs(2)).toHaveLength(4); // the van toots twice
+    expect(oscFreqs(99)).toHaveLength(2); // out-of-range car index is clamped, never throws
   });
 
   it('orb pitch climbs and resets after 1.5 s', () => {

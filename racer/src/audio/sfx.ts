@@ -6,7 +6,8 @@ export interface SfxEnv {
   bus: AudioNode;
 }
 
-type Recipe = (e: SfxEnv, t: number, k: number) => void;
+/** `v` is an optional small integer variant: the car index for `horn`, the reaction kind for `pop`. */
+type Recipe = (e: SfxEnv, t: number, k: number, v: number) => void;
 
 // Pentatonic ladder (semitones above A4) for orb combos.
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
@@ -52,6 +53,25 @@ function burst(e: SfxEnv, t: number, dur: number, type: BiquadFilterType, f0: nu
   src.connect(f).connect(g).connect(e.bus);
   src.start(s, Math.random() * 0.5);
   src.stop(s + dur + 0.02);
+}
+
+/** A held horn voice: soft attack, sustain, short release, through a lowpass so phone speakers stay friendly. */
+function hornVoice(e: SfxEnv, s: number, f: number, dur: number, vol: number): void {
+  const o = e.ctx.createOscillator();
+  const lp = e.ctx.createBiquadFilter();
+  const g = e.ctx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(f * 0.97, s);
+  o.frequency.linearRampToValueAtTime(f, s + 0.03);
+  lp.type = 'lowpass';
+  lp.frequency.value = f * 5;
+  g.gain.setValueAtTime(0.0001, s);
+  g.gain.linearRampToValueAtTime(vol, s + 0.02);
+  g.gain.setValueAtTime(vol, s + Math.max(0.03, dur - 0.06));
+  g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+  o.connect(lp).connect(g).connect(e.bus);
+  o.start(s);
+  o.stop(s + dur + 0.02);
 }
 
 let combo = 0;
@@ -116,12 +136,36 @@ export const SFX_RECIPES: Record<SfxName, Recipe> = {
     tone(e, t, hz(7), hz(7), 0.1, 'triangle', 0.16 * k);
     tone(e, t, hz(0), hz(0), 0.18, 'triangle', 0.16 * k, 0.09);
   },
+  // Two-tone car horn (a major third apart). The pitch drifts a little per car index; the van (index 2,
+  // Daydream) honks a cheerful rising toot-toot instead of one long note.
+  horn: (e, t, k, v) => {
+    const car = Math.max(0, Math.min(9, Math.round(v)));
+    const p = Math.pow(2, ((car - 4.5) * 0.4) / 12);
+    const lo = 392 * p;
+    const hi = lo * 1.26;
+    if (car === 2) {
+      for (let i = 0; i < 2; i++) {
+        const up = i === 1 ? 1.122 : 1;
+        hornVoice(e, t + i * 0.2, lo * up, 0.16, 0.11 * k);
+        hornVoice(e, t + i * 0.2, hi * up, 0.16, 0.09 * k);
+      }
+    } else {
+      hornVoice(e, t, lo, 0.42, 0.11 * k);
+      hornVoice(e, t, hi, 0.42, 0.09 * k);
+    }
+  },
+  // Short pop for the four reactions; pitch by reaction kind.
+  pop: (e, t, k, v) => {
+    const p = [1, 0.9, 1, 1.12, 1.25][Math.max(0, Math.min(4, Math.round(v)))] ?? 1;
+    tone(e, t, 720 * p, 240 * p, 0.09, 'sine', 0.3 * k);
+    burst(e, t, 0.04, 'highpass', 3500, 3500, 0.07 * k);
+  },
 };
 
 export const SFX_NAMES = Object.keys(SFX_RECIPES) as SfxName[];
 
-export function playSfxRecipe(e: SfxEnv, name: SfxName, intensity: number): void {
+export function playSfxRecipe(e: SfxEnv, name: SfxName, intensity: number, variant = 0): void {
   const r = SFX_RECIPES[name];
   if (!r) return;
-  r(e, e.ctx.currentTime + 0.005, Math.min(1.5, Math.max(0.1, intensity)));
+  r(e, e.ctx.currentTime + 0.005, Math.min(1.5, Math.max(0.1, intensity)), Number.isFinite(variant) ? variant : 0);
 }

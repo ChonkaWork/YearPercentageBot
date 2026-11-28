@@ -73,7 +73,15 @@ export interface RoomPeerMsg {
   g: HostGame | null;
   ai: AiCar[] | null;
   res: RaceResult | null;
+  /** Co-op reaction: `seq` counts the sender's sends, `kind` 0 = horn, 1..4 = reactions. Additive and optional. */
+  rx: Reaction | null;
 }
+export interface Reaction {
+  seq: number;
+  kind: number;
+}
+export const REACTION_KINDS = 5;
+export const MAX_REACTION_SEQ = 1e9;
 /** Input of encodeRoomPresence: `undefined` leaves a key out of the patch, `null` deletes it. */
 export type RoomPresenceInput = {
   [K in keyof Omit<RoomPeerMsg, 'v'>]?: RoomPeerMsg[K];
@@ -199,6 +207,18 @@ function parseK(raw: unknown): CarPacket | null {
     bestLapMs: nums[9],
   };
 }
+function encodeRx(r: Reaction): [number, number] {
+  return [intOr(r.seq, 1, MAX_REACTION_SEQ, 1), intOr(r.kind, 0, REACTION_KINDS - 1, 0)];
+}
+/** Exact `[seq, kind]` of integers in range; anything else is ignored (null), never thrown on. */
+export function parseRx(raw: unknown): Reaction | null {
+  if (!isArr(raw, 2)) return null;
+  const seq = intIn(raw[0], 1, MAX_REACTION_SEQ);
+  const kind = intIn(raw[1], 0, REACTION_KINDS - 1);
+  if (seq === null || kind === null) return null;
+  if (typeof raw[1] === 'number' && (raw[1] < 0 || raw[1] > REACTION_KINDS - 1)) return null; // unknown kinds are not remapped
+  return { seq, kind };
+}
 function encodeAi(ai: AiCar[]): number[] {
   const out: number[] = [];
   for (let i = 0; i < 6; i++) {
@@ -295,6 +315,7 @@ export function encodeRoomPresence(s: RoomPresenceInput): Record<string, unknown
   if (s.g !== undefined) out['g'] = s.g === null ? null : encodeG(s.g);
   if (s.ai !== undefined) out['ai'] = s.ai === null ? null : encodeAi(s.ai);
   if (s.res !== undefined) out['res'] = s.res === null ? null : encodeRes(s.res);
+  if (s.rx !== undefined) out['rx'] = s.rx === null ? null : encodeRx(s.rx);
   return out;
 }
 
@@ -340,6 +361,7 @@ export function parseRoomPresence(raw: unknown): RoomPeerMsg | null {
       g,
       ai: parseAi(raw['ai']),
       res: parseRes(raw['res']),
+      rx: parseRx(raw['rx']),
     };
   } catch {
     return null;
