@@ -14,6 +14,7 @@ export interface SavedRoom {
   gamesPlayed: number;
   firstSeed: number;
   mapMode?: 'same' | 'different';    // absent in files from before the map mode: 'different'
+  rules?: 'night';                   // absent = pax
   savedAt: number;
 }
 
@@ -46,6 +47,7 @@ export function parseSavedRoom(raw: unknown): SavedRoom | null {
     v: 1, code: raw.code, seats: [s0, s1], game: raw.game as string | null,
     rematch: [raw.rematch[0], raw.rematch[1]], gamesPlayed: raw.gamesPlayed, firstSeed: raw.firstSeed, savedAt: raw.savedAt,
     ...(raw.mapMode === 'same' || raw.mapMode === 'different' ? { mapMode: raw.mapMode } : {}),
+    ...(raw.rules === 'night' ? { rules: 'night' as const } : {}),
   };
 }
 

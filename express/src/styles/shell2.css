@@ -1,0 +1,12 @@
+/* Ruleset switch of the Title and Lobby screens (PLAN-V2 3.4, 7.1). Compact so the Title still fits a 360x640 phone. */
+.rules-switch { width: 100%; }
+.rules-switch .seg button { min-height: 38px; padding: 2px 10px; font-size: 20px; flex: 1; }
+.rules-switch .hint { font-size: 14px; line-height: 1.25; margin: 6px 0 0; }
+.title-screen .rules-switch .hint { color: #e9dcc0; opacity: .9; }
+@media (max-height: 760px) {
+  .title-screen .rules-switch .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-height: 700px) {
+  .title-screen .screen-inner { gap: 8px; }
+  .title-screen .menu-col { gap: 8px; margin-top: 0; }
+}

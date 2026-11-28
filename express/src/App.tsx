@@ -1,8 +1,12 @@
 import { useEffect } from 'react';
 import { gameAudio } from './game/audioHost';
-import { reducedMotion, runtime } from './game/sessionHost';
+import { reducedMotion, runtime, urlParams } from './game/sessionHost';
 import { useGame } from './state';
 import { SvgDefs } from './ui/board/SvgDefs';
+import { Gallery2 } from './ui2/Gallery2';
+import { Game2Screen } from './ui2/screens/Game2Screen';
+import { HowTo2Screen } from './ui2/screens/HowTo2Screen';
+import { Results2Screen } from './ui2/screens/Results2Screen';
 import { GameScreen } from './ui/screens/GameScreen';
 import { HowToScreen } from './ui/screens/HowToScreen';
 import { LobbyScreen } from './ui/screens/LobbyScreen';
@@ -10,7 +14,12 @@ import { ResultsScreen } from './ui/screens/ResultsScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 import { TitleScreen } from './ui/screens/TitleScreen';
 
+/** `?gallery2` shows the night drawing-kit gallery instead of the app (PLAN-V2 8.4). */
 export function App() {
+  return urlParams().has('gallery2') ? <Gallery2 /> : <AppShell />;
+}
+
+function AppShell() {
   const screen = useGame((s) => s.screen);
   const settings = useGame((s) => s.settings);
   const nav = useGame((s) => s.nav);
@@ -51,8 +60,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    gameAudio.playMusic(screen === 'game' ? 'journey' : 'lobby');
-  }, [screen === 'game']);
+    gameAudio.playMusic(screen === 'game' || screen === 'game2' ? 'journey' : 'lobby');
+  }, [screen === 'game' || screen === 'game2']);
 
   return (
     <>
@@ -63,6 +72,9 @@ export function App() {
       {screen === 'lobby' && <LobbyScreen />}
       {screen === 'game' && <GameScreen />}
       {screen === 'results' && <ResultsScreen />}
+      {screen === 'game2' && <Game2Screen />}
+      {screen === 'results2' && <Results2Screen />}
+      {screen === 'howto2' && <HowTo2Screen />}
       {screen === 'howto' && <HowToScreen />}
       {screen === 'settings' && <SettingsScreen />}
     </>
