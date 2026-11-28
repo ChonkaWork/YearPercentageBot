@@ -174,8 +174,8 @@ input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border-radius
 .final-card .tot { font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; color: var(--gold); }
 .final-card.win .tot { text-shadow: 0 0 14px rgba(255, 215, 119, .8); }
 table.sheet-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 16px; color: var(--ink); }
-table.sheet-table th { font-family: var(--font-display); font-size: 15.5px; line-height: 1; text-align: center; padding: 3px 2px; border-bottom: 2px solid #8a6a3a; vertical-align: bottom; overflow-wrap: anywhere; }
-table.sheet-table th:first-child, table.sheet-table td:first-child { width: 20%; }
+table.sheet-table th { font-family: var(--font-display); font-size: clamp(11.5px, 3.1vw, 14px); line-height: 1; text-align: center; padding: 3px 1px; border-bottom: 2px solid #8a6a3a; vertical-align: bottom; overflow-wrap: normal; word-break: keep-all; }
+table.sheet-table th:first-child, table.sheet-table td:first-child { width: 14%; }
 table.sheet-table td { text-align: center; padding: 3px 4px; border-bottom: 1px dashed rgba(138, 106, 58, .5); }
 table.sheet-table td.l, table.sheet-table th.l { text-align: left; }
 table.sheet-table tr.sum td { font-weight: 700; border-top: 2px solid #8a6a3a; border-bottom: 0; }

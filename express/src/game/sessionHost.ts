@@ -82,6 +82,7 @@ function handleSnapshot(s: SessionSnapshot): void {
     if (events.length) eventSubs.forEach((f) => f(events, s));
   }
   const st = useGame.getState();
+  if (s.mode === 'online' && s.status === 'lobby' && s.code && st.screen === 'title') st.nav('lobby');
   if (s.status === 'playing' && (st.screen === 'title' || st.screen === 'lobby' || st.screen === 'results')) st.nav('game');
   if (s.status === 'idle' && st.screen === 'game') st.nav('title');
 }
@@ -108,6 +109,13 @@ export function hasResumable(): boolean {
   try {
     const st = browserStorage();
     return st.getItem(keyFor('solo', slotParam())) !== null;
+  } catch { return false; }
+}
+
+/** True when this browser holds a seat token of an online room (a reload or a restart can rejoin it). */
+export function hasSavedSeat(): boolean {
+  try {
+    return browserStorage().getItem(keyFor('seat', slotParam())) !== null;
   } catch { return false; }
 }
 
