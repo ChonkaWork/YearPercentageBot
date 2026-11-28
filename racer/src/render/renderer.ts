@@ -337,6 +337,11 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         const ey = py1 + 1;
         const ex = px1 + (px1 - px2) * ext;
         const ew = pw1 + (pw1 - pw2) * ext;
+        // Strips also reach 1 px towards the horizon: the nearer segment's ground is painted over the farther
+        // strip's bottom overlap, so without this the anti-aliased top edge left a hairline seam across the road.
+        const ty = py2 - 1;
+        const tx = px2 + (px2 - px1) * ext;
+        const tw = pw2 + (pw2 - pw1) * ext;
         // Uniform ground and road (no alternating bands): bands strobe as horizontal lines at speed.
         ctx.fillStyle = g0[fi];
         ctx.fillRect(0, py2, W, ey - py2);
@@ -357,13 +362,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.beginPath();
         ctx.moveTo(ex - ew * 1.13, ey);
         ctx.lineTo(ex - ew, ey);
-        ctx.lineTo(px2 - pw2, py2);
-        ctx.lineTo(px2 - pw2 * 1.13, py2);
+        ctx.lineTo(tx - tw, ty);
+        ctx.lineTo(tx - tw * 1.13, ty);
         ctx.closePath();
         ctx.moveTo(ex + ew, ey);
         ctx.lineTo(ex + ew * 1.13, ey);
-        ctx.lineTo(px2 + pw2 * 1.13, py2);
-        ctx.lineTo(px2 + pw2, py2);
+        ctx.lineTo(tx + tw * 1.13, ty);
+        ctx.lineTo(tx + tw, ty);
         ctx.closePath();
         ctx.fill();
         calls++;
@@ -373,8 +378,8 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.beginPath();
         ctx.moveTo(ex - ew, ey);
         ctx.lineTo(ex + ew, ey);
-        ctx.lineTo(px2 + pw2, py2);
-        ctx.lineTo(px2 - pw2, py2);
+        ctx.lineTo(tx + tw, ty);
+        ctx.lineTo(tx - tw, ty);
         ctx.closePath();
         ctx.fill();
         calls++;
@@ -413,13 +418,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
         ctx.beginPath();
         ctx.moveTo(ex - ew * (ew0 + lw), ey);
         ctx.lineTo(ex - ew * ew0, ey);
-        ctx.lineTo(px2 - pw2 * ew0, py2);
-        ctx.lineTo(px2 - pw2 * (ew0 + lw), py2);
+        ctx.lineTo(tx - tw * ew0, ty);
+        ctx.lineTo(tx - tw * (ew0 + lw), ty);
         ctx.closePath();
         ctx.moveTo(ex + ew * ew0, ey);
         ctx.lineTo(ex + ew * (ew0 + lw), ey);
-        ctx.lineTo(px2 + pw2 * (ew0 + lw), py2);
-        ctx.lineTo(px2 + pw2 * ew0, py2);
+        ctx.lineTo(tx + tw * (ew0 + lw), ty);
+        ctx.lineTo(tx + tw * ew0, ty);
         ctx.closePath();
         ctx.fill();
         calls++;
@@ -431,13 +436,13 @@ export function createRendererWith(canvas: HTMLCanvasElement, opts: RendererOpti
           const l1 = 0.3 + 0.01;
           ctx.moveTo(ex - ew * l1, ey);
           ctx.lineTo(ex - ew * l0, ey);
-          ctx.lineTo(px2 - pw2 * l0, py2);
-          ctx.lineTo(px2 - pw2 * l1, py2);
+          ctx.lineTo(tx - tw * l0, ty);
+          ctx.lineTo(tx - tw * l1, ty);
           ctx.closePath();
           ctx.moveTo(ex + ew * l0, ey);
           ctx.lineTo(ex + ew * l1, ey);
-          ctx.lineTo(px2 + pw2 * l1, py2);
-          ctx.lineTo(px2 + pw2 * l0, py2);
+          ctx.lineTo(tx + tw * l1, ty);
+          ctx.lineTo(tx + tw * l0, ty);
           ctx.closePath();
           ctx.fill();
           calls++;
