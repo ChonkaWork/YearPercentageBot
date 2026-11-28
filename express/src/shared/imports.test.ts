@@ -20,13 +20,26 @@ const ALLOWED: Record<string, string[]> = {
   platform: ['shared'],
   state: ['shared'],
   ui: ['shared', 'engine', 'content', 'ai', 'state', 'platform', 'audio', 'session', 'game'],
-  game: ['shared', 'engine', 'content', 'ai', 'state', 'platform', 'audio', 'session', 'ui'],
+  game: ['shared', 'engine', 'content', 'ai', 'state', 'platform', 'audio', 'session', 'ui', 'game2'],
   styles: [],
+  // Second ruleset (PLAN-V2 3.5).
+  engine2: ['shared', 'engine'],       // of `engine` only `path` (checked below)
+  content2: ['shared', 'engine2', 'content'],   // of `content` only `places` (checked below)
+  ai2: ['shared', 'engine2', 'content2'],
+  sim2: ['shared', 'engine2', 'content2', 'ai2'],
+  ui2: ['shared', 'engine', 'content', 'ai', 'state', 'platform', 'audio', 'session', 'game', 'ui', 'engine2', 'content2', 'ai2', 'game2'],
+  game2: ['shared', 'engine', 'content', 'ai', 'state', 'platform', 'audio', 'session', 'game', 'ui', 'engine2', 'content2', 'ai2', 'ui2'],
 };
-const REACT_OK = new Set(['ui', 'game']);
+const REACT_OK = new Set(['ui', 'game', 'ui2', 'game2']);
+/** The only files of v1 folders that a v2 folder may import (PLAN-V2 3.5). */
+const V2_NARROW: Record<string, { folder: string; files: string[] }> = {
+  engine2: { folder: 'engine', files: ['path'] },
+  content2: { folder: 'content', files: ['places'] },
+};
 const ROOT_FILES = new Set(['App.tsx', 'main.tsx', 'vite-env.d.ts']);
-const PURE = new Set(['engine', 'ai', 'content', 'sim']);
+const PURE = new Set(['engine', 'ai', 'content', 'sim', 'engine2', 'ai2', 'content2', 'sim2']);
 const ONLINE_FILES = new Set(['onlineSession.ts', 'socket.ts']);
+const SESSION2 = new Set(['localSession2.ts']);
 
 function walk(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
@@ -74,7 +87,6 @@ describe('import boundaries', () => {
         problems.push(`unknown src folder: ${top}`);
         continue;
       }
-      const isTest = /\.test\.tsx?$/.test(f);
       const file = rel.split(sep).slice(1).join('/');
       for (const spec of importsOf(readFileSync(f, 'utf8'))) {
         if (spec.startsWith('.')) {
@@ -86,12 +98,19 @@ describe('import boundaries', () => {
           if (!target.startsWith(src + sep)) continue;
           const tt = topOf(target);
           if (top === 'session' && tt !== 'session') {
-            if (ONLINE_FILES.has(file) || (isTest && ONLINE_FILES.has(file.replace(/\.test\.ts$/, '.ts')))) {
-              const ok = tt === 'shared' || target === join(src, 'engine', 'serialize') || target === join(src, 'engine', 'serialize.ts');
-              if (!ok) problems.push(`${rel} imports ${spec} (online session may use only shared and engine/serialize)`);
+            const base = file.replace(/\.test\.ts$/, '.ts');
+            if (ONLINE_FILES.has(base)) {
+              const rt = relative(src, target).replace(/\.tsx?$/, '');
+              const ok = tt === 'shared' || rt === join('engine', 'serialize') || rt === join('engine2', 'serialize');
+              if (!ok) problems.push(`${rel} imports ${spec} (online session may use only shared and engine/serialize, engine2/serialize)`);
+            } else if (SESSION2.has(base)) {
+              if (!['shared', 'engine2', 'content2', 'ai2', 'state'].includes(tt)) problems.push(`${rel} imports ${tt} (${spec})`);
             } else if (!allowed.includes(tt)) problems.push(`${rel} imports ${tt} (${spec})`);
           } else if (tt !== top && !allowed.includes(tt)) {
             problems.push(`${rel} imports ${tt} (${spec})`);
+          } else if (tt !== top && V2_NARROW[top] && tt === V2_NARROW[top].folder) {
+            const base = relative(join(src, tt), target).replace(/\.tsx?$/, '');
+            if (!V2_NARROW[top].files.includes(base)) problems.push(`${rel} imports ${spec} (${top} may import only ${tt}/${V2_NARROW[top].files.join(', ')})`);
           }
         } else if (/^react(-dom)?(\/|$)/.test(spec) && !REACT_OK.has(top)) {
           problems.push(`${rel} imports React`);
@@ -122,7 +141,7 @@ describe('import boundaries', () => {
     expect(problems).toEqual([]);
   });
 
-  it('server imports only node built-ins, ws, qrcode-terminal, shared, engine and content/maps', () => {
+  it('server imports only node built-ins, ws, qrcode-terminal, shared, engine, engine2 and content/maps', () => {
     const problems: string[] = [];
     for (const f of walk(serverDir)) {
       const isTest = /\.test\.ts$/.test(f);
@@ -134,6 +153,8 @@ describe('import boundaries', () => {
             target.startsWith(join(src, 'shared') + sep) ||
             target.startsWith(join(src, 'engine') + sep) ||
             target === join(src, 'engine') ||
+            target.startsWith(join(src, 'engine2') + sep) ||
+            target === join(src, 'engine2') ||
             target === join(src, 'content', 'maps') ||
             target === join(src, 'content', 'mapPairs.json');
           if (!ok) problems.push(`${relative(root, f)} imports ${spec}`);

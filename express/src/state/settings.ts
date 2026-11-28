@@ -1,4 +1,5 @@
 // Settings (PLAN 5.7). Sanitisers clamp numbers to 0..1 and reject unknown enum values.
+import type { RulesetId } from '../shared/ruleset';
 import { boolIn, isObject, numberIn, oneOf } from './clamp';
 
 export const MUSIC_SOURCES = ['files', 'box'] as const;
@@ -6,6 +7,7 @@ export const TRAIN_AFTER = ['ambient', 'parked'] as const;
 export const REDUCED_MOTION = ['auto', 'on', 'off'] as const;
 export const BOT_LEVELS = ['greedy', 'strong'] as const;
 export const MAP_MODES = ['same', 'different'] as const;
+export const RULESETS_ALLOWED = ['pax', 'night'] as const satisfies readonly RulesetId[];
 export const NAME_MAX_CHARS = 16;
 /** Default player name. Matches content `UK.defaultName`; state may not import content (PLAN 2.1). */
 export const DEFAULT_NAME = 'Машиніст';
@@ -29,7 +31,18 @@ export interface Settings {
   botLevel: BotLevel;
   mapMode: MapMode;
   seenHowTo: boolean;
+  /**
+   * Night-ruleset fields (PLAN-V2 3.4). Optional and omitted by default, so v1 settings objects keep their exact shape
+   * ("absent means pax"). Read them through `rulesetOf`, `hintsOn`, `seenHowTo2Of`.
+   */
+  ruleset?: RulesetId;       // absent = 'pax'
+  hints?: boolean;           // absent = true (notebook shows numbers)
+  seenHowTo2?: boolean;      // absent = false
 }
+
+export const rulesetOf = (s: Settings): RulesetId => s.ruleset ?? 'pax';
+export const hintsOn = (s: Settings): boolean => s.hints ?? true;
+export const seenHowTo2Of = (s: Settings): boolean => s.seenHowTo2 ?? false;
 
 export function defaultSettings(): Settings {
   return {
@@ -63,7 +76,7 @@ export function sanitizeName(raw: unknown): string | null {
 export function sanitizeSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (!isObject(raw)) return d;
-  return {
+  const out: Settings = {
     name: sanitizeName(raw.name) ?? d.name,
     master: numberIn(raw.master, 0, 1, d.master),
     music: numberIn(raw.music, 0, 1, d.music),
@@ -77,4 +90,10 @@ export function sanitizeSettings(raw: unknown): Settings {
     mapMode: oneOf(raw.mapMode, MAP_MODES, d.mapMode),
     seenHowTo: boolIn(raw.seenHowTo, d.seenHowTo),
   };
+  // Night fields: kept only when valid and not equal to the default, so an old settings object round-trips unchanged.
+  const ruleset = oneOf(raw.ruleset, RULESETS_ALLOWED, 'pax');
+  if (ruleset !== 'pax') out.ruleset = ruleset;
+  if (raw.hints === false) out.hints = false;
+  if (raw.seenHowTo2 === true) out.seenHowTo2 = true;
+  return out;
 }

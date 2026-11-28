@@ -1,25 +1,29 @@
 // The client store (PLAN 5.7): settings, profile, screen and the current session snapshot.
 // Only settings and profile are persisted. The debounced save is flushed on pagehide by the app.
 import { create } from 'zustand';
-import type { SessionSnapshot, StorageLike } from '../shared/session';
+import type { Session2Snapshot, SessionSnapshot, StorageLike } from '../shared/session';
 import { createPersistence, type Persistence } from './persistence';
 import { defaultProfile, recordGame as countGame, type GameRecord, type Profile } from './profile';
 import { defaultSettings, sanitizeSettings, type Settings } from './settings';
 
 /** Screens of PLAN 5.1. */
-export type Screen = 'title' | 'lobby' | 'game' | 'results' | 'howto' | 'settings';
+export type Screen = 'title' | 'lobby' | 'game' | 'results' | 'howto' | 'settings'
+  | 'game2' | 'results2' | 'howto2';   // night ruleset (PLAN-V2 3.4)
 
 export interface GameStore {
   screen: Screen;
   settings: Settings;
   profile: Profile;
   session: SessionSnapshot | null;
+  /** Snapshot of a night game (PLAN-V2 3.4); `session` stays for pax. */
+  session2: Session2Snapshot | null;
   nav(screen: Screen): void;
   /** Merges a patch into the settings, sanitised. */
   updateSettings(patch: Partial<Settings>): void;
   /** Counts a finished game in the profile. */
   recordGame(game: GameRecord): void;
   setSession(session: SessionSnapshot | null): void;
+  setSession2(session: Session2Snapshot | null): void;
   /** Resets settings and profile to their defaults and saves them at once. */
   resetAll(): void;
 }
@@ -96,10 +100,12 @@ export const useGame = create<GameStore>((set) => ({
   settings: defaultSettings(),
   profile: defaultProfile(),
   session: null,
+  session2: null,
   nav: (screen) => set({ screen }),
   updateSettings: (patch) => set((s) => ({ settings: sanitizeSettings({ ...s.settings, ...patch }) })),
   recordGame: (game) => set((s) => ({ profile: countGame(s.profile, game) })),
   setSession: (session) => set({ session }),
+  setSession2: (session2) => set({ session2 }),
   resetAll: () => {
     active.persistence?.resetAll();
     set({ settings: defaultSettings(), profile: defaultProfile() });
