@@ -1,5 +1,8 @@
-// WS0 stub. WS7 replaces the contents (keeping these exports and signatures).
 import type { CarId, RegionId } from '../shared/types';
+import { createAudioManager } from './audioManager';
+
+export { createAudioManager } from './audioManager';
+export { SFX_NAMES } from './sfx';
 
 export type SfxName =
   | 'click'
@@ -32,16 +35,4 @@ export interface AudioManager {
   resume(): void;
 }
 
-const noop = (): void => {};
-export const audio: AudioManager = {
-  unlock: noop,
-  setVolumes: noop,
-  playSfx: noop,
-  startEngine: noop,
-  updateEngine: noop,
-  stopEngine: noop,
-  playMusic: noop,
-  stopMusic: noop,
-  suspend: noop,
-  resume: noop,
-};
+export const audio: AudioManager = createAudioManager({ watchVisibility: true });
