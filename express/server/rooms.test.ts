@@ -6,6 +6,7 @@ import { ROOM_CODE_ALPHABET, WIRE_LIMITS } from '../src/shared/wire.ts';
 import type { GameState, Intent, Seat } from '../src/shared/types.ts';
 import { cleanName, parseFrame, Rooms, ABANDONED_MS } from './rooms.ts';
 import { FakeClient, nextIntent, TEST_PAIRS } from './testkit.ts';
+import type { RoomStore } from './store.ts';
 
 function setup(seedOrRandom: number | (() => number) = 7) {
   const clock = { t: 1_000_000 };
@@ -61,7 +62,7 @@ describe('create / join / auto-start', () => {
     const a = new FakeClient(rooms);
     a.send({ t: 'create', name: 'Аня' });
     a.view();
-    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня' }]);
+    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', mapMode: 'same' }]);
     const b = new FakeClient(rooms);
     b.send({ t: 'join', code: a.code.toLowerCase(), name: 'Б' });
     expect(lobby.last('rooms')?.open).toEqual([]);
@@ -234,7 +235,7 @@ describe('intents', () => {
 });
 
 describe('rematch', () => {
-  it('needs both flags, then swaps the maps', () => {
+  it('needs both flags; the default same-map room then plays the pair\'s other map on both seats', () => {
     const { a, b } = started(4);
     a.send({ t: 'rematch' });
     expect(a.lastRejected()).toBe('wrong_phase');
@@ -252,9 +253,45 @@ describe('rematch', () => {
     expect(v.game!.phase === 'willow' || v.game!.phase === 'place').toBe(true);
     expect(v.game!.round).toBe(1);
     expect(v.game!.pairId).toBe(first.pairId);
-    expect(v.game!.maps[1].id).toBe(mapOfSeat0);
+    expect(first.maps[0].id).toBe(first.maps[1].id);
+    expect(v.game!.maps[0].id).toBe(v.game!.maps[1].id);
     expect(v.game!.maps[0].id).not.toBe(mapOfSeat0);
     expect(b.view()!.game).toEqual(v.game);
+  });
+
+  it('a different-maps room swaps the two maps between the seats', () => {
+    const s = setup(4);
+    const a = new FakeClient(s.rooms);
+    a.send({ t: 'create', name: 'Аня', mapMode: 'different' });
+    expect(a.view()!.mapMode).toBe('different');
+    const b = new FakeClient(s.rooms);
+    b.send({ t: 'join', code: a.code, name: 'Богдан' });
+    b.view();
+    playToEnd(a, b, mulberry32(4));
+    const first = a.view()!.game!;
+    expect(first.maps[0].id).not.toBe(first.maps[1].id);
+    a.send({ t: 'rematch' });
+    b.send({ t: 'rematch' });
+    const v = a.view()!.game!;
+    expect(v.maps[1].id).toBe(first.maps[0].id);
+    expect(v.maps[0].id).toBe(first.maps[1].id);
+  });
+
+  it('a room saved before the map mode existed is restored as different and keeps playing', () => {
+    const s = setup(4);
+    const a = new FakeClient(s.rooms);
+    a.send({ t: 'create', name: 'Аня' });
+    a.view();
+    const b = new FakeClient(s.rooms);
+    b.send({ t: 'join', code: a.code, name: 'Богдан' });
+    b.view();
+    const saved = s.rooms.snapshot().map((r) => { const { mapMode: _m, ...old } = r; return old; });
+    const store = { load: () => saved, save: () => {}, remove: () => {} } as unknown as RoomStore;
+    const rooms2 = new Rooms({ store, random: mulberry32(9), pairs: TEST_PAIRS });
+    const c = new FakeClient(rooms2);
+    c.send({ t: 'rejoin', code: a.code, token: a.token });
+    expect(c.view()!.mapMode).toBe('different');
+    expect(c.view()!.game).not.toBeNull();
   });
 });
 

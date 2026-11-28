@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { applyIntent, decodeGame, encodeGame, newGame, redactFor } from '../src/engine/index.ts';
 import { MAP_PAIRS } from '../src/content/maps.ts';
 import { hash32 } from '../src/shared/rng.ts';
-import type { Action, GameState, Intent, IntentError, MapPair, PieceKind, Seat } from '../src/shared/types.ts';
+import type { Action, GameState, Intent, IntentError, MapMode, MapPair, PieceKind, Seat } from '../src/shared/types.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS, WIRE_VERSION, type C2S, type RoomError, type RoomView, type S2C } from '../src/shared/wire.ts';
 import type { RoomStore, SavedRoom } from './store.ts';
 
@@ -62,7 +62,7 @@ export function parseFrame(data: unknown): C2S | { t: 'bad_version' } | null {
   const str = (x: unknown, max: number): x is string => typeof x === 'string' && x.length <= max;
   switch (v.t) {
     case 'hello': return v.v === WIRE_VERSION ? { t: 'hello', v: 1 } : { t: 'bad_version' };
-    case 'create': return str(v.name, 256) ? { t: 'create', name: v.name } : null;
+    case 'create': return str(v.name, 256) ? { t: 'create', name: v.name, ...(v.mapMode === 'same' || v.mapMode === 'different' ? { mapMode: v.mapMode } : {}) } : null;
     case 'join': return str(v.code, 32) && str(v.name, 256) ? { t: 'join', code: v.code, name: v.name } : null;
     case 'rejoin': return str(v.code, 32) && str(v.token, 128) ? { t: 'rejoin', code: v.code, token: v.token } : null;
     case 'intent': {
@@ -96,6 +96,7 @@ interface Room {
   rematch: [boolean, boolean];
   gamesPlayed: number;
   firstSeed: number;
+  mapMode: MapMode;
   rev: number;
   lastActive: number;
   awaySince: number | null;       // both seats disconnected since
@@ -270,7 +271,7 @@ export class Rooms {
         return this.terminate(s);
       case 'hello': case 'pong':
         return;
-      case 'create': return this.create(s, f.name);
+      case 'create': return this.create(s, f.name, f.mapMode ?? 'same');
       case 'join': return this.join(s, f.code, f.name);
       case 'rejoin': return this.rejoin(s, f.code, f.token);
       case 'intent': return this.intent(s, f.intent);
@@ -315,7 +316,7 @@ export class Rooms {
 
   private startGame(room: Room): void {
     const seed = room.gamesPlayed === 0 ? room.firstSeed : this.seed();
-    room.game = newGame({ seed, ...this.pick(room.firstSeed, room.gamesPlayed) });
+    room.game = newGame({ seed, ...this.pick(room.firstSeed, room.gamesPlayed), sameMap: room.mapMode === 'same' });
   }
 
   private seat(room: Room, s: Sock, idx: Seat, name: string, token: string): void {
@@ -333,13 +334,13 @@ export class Rooms {
     this.emit(s, { t: 'seated', code: room.code, seat: idx, token: token });
   }
 
-  private create(s: Sock, rawName: string): void {
+  private create(s: Sock, rawName: string, mapMode: MapMode): void {
     if (s.room) this.detach(s);
     if (this.rooms.size >= WIRE_LIMITS.rooms) return this.reject(s, 'limit_reached');
     const t = this.now();
     const room: Room = {
       code: this.newCode(), seats: [null, null], game: null, rematch: [false, false], gamesPlayed: 0,
-      firstSeed: this.seed(), rev: 0, lastActive: t, awaySince: null,
+      firstSeed: this.seed(), mapMode, rev: 0, lastActive: t, awaySince: null,
     };
     this.rooms.set(room.code, room);
     this.seat(room, s, 0, cleanName(rawName), randomBytes(12).toString('hex'));
@@ -411,7 +412,7 @@ export class Rooms {
     return {
       code: room.code, rev: room.rev, seats: [seatView(0), seatView(1)],
       game: room.game ? redactFor(room.game, seat) : null,
-      rematch: [room.rematch[0], room.rematch[1]], gamesPlayed: room.gamesPlayed,
+      rematch: [room.rematch[0], room.rematch[1]], gamesPlayed: room.gamesPlayed, mapMode: room.mapMode,
     };
   }
 
@@ -428,11 +429,11 @@ export class Rooms {
     this.store?.save(this.toSaved(room));
   }
 
-  private openRooms(): { code: string; name: string }[] {
-    const out: { code: string; name: string }[] = [];
+  private openRooms(): { code: string; name: string; mapMode: MapMode }[] {
+    const out: { code: string; name: string; mapMode: MapMode }[] = [];
     for (const r of this.rooms.values()) {
       const host = r.seats[0];
-      if (host && host.sock && !r.seats[1]) out.push({ code: r.code, name: host.name });
+      if (host && host.sock && !r.seats[1]) out.push({ code: r.code, name: host.name, mapMode: r.mapMode });
     }
     return out;
   }
@@ -449,7 +450,7 @@ export class Rooms {
     return {
       v: 1, code: room.code, seats: [seat(room.seats[0]), seat(room.seats[1])],
       game: room.game ? encodeGame(room.game) : null, rematch: [room.rematch[0], room.rematch[1]],
-      gamesPlayed: room.gamesPlayed, firstSeed: room.firstSeed, savedAt: this.now(),
+      gamesPlayed: room.gamesPlayed, firstSeed: room.firstSeed, mapMode: room.mapMode, savedAt: this.now(),
     };
   }
 
@@ -471,7 +472,9 @@ export class Rooms {
       const rec = (x: { name: string; token: string } | null): SeatRec | null => (x ? { name: x.name, token: x.token, sock: null } : null);
       this.rooms.set(saved.code, {
         code: saved.code, seats: [rec(saved.seats[0]), rec(saved.seats[1])], game, rematch: saved.rematch,
-        gamesPlayed: saved.gamesPlayed, firstSeed: saved.firstSeed, rev: 0,
+        gamesPlayed: saved.gamesPlayed, firstSeed: saved.firstSeed,
+        mapMode: saved.mapMode ?? 'different',      // rooms saved before the map mode existed kept two maps
+        rev: 0,
         lastActive: Math.min(saved.savedAt, this.now()), awaySince: this.now(),
       });
     }

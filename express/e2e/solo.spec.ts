@@ -9,6 +9,10 @@ test('solo: round 1 by taps, then to the end and the results match the engine', 
 
   const g0 = await dbg(page, (api) => api.state().game);
   expect(g0?.seed).toBe(7);
+  // same map for both seats by default
+  const maps = await dbg(page, (api) => JSON.stringify((api.state().game as unknown as { maps: unknown[] }).maps));
+  const [m0, m1] = JSON.parse(maps) as unknown[];
+  expect(m0).toEqual(m1);
   if (g0?.phase === 'willow') await pickWillowByTaps(page);
   await expect.poll(() => dbg(page, (api) => api.state().game?.phase)).toBe('place');
   const drawn = await playByTaps(page);
@@ -17,6 +21,20 @@ test('solo: round 1 by taps, then to the end and the results match the engine', 
   await expect(page.getByTestId('done-own')).toHaveAttribute('data-done', '1');
   // the bot finishes its dice and the next round starts
   await expect.poll(() => dbg(page, (api) => api.state().game?.round), { timeout: 30_000 }).toBe(2);
+
+  // a round summary appears after the round is scored; it does not block play and shows the engine's total
+  const total1 = await dbg(page, (api) => api.state().game?.players[0].rounds[0].total);
+  await expect(page.getByTestId('round-summary')).toBeVisible();
+  await expect(page.getByTestId('round-summary-total')).toHaveText(`+${total1}`);
+  // the live score sheet opens from both score tickets, shows the rows so far and the loose ends «зараз»
+  for (const id of ['score-own', 'score-opp']) {
+    await page.getByTestId(id).click();
+    await expect(page.getByTestId('score-sheet')).toBeVisible();
+    await expect(page.getByTestId('score-sheet')).toContainText('зараз');
+    await expect(page.getByTestId('loose-now-0')).toBeVisible();
+    await page.getByTestId('sheet-close').click();
+    await expect(page.getByTestId('score-sheet')).toHaveCount(0);
+  }
 
   await dbg(page, (api) => api.fast(true));
   await dbg(page, (api) => api.playToEnd());

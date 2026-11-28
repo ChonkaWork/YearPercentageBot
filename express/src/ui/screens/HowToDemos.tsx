@@ -8,6 +8,7 @@ import { ColorSymbol, COLOR_VAR } from '../board/symbols';
 import { Fireplace } from '../board/terrain';
 import { Engine } from '../train/sprites';
 import { Rosette } from '../components/Icons';
+import { TUNING } from '../../engine';
 
 const Frame = ({ children }: { children: ReactNode }) => (
   <svg className="demo" viewBox="0 0 300 150" role="img" aria-hidden="true">{children}</svg>
@@ -101,8 +102,8 @@ function PassengersDemo() {
         <g key={x} transform={`translate(${x + 16} 44)`}><circle r={12} fill="var(--c-r)" stroke="#2b2140" strokeWidth={2} /><g transform="scale(.8)"><ColorSymbol color="r" fill="#fff7e0" ink="#2b2140" /></g></g>
       ))}
       <g className="drive2"><g transform="translate(40 82) scale(.9)"><Engine color="r" /></g></g>
-      <text x={266} y={34} textAnchor="middle" fontFamily="var(--font-display)" fontWeight={700} fontSize={22} fill="var(--c-r)" className="pop-demo">+3</text>
-      <text x={150} y={134} textAnchor="middle" fontFamily="var(--font-display)" fontWeight={700} fontSize={20} fill="#5b4f73">+3 +3 +3 ...</text>
+      <text x={266} y={34} textAnchor="middle" fontFamily="var(--font-display)" fontWeight={700} fontSize={22} fill="var(--c-r)" className="pop-demo">+{TUNING.DELIVERY}</text>
+      <text x={150} y={134} textAnchor="middle" fontFamily="var(--font-display)" fontWeight={700} fontSize={20} fill="#5b4f73">{`+${TUNING.DELIVERY} +${TUNING.DELIVERY} +${TUNING.DELIVERY} ...`}</text>
     </Frame>
   );
 }
@@ -127,20 +128,28 @@ function MagicDemo() {
   );
 }
 
-/** 6. Orders and the end. */
+/** 6. Orders. */
 function OrdersDemo() {
   return (
     <Frame>
-      <g transform="translate(40 30) scale(2)"><Rosette own /></g>
-      <text x={98} y={62} fontFamily="var(--font-display)" fontWeight={700} fontSize={40} fill="#2b2140">8</text>
-      <g transform="translate(150 30) scale(2)"><Rosette own={false} /></g>
-      <text x={208} y={62} fontFamily="var(--font-display)" fontWeight={700} fontSize={40} fill="#2b2140">4</text>
+      <g transform="translate(40 50) scale(2.4)"><Rosette own /></g>
+      <text x={104} y={92} fontFamily="var(--font-display)" fontWeight={700} fontSize={44} fill="#2b2140">{TUNING.ORDER_FIRST}</text>
+      <g transform="translate(160 50) scale(2.4)"><Rosette own={false} /></g>
+      <text x={224} y={92} fontFamily="var(--font-display)" fontWeight={700} fontSize={44} fill="#2b2140">{TUNING.ORDER_SECOND}</text>
+    </Frame>
+  );
+}
+
+/** 7. The end: loose ends. */
+function EndDemo() {
+  return (
+    <Frame>
       <g transform="translate(60 108)">
         <rect x={-14} y={-3} width={28} height={6} rx={2} fill="#c2402e" stroke="#2b2140" strokeWidth={1.6} />
         <rect x={-10} y={3} width={4} height={9} fill="#c2402e" stroke="#2b2140" strokeWidth={1.4} /><rect x={6} y={3} width={4} height={9} fill="#c2402e" stroke="#2b2140" strokeWidth={1.4} />
         <path d="M-40 0 H-14" stroke="#2b2140" strokeWidth={9} /><path d="M-40 0 H-14" stroke="#f6ead0" strokeWidth={4} />
       </g>
-      <text x={110} y={116} fontFamily="var(--font-display)" fontWeight={700} fontSize={32} fill="#c2402e">-1</text>
+      <text x={110} y={116} fontFamily="var(--font-display)" fontWeight={700} fontSize={32} fill="#c2402e">-{TUNING.LOOSE_END}</text>
       <g transform="translate(226 112) scale(.55)">{stationIcon('castle')}</g>
       {(['r', 'g', 'b', 'y'] as const).map((c, i) => (
         <g key={c} transform={`translate(${250 + (i % 2) * 22} ${96 + Math.floor(i / 2) * 22}) scale(.9)`}><ColorSymbol color={c} fill={COLOR_VAR[c]} ink="#2b2140" /></g>
@@ -149,4 +158,4 @@ function OrdersDemo() {
   );
 }
 
-export const DEMOS: (() => JSX.Element)[] = [Board2, DiceDemo, RulesDemo, PassengersDemo, MagicDemo, OrdersDemo];
+export const DEMOS: (() => JSX.Element)[] = [Board2, DiceDemo, RulesDemo, PassengersDemo, MagicDemo, OrdersDemo, EndDemo];

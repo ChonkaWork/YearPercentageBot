@@ -1,4 +1,4 @@
-import type { GameState, Intent, IntentError, Seat } from './types';
+import type { GameState, Intent, IntentError, MapMode, Seat } from './types';
 
 export const WIRE_VERSION = 1;
 export const WIRE_LIMITS = { frameBytes: 16384, nameChars: 16, rooms: 20, msgsPerSec: 20, burst: 40,
@@ -11,10 +11,11 @@ export interface RoomView {
   game: GameState | null;        // redacted for the receiver
   rematch: [boolean, boolean];
   gamesPlayed: number;
+  mapMode?: MapMode;             // absent on frames of an older hub: read as 'different'
 }
 export type C2S =
   | { t: 'hello'; v: 1 }
-  | { t: 'create'; name: string }
+  | { t: 'create'; name: string; mapMode?: MapMode }
   | { t: 'join'; code: string; name: string }
   | { t: 'rejoin'; code: string; token: string }
   | { t: 'intent'; intent: Intent }
@@ -23,7 +24,7 @@ export type C2S =
   | { t: 'pong' };
 export type S2C =
   | { t: 'welcome'; app: 'chuh-hub'; v: 1 }
-  | { t: 'rooms'; open: { code: string; name: string }[] }      // sent to sockets that are not in a room, on every change
+  | { t: 'rooms'; open: { code: string; name: string; mapMode?: MapMode }[] }      // sent to sockets that are not in a room, on every change
   | { t: 'seated'; code: string; seat: Seat; token: string }
   | { t: 'state'; room: RoomView }                              // full state after every accepted change
   | { t: 'rejected'; error: IntentError | RoomError }

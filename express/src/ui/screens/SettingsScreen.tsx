@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { UK } from '../../content/uk';
 import { gameAudio } from '../../game/audioHost';
 import { runtime } from '../../game/sessionHost';
-import { BOT_LEVELS, MUSIC_SOURCES, REDUCED_MOTION, TRAIN_AFTER, useGame } from '../../state';
+import { BOT_LEVELS, MAP_MODES, MUSIC_SOURCES, REDUCED_MOTION, TRAIN_AFTER, useGame } from '../../state';
 import { BackIcon } from '../components/Icons';
 
 function Seg<K extends string>({ id, value, options, labels, onChange }: { id: string; value: K; options: readonly K[]; labels: Record<K, string>; onChange(v: K): void }) {
@@ -73,6 +73,10 @@ export function SettingsScreen() {
           <div className="set-row stack">
             <span className="lab">{UK.set.botLevel}</span>
             <Seg id="botLevel" value={s.botLevel} options={BOT_LEVELS} labels={UK.setOptions.botLevel} onChange={(v) => update({ botLevel: v })} />
+          </div>
+          <div className="set-row stack">
+            <span className="lab">{UK.set.mapMode}</span>
+            <Seg id="mapMode" value={s.mapMode} options={MAP_MODES} labels={UK.setOptions.mapMode} onChange={(v) => update({ mapMode: v })} />
           </div>
         </div>
         {ask ? (

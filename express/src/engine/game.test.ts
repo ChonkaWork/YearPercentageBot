@@ -48,6 +48,50 @@ describe('setup and dice', () => {
   });
 });
 
+describe('floo cap and map mode', () => {
+  it('floo comes up at most once per game, deterministically, and the other faces stay sane', () => {
+    const tally: Record<string, number> = {};
+    let games = 0, withFloo = 0;
+    for (let seed = 1; seed <= 3000; seed++) {
+      let n = 0;
+      for (let r = 1; r <= 7; r++) {
+        const d = rollRound(seed, r);
+        expect(rollRound(seed, r)).toEqual(d);
+        tally[d.magic] = (tally[d.magic] ?? 0) + 1;
+        if (d.magic === 'floo') n++;
+      }
+      expect(n).toBeLessThanOrEqual(1);
+      games++;
+      if (n === 1) withFloo++;
+    }
+    // 1 - (5/6)^7 is about 0.72 of games show floo at least once
+    expect(withFloo / games).toBeGreaterThan(0.65);
+    expect(withFloo / games).toBeLessThan(0.78);
+    const total = games * 7;
+    for (const f of ['bridge', 'tunnel', 'wand', 'owl', 'willow']) expect(tally[f] / total).toBeGreaterThan(0.16);
+    expect(tally.floo / total).toBeLessThan(0.13);
+  });
+
+  it('the track dice are unchanged by the cap', () => {
+    // raw track faces come from the same stream as before: round 1 of a seed equals a game start
+    expect(newGame({ seed: 77, pair: stdPair(), swap: false }).dice).toEqual(rollRound(77, 1));
+  });
+
+  it('sameMap gives both seats the same map (A, or B when swapped); default keeps the pair', () => {
+    const pair = stdPair();
+    const a = newGame({ seed: 3, pair, swap: false, sameMap: true });
+    expect(a.maps[0]).toEqual(pair.a);
+    expect(a.maps[1]).toEqual(pair.a);
+    const b = newGame({ seed: 3, pair, swap: true, sameMap: true });
+    expect(b.maps[0]).toEqual(pair.b);
+    expect(b.maps[1]).toEqual(pair.b);
+    const d = newGame({ seed: 3, pair, swap: false });
+    expect(d.maps[0]).toEqual(pair.a);
+    expect(d.maps[1]).toEqual(pair.b);
+    expect(decodeGame(encodeGame(a))?.maps[1]).toEqual(pair.a);
+  });
+});
+
 describe('end of game', () => {
   const lastRound = (): GameState => ({ ...ord(), round: 7 });
 

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { UK } from '../../content/uk';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { howToCards, UK } from '../../content/uk';
 import { gameAudio } from '../../game/audioHost';
 import { useGame } from '../../state';
 import { DEMOS } from './HowToDemos';
@@ -9,7 +9,7 @@ export function HowToScreen() {
   const session = useGame((s) => s.session);
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
-  const cards = UK.howTo;
+  const cards = useMemo(() => howToCards(), []);
   const last = i === cards.length - 1;
 
   const close = (): void => { gameAudio.playSfx('back'); nav(session && session.status === 'playing' ? 'game' : 'title'); };

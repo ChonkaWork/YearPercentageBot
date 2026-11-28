@@ -5,7 +5,7 @@ import { MAP_PAIRS, pairForGame } from '../content/maps';
 import { applyIntent, decodeGame, encodeGame, newGame, redactFor } from '../engine';
 import { hash32 } from '../shared/rng';
 import type { Session, SessionSnapshot, StorageLike, TimerLike } from '../shared/session';
-import type { GameState, Intent, IntentError, MapPair, Seat } from '../shared/types';
+import type { GameState, Intent, IntentError, MapMode, MapPair, Seat } from '../shared/types';
 import { createPersistence } from '../state/persistence';
 
 export const BOT_NAME = 'Бот Добрик';
@@ -25,9 +25,11 @@ export interface LocalSessionOptions {
   timers?: TimerLike;
   /** Save slot (state/persistence `?slot=`), default none. */
   slot?: string | null;
+  /** Default 'same': both seats play the pair's map A (B on the rematch). */
+  mapMode?: MapMode;
 }
 
-interface Saved { game: string; gameIndex: number; seed: number; level: 'greedy' | 'strong'; name: string }
+interface Saved { game: string; gameIndex: number; seed: number; level: 'greedy' | 'strong'; name: string; mapMode?: MapMode }
 
 const defaultTimers: TimerLike = {
   set: (fn, ms) => setTimeout(fn, ms),
@@ -39,7 +41,11 @@ function validSaved(x: unknown): Saved | null {
   const s = x as Record<string, unknown>;
   if (typeof s.game !== 'string' || typeof s.gameIndex !== 'number' || !Number.isInteger(s.gameIndex) || s.gameIndex < 0) return null;
   if (typeof s.seed !== 'number' || (s.level !== 'greedy' && s.level !== 'strong') || typeof s.name !== 'string') return null;
-  return { game: s.game, gameIndex: s.gameIndex, seed: s.seed, level: s.level, name: s.name };
+  return {
+    game: s.game, gameIndex: s.gameIndex, seed: s.seed, level: s.level, name: s.name,
+    // saves from before the map mode kept two maps
+    mapMode: s.mapMode === 'same' ? 'same' : 'different',
+  };
 }
 
 export function createLocalSession(o: LocalSessionOptions): Session & { setFast(on: boolean): void } {
@@ -51,6 +57,7 @@ export function createLocalSession(o: LocalSessionOptions): Session & { setFast(
   let seed = o.seed;
   let gameIndex = 0;
   let name = o.name;
+  let mapMode: MapMode = o.mapMode ?? 'same';
   let game: GameState | null = null;
   let status: SessionSnapshot['status'] = 'idle';
   let lastError: IntentError | null = null;
@@ -73,7 +80,7 @@ export function createLocalSession(o: LocalSessionOptions): Session & { setFast(
     status, mode: 'solo', link: 'local', code: null, seat: HUMAN,
     names: [name, BOT_NAME], connected: [true, true],
     game: game ? redactFor(game, HUMAN) : null,
-    rematch: [false, false], openRooms: [], lastError,
+    rematch: [false, false], openRooms: [], lastError, mapMode,
   });
   const notify = (): void => {
     if (disposed) return;
@@ -82,7 +89,7 @@ export function createLocalSession(o: LocalSessionOptions): Session & { setFast(
   };
   const save = (): void => {
     if (!game) return;
-    const data: Saved = { game: encodeGame(game), gameIndex, seed, level: o.botLevel, name };
+    const data: Saved = { game: encodeGame(game), gameIndex, seed, level: o.botLevel, name, mapMode };
     store.saveValue('solo', data);
   };
   const stopBot = (): void => {
@@ -130,7 +137,7 @@ export function createLocalSession(o: LocalSessionOptions): Session & { setFast(
     stopBot();
     gameIndex = index;
     const { pair, swap } = pairFor(index);
-    game = newGame({ seed: seedFor(index), pair, swap });
+    game = newGame({ seed: seedFor(index), pair, swap, sameMap: mapMode === 'same' });
     status = 'playing';
     lastError = null;
     save();
@@ -140,7 +147,7 @@ export function createLocalSession(o: LocalSessionOptions): Session & { setFast(
     const saved = validSaved(store.loadValue('solo'));
     const g = saved ? decodeGame(saved.game) : null;
     if (saved && g) {
-      seed = saved.seed; gameIndex = saved.gameIndex; name = o.name || saved.name; game = g;
+      seed = saved.seed; gameIndex = saved.gameIndex; mapMode = saved.mapMode ?? 'different'; name = o.name || saved.name; game = g;
       status = g.phase === 'over' ? 'over' : 'playing';
     }
   }

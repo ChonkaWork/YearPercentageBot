@@ -3,7 +3,7 @@ import { errorText, UK } from '../../content/uk';
 import { gameAudio } from '../../game/audioHost';
 import { currentSession, leave, openOnline, urlParams } from '../../game/sessionHost';
 import { useUi } from '../../game/uiStore';
-import { sanitizeName, useGame } from '../../state';
+import { MAP_MODES, sanitizeName, useGame } from '../../state';
 import { BackIcon } from '../components/Icons';
 
 /** Renders `code` segments (between backticks) as <code>. */
@@ -50,7 +50,7 @@ export function LobbyScreen() {
   else if (connecting) status = UK.connecting;
 
   const back = (): void => { gameAudio.playSfx('back'); leave(); };
-  const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(typedName()); };
+  const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(typedName(), settings.mapMode); };
   const join = (c: string): void => { gameAudio.playSfx('click'); sess?.join?.(c, typedName()); };
 
   return (
@@ -65,6 +65,7 @@ export function LobbyScreen() {
           <div className="panel" style={{ textAlign: 'center' }}>
             <p className="hint" style={{ fontSize: 20, margin: '0 0 6px' }}>{UK.lobbyWaiting}</p>
             <div className="room-code" data-testid="room-code">{snap?.code}</div>
+            <p className="hint" style={{ margin: '8px 0 0' }} data-testid="lobby-map-note">{snap?.mapMode === 'different' ? UK.mapNoteDifferent : UK.mapNoteSame}</p>
           </div>
         ) : (
           <>
@@ -72,6 +73,15 @@ export function LobbyScreen() {
               <label className="display" style={{ fontSize: 24, display: 'block', marginBottom: 6 }} htmlFor="name-input">{UK.lobbyName}</label>
               <input id="name-input" className="field" data-testid="name-input" value={name} maxLength={16} autoComplete="off"
                 onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="panel">
+              <span className="display" style={{ fontSize: 24, display: 'block', marginBottom: 6 }}>{UK.mapTitle}</span>
+              <div className="seg stack-seg" data-testid="map-mode" role="group">
+                {MAP_MODES.map((m) => (
+                  <button key={m} type="button" aria-pressed={settings.mapMode === m} data-testid={`map-mode-${m}`}
+                    onClick={() => { gameAudio.playSfx('click'); update({ mapMode: m }); }}>{m === 'same' ? UK.mapSame : UK.mapDifferent}</button>
+                ))}
+              </div>
             </div>
             <button className="btn primary" data-testid="btn-create" onClick={create} disabled={noHub || connecting}>{UK.lobbyCreate}</button>
             <div className="panel">
@@ -81,7 +91,7 @@ export function LobbyScreen() {
                   {snap.openRooms.map((r) => (
                     <li key={r.code}>
                       <button className="room-item" data-testid={`room-item-${r.code}`} onClick={() => join(r.code)}>
-                        <span>{r.name}</span><span className="code">{r.code}</span>
+                        <span className="rname">{r.name}<small data-testid={`room-map-${r.code}`}>{r.mapMode === 'different' ? UK.mapNoteDifferent : UK.mapNoteSame}</small></span><span className="code">{r.code}</span>
                       </button>
                     </li>
                   ))}
