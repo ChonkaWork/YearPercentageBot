@@ -327,3 +327,114 @@ describe('co-op partner paint', () => {
     expect(sc2.carBase[6]).toBe(sc2.carBase[7]);
   });
 });
+
+describe('steady picture on hills (no trembling)', () => {
+  const sec = (len: number, curve: number, dy: number): SectionDef => ({ len, curve, dy });
+  // the hilly part of frostfell-3: long climb, crest, steep 70 m drop
+  const HILLS: SectionDef[] = [
+    sec(40, 0, 0), sec(120, 0, 45), sec(60, 3.5, 0), sec(80, 0, 25), sec(60, 0, 0), sec(40, 4, 0), sec(40, 0, 0),
+    sec(110, -4, -35), sec(80, 0, -35), sec(30, 5.5, 0), sec(80, 0, 0), sec(50, -4, 0), sec(60, 0, 0), sec(50, 3, 0), sec(36, 2.5, 0), sec(24, 0, 0),
+  ];
+  const STEP_MS = 1000 / 60; // the game loop's fixed step (render may not import game/)
+  type Rec = { cy: number; carY: number; scales: number };
+
+  /** Real loop (fixed 60 Hz sim, interpolated render) driven at `hz`, recording camera telemetry per frame. */
+  function drive(hz: number, steerOf: (t: number) => number, boost: boolean): Rec[] {
+    const race = makeHarnessRace(flatDef(HILLS));
+    const ctx = createFakeContext({ log: true });
+    const canvas = createFakeCanvas(800, 400, ctx);
+    const r = createRendererWith(canvas, { makeCanvas: fakeCanvasFactory() });
+    r.setQuality('high');
+    r.resize(800, 400, 1);
+    r.setScene(race);
+    const me = race.cars[7];
+    me.s = me.ps = 100;
+    me.v = 70;
+    const v = 70;
+    for (let i = 0; i < 7; i++) race.cars[i].s = race.cars[i].ps = me.s + 40 + i * 20;
+    let t = 0;
+    const out: Rec[] = [];
+    const target = {
+      tick(): void {
+        t += STEP_MS / 1000;
+        me.ps = me.s;
+        me.s += v * (STEP_MS / 1000);
+        me.steer = steerOf(t);
+        me.flags = boost ? CarFlag.Boosting : 0;
+        for (let i = 0; i < 7; i++) {
+          race.cars[i].ps = race.cars[i].s;
+          race.cars[i].s += 55 * (STEP_MS / 1000);
+        }
+      },
+      render(a: number, now: number): void {
+        ctx.fake.reset();
+        r.draw(race, a, now, false);
+        const cam = r.debug().cam;
+        out.push({ cy: cam.cy, carY: cam.carY, scales: ctx.fake.counts.get('scale') ?? 0 });
+      },
+    };
+    let acc = 0;
+    let lastNow = -1;
+    const loop = {
+      frame(now: number): void {
+        acc += lastNow < 0 ? STEP_MS : now - lastNow;
+        lastNow = now;
+        while (acc >= STEP_MS) {
+          target.tick();
+          acc -= STEP_MS;
+        }
+        target.render(acc / STEP_MS, now);
+      },
+    };
+    const n = Math.round(11 * hz); // ~770 m: climb, crest and the long drop
+    for (let k = 0; k < n; k++) loop.frame(1000 + (k * 1000) / hz);
+    return out.slice(Math.round(hz * 0.5)); // skip the settling frames
+  }
+
+  function jerkMax(a: number[]): number {
+    let m = 0;
+    for (let i = 2; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - 2 * a[i - 1] + a[i - 2]));
+    return m;
+  }
+
+  for (const hz of [60, 120]) {
+    it(`keeps the horizon and the local car's row smooth at ${hz} Hz over crests and drops`, () => {
+      const rows = drive(hz, () => 0, true);
+      const lim = hz === 60 ? { cy: 0.03, car: 0.3 } : { cy: 0.01, car: 0.12 };
+      // before the fix the car row spiked to 0.4 px (60 Hz) at every 4 m road vertex
+      expect(jerkMax(rows.map((x) => x.cy))).toBeLessThan(lim.cy);
+      expect(jerkMax(rows.map((x) => x.carY))).toBeLessThan(lim.car);
+      // and the camera really moved over the hills (the test would be vacuous on flat ground)
+      const cys = rows.map((x) => x.cy);
+      expect(Math.max(...cys) - Math.min(...cys)).toBeGreaterThan(10);
+    });
+  }
+
+  it('applies no whole-scene transform, so steering can never pop the picture', () => {
+    const rows = drive(60, (t) => 0.4 * Math.sin(t * 1.5), false);
+    for (const r of rows) expect(r.scales).toBe(0);
+  });
+
+  it('keeps the steering sprite frame from flickering around the threshold', () => {
+    const race = makeHarnessRace(flatDef(HILLS));
+    const ctx = createFakeContext({ log: true });
+    const r = createRendererWith(createFakeCanvas(800, 400, ctx), { makeCanvas: fakeCanvasFactory() });
+    r.setQuality('high');
+    r.resize(800, 400, 1);
+    r.setScene(race);
+    const me = race.cars[7];
+    me.s = me.ps = 100;
+    me.v = 60;
+    let switches = 0;
+    let last = '';
+    for (let i = 0; i < 120; i++) {
+      me.steer = 0.28 + (i % 2 ? 0.03 : -0.03); // hovering across the old 0.28 threshold
+      ctx.fake.reset();
+      r.draw(race, 1, i * 16.7, false);
+      const key = JSON.stringify(ctx.fake.log?.filter((e) => e[0] === 'drawImage' && Number(e[8]) > 20).map((e) => e[2]));
+      if (last !== '' && key !== last) switches++;
+      last = key;
+    }
+    expect(switches).toBeLessThan(4);
+  });
+});
