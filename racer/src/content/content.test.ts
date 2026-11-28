@@ -159,10 +159,18 @@ describe('tracks together', () => {
     expect(getTrack('frostfell-3').laps).toBe(2);
     expect(getTrack('neonhaven-3').weather).toBe('rain');
     expect(getTrack('saltglass-3').weather).toBe('mist');
-    expect(getTrack('afterglow-3').aiLevel).toBe(1);
     expect(getTrack('afterglow-2').recommendedCar).toBe('halcyon');
-    // aiLevel is monotonic across the campaign
-    for (let i = 1; i < TRACKS.length; i++) expect(TRACKS[i].aiLevel).toBeGreaterThan(TRACKS[i - 1].aiLevel);
+    // aiLevel rises across the campaign. WS10 calibrated it per track against the recommended car (docs/DEVIATIONS.md),
+    // so single tracks may dip; the regional means still climb and the finale is the maximum.
+    const mean = (r: string): number => {
+      const ts = TRACKS.filter((t) => t.region === r);
+      return ts.reduce((a, t) => a + t.aiLevel, 0) / ts.length;
+    };
+    const regions = ['saltglass', 'pinewake', 'ochre', 'neonhaven', 'frostfell', 'afterglow'];
+    for (let i = 1; i < regions.length; i++) expect(mean(regions[i])).toBeGreaterThan(mean(regions[i - 1]));
+    expect(Math.max(...TRACKS.map((t) => t.aiLevel))).toBe(getTrack('afterglow-3').aiLevel);
+    expect(getTrack('afterglow-3').aiLevel).toBeGreaterThanOrEqual(0.95);
+    expect(getTrack('afterglow-3').aiLevel).toBeLessThanOrEqual(1);
   });
 });
 

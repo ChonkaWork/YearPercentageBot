@@ -16,6 +16,7 @@ import {
 } from '../shared/types';
 import { getCar, getTrack } from '../content';
 import { DRIVER_NAMES } from './names';
+import { AI_TOP_BASE, AI_TOP_SPAN } from './driver';
 import { aiDecide, botInput, buildEntries, buildRoster, cornerK, rubberBand, surgeActive } from './index';
 
 const HARD_SECTIONS: SectionDef[] = [
@@ -197,7 +198,7 @@ describe('aiDecide', () => {
       race.tick = 1;
       aiDecide(race, car);
       const c = maxCurveAhead(race.track, s, 60);
-      const expected = (54 + 24 * 0.5) * (1 - 0.011 * 1) * cornerK(c);
+      const expected = (AI_TOP_BASE + AI_TOP_SPAN * 0.5) * (1 - 0.011 * 1) * cornerK(c);
       expect(car.targetV).toBeCloseTo(expected, 6);
     }
   });
@@ -229,7 +230,7 @@ describe('aiDecide', () => {
     const human = race.cars[7];
     place(race, 7, 0, 0, 40);
     place(race, 1, 400, 0, 40);
-    const flat = (race.trackDef.aiLevel * 24 + 54) * 1;
+    const flat = (race.trackDef.aiLevel * AI_TOP_SPAN + AI_TOP_BASE) * 1;
     aiDecide(race, ai);
     expect(ai.targetV).toBeCloseTo(flat * 0.965 * cornerK(maxCurveAhead(race.track, 400, 60)), 6);
     // slow pace indices ignore the band

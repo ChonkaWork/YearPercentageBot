@@ -520,7 +520,9 @@ export function setRemoteCar(race: RaceState, slot: number, s: number, x: number
   c.s = s;
   c.x = x;
   c.v = v;
-  c.flags = flags | (c.flags & KEEP_FLAGS);
+  // Finished and Lost are decided on this side (forceFinish, dropCar): the partner's own Finished flag would otherwise
+  // mark the car finished with no finish time and make forceFinish a no-op.
+  c.flags = (flags & ~KEEP_FLAGS) | (c.flags & KEEP_FLAGS);
   c.meter = meter;
   if (!(c.flags & CarFlag.Finished)) c.lap = lapFor(race, s);
 }
@@ -550,7 +552,7 @@ export function dropCar(race: RaceState, slot: number): void {
 
 export function forceFinish(race: RaceState, slot: number, timeMs: number): void {
   const c = race.cars[slot];
-  if (!c || c.flags & CarFlag.Finished) return;
+  if (!c || (c.flags & CarFlag.Finished && c.finishMs >= 0)) return;
   c.flags |= CarFlag.Finished;
   c.flags &= ~CarFlag.Lost;
   c.finishMs = timeMs;
