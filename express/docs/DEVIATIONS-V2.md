@@ -27,3 +27,33 @@
    `engine2/serialize`; React is allowed in `ui2` and `game2`; `game` may import `game2`; the purity rule covers the four `*2` folders.
 6. `FIXTURE_BOARD` has 20 pieces (plan: about 16), built over 5 rounds respecting the per-round limits; it also exports
    `FIXTURE_LOOSE` (the one loose end: cell 23, south).
+
+## V1 (Engine 2)
+
+1. **`randomRound2` lives in `engine2/random.ts`; `testkit.ts` re-exports it.** Plan 4.3 puts it in `testkit.ts`, but `testkit.ts`
+   imports vitest (`usePlanDefaults2`, as v1's testkit does) and `game2/devSession.ts` needs `randomRound2` in production code.
+   `index.ts` exports it from `random.ts`; tests may import it from either file. `testkit.ts` is not exported by the index.
+2. **`FIXTURE_BOARD` legality is asserted in `src/content2/fixtures.engine.test.ts`**, not in `engine2/`: engine2 tests may not import
+   `content2` (import rules), content2 may import engine2. It is a new file; no existing test was touched. The engine keeps its own
+   copy of the fixture layout (`fixtureLayout()` in `layout.ts`, also the `drawLayout` fallback) and of the place-to-net table
+   (`PLACE_NET`); the test asserts equality with `FIXTURE_LAYOUT`.
+3. **`applyIntent2` `ready` is idempotent**: a second `ready` from a seat that is already ready returns `ok` with the unchanged
+   state (a double tap must not produce an error toast). `ready` outside `sealed` is `wrong_phase`.
+4. **`pending` stores the canonical orientation** of each action (the piece is stored canonically, the action in `pending` matches it,
+   so undo and `decodeGame2` can find the piece by cell). The action a client sends may use any orientation of the same layout.
+5. **`analyze2` details the plan leaves open**: `comps` hold only components that contain at least one piece group (an exit slot with
+   nothing attached is not a component; `exitComp` is -1 for it); `comps` are ordered by the lowest cell they hold. With `only`,
+   groups without an exit of that net do not exist (`compOf` returns -1) and `loose`, `lit`, `cycles` are computed on the restricted
+   graph. `cycles` is `edges - nodes + components` of the group graph without slot nodes.
+6. **`diffLinks` tie-break**: a new component is split into the parts that were separate before (an exit that had nothing attached
+   is a part of its own). Parts are ordered by size, then "had nothing attached before" first (that is the newly joined exit),
+   then lowest slot. Every part except the largest links from its lowest slot to the nearest exit outside the part, at most two links.
+7. **Routes**: a route from a slot to the same slot is `null`. `{ cell }` endpoints start (or end) at the centre of the cell at any
+   of its groups. `station` on a step means the traversed group is a station group. Stops of `buildPath2` are at the outer end of an
+   edge stub, at the middle of every station traversal, and at the cell centre where a route starts or ends inside a station cell.
+   The `via` kind is never a station.
+8. **`tuning.ts`** also carries `LINE_POINT`, `CASTLE_CELL`, `LOOSE2`, `SPECIALS_PER_ROUND` (not tunable per 5.5, but read through
+   one path), `TUNED2` (empty patch for V4), `applyTuning2` and `netPoints(n)` (clamped table lookup).
+9. **Extra exports** beyond the plan, all inside engine2: `freshPlayer2`, `shapeOf`/`dirBetween`/`opposite` (board.ts, cached per-orientation
+   exit tables used by the fast paths), `buildGraph` (graph.ts, group graph), `PLACE_NET`, `APART_PAIRS`, `netPatternOk`,
+   `fixtureLayout`, `LONGEST_CAP`, `lastLongestExpansions`.
