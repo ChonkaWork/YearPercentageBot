@@ -28,3 +28,14 @@ export type S2C =
   | { t: 'left'; room: string; peer: string }
   | { t: 'error'; room?: string; code: 'invalid_argument' | 'limit_reached' | 'rate_limited' | 'bad_version' }
   | { t: 'ping' };
+
+// Grammar shared by the hub (enforcing) and the adapter (pre-validating).
+export const ROOM_NAME_RE = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
+export const PRESENCE_KEY_RE = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
+export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+/** At most this many `updated` frames per second per (peer, room); the hub coalesces to it. */
+export const COALESCE_PER_SEC = 30;
+
+export function validPresenceKey(k: string): boolean {
+  return PRESENCE_KEY_RE.test(k) && !FORBIDDEN_KEYS.has(k);
+}
