@@ -2,6 +2,15 @@
 
 Гра для двох на телефонах: «намалюй і поїдь». Ви - двоє машиністів чарівної залізниці. Мапа 7×7 і сім раундів, щоб прокласти колію й розвезти чарівників. Щораунду падають чотири кубики (три колійні й один чарівний), однакові для обох. За замовчуванням мапа однакова для обох; при створенні гри можна обрати «Різні мапи (перевірені на рівність)». Можна грати вдвох через домашній Wi-Fi або наодинці проти бота Добрика.
 
+## Два режими
+
+У грі два набори правил. Обирай їх перемикачем **«Пасажири» / «Нічний рейс»** на головному екрані й у лобі (вибір запам'ятовується).
+
+- **«Пасажири»** - гра, описана вище й нижче в розділі «Правила коротко»: потяг, пасажири, замовлення, чари.
+- **«Нічний рейс»** - друга гра на тій самій мапі 7×7: дві мережі (колії для Гоґвортс-експреса й дороги для Лицарського автобуса), десять названих зупинок на краях, бали лише наприкінці та вистава «Відкрити конверти». Правила - в розділі «Нічний рейс: правила коротко».
+
+Запуск той самий: `npm run lan`, одна адреса, один QR. Той, хто створює гру, обирає режим перемикачем у лобі; другий гравець приєднується зі списку (на кожній грі є позначка режиму) або за кодом, і його екран сам перемикається на правильну гру, хоч би що стояло в його власному перемикачі. Сам проти бота працює в обох режимах. Налаштування «Підказки в записнику» (лише «Нічний рейс») вимикає числа в записнику.
+
 ## Гра вдвох на двох телефонах (домашній Wi-Fi)
 
 Потрібен ноутбук у тій самій мережі Wi-Fi з [Node.js](https://nodejs.org) 20 або новішим (перевірено на 22) і git. Ноутбук роздає гру й передає ходи між телефонами. Грають на телефонах, ноутбук просто лишається ввімкненим.
@@ -49,6 +58,17 @@ npm run lan
 5. **Замовлення.** У кожній грі три замовлення з дев'яти можливих (вісім станцій, чиста робота з восьми шматків колії, Гоґвортс, коло, мости, тунелі, стрілки, полустанки та інші). Хто виконає першим, отримує 10 балів, другий - 5; якщо обоє впоралися в одному раунді, обоє по 10.
 6. **Фінал.** Наприкінці кожна колія в нікуди забирає 1 бал. У кого більше пасажирів, того Гріша Поттер і підвезе до самого Гоґвортсу. Торкнись рахунку вгорі, щоб побачити таблицю балів, а після кожного раунду на екрані коротко з'являється, звідки взялися бали. Після гри можна зіграти реванш на іншій мапі пари (за різних мап вони міняються місцями).
 
+## Нічний рейс: правила коротко
+
+1. **Одна мапа, дві мережі.** Ви обоє малюєте на однаковій мапі 7×7. На краях десять зупинок: до п'яти ходить Гоґвортс-експрес коліями, до п'яти - Лицарський автобус дорогами. Кубики теж однакові для обох. Різницю зробить лише те, як ви намалюєте.
+2. **Чотири кубики.** Щораунду падають колійний, дорожній, мандрівний і чарівний кубики. Мандрівний показує форму, а колія це чи дорога - обираєш ти. Чарівний дає пересадку, віадук, сову або паличку. Намалюй усі чотири: обери кубик, торкнись клітинки, оберни чи віддзеркаль і натисни «Намалювати». Раундів сім.
+3. **Куди можна.** Новий шматок має продовжувати твою колію чи дорогу або починатися від зупинки на краю. Колію з дорогою напряму не з'єднати - тільки через пересадку. Кубик, який нікуди не стає, пропадає без штрафу.
+4. **Особливі шматки.** Унизу - ряд із шести особливих шматків. Це твій запас: один на раунд, три на всю гру, кожен малюнок лише раз. Вони не замінюють кубик, а додаються до нього. Бережи їх на вирішальний момент.
+5. **За що бали.** Мережа, що з'єднує зупинки: що більше зупинок, то щедріше (2 зупинки - 2 бали, 5 - 14, усі 10 - 39). Найдовша колія й найдовша дорога: бал за клітинку, а в кого довша - ще й стрічка на 3 бали. Кожне вікно Гоґвортсу в центрі, до якого доїхав транспорт, - бал. Три завдання (з семи можливих): першому 7, другому 3. Кожен обірваний кінець - мінус бал. Край мапи пробачає.
+6. **Конверти.** Під час гри балів ніхто не бачить, а хід суперника відкривається лише після раунду. Свою мапу можна порахувати в записнику. Після сьомого раунду ви разом відкриваєте конверти: вікна, мережі, дорога, колія, стрічки, завдання - і насамкінець мінуси. До останнього рядка нічого не вирішено.
+
+Скільки триває: близько 15-20 хвилин удвох і приблизно хвилина на фінальне відкриття.
+
 ## Розробка (English)
 
 Chuh-Chuh Express is a two-player roll-and-write railway game (React, TypeScript, Vite) with a tiny LAN hub (Node, `ws`) that serves the built client and relays the game between two phones. Solo play needs no hub.
@@ -61,7 +81,8 @@ npm run typecheck
 npm test             # unit tests (engine, maps, bots, hub, UI logic)
 npm run build
 npm run lan          # build, then serve dist and the hub on port 5191
-npm run sim          # balance simulation, writes docs/BALANCE.md and docs/balance.json (slow)
+npm run sim          # balance simulation of "Пасажири", writes docs/BALANCE.md and docs/balance.json (slow)
+npm run sim2         # balance simulation of "Нічний рейс" (3000 strong-vs-strong games plus variants), writes docs/BALANCE-V2.md and docs/balance-v2.json (several minutes)
 npm run maps         # curate map pairs, writes src/content/mapPairs.json (slow)
 npx playwright test --trace off   # e2e: solo, completion moment, two-browser hub game, reconnect, phone layouts
 ```
@@ -70,12 +91,18 @@ Hub options: `--port <n>` (default 5191, `0` = random), `--host`, `--no-static`,
 
 URL flags:
 
-- `?debug` exposes `window.__chuh` (state, startSolo, fast, legal, playRound, playToEnd, completions, trains, audioLog, net.cut).
+- `?debug` exposes `window.__chuh` (state, startSolo, fast, legal, playRound, playToEnd, completions, trains, audioLog, net.cut) and, next to it, `window.__chuh.v2` for "Нічний рейс" (state, startSolo, fast, legal, legalSpecials, send, playRound with the strong bot, playToSealed, playToEnd, score, links, vehicles, reveal, revealSkip, audioLog, net.cut).
+- `?rules=night` or `?rules=pax` picks the ruleset for this page (it is stored like a click on the switch on the title screen).
 - `?seed=<int>` fixes the seed of a solo game; `?pair=<id>` forces a map pair (for example `p01`).
 - `?slot=<a-z0-9>` gives a separate save profile, for two tabs in one browser.
 - `?room=<CODE>` prefills the join code. `?hub=<ws url>` points the lobby at another hub.
 
-Docs: `docs/PLAN.md` is the design, `docs/DEVIATIONS.md` lists where the build departed from it, `docs/BALANCE.md` is the generated balance report.
+Docs:
+
+- `docs/PLAN.md` is the design of "Пасажири", `docs/DEVIATIONS.md` lists where the build departed from it, `docs/BALANCE.md` is its generated balance report.
+- `docs/PLAN-V2.md` is the design of "Нічний рейс", `docs/DEVIATIONS-V2.md` lists where the build departed from it (including the final balance constants), `docs/BALANCE-V2.md` (with `docs/balance-v2.json`) is its generated balance report, `docs/requests/` holds the notes between workstreams.
+
+One app, two rulesets: the hub keeps a ruleset registry (`server/rulesets.ts`), the client shell picks the screen by the room's ruleset, and the code of "Нічний рейс" lives in `src/engine2`, `src/ai2`, `src/sim2`, `src/content2`, `src/ui2` and `src/game2` (the v1 folders are unchanged apart from the shell hooks). The final tuned numbers are in `src/shared/constants2.ts` and every number in the Ukrainian texts is rendered from them.
 
 ## Credits
 
