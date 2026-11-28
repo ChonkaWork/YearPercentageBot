@@ -13,7 +13,7 @@ import { createTrainRuntime } from './trainRuntime';
 import { useUi } from './uiStore';
 
 export type AnySession = Session & {
-  setFast?(on: boolean): void; create?(): void; join?(code: string): void; debugCut?(ms: number): void;
+  setFast?(on: boolean): void; create?(name?: string): void; join?(code: string, name?: string): void; debugCut?(ms: number): void;
 };
 
 export function urlParams(): URLSearchParams {

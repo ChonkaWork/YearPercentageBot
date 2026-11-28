@@ -24,17 +24,20 @@ export function LobbyScreen() {
     if (!opened.current) { opened.current = true; openOnline(); }
   }, []);
 
-  // a changed name needs a fresh connection (the name is given when the session is created), unless a room is already open
+  // the name is sent with create/join, so a typed name only needs saving (no reconnect, which could drop a fresh room)
   useEffect(() => {
     const clean = sanitizeName(name);
     if (!clean || clean === settings.name) return undefined;
-    const t = setTimeout(() => {
-      update({ name: clean });
-      if (!snap?.code) { leave(); useGame.getState().nav('lobby'); openOnline(); }
-    }, 700);
+    const t = setTimeout(() => update({ name: clean }), 400);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
+
+  const typedName = (): string => {
+    const clean = sanitizeName(name);
+    if (clean && clean !== settings.name) update({ name: clean });
+    return clean || settings.name;
+  };
 
   const inRoom = !!snap?.code && snap.status === 'lobby';
   const sess = currentSession();
@@ -47,8 +50,8 @@ export function LobbyScreen() {
   else if (connecting) status = UK.connecting;
 
   const back = (): void => { gameAudio.playSfx('back'); leave(); };
-  const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(); };
-  const join = (c: string): void => { gameAudio.playSfx('click'); sess?.join?.(c); };
+  const create = (): void => { gameAudio.playSfx('click'); sess?.create?.(typedName()); };
+  const join = (c: string): void => { gameAudio.playSfx('click'); sess?.join?.(c, typedName()); };
 
   return (
     <div className="screen lobby-screen" data-testid="lobby-screen">
