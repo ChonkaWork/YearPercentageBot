@@ -5,6 +5,8 @@ export type Color = 'r' | 'g' | 'b' | 'y';
 export type Terrain = 'plain' | 'lake' | 'forest';
 export type TrackFace = 'straight' | 'curve' | 'switch' | 'halt' | 'cross' | 'dcurve';
 export type PieceKind = TrackFace | 'bridge' | 'tunnelS' | 'tunnelC';
+/** Same map for both seats (default) or the pair's two maps, checked for equal strength. */
+export type MapMode = 'same' | 'different';
 export type MagicFace = 'bridge' | 'tunnel' | 'wand' | 'owl' | 'floo' | 'willow';
 export type PlaceId = 'hogwarts' | 'hogsmeade' | 'diagon' | 'burrow' | 'hagrid' | 'shack'
   | 'godric' | 'gringotts' | 'cauldron' | 'quidditch' | 'honeydukes' | 'privet';

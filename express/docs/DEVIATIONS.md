@@ -117,3 +117,24 @@ Missed, with reasons:
 - **B16** threeHalts 89.3% same round: both players roll the same dice, so halts arrive in the same round. Intrinsic to shared dice.
 - **B17** 3.69 colours (max 3.6): same saturation as B15. **B19** halt is 69% of wand placements: a halt is a straight that also pays 1 per round, so it is
   strictly better (HALT is already at its minimum 1).
+
+## Fix pass 1 (after two real games)
+
+- **Floo at most once per game.** `rollRound(seed, round)` stays pure and stateless: it replays rounds 1..round-1 (at most 6 cheap rolls) to learn
+  whether floo already came up; if so, the magic die of this round is re-rolled from `hash32(seed, round, 0xf100)` among the other five faces with
+  their TUNING weights. Both seats share the dice, so it stays symmetric. Track dice and every non-floo magic face are unchanged. About 72% of games
+  still see floo once; no balance run was repeated (the bot test in `src/ai/bot.test.ts` checks strong still beats greedy with the cap and same maps).
+- **Map mode.** `MapMode = 'same' | 'different'`, default `same`. `newGame({ sameMap })`: same maps = both seats get the pair's A (B when `swap`, i.e. on the
+  rematch); the pair sequence is unchanged (rematch = the pair's other map, two games later the next pair). `different` is the old behaviour
+  (A/B per seat, swapped on rematch). Chosen in the lobby above "Створити гру" and in Settings (`settings.mapMode`, remembered); solo reads the same
+  setting at `startSolo`. Wire: optional `mapMode` on `create` (absent = `same`), `RoomView.mapMode` and `rooms.open[].mapMode` (optional). Hub
+  room and its save file store `mapMode`; a save without it is restored as `different` (those rooms were played with two maps). A solo save without it is also read as `different`.
+  The lobby waiting panel and the open-games list show the mode. The "different" maps keep their balance filter; the "same" mode needs none (symmetric).
+- **Round summary.** After a round is scored, my own breakdown (passengers with the colour icons of the delivering pairs, halts, each order by title, total) shows in a
+  non-modal card (`pointer-events: none`, fades out by itself after ~5 s, replaces the old one-line toast). It adds no waiting: the round-end presentation timings are untouched.
+- **Live score sheet.** `score-own` / `score-opp` already opened the sheet; it now also shows loose ends "зараз" (current count on that board) and the running total
+  minus them. The final table is unchanged.
+- **How-to texts** read every number from `TUNING` (`howToCards()`, `orderRewardText()` in `content/uk.ts`) and are checked against `scoring.ts`/`orders.ts`: a colour pair
+  scores DELIVERY per round when both its stations are connected to the platform (floo counts), HALT per halt on that network, orders ORDER_FIRST / ORDER_SECOND (both
+  in the same round: both FIRST), LOOSE_END per track end that leads nowhere at the end of the game. The two scoring cards are now four (passengers + example, magic, orders, final).
+  The how-to demos no longer hard-code stale numbers (+3, 8, 4).

@@ -14,6 +14,7 @@ describe('settings defaults (PLAN 5.7)', () => {
       trainAfter: 'ambient',
       reducedMotion: 'auto',
       botLevel: 'strong',
+      mapMode: 'same',
       seenHowTo: false,
     });
     expect(DEFAULT_NAME).toBe('Машиніст');
@@ -43,6 +44,7 @@ describe('sanitizeSettings', () => {
       trainAfter: 'parked',
       reducedMotion: 'on',
       botLevel: 'greedy',
+      mapMode: 'different',
       seenHowTo: true,
     };
     expect(sanitizeSettings(raw)).toEqual(raw);

@@ -12,8 +12,8 @@ function must(g: GameState, seat: Seat, i: Intent): GameState {
 }
 
 /** Plays a whole game; `onTurn` sees every state in which a seat is about to receive its intents. */
-function playGame(seed: number, a: BotLevel, b: BotLevel, onTurn?: (g: GameState, seat: Seat, intents: Intent[]) => void): GameState {
-  let g = newGame({ seed, pair: MAP_PAIRS[seed % MAP_PAIRS.length], swap: seed % 2 === 1 });
+function playGame(seed: number, a: BotLevel, b: BotLevel, onTurn?: (g: GameState, seat: Seat, intents: Intent[]) => void, sameMap = false): GameState {
+  let g = newGame({ seed, pair: MAP_PAIRS[seed % MAP_PAIRS.length], swap: seed % 2 === 1, sameMap });
   const lv = [a, b];
   for (let guard = 0; guard < 100 && g.phase !== 'over'; guard++) {
     for (const seat of [0, 1] as Seat[]) {
@@ -73,6 +73,19 @@ describe('botRound', () => {
       wins += g.winner === strongSeat ? 1 : g.winner === 'tie' ? 0.5 : 0;
     }
     expect(wins / 200).toBeGreaterThanOrEqual(0.6);
+  }, 120_000);
+
+  it('with the floo cap and the same map for both seats, strong still beats greedy at least 60% over 120 games', () => {
+    let wins = 0, floos = 0;
+    for (let seed = 1; seed <= 120; seed++) {
+      const strongSeat: Seat = seed % 2 === 0 ? 0 : 1;
+      const g = playGame(seed, strongSeat === 0 ? 'strong' : 'greedy', strongSeat === 0 ? 'greedy' : 'strong', undefined, true);
+      expect(g.maps[0]).toEqual(g.maps[1]);
+      floos += g.players[0].board.floo.length > 0 ? 1 : 0;
+      wins += g.winner === strongSeat ? 1 : g.winner === 'tie' ? 0.5 : 0;
+    }
+    expect(floos).toBeGreaterThan(0);
+    expect(wins / 120).toBeGreaterThanOrEqual(0.6);
   }, 120_000);
 
   it('greedy beats random at least 85% over 200 games', () => {

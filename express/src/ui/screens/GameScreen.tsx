@@ -2,12 +2,12 @@
 // Placement works by tap and by drag; the board shows a ghost until "Намалювати" is pressed.
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react';
 import {
-  hasLegalAction, kindsForDie, legalWillowCells, orderFulfilled, orderProgress, usedDice,
+  analyze, hasLegalAction, kindsForDie, legalWillowCells, orderFulfilled, orderProgress, usedDice,
 } from '../../engine';
 import { HAPTICS, vibrate } from '../../platform';
 import type { SessionSnapshot } from '../../shared/session';
-import type { GameState, Intent, OrderId, PieceKind, Rot, Seat } from '../../shared/types';
-import { errorText, fmt, UK } from '../../content/uk';
+import type { GameState, Intent, OrderId, PieceKind, RoundScore, Rot, Seat } from '../../shared/types';
+import { errorText, fmt, orderRewardText, UK } from '../../content/uk';
 import { useGame } from '../../state';
 import { gameAudio } from '../../game/audioHost';
 import { projectedRound, type RoundEndInfo } from '../../game/completionDirector';
@@ -21,6 +21,7 @@ import { DiceRow } from '../components/Dice';
 import { DotsIcon, MirrorIcon, Quill, RotateIcon, Seal, UndoIcon } from '../components/Icons';
 import { OrderIcon, OrdersStrip, type OrderView } from '../components/OrdersStrip';
 import { RollNumber } from '../components/RollNumber';
+import { RoundSummary } from '../components/RoundSummary';
 import { ScoreTable } from '../components/ScoreTable';
 import { Sheet } from '../components/Sheet';
 import { TrainLayer } from '../train/TrainLayer';
@@ -156,6 +157,14 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
   const finalPlan = useRef(false);
   const presentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [diceReady, setDiceReady] = useState(true);
+  // the round summary is a non-modal card (pointer-events none) that hides itself: it never makes anybody wait
+  const [summary, setSummary] = useState<{ id: number; round: number; score: RoundScore } | null>(null);
+  const summaryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (summaryTimer.current) clearTimeout(summaryTimer.current); }, []);
+  const looseNow = useMemo(
+    () => ([0, 1] as Seat[]).map((s) => analyze(g.maps[s], g.players[s].board).looseEnds.length),
+    [g.maps, g.players],
+  );
 
   useEffect(() => onDirectorEvents((events) => {
     for (const e of events) {
@@ -163,8 +172,9 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
       const info: RoundEndInfo = e.info;
       const mine = info.seats.find((s) => s.board === 'own');
       if (!mine) continue;
-      const orders = mine.orders.reduce((s, o) => s + o.points, 0);
-      showToast(fmt(UK.roundToast, { n: info.round, d: mine.score.deliveries, h: mine.score.halts, o: orders }), 2600);
+      setSummary({ id: Date.now(), round: info.round, score: mine.score });
+      if (summaryTimer.current) clearTimeout(summaryTimer.current);
+      summaryTimer.current = setTimeout(() => setSummary(null), 5200);
       const fl: Partial<Record<OrderId, number>> = {};
       for (const o of mine.orders) fl[o.id] = o.points;
       setFlips(fl);
@@ -502,6 +512,7 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
         <div className="drag-chip" style={{ left: dragChip.x, top: dragChip.y }}><PieceIcon kind={dragChip.kind} size={40} /></div>
       )}
       {toast && <div className="toast" data-testid="toast" key={toast.id}>{toast.text}</div>}
+      {summary && <RoundSummary key={summary.id} round={summary.round} score={summary.score} />}
 
       {oppOpen && (
         <div className="overlay-back" onClick={() => { if (!mustPick) setOppOpen(false); }} data-testid="opp-overlay">
@@ -526,14 +537,14 @@ function GameInner({ snap, g }: { snap: SessionSnapshot; g: GameState }) {
         <Sheet onClose={() => setSheet(null)} testId="order-sheet">
           <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><OrderIcon id={sheet.id} size={34} />{UK.orderTitles[sheet.id]}</h2>
           <p className="desc">{UK.orderDescriptions[sheet.id]}</p>
-          <p className="hint">{UK.orderReward}</p>
+          <p className="hint">{orderRewardText()}</p>
         </Sheet>
       )}
       {sheet?.t === 'score' && (
         <Sheet onClose={() => setSheet(null)} testId="score-sheet">
           <h2>{UK.sheetTitle}</h2>
-          <ScoreTable g={g} seat={seat} name={myName} final={g.final ? g.final[seat] : null} />
-          <ScoreTable g={g} seat={opp} name={oppName} final={g.final ? g.final[opp] : null} />
+          <ScoreTable g={g} seat={seat} name={myName} final={g.final ? g.final[seat] : null} loose={looseNow[seat]} />
+          <ScoreTable g={g} seat={opp} name={oppName} final={g.final ? g.final[opp] : null} loose={looseNow[opp]} />
         </Sheet>
       )}
       {sheet?.t === 'menu' && (

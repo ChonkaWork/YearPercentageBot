@@ -132,8 +132,23 @@ describe('local session', () => {
     expect(s.get().game).toEqual(before);
   });
 
-  it('rematch replays the same pair with swapped maps, leave clears the save, dispose silences it', () => {
-    const { s, timers, storage } = mk({ fast: true, seed: 4 });
+  it('rematch replays the same pair; same-map mode (default) gives both seats the other map', () => {
+    const { s, timers } = mk({ fast: true, seed: 4 });
+    expect(s.get().mapMode).toBe('same');
+    playToEnd(s, timers);
+    const first = s.get().game!;
+    expect(first.maps[0].id).toBe(first.maps[1].id);
+    s.rematch();
+    const second = s.get().game!;
+    expect(second.pairId).toBe(first.pairId);
+    expect(second.maps[0].id).toBe(second.maps[1].id);
+    expect(second.maps[0].id).not.toBe(first.maps[0].id);
+    s.dispose();
+  });
+
+  it('rematch in different-maps mode swaps the maps, leave clears the save, dispose silences it', () => {
+    const { s, timers, storage } = mk({ fast: true, seed: 4, mapMode: 'different' });
+    expect(s.get().mapMode).toBe('different');
     s.rematch(); // not over yet: ignored
     expect(s.get().game!.seed).toBe(4);
     playToEnd(s, timers);

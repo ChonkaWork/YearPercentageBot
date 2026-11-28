@@ -2,7 +2,7 @@
 // truth. Imports only `shared` and `engine/serialize`.
 import { decodeGame } from '../engine/serialize';
 import type { Session, SessionSnapshot, StorageLike, TimerLike } from '../shared/session';
-import type { Intent, Seat } from '../shared/types';
+import type { Intent, MapMode, Seat } from '../shared/types';
 import { WIRE_VERSION, type C2S, type RoomView } from '../shared/wire';
 import { createSocket, type EventTargetLike, type WebSocketCtor } from './socket';
 
@@ -25,7 +25,7 @@ export interface OnlineOptions {
   target?: EventTargetLike | null;
 }
 
-export type OnlineSession = Session & { create(name?: string): void; join(code: string, name?: string): void; debugCut(ms: number): void };
+export type OnlineSession = Session & { create(name?: string, mapMode?: MapMode): void; join(code: string, name?: string): void; debugCut(ms: number): void };
 
 interface SeatRecord { code: string; token: string }
 
@@ -66,7 +66,7 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
   let seatRec: SeatRecord | null = readSeat(o.storage, key);
   let view: RoomView | null = null;
   let seat: Seat = 0;
-  let open: { code: string; name: string }[] = [];
+  let open: { code: string; name: string; mapMode?: MapMode }[] = [];
   let lastError: SessionSnapshot['lastError'] = null;
   let link: SessionSnapshot['link'] = 'offline';
   let up = false;
@@ -106,6 +106,7 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       names: [view?.seats[0]?.name ?? '', view?.seats[1]?.name ?? ''],
       connected, game, rematch: view ? [view.rematch[0], view.rematch[1]] : [false, false],
       openRooms: view ? [] : open, lastError,
+      mapMode: view ? view.mapMode ?? 'different' : null,
     };
   }
   function publish(): void {
@@ -165,8 +166,8 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       switch (f.t) {
         case 'rooms': {
           if (!Array.isArray(f.open)) return;
-          open = f.open.filter((r): r is { code: string; name: string } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
-            .map((r) => ({ code: r.code, name: r.name }));
+          open = f.open.filter((r): r is { code: string; name: string; mapMode?: MapMode } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
+            .map((r) => ({ code: r.code, name: r.name, ...(r.mapMode === 'same' || r.mapMode === 'different' ? { mapMode: r.mapMode } : {}) }));
           return publish();
         }
         case 'seated': {
@@ -256,8 +257,8 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       snap = build();
     },
     // `name` lets the lobby pass a name typed after the session was opened (no reconnect needed)
-    create(name?: string) {
-      request({ t: 'create', name: name || o.name });
+    create(name?: string, mapMode?: MapMode) {
+      request({ t: 'create', name: name || o.name, ...(mapMode ? { mapMode } : {}) });
     },
     join(code: string, name?: string) {
       request({ t: 'join', code: code.trim().toUpperCase(), name: name || o.name });

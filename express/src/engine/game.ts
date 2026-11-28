@@ -2,7 +2,7 @@ import { ROUNDS } from '../shared/constants';
 import { TUNING } from './tuning';
 import { hash32, mulberry32, pickWeighted } from '../shared/rng';
 import type {
-  Action, BoardState, Dice, GameState, Intent, IntentError, MapPair, PieceKind, PlayerState,
+  Action, BoardState, Dice, GameState, Intent, IntentError, MagicFace, MapPair, PieceKind, PlayerState,
   Seat, TrackFace,
 } from '../shared/types';
 import { CELLS, emptyBoard, mapIndex } from './board';
@@ -13,7 +13,8 @@ import { PIECE_KINDS } from './pieces';
 import { drawOrders, orderFulfilled } from './orders';
 import { decideWinner, finalScore, scoreRound } from './scoring';
 
-export function rollRound(seed: number, round: number): Dice {
+/** Magic die of one round before the floo cap (the pre-fix roll, kept so every other face stays as it was). */
+function rawRoll(seed: number, round: number): Dice {
   const rng = mulberry32(hash32(seed, round));
   const track: TrackFace[] = [];
   for (let i = 0; i < 3; i++) track.push(pickWeighted(rng, TUNING.TRACK_WEIGHTS));
@@ -21,11 +22,30 @@ export function rollRound(seed: number, round: number): Dice {
   return { track: track as Dice['track'], magic };
 }
 
+function rollMagic(seed: number, round: number, flooSeen: boolean): MagicFace {
+  const raw = rawRoll(seed, round).magic;
+  if (raw !== 'floo' || !flooSeen) return raw;
+  const rest: Partial<Record<MagicFace, number>> = { ...TUNING.MAGIC_WEIGHTS };
+  delete rest.floo;
+  return pickWeighted(mulberry32(hash32(seed, round, 0xf100)), rest as Record<Exclude<MagicFace, 'floo'>, number>);
+}
+
+/**
+ * Pure and stateless per call. The floo face may come up at most once per game: when an earlier round of this game already
+ * showed floo, the magic die re-rolls from a derived seed among the other faces. Both seats share the dice, so it stays symmetric.
+ */
+export function rollRound(seed: number, round: number): Dice {
+  let flooSeen = false;
+  for (let r = 1; r < round; r++) if (rollMagic(seed, r, flooSeen) === 'floo') flooSeen = true;
+  return { track: rawRoll(seed, round).track, magic: rollMagic(seed, round, flooSeen) };
+}
+
 function freshPlayer(): PlayerState {
   return { board: emptyBoard(), pending: [], done: false, willowPick: null, rounds: [], ordersDone: {}, skipped: 0 };
 }
 
-export function newGame(o: { seed: number; pair: MapPair; swap: boolean }): GameState {
+/** `sameMap`: both seats play the same map (the pair's A, or B when `swap`); otherwise seat 0 and 1 get the pair's two maps. */
+export function newGame(o: { seed: number; pair: MapPair; swap: boolean; sameMap?: boolean }): GameState {
   const rng = mulberry32(hash32(o.seed, 0));
   const orders = drawOrders(rng);
   const dice = rollRound(o.seed, 1);
@@ -33,7 +53,7 @@ export function newGame(o: { seed: number; pair: MapPair; swap: boolean }): Game
     v: 1,
     seed: o.seed,
     pairId: o.pair.id,
-    maps: o.swap ? [o.pair.b, o.pair.a] : [o.pair.a, o.pair.b],
+    maps: o.sameMap ? (o.swap ? [o.pair.b, o.pair.b] : [o.pair.a, o.pair.a]) : o.swap ? [o.pair.b, o.pair.a] : [o.pair.a, o.pair.b],
     orders,
     round: 1,
     phase: dice.magic === 'willow' ? 'willow' : 'place',

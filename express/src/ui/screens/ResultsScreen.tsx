@@ -58,7 +58,7 @@ export function ResultsScreen() {
           <ScoreTable g={g} seat={opp} name={snap.names[opp]} final={g.final[opp]} />
         </div>
         <button className="btn primary" data-testid="btn-rematch" disabled={waiting} onClick={() => { gameAudio.playSfx('click'); rematch(); }}>
-          {waiting ? UK.rematchWait : UK.rematch}
+          {waiting ? UK.rematchWait : snap.mapMode === 'different' ? UK.rematchSwap : UK.rematch}
         </button>
         <button className="btn quiet" data-testid="btn-home" onClick={() => { gameAudio.playSfx('back'); leave(); }}>{UK.home}</button>
       </div>

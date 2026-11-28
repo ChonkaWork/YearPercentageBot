@@ -13,7 +13,7 @@ import { createTrainRuntime } from './trainRuntime';
 import { useUi } from './uiStore';
 
 export type AnySession = Session & {
-  setFast?(on: boolean): void; create?(name?: string): void; join?(code: string, name?: string): void; debugCut?(ms: number): void;
+  setFast?(on: boolean): void; create?(name?: string, mapMode?: 'same' | 'different'): void; join?(code: string, name?: string): void; debugCut?(ms: number): void;
 };
 
 export function urlParams(): URLSearchParams {
@@ -128,7 +128,7 @@ export function startSolo(o: { seed?: number; bot?: 'greedy' | 'strong'; resume?
   const storage = browserStorage();
   const s: AnySession = createLocalSession({
     seed, name: settings.name, botLevel: o.bot ?? settings.botLevel, storage, resume: o.resume, pairId,
-    fast: useUi.getState().fast, slot: slotParam(),
+    fast: useUi.getState().fast, slot: slotParam(), mapMode: settings.mapMode,
   });
   useUi.getState().setHubError(false);
   attach(s);

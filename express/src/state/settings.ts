@@ -5,6 +5,7 @@ export const MUSIC_SOURCES = ['files', 'box'] as const;
 export const TRAIN_AFTER = ['ambient', 'parked'] as const;
 export const REDUCED_MOTION = ['auto', 'on', 'off'] as const;
 export const BOT_LEVELS = ['greedy', 'strong'] as const;
+export const MAP_MODES = ['same', 'different'] as const;
 export const NAME_MAX_CHARS = 16;
 /** Default player name. Matches content `UK.defaultName`; state may not import content (PLAN 2.1). */
 export const DEFAULT_NAME = 'Машиніст';
@@ -12,6 +13,7 @@ export const DEFAULT_NAME = 'Машиніст';
 export type MusicSource = (typeof MUSIC_SOURCES)[number];
 export type TrainAfter = (typeof TRAIN_AFTER)[number];
 export type ReducedMotion = (typeof REDUCED_MOTION)[number];
+export type MapMode = (typeof MAP_MODES)[number];
 export type BotLevel = (typeof BOT_LEVELS)[number];
 
 export interface Settings {
@@ -25,6 +27,7 @@ export interface Settings {
   trainAfter: TrainAfter;
   reducedMotion: ReducedMotion;
   botLevel: BotLevel;
+  mapMode: MapMode;
   seenHowTo: boolean;
 }
 
@@ -40,6 +43,7 @@ export function defaultSettings(): Settings {
     trainAfter: 'ambient',
     reducedMotion: 'auto',
     botLevel: 'strong',
+    mapMode: 'same',
     seenHowTo: false,
   };
 }
@@ -70,6 +74,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     trainAfter: oneOf(raw.trainAfter, TRAIN_AFTER, d.trainAfter),
     reducedMotion: oneOf(raw.reducedMotion, REDUCED_MOTION, d.reducedMotion),
     botLevel: oneOf(raw.botLevel, BOT_LEVELS, d.botLevel),
+    mapMode: oneOf(raw.mapMode, MAP_MODES, d.mapMode),
     seenHowTo: boolIn(raw.seenHowTo, d.seenHowTo),
   };
 }

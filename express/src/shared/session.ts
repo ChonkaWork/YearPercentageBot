@@ -1,4 +1,4 @@
-import type { GameState, Intent, IntentError, Seat } from './types';
+import type { GameState, Intent, IntentError, MapMode, Seat } from './types';
 import type { RoomError } from './wire';
 
 export interface SessionSnapshot {
@@ -11,8 +11,10 @@ export interface SessionSnapshot {
   connected: [boolean, boolean];
   game: GameState | null;               // already redacted for `seat`
   rematch: [boolean, boolean];
-  openRooms: { code: string; name: string }[];   // online only, while not in a room
+  openRooms: { code: string; name: string; mapMode?: MapMode }[];   // online only, while not in a room
   lastError: IntentError | RoomError | null;
+  /** Map mode of the current game or room; null before a room exists. */
+  mapMode: MapMode | null;
 }
 export interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void }
 export interface TimerLike { set(fn: () => void, ms: number): unknown; clear(h: unknown): void }
