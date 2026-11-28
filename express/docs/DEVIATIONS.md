@@ -33,3 +33,19 @@ Where PLAN.md is ambiguous the engine takes the reading closest to sections 1 an
   a map has 8 stations, 2 per colour, exactly one Hogwarts).
 - **Extra exports** beyond 2.3: `PIECE_KINDS`, `opposite`, `groupsOf`, `exitMask`, `groupIndexOf`, `isTunnel`, `buildGraph`,
   `UnionFind`, `COLORS`, `decideWinner`, `ORDER_GROUP`, `mapIndex`, `pieceGrid`, `hogwartsCell`, `canPlaceFast`, `exitConnected`.
+
+## WS3 (hub and online session)
+
+- **Seat storage.** `onlineSession.ts` may import only `shared` and `engine/serialize`, so it cannot use `src/state`'s `loadValue`/`saveValue`.
+  It reads and writes the same versioned envelope (`{ saveVersion, savedAt, data: { code, token } }`) directly on the injected `StorageLike`,
+  under the new option `seatKey` (default `chuh.seat`). The UI passes `persistence.keyOf('seat')` so that `?slot=` works.
+- **`rev` is not persisted.** A restored room starts at `rev: 0`, and the client never orders states by `rev`; it replaces its snapshot on every `state`.
+  `rev` also increases when only presence changed (a seat connected or disconnected), not just on accepted intents.
+- **Hub closes by `kill()`.** `kill` sends close code 1000 for every reason (dead socket, replaced seat, bad version); the reason is the preceding `rejected` frame.
+- **`hello` is not required** before other frames; it only validates the version (`bad_version` closes). `welcome` and `rooms` are sent on connect.
+- **`leave`** detaches the socket and keeps the seat; the client forgets its token, so that seat is orphaned until the room is swept (24 h, or 10 min when over or never started).
+- **Session `link`.** Starts `offline`, becomes `online` on open, `reconnecting` 1.5 s after the link is lost (also while the hub was never reachable), `offline` after `dispose`.
+  While the link is down the last room view stays on screen and `connected[seat]` reads false.
+- **Extra `createOnlineSession` options** (all optional): `seatKey`, `timers`, `now`, `random`, `target` (page event target for `pagehide`/`pageshow`).
+  `pageshow` reconnects after a `pagehide`.
+- **`startHub` options** differ from racer's: `dataDir` (null = `--no-save`) and `tickMs`; `qr` is handled by the CLI only.

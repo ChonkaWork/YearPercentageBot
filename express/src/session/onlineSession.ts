@@ -1,9 +1,268 @@
-// STUB (WS3 implements, PLAN 2.4 and 6.2).
-import type { Session, StorageLike } from '../shared/session';
+// Online Session (PLAN 2.4, 6.2): talks to the hub over one reconnecting socket. No optimistic updates: the hub is the
+// truth. Imports only `shared` and `engine/serialize`.
+import { decodeGame } from '../engine/serialize';
+import type { Session, SessionSnapshot, StorageLike, TimerLike } from '../shared/session';
+import type { Intent, Seat } from '../shared/types';
+import { WIRE_VERSION, type C2S, type RoomView } from '../shared/wire';
+import { createSocket, type EventTargetLike, type WebSocketCtor } from './socket';
 
-export type WebSocketCtor = typeof WebSocket;
+export type { WebSocketCtor } from './socket';
 
-export function createOnlineSession(_o: { url: string; name: string; storage: StorageLike; WebSocket?: WebSocketCtor }):
-  Session & { create(): void; join(code: string): void; debugCut(ms: number): void } {
-  throw new Error('not implemented');
+export const SEAT_KEY = 'chuh.seat';
+export const LINK_DEBOUNCE_MS = 1500;
+const SAVE_VERSION = 1;
+
+export interface OnlineOptions {
+  url: string;
+  name: string;
+  storage: StorageLike;
+  WebSocket?: WebSocketCtor;
+  /** Storage key of the seat token; pass `persistence.keyOf('seat')` to honour `?slot=`. Default `chuh.seat`. */
+  seatKey?: string;
+  timers?: TimerLike;
+  now?: () => number;
+  random?: () => number;
+  target?: EventTargetLike | null;
+}
+
+export type OnlineSession = Session & { create(): void; join(code: string): void; debugCut(ms: number): void };
+
+interface SeatRecord { code: string; token: string }
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Accepts the persistence envelope (`{ saveVersion, savedAt, data }`) and a bare record. */
+function readSeat(storage: StorageLike, key: string): SeatRecord | null {
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    const v: unknown = JSON.parse(raw);
+    const d = isObj(v) && 'saveVersion' in v ? (v as { data?: unknown }).data : v;
+    if (isObj(d) && typeof d.code === 'string' && typeof d.token === 'string' && d.code && d.token) return { code: d.code, token: d.token };
+  } catch {
+    /* unreadable storage: no seat */
+  }
+  return null;
+}
+
+function validView(x: unknown): RoomView | null {
+  if (!isObj(x) || typeof x.code !== 'string' || typeof x.rev !== 'number') return null;
+  if (!Array.isArray(x.seats) || x.seats.length !== 2) return null;
+  for (const s of x.seats) {
+    if (s !== null && !(isObj(s) && typeof s.name === 'string' && typeof s.connected === 'boolean')) return null;
+  }
+  if (!Array.isArray(x.rematch) || x.rematch.length !== 2 || typeof x.rematch[0] !== 'boolean' || typeof x.rematch[1] !== 'boolean') return null;
+  if (typeof x.gamesPlayed !== 'number') return null;
+  if (x.game !== null && decodeGame(JSON.stringify(x.game)) === null) return null;
+  return x as unknown as RoomView;
+}
+
+export function createOnlineSession(o: OnlineOptions): OnlineSession {
+  const timers: TimerLike = o.timers ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>) };
+  const now = o.now ?? (() => Date.now());
+  const key = o.seatKey ?? SEAT_KEY;
+  const listeners = new Set<(s: SessionSnapshot) => void>();
+
+  let seatRec: SeatRecord | null = readSeat(o.storage, key);
+  let view: RoomView | null = null;
+  let seat: Seat = 0;
+  let open: { code: string; name: string }[] = [];
+  let lastError: SessionSnapshot['lastError'] = null;
+  let link: SessionSnapshot['link'] = 'offline';
+  let up = false;
+  let waiting = false;              // a rejoin / create / join is on its way
+  let rejoining = false;
+  let queued: C2S | null = null;    // one create/join issued while the link was down
+  let linkTimer: unknown = null;
+  let disposed = false;
+  let snap: SessionSnapshot;
+
+  const clearSeat = (): void => {
+    seatRec = null;
+    try {
+      o.storage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  };
+  const storeSeat = (rec: SeatRecord): void => {
+    seatRec = rec;
+    try {
+      o.storage.setItem(key, JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: now(), data: rec }));
+    } catch {
+      /* the in-memory copy still rejoins after a reconnect */
+    }
+  };
+
+  function build(): SessionSnapshot {
+    const game = view?.game ?? null;
+    const status: SessionSnapshot['status'] = view
+      ? (game ? (game.phase === 'over' ? 'over' : 'playing') : 'lobby')
+      : (!up || waiting) && !disposed ? 'connecting' : 'idle';
+    const connected: [boolean, boolean] = [view?.seats[0]?.connected ?? false, view?.seats[1]?.connected ?? false];
+    if (view && !up) connected[seat] = false;
+    return {
+      status, mode: 'online', link, code: view?.code ?? null, seat,
+      names: [view?.seats[0]?.name ?? '', view?.seats[1]?.name ?? ''],
+      connected, game, rematch: view ? [view.rematch[0], view.rematch[1]] : [false, false],
+      openRooms: view ? [] : open, lastError,
+    };
+  }
+  function publish(): void {
+    snap = build();
+    for (const fn of [...listeners]) {
+      try {
+        fn(snap);
+      } catch {
+        /* a bad subscriber must not break the session */
+      }
+    }
+  }
+  snap = build();
+
+  function setLink(next: SessionSnapshot['link']): boolean {
+    if (next === link) return false;
+    link = next;
+    return true;
+  }
+  function clearLinkTimer(): void {
+    if (linkTimer !== null) timers.clear(linkTimer);
+    linkTimer = null;
+  }
+
+  const socket = createSocket({
+    url: o.url, WebSocket: o.WebSocket, timers, now: o.now, random: o.random, target: o.target,
+    onOpen() {
+      up = true;
+      clearLinkTimer();
+      setLink('online');
+      socket.send({ t: 'hello', v: WIRE_VERSION });
+      if (seatRec) {
+        rejoining = waiting = true;
+        socket.send({ t: 'rejoin', code: seatRec.code, token: seatRec.token });
+      } else if (queued) {
+        waiting = true;
+        socket.send(queued);
+      }
+      queued = null;
+      publish();
+    },
+    onDown() {
+      up = false;
+      rejoining = false;
+      waiting = false;
+      if (disposed) return;
+      if ((link === 'online' || link === 'offline') && linkTimer === null) {
+        linkTimer = timers.set(() => {
+          linkTimer = null;
+          if (!up && !disposed && setLink('reconnecting')) publish();
+        }, LINK_DEBOUNCE_MS);
+      }
+      publish();
+    },
+    onFrame(f) {
+      if (disposed) return;
+      switch (f.t) {
+        case 'rooms': {
+          if (!Array.isArray(f.open)) return;
+          open = f.open.filter((r): r is { code: string; name: string } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
+            .map((r) => ({ code: r.code, name: r.name }));
+          return publish();
+        }
+        case 'seated': {
+          if (typeof f.code !== 'string' || typeof f.token !== 'string' || (f.seat !== 0 && f.seat !== 1)) return;
+          seat = f.seat;
+          waiting = rejoining = false;
+          storeSeat({ code: f.code, token: f.token });
+          return publish();
+        }
+        case 'state': {
+          const v = validView(f.room);
+          if (!v) return;
+          view = v;
+          waiting = rejoining = false;
+          return publish();
+        }
+        case 'rejected': {
+          const error = f.error as SessionSnapshot['lastError'];
+          if (typeof error !== 'string') return;
+          const gone = error === 'no_room' || error === 'bad_token';
+          if (gone && (rejoining || view)) {
+            clearSeat();
+            view = null;
+            seat = 0;
+          }
+          waiting = rejoining = false;
+          lastError = error;
+          return publish();
+        }
+        default:
+      }
+    },
+  });
+
+  /** A new action starts clean, so the same error twice in a row still reads as a change. */
+  function clearError(): void {
+    if (lastError === null) return;
+    lastError = null;
+    publish();
+  }
+
+  function request(frame: C2S): void {
+    if (disposed) return;
+    lastError = null;
+    if (socket.isOpen()) {
+      waiting = true;
+      socket.send(frame);
+    } else queued = frame;
+    publish();
+  }
+
+  return {
+    get: () => snap,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => void listeners.delete(fn);
+    },
+    send(intent: Intent) {
+      if (disposed || !up || !view) return; // dropped while the link is down: the UI disables its controls
+      clearError();
+      socket.send({ t: 'intent', intent });
+    },
+    rematch() {
+      if (disposed || !up || !view) return;
+      clearError();
+      socket.send({ t: 'rematch' });
+    },
+    leave() {
+      if (disposed) return;
+      socket.send({ t: 'leave' });
+      clearSeat();
+      queued = null;
+      view = null;
+      seat = 0;
+      waiting = rejoining = false;
+      lastError = null;
+      publish();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      clearLinkTimer();
+      socket.close();
+      up = false;
+      link = 'offline';
+      listeners.clear();
+      snap = build();
+    },
+    create() {
+      request({ t: 'create', name: o.name });
+    },
+    join(code: string) {
+      request({ t: 'join', code: code.trim().toUpperCase(), name: o.name });
+    },
+    debugCut(ms: number) {
+      socket.cut(ms);
+    },
+  };
 }
