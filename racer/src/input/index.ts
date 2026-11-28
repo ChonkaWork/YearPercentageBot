@@ -1,5 +1,5 @@
-// WS0 stub. WS6 replaces the contents (keeping these exports and signatures).
 import type { InputFrame, Settings } from '../shared/types';
+import { createInputManager } from './inputManager';
 
 export { TouchControls } from './TouchControls';
 
@@ -24,20 +24,9 @@ export interface InputManager {
   touch: TouchState;
 }
 
-export function createInput(_target: Window): InputManager {
-  const touch: TouchState = { left: false, right: false, boost: false, brake: false, gas: false, slide: 0 };
-  return {
-    read(out) {
-      out.steer = 0;
-      out.throttle = 1;
-      out.brake = 0;
-      out.boost = false;
-    },
-    setScheme() {},
-    setAutoAccel() {},
-    setEnabled() {},
-    onAction: () => () => {},
-    dispose() {},
-    touch,
-  };
+export function createInput(target: Window): InputManager {
+  return createInputManager(target);
 }
+
+export { createInputManager } from './inputManager';
+export type { InputOptions } from './inputManager';
