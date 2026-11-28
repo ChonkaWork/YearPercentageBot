@@ -1,5 +1,6 @@
 import { mulberry32 } from '../shared/rng';
 import { createChuff, type ChuffApi } from './chuff';
+import { createHum, type HumApi } from './hum';
 import { createFileMusic, defaultCreateAudio, type FileMusic, type MediaLike, type MusicSource } from './fileMusic';
 import { createMusic, type MusicKey } from './music';
 import { playSfxRecipe } from './sfx';
@@ -72,6 +73,7 @@ export interface Graph {
   musicBus: GainNode;
   music: FileMusic;
   chuff: ChuffApi;
+  hum: HumApi;
   noise: AudioBuffer;
 }
 
@@ -94,6 +96,9 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & Manag
   interface PendingVoice { far: boolean; speed: number; inner: number | null }
   const voices = new Map<number, PendingVoice>();
   let voiceSeq = 0;
+  /** The same for the bus-hum voices (PLAN-V2 7.6). */
+  const humVoices = new Map<number, PendingVoice>();
+  let humSeq = 0;
 
   const emit = (name: string, far: boolean): void => {
     const t = g ? g.ctx.currentTime : lastNow;
@@ -189,7 +194,18 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & Manag
         if (g) applyVolumes();
       },
     });
-    return { ctx, master, sfxBus, farIn, farLp, musicBus, music, chuff, noise };
+    const hum = createHum({
+      ctx,
+      noise,
+      near: sfxBus,
+      far: farLp,
+      onVoice: (phase, far) => {
+        if (!far) nearVoices = Math.max(0, nearVoices + (phase === 'start' ? 1 : -1));
+        emit(phase === 'start' ? 'hum:start' : 'hum:stop', far);
+        if (g) applyVolumes();
+      },
+    });
+    return { ctx, master, sfxBus, farIn, farLp, musicBus, music, chuff, hum, noise };
   }
 
   /** Starts the chuff voices that were asked for before the graph existed. */
@@ -197,6 +213,10 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & Manag
     for (const v of voices.values()) {
       v.inner = graph.chuff.start({ far: v.far });
       graph.chuff.setSpeed(v.inner, v.speed);
+    }
+    for (const v of humVoices.values()) {
+      v.inner = graph.hum.start({ far: v.far });
+      graph.hum.setSpeed(v.inner, v.speed);
     }
   }
 
@@ -259,6 +279,27 @@ export function createAudioManager(opts: ManagerOpts = {}): AudioManager & Manag
         if (!rec) return;
         voices.delete(id);
         if (g && rec.inner !== null) g.chuff.stop(rec.inner);
+      },
+    },
+    hum: {
+      start(o) {
+        const id = ++humSeq;
+        const rec: PendingVoice = { far: !!o?.far, speed: 0, inner: null };
+        humVoices.set(id, rec);
+        if (g) rec.inner = g.hum.start({ far: rec.far });
+        return id;
+      },
+      setSpeed(id, speedFrac) {
+        const rec = humVoices.get(id);
+        if (!rec) return;
+        rec.speed = clamp01(speedFrac);
+        if (g && rec.inner !== null) g.hum.setSpeed(rec.inner, rec.speed);
+      },
+      stop(id) {
+        const rec = humVoices.get(id);
+        if (!rec) return;
+        humVoices.delete(id);
+        if (g && rec.inner !== null) g.hum.stop(rec.inner);
       },
     },
     playMusic(key) {

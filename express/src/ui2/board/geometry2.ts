@@ -1,0 +1,157 @@
+// Pure drawing geometry of «Нічний рейс» (PLAN-V2 7.3): `glyphPaths(kind, rot, flip)` turns a piece into strokes and station
+// plates. The board, the mini board, the dice, the specials row and the how-to demos all draw from it. No DOM, no engine calls.
+import { exitsOf2 } from '../../engine2/pieces';
+import type { Dir, Rot } from '../../shared/types';
+import type { Exit2, Kind2, Net } from '../../shared/types2';
+import { CELL, MID, traversal, vec } from '../../ui/board/geometry';
+
+export { CELL, MID, cellX, cellY, cellCentre, cellAtPoint, BOARD_SIZE, vec } from '../../ui/board/geometry';
+
+/** The 800-unit view box of Board2: the 7x7 grid is 0..700, the 50-unit margin holds the exit signs. */
+export const VIEW_MARGIN = 50;
+export const VIEW_BOX = `${-VIEW_MARGIN} ${-VIEW_MARGIN} ${700 + 2 * VIEW_MARGIN} ${700 + 2 * VIEW_MARGIN}`;
+
+export interface GlyphStroke {
+  net: Net;
+  /** SVG path data in cell units (0..100). */
+  d: string;
+  /** Edge the stroke starts on (its start point is exactly `MID[from]`). */
+  from: Dir;
+  /** Edge the stroke ends on (its end point is exactly `MID[to]`), or null when it ends inside the cell (a stem or a half). */
+  to: Dir | null;
+  /** Index of the group of `exitsOf2` the stroke belongs to. */
+  group: number;
+  role: 'through' | 'curve' | 'stem' | 'half';
+  /** True for the rail of a `via`: it runs on the bridge over the road. */
+  over: boolean;
+}
+
+/** A station: a lantern on the middle of the group's segment and a small roofed platform beside it. */
+export interface GlyphStation {
+  /** The middle of the segment (a vehicle stops here). */
+  x: number;
+  y: number;
+  /** Heading of the track at the middle, degrees (0 = east). */
+  angle: number;
+  /** Centre of the platform plate, same angle. */
+  px: number;
+  py: number;
+  group: number;
+}
+
+export interface GlyphPaths {
+  strokes: GlyphStroke[];
+  stations: GlyphStation[];
+  /** Set for `via`: heading in degrees of the rail on the bridge (90 = north-south, 0 = east-west). */
+  bridge: { angle: number } | null;
+}
+
+const centre: readonly [number, number] = [50, 50];
+const f = (n: number): string => String(Math.round(n * 100) / 100);
+const lineD = (x0: number, y0: number, x1: number, y1: number): string => `M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}`;
+
+/** The two halves of the traversal between two edge midpoints, split at its middle: `a`-side and `b`-side, both ending at the middle. */
+export function splitTraversal(a: Dir, b: Dir): { mid: [number, number]; first: string; second: string; angle: number; corner: [number, number] | null } {
+  const [x0, y0] = MID[a], [x1, y1] = MID[b];
+  if ((a + 2) % 4 === b) {
+    return { mid: [50, 50], first: lineD(x0, y0, 50, 50), second: lineD(x1, y1, 50, 50), angle: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, corner: null };
+  }
+  const t = traversal(a, b).d;
+  const sweep = Number(/A50 50 0 0 (\d)/.exec(t)?.[1] ?? 1);
+  // corner = the corner shared by the two sides: it is the point at distance 50 from both midpoints that is not the cell centre
+  const corners: [number, number][] = [[0, 0], [100, 0], [100, 100], [0, 100]];
+  const c = corners.find(([cx, cy]) => Math.hypot(cx - x0, cy - y0) === 50 && Math.hypot(cx - x1, cy - y1) === 50) ?? [0, 0];
+  const ux = x0 - c[0] + (x1 - c[0]), uy = y0 - c[1] + (y1 - c[1]);
+  const n = Math.hypot(ux, uy) || 1;
+  const mx = c[0] + (ux / n) * 50, my = c[1] + (uy / n) * 50;
+  // tangent at the middle, in the travel direction a -> b
+  const rx = mx - c[0], ry = my - c[1];
+  const tx = sweep === 1 ? -ry : ry, ty = sweep === 1 ? rx : -rx;
+  return {
+    mid: [mx, my],
+    first: `M${f(x0)} ${f(y0)}A50 50 0 0 ${sweep} ${f(mx)} ${f(my)}`,
+    second: `M${f(x1)} ${f(y1)}A50 50 0 0 ${1 - sweep} ${f(mx)} ${f(my)}`,
+    angle: (Math.atan2(ty, tx) * 180) / Math.PI,
+    corner: [c[0], c[1]],
+  };
+}
+
+function stemD(d: Dir): string {
+  const [x, y] = MID[d];
+  return lineD(x, y, centre[0], centre[1]);
+}
+
+const PLATE_OFFSET_LINE = 21;
+const PLATE_OFFSET_ARC = 17;
+
+/**
+ * What to draw for a piece. Per group: two exits of one net are one `curve` or `through` stroke; three exits are a `through`
+ * line (the opposite pair) plus a `stem` from the third exit to the middle; two exits of two nets are two `half` strokes meeting at
+ * the station plate; a station with three exits has its through line in one net and a stem in the other.
+ */
+export function glyphPaths(kind: Kind2, rot: Rot, flip: boolean): GlyphPaths {
+  const groups = exitsOf2(kind, rot, flip);
+  const strokes: GlyphStroke[] = [];
+  const stations: GlyphStation[] = [];
+  const isVia = kind === 'via';
+  groups.forEach((g, gi) => {
+    const nets = new Set(g.map((e) => e.net));
+    const mixed = nets.size > 1;
+    const over = isVia && g[0].net === 'rail';
+    if (g.length === 2 && !mixed) {
+      const [a, b] = g;
+      strokes.push({ net: a.net, d: traversal(a.dir, b.dir).d, from: a.dir, to: b.dir, group: gi, role: (a.dir + 2) % 4 === b.dir ? 'through' : 'curve', over });
+      return;
+    }
+    if (g.length === 2 && mixed) {
+      const [a, b] = g;
+      const s = splitTraversal(a.dir, b.dir);
+      strokes.push({ net: a.net, d: s.first, from: a.dir, to: null, group: gi, role: 'half', over: false });
+      strokes.push({ net: b.net, d: s.second, from: b.dir, to: null, group: gi, role: 'half', over: false });
+      const straight = (a.dir + 2) % 4 === b.dir;
+      if (straight) {
+        const rad = (s.angle * Math.PI) / 180;
+        stations.push({ x: s.mid[0], y: s.mid[1], angle: s.angle, px: s.mid[0] - Math.sin(rad) * PLATE_OFFSET_LINE, py: s.mid[1] + Math.cos(rad) * PLATE_OFFSET_LINE, group: gi });
+      } else {
+        // an arc: the plate sits on the corner side, inside the loop
+        const [cx, cy] = s.corner as [number, number];
+        const ux = (cx - s.mid[0]) / 50, uy = (cy - s.mid[1]) / 50;
+        stations.push({ x: s.mid[0], y: s.mid[1], angle: s.angle, px: s.mid[0] + ux * PLATE_OFFSET_ARC, py: s.mid[1] + uy * PLATE_OFFSET_ARC, group: gi });
+      }
+      return;
+    }
+    // three exits: the opposite pair of one net is the through line, the remaining exit is the stem
+    const pair = pairOf(g);
+    const stem = g.find((e) => e !== pair[0] && e !== pair[1]) as Exit2;
+    strokes.push({ net: stem.net, d: stemD(stem.dir), from: stem.dir, to: null, group: gi, role: 'stem', over: false });
+    strokes.push({ net: pair[0].net, d: traversal(pair[0].dir, pair[1].dir).d, from: pair[0].dir, to: pair[1].dir, group: gi, role: 'through', over: false });
+    if (mixed) {
+      const heading = pair[0].dir === 3 || pair[0].dir === 1 ? 0 : 90;
+      const [sx, sy] = vec(stem.dir);
+      const px = 50 - sx * PLATE_OFFSET_LINE, py = 50 - sy * PLATE_OFFSET_LINE;
+      stations.push({ x: 50, y: 50, angle: heading, px, py, group: gi });
+    }
+  });
+  const bridgeRail = isVia ? strokes.find((s) => s.over) : undefined;
+  const bridge = bridgeRail ? { angle: bridgeRail.from === 0 || bridgeRail.from === 2 ? 90 : 0 } : null;
+  return { strokes, stations, bridge };
+}
+
+/** The opposite pair of a three-exit group (the straight way through). */
+function pairOf(g: Exit2[]): [Exit2, Exit2] {
+  for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if ((g[i].dir + 2) % 4 === g[j].dir) return [g[i], g[j]];
+  return [g[0], g[1]];
+}
+
+/** Edge midpoints of the exits of one net, as `x,y` keys; what the strokes of that net must reach (tests, ghost plates). */
+export function edgeEnds(p: GlyphPaths, net: Net): Set<string> {
+  const out = new Set<string>();
+  for (const s of p.strokes) {
+    if (s.net !== net) continue;
+    out.add(MID[s.from].join(','));
+    if (s.to !== null) out.add(MID[s.to].join(','));
+  }
+  return out;
+}
+
+export const CELL_SIZE = CELL;

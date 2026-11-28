@@ -1,0 +1,174 @@
+/* «Нічний рейс»: the night map (PLAN-V2 7.3). Tokens are added to the v1 ones, v1 tokens are untouched. */
+:root {
+  --sheet: #1f2748;
+  --sheet-shade: #171d38;
+  --sheet-line: #3a4472;
+  --silver: #dfe6ff;
+  --silver-soft: #9aa6d6;
+  --lantern: #f2b65a;
+  --lantern-soft: #b98a45;
+  --bus: #7a4fd0;
+  --castle-glow: #ffd98a;
+  --buffer: #e0604f;
+  --fog: #8f9bd0;
+  --tile: #1a2140;
+}
+
+/* ---- the board sheet ---- */
+.board2 { --rail-o: 15px; --rail-i: 9px; touch-action: none; }
+.board2 .sheet { fill: var(--sheet); stroke: var(--sheet-line); stroke-width: 3; }
+.board2 .sheet-glow { fill: url(#night-sheet-grad); }
+.board2 .grid2 path { stroke: var(--silver-soft); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 8; opacity: .42; fill: none; }
+.board2 .zone { fill: none; stroke: var(--silver-soft); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 9; opacity: .75; }
+.board2 .castle-mark { fill: var(--silver); opacity: .1; stroke: none; }
+.board2 .castle-mark-edge { fill: none; stroke: var(--silver); opacity: .16; stroke-width: 2; stroke-linejoin: round; }
+.board2 .win { fill: var(--sheet-shade); stroke: var(--silver-soft); stroke-width: 1.4; opacity: .95; }
+.board2 .win.lit { fill: var(--castle-glow); stroke: #fff1c4; opacity: 1; }
+.board2 .win-glow { fill: url(#night-glow-castle); animation: wglow 3.2s ease-in-out infinite; }
+@keyframes wglow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.board2 .fog-wisp { fill: var(--fog); opacity: .22; }
+
+/* ---- pieces (shared by board, ghost, dice, specials) ---- */
+.g2 .rail-sleeper { fill: none; stroke: var(--silver-soft); stroke-width: 22; stroke-dasharray: 3.5 9; opacity: .5; }
+.g2 .rail-o { fill: none; stroke: var(--silver); stroke-width: var(--rail-o, 15px); stroke-linecap: butt; }
+.g2 .rail-i { fill: none; stroke: var(--sheet); stroke-width: var(--rail-i, 9px); stroke-linecap: butt; }
+.g2 .road-edge { fill: none; stroke: var(--lantern-soft); stroke-width: 29px; stroke-linecap: butt; opacity: .9; }
+.g2 .road-band { fill: none; stroke: var(--lantern); stroke-width: 23px; stroke-linecap: butt; }
+.g2 .road-dash { fill: none; stroke: #6b4a1f; stroke-width: 2.4px; stroke-dasharray: 7 7; stroke-linecap: butt; opacity: .85; }
+.g2.tone-old { opacity: .78; }
+.g2.tone-ghost { opacity: .92; }
+.g2.tone-bad .rail-o { stroke: var(--buffer); }
+.g2.tone-bad .road-band { stroke: var(--buffer); }
+.g2.tone-bad .road-edge { stroke: #8f2f25; }
+.g2 .plat { fill: #2c3563; stroke: var(--silver-soft); stroke-width: 1.8; }
+.g2 .plat-roof { fill: #5d3fa0; stroke: #2b1760; stroke-width: 1.2; }
+.g2 .plat-ridge { stroke: #b9a1f0; stroke-width: 1.4; stroke-linecap: round; opacity: .7; fill: none; }
+.g2 .lamp-halo { fill: var(--lantern); opacity: .32; }
+.g2 .lamp2 { fill: #ffe9a0; stroke: #6b4a1f; stroke-width: 1.2; animation: lamp2 3s ease-in-out infinite; }
+@keyframes lamp2 { 50% { opacity: .65; } }
+.g2 .bridge-deck2 { stroke: var(--silver-soft); stroke-width: 1.6; }
+.g2 .bridge-edge2 { stroke: var(--silver); stroke-width: 3; fill: none; opacity: .85; }
+.g2 .bridge-arch2 { fill: var(--sheet-shade); stroke: #6a76b0; stroke-width: 1.4; }
+.g2 .bridge-lip2 { stroke: #6a76b0; stroke-width: 1.6; fill: none; opacity: .7; }
+
+/* draw-on: a newly placed piece writes itself */
+.g2.drawing .rail-o, .g2.drawing .rail-i, .g2.drawing .road-band, .g2.drawing .road-edge { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw2 .36s ease-out forwards; }
+.g2.drawing .rail-i { animation-delay: .02s; }
+.g2.drawing .rail-sleeper, .g2.drawing .station2, .g2.drawing .bridge2, .g2.drawing .road-dash { animation: fadein2 .4s ease-out both; }
+@keyframes draw2 { to { stroke-dashoffset: 0; } }
+@keyframes fadein2 { from { opacity: 0; } to { opacity: 1; } }
+
+/* tiles of dice, pickers and the specials row */
+.piece-icon2 .tile2 { fill: var(--tile); stroke: var(--sheet-line); stroke-width: 3; }
+.piece-icon2 .g2 { --rail-o: 15px; }
+
+/* ---- exit signs ---- */
+.board2 .sign-plate { fill: #efe3c6; stroke: #2b2140; stroke-width: 2.2; }
+.board2 .sign-post { fill: none; stroke-linecap: butt; }
+.board2 .sign-rail-o { stroke: var(--silver); stroke-width: 11; fill: none; }
+.board2 .sign-rail-i { stroke: var(--sheet); stroke-width: 5.4; fill: none; }
+.board2 .sign-road-edge { stroke: var(--lantern-soft); stroke-width: 20; fill: none; }
+.board2 .sign-road { stroke: var(--lantern); stroke-width: 15; fill: none; }
+.board2 .sign-road-dash { stroke: #6b4a1f; stroke-width: 1.8; stroke-dasharray: 5 5; fill: none; }
+.board2 .sign-badge-rail { fill: #2b3566; }
+.board2 .sign-badge-road { fill: #8a5a1a; }
+.board2 .sign-glow { fill: url(#night-glow-lantern); }
+.board2 .exit-name-bg { fill: rgba(16, 20, 42, .86); stroke: var(--sheet-line); stroke-width: 1.5; }
+.board2 .exit-name { font-family: var(--font-display); font-weight: 700; font-size: 25px; fill: var(--silver); text-anchor: middle; }
+.board2 .exit.lit .sign-plate { stroke: var(--lantern); stroke-width: 3.4; }
+
+/* ---- overlays ---- */
+.board2 .dot { fill: var(--lantern); stroke: #6b4a1f; stroke-width: 2; animation: dotpulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dotpulse { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.25); opacity: 1; } }
+.board2 .ghost-plate { fill: rgba(31, 39, 72, .8); stroke: var(--lantern); stroke-width: 3.4; stroke-dasharray: 9 6; animation: dashmove2 1.2s linear infinite; }
+.board2 .ghost.bad .ghost-plate { stroke: var(--buffer); fill: rgba(80, 30, 36, .6); }
+.board2 .ghost.bad { animation: shake2 .35s ease-in-out; }
+.board2 .ghost.ok { animation: ghostin2 .18s var(--ease); }
+@keyframes ghostin2 { from { opacity: .3; } to { opacity: 1; } }
+@keyframes dashmove2 { to { stroke-dashoffset: -30; } }
+@keyframes shake2 { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.board2 .hl { opacity: .0; animation: hl2 .9s ease-in-out infinite alternate; }
+.board2 .hl.rail { fill: rgba(223, 230, 255, .26); stroke: var(--silver); }
+.board2 .hl.road { fill: rgba(242, 182, 90, .28); stroke: var(--lantern); }
+.board2 .hl.gold { fill: rgba(255, 217, 138, .3); stroke: var(--castle-glow); }
+.board2 .hl.castle { fill: rgba(255, 217, 138, .22); stroke: var(--castle-glow); }
+.board2 .hl { stroke-width: 3.5; }
+@keyframes hl2 { from { opacity: .55; } to { opacity: 1; } }
+.board2 .buffer2 { fill: var(--buffer); stroke: #2b1118; stroke-width: 1.6; opacity: .95; }
+.board2 .wisp { fill: none; stroke: var(--fog); stroke-width: 4; stroke-linecap: round; opacity: .42; }
+
+/* mini board: chunky strokes so they read at 48 px */
+.board2-mini { --rail-o: 30px; --rail-i: 0px; }
+.board2-mini .g2 .rail-sleeper, .board2-mini .g2 .road-dash, .board2-mini .g2 .road-edge, .board2-mini .g2 .rail-i,
+.board2-mini .g2 .plat, .board2-mini .g2 .plat-roof, .board2-mini .g2 .plat-ridge, .board2-mini .g2 .lamp-halo { display: none; }
+.board2-mini .g2 .road-band { stroke-width: 30px; }
+.board2-mini .g2 .lamp2 { r: 9px; }
+.board2-mini .grid2, .board2-mini .win, .board2-mini .win-glow, .board2-mini .wisp { display: none; }
+
+/* ---- dice ---- */
+.die2 { position: relative; flex: none; width: 52px; height: 52px; border-radius: 11px; touch-action: none; }
+.die2 .cube2 {
+  position: absolute; inset: 0; border-radius: 11px; display: grid; place-items: center; overflow: hidden;
+  border: 2px solid var(--sheet-line); transition: transform .15s var(--ease), box-shadow .15s;
+  box-shadow: 0 3px 0 #0c1126, 0 6px 10px rgba(0, 0, 0, .45), inset 0 0 0 1.5px rgba(223, 230, 255, .14);
+}
+.die2.rail .cube2 { background: linear-gradient(145deg, #2c3a78, #1a2350); border-color: #8f9bd0; }
+.die2.road .cube2 { background: linear-gradient(145deg, #2a2f5c, #171c3c); border-color: var(--lantern-soft); }
+.die2.free .cube2 { background: linear-gradient(145deg, #2a3466, #1a2043); border-color: #c9b693; }
+.die2.magic .cube2 { background: linear-gradient(145deg, #4b2f8f, #241250); border-color: #d9a642; box-shadow: 0 3px 0 #130a2c, 0 6px 10px rgba(0, 0, 0, .45), inset 0 0 0 1.5px rgba(233, 180, 76, .4); }
+.die2.sel .cube2 { transform: translateY(-4px); box-shadow: 0 3px 0 #0c1126, 0 0 0 3px var(--lantern), 0 0 16px 2px rgba(242, 182, 90, .7); }
+.die2.used .cube2 { opacity: .42; filter: grayscale(.5); transform: scale(.92); }
+.die2 .tick2 { position: absolute; right: -3px; bottom: -3px; width: 21px; height: 21px; border-radius: 50%; background: #62b56f; border: 2px solid #eaf0ff; display: grid; place-items: center; z-index: 2; }
+.die2 .tick2 svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 3.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.die2 .dead2 { position: absolute; right: -3px; bottom: -3px; width: 21px; height: 21px; border-radius: 50%; background: #3a1f2c; border: 2px solid var(--buffer); display: grid; place-items: center; z-index: 2; }
+.die2 .dead2 svg { width: 11px; height: 11px; stroke: var(--buffer); stroke-width: 3.4; fill: none; stroke-linecap: round; }
+.die2 .cube2.tumble { animation: tumble2 .5s var(--ease) both; }
+@keyframes tumble2 { 0% { transform: translateY(-34px) rotate(-260deg) scale(.5); opacity: 0; } 55% { transform: translateY(2px) rotate(18deg) scale(1.1); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.die2.hidden { visibility: hidden; }
+.dice2 { display: flex; justify-content: center; gap: 12px; padding-top: 4px; }
+.die2 .face2 { width: 100%; height: 100%; display: block; }
+.die2 .magic-ink { stroke: var(--castle-glow); fill: none; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+.die2 .magic-fill { fill: var(--castle-glow); stroke: none; }
+
+/* ---- specials row ---- */
+.specials2 { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.special2 { position: relative; flex: none; width: 44px; height: 44px; border-radius: 10px; touch-action: none; }
+.special2 .tile-wrap { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; border: 2px solid var(--sheet-line); background: var(--tile); box-shadow: 0 2px 0 #0c1126; transition: transform .15s var(--ease), box-shadow .15s, opacity .15s; }
+.special2.sel .tile-wrap { transform: translateY(-3px); border-color: var(--lantern); box-shadow: 0 2px 0 #0c1126, 0 0 12px 1px rgba(242, 182, 90, .7); }
+.special2.used .tile-wrap, .specials2.locked .special2 .tile-wrap { opacity: .38; filter: grayscale(.6); }
+.special2 .cross { position: absolute; inset: 0; pointer-events: none; }
+.special2 .cross path { stroke: var(--buffer); stroke-width: 3.2; stroke-linecap: round; }
+.specials2 .count2 { margin-left: 4px; min-width: 44px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--silver); white-space: nowrap; }
+
+/* ---- vehicles ---- */
+.vehicle-layer .particle { stroke: rgba(223, 230, 255, .35); stroke-width: .14; }
+.vehicle-layer .shimmer { fill: none; stroke: #ffe39a; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 2 16; opacity: .9; animation: shimmer2 1.1s linear infinite; }
+@keyframes shimmer2 { to { stroke-dashoffset: -36; } }
+.vehicle-layer .route-highlight { fill: none; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; opacity: 0; animation: hl3 .9s ease-in-out forwards; }
+@keyframes hl3 { 0% { opacity: 0; } 35% { opacity: .95; } 100% { opacity: 0; } }
+.vehicle-layer .pop-text { font-family: var(--font-display); font-weight: 700; font-size: 30px; text-anchor: middle; stroke: #10142a; stroke-width: 7px; paint-order: stroke; stroke-linejoin: round; fill: var(--silver); }
+.vehicle-layer .pop { animation: pop2 1.7s var(--ease) forwards; transform-box: fill-box; }
+@keyframes pop2 { 0% { opacity: 0; transform: translateY(14px) scale(.6); } 14% { opacity: 1; transform: translateY(0) scale(1.15); } 26% { transform: translateY(-4px) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1); } }
+.vehicle-layer.vehicles-mini .pax { display: none; }
+
+/* ---- gallery page ---- */
+.gallery2 { position: fixed; inset: 0; overflow: auto; background: radial-gradient(120% 90% at 70% -10%, #2a3366 0%, #141a36 55%, #0b0f22 100%); color: var(--silver); padding: 16px; font-family: var(--font-body); user-select: text; touch-action: pan-y; }
+.gallery2 h1 { font-size: 34px; margin: 0 0 4px; }
+.gallery2 h2 { font-size: 26px; margin: 22px 0 8px; color: var(--lantern); }
+.gallery2 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.gallery2 .cap { font-size: 12px; color: var(--silver-soft); text-align: center; margin-top: 2px; }
+.gallery2 .kindrow { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+.gallery2 .kindname { width: 150px; font-size: 14px; color: var(--silver-soft); }
+.gallery2 .orient { display: flex; flex-direction: column; align-items: center; }
+.gallery2 .boardbox { flex: none; }
+.gallery2 .boardbox svg { width: 100%; height: 100%; }
+.gallery2 .grey { filter: grayscale(1); }
+.gallery2.grey-all { filter: grayscale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .board2 .dot, .board2 .ghost-plate, .board2 .win-glow, .g2 .lamp2, .die2 .cube2.tumble, .vehicle-layer .shimmer { animation: none; }
+}
+:root[data-reduced='true'] .board2 .dot, :root[data-reduced='true'] .board2 .ghost-plate, :root[data-reduced='true'] .board2 .win-glow,
+:root[data-reduced='true'] .g2 .lamp2, :root[data-reduced='true'] .die2 .cube2.tumble, :root[data-reduced='true'] .g2.drawing * { animation: none; }
+:root[data-reduced='true'] .g2.drawing .rail-o, :root[data-reduced='true'] .g2.drawing .rail-i,
+:root[data-reduced='true'] .g2.drawing .road-band, :root[data-reduced='true'] .g2.drawing .road-edge { stroke-dashoffset: 0; }
