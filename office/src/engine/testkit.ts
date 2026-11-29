@@ -1,7 +1,10 @@
 // Helpers shared by the unit tests (not part of the app bundle: nothing imports this from src/main).
+import { botStep, type BotLevel } from '../ai/bots';
 import { emp } from '../content/cards';
-import type { BattleRecord, BUnitSnap, Floor, Keyword, PendingEvent, Unit } from '../shared/types';
+import type { BattleRecord, BUnitSnap, Floor, GameState, Intent, IntentError, Keyword, PendingEvent, Seat, Unit } from '../shared/types';
 import { runBattle } from './battle';
+import { applyIntentMut, newGame } from './engine';
+import { viewFor } from './view';
 
 let nextUid = 100;
 export function U(id: string, o: Partial<Unit> & { gold?: boolean } = {}): Unit {
@@ -23,8 +26,6 @@ export const body = (atk: number, hp: number, kw: Keyword[] = []): Unit => U('me
 export const logOf = (r: BattleRecord, t: string) => r.log.filter((e) => e.t === t);
 
 // ---------- engine helpers ----------
-import { applyIntentMut, newGame } from './engine';
-import type { GameState, Intent, IntentError, Seat } from '../shared/types';
 
 /** A game in round 1 of the recruit phase. */
 export function started(seed = 1): GameState {
@@ -52,8 +53,6 @@ export function bothReady(s: GameState): void {
 export const count = (a: string[], id: string): number => a.filter((x) => x === id).length;
 
 // ---------- bot helpers ----------
-import { botStep, type BotLevel } from '../ai/bots';
-import { viewFor } from './view';
 
 export interface BotGame { winner: Seat | 'draw'; rounds: number; maxTurn: number; state: GameState }
 /** Plays a whole game bot against bot through the real engine and the real views; throws on a refused intent. */
