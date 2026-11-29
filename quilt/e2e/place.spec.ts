@@ -112,4 +112,12 @@ test.describe('placing @small', () => {
     await page.getByTestId(ID.pass).click();
     await expect.poll(() => dbg(page, (api) => api.view()!.players[api.view()!.you].passes)).toBe(1);
   });
+
+  test('the back gesture cancels a placement', async ({ page }) => {
+    await start(page);
+    await pickFirst(page);
+    await page.goBack();
+    await expect(page.getByTestId('ghost')).toHaveCount(0);
+    await expect(page.getByTestId('game-screen')).toBeVisible();
+  });
 });

@@ -2,26 +2,40 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { UK } from '../../content/uk';
 
-let suppress = 0;
+// One history entry stands for "something is open" (a sheet, or a placement): the back gesture pops it and closes the
+// newest open thing. Several things open at once share the single entry, so closing by button never races a pop.
+const open: { cb: () => void }[] = [];
+let entry = false;
+let ignorePop = 0;
+let listening = false;
 
-/** While `active`, one history entry stands for it: the back gesture pops it and calls `onBack`. */
+function sync(): void {
+  if (open.length > 0 && !entry) { try { history.pushState({ q: 1 }, ''); entry = true; } catch { /* no history */ } }
+  else if (open.length === 0 && entry) {
+    setTimeout(() => {
+      if (open.length === 0 && entry) { entry = false; ignorePop++; try { history.back(); } catch { ignorePop--; } }
+    }, 0);
+  }
+}
+
+function onPop(): void {
+  if (ignorePop > 0) { ignorePop--; return; }
+  entry = false;
+  open[open.length - 1]?.cb();
+  setTimeout(sync, 0);
+}
+
+/** While `active`, the back gesture calls `onBack` (the newest active hook wins). */
 export function useBackClose(active: boolean, onBack: () => void): void {
   const cb = useRef(onBack);
   cb.current = onBack;
   useEffect(() => {
     if (!active) return;
-    let popped = false;
-    try { history.pushState({ q: 1 }, ''); } catch { return; }
-    const h = (): void => {
-      if (suppress > 0) { suppress--; return; }
-      popped = true;
-      cb.current();
-    };
-    window.addEventListener('popstate', h);
-    return () => {
-      window.removeEventListener('popstate', h);
-      if (!popped) { suppress++; try { history.back(); } catch { suppress--; } setTimeout(() => { if (suppress > 0) suppress--; }, 400); }
-    };
+    if (!listening) { listening = true; window.addEventListener('popstate', onPop); }
+    const me = { cb: () => cb.current() };
+    open.push(me);
+    sync();
+    return () => { const i = open.indexOf(me); if (i >= 0) open.splice(i, 1); sync(); };
   }, [active]);
 }
 
