@@ -21,3 +21,32 @@ export const hasKw = (u: BUnitSnap | undefined, k: Keyword): boolean => !!u && u
 /** A plain vanilla body: atk/hp as given, no keywords, no ability (borrowing Meredith's id then overriding the numbers). */
 export const body = (atk: number, hp: number, kw: Keyword[] = []): Unit => U('meredith', { atk, hp, kw });
 export const logOf = (r: BattleRecord, t: string) => r.log.filter((e) => e.t === t);
+
+// ---------- engine helpers ----------
+import { applyIntentMut, newGame } from './engine';
+import type { GameState, Intent, IntentError, Seat } from '../shared/types';
+
+/** A game in round 1 of the recruit phase. */
+export function started(seed = 1): GameState {
+  const s = newGame(seed);
+  applyIntentMut(s, 0, { t: 'start', on: true });
+  applyIntentMut(s, 1, { t: 'start', on: true });
+  return s;
+}
+/** Puts a fresh employee on a board (uid from the game state). */
+export function put(s: GameState, seat: Seat, id: string, o: Partial<Unit> = {}): Unit {
+  const u = { ...U(id), uid: s.uid++, ...o };
+  s.players[seat].board.push(u);
+  return u;
+}
+export function ok(s: GameState, seat: Seat, it: Intent): void {
+  const err = applyIntentMut(s, seat, it);
+  if (err) throw new Error(`${JSON.stringify(it)} -> ${err}`);
+}
+export const err = (s: GameState, seat: Seat, it: Intent): IntentError | null => applyIntentMut(s, seat, it);
+/** Both seats press ready: the battle runs and the next round (or the end) starts. */
+export function bothReady(s: GameState): void {
+  ok(s, 0, { t: 'ready', on: true });
+  ok(s, 1, { t: 'ready', on: true });
+}
+export const count = (a: string[], id: string): number => a.filter((x) => x === id).length;
