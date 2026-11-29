@@ -1,0 +1,12 @@
+{
+  "name": "Опівнічний гарбуз",
+  "short_name": "Гарбуз",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#120e1f",
+  "theme_color": "#120e1f",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
