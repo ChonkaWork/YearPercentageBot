@@ -1,0 +1,169 @@
+{
+  "label": "C",
+  "grid": 7,
+  "rounds": 8,
+  "maps": 24,
+  "games": 3000,
+  "greedyGames": 3000,
+  "meanScore": 66.25133333333333,
+  "sdScore": 19.155294806103655,
+  "mirrorClose5": 1,
+  "duelGames": 3000,
+  "duelMeanScore": 64.928,
+  "duelSdScore": 19.222401847552604,
+  "close5": 0.39466666666666667,
+  "tie": 0.131,
+  "duelStandardShare": 0.5116666666666667,
+  "duelMeanMargin": 10.138,
+  "strongVsGreedy": 0.9666666666666667,
+  "allFourDist": {
+    "never": 0.20133333333333334,
+    "r1": 0,
+    "r2": 0.0003333333333333333,
+    "r3": 0.081,
+    "r4": 0.24933333333333332,
+    "r5": 0.20466666666666666,
+    "r6": 0.14033333333333334,
+    "r7": 0.07766666666666666,
+    "r8": 0.04533333333333334
+  },
+  "allFourMean": 5.024207011686143,
+  "allFourBy4": 0.33066666666666666,
+  "allFourBy6": 0.6756666666666666,
+  "allFourNever": 0.20133333333333334,
+  "housesEnd": 3.6943333333333332,
+  "share": {
+    "deliveries": 0.5277775302723846,
+    "halts": 0.20607497037360445,
+    "orders": 0.26614749935401094
+  },
+  "pts": {
+    "deliveries": 39.48866666666667,
+    "halts": 15.418666666666667,
+    "orders": 19.913333333333334
+  },
+  "looseEnds": 8.581333333333333,
+  "boardFill": 0.7292999999999938,
+  "piecesEnd": 29.172,
+  "skippedPerPlayer": 0.6093333333333333,
+  "faces": [
+    {
+      "face": "straight",
+      "rolled": 47816,
+      "skipRate": 0.020537058725112932
+    },
+    {
+      "face": "curve",
+      "rolled": 47718,
+      "skipRate": 0.017310029758162537
+    },
+    {
+      "face": "switch",
+      "rolled": 12242,
+      "skipRate": 0.03136742362359091
+    },
+    {
+      "face": "halt",
+      "rolled": 12076,
+      "skipRate": 0.004968532626697582
+    },
+    {
+      "face": "cross",
+      "rolled": 11992,
+      "skipRate": 0.04269513008672448
+    },
+    {
+      "face": "dcurve",
+      "rolled": 12156,
+      "skipRate": 0.04573872984534386
+    },
+    {
+      "face": "bridge",
+      "rolled": 8762,
+      "skipRate": 0.003423875827436658
+    },
+    {
+      "face": "tunnel",
+      "rolled": 8676,
+      "skipRate": 0.001152604887044721
+    },
+    {
+      "face": "wand",
+      "rolled": 8488,
+      "skipRate": 0
+    },
+    {
+      "face": "owl",
+      "rolled": 8762,
+      "skipRate": 0.03378224149737503
+    },
+    {
+      "face": "floo",
+      "rolled": 4538,
+      "skipRate": 0
+    },
+    {
+      "face": "willow",
+      "rolled": 8774,
+      "skipRate": 0
+    }
+  ],
+  "orders": [
+    {
+      "order": "fourColours",
+      "inPlay": 909,
+      "byOne": 0.7986798679867987,
+      "perPlayer": 0.7986798679867987
+    },
+    {
+      "order": "sixStations",
+      "inPlay": 929,
+      "byOne": 0.8223896663078579,
+      "perPlayer": 0.8223896663078579
+    },
+    {
+      "order": "directHogwarts",
+      "inPlay": 914,
+      "byOne": 0.9321663019693655,
+      "perPlayer": 0.9321663019693655
+    },
+    {
+      "order": "hogwartsLoop",
+      "inPlay": 877,
+      "byOne": 0.7137970353477765,
+      "perPlayer": 0.7137970353477765
+    },
+    {
+      "order": "twoBridges",
+      "inPlay": 1067,
+      "byOne": 0.4451733833177132,
+      "perPlayer": 0.4451733833177132
+    },
+    {
+      "order": "twoTunnels",
+      "inPlay": 1076,
+      "byOne": 0.4888475836431227,
+      "perPlayer": 0.4888475836431227
+    },
+    {
+      "order": "junctions",
+      "inPlay": 1078,
+      "byOne": 0.7087198515769945,
+      "perPlayer": 0.7087198515769945
+    },
+    {
+      "order": "threeHalts",
+      "inPlay": 1106,
+      "byOne": 0.674502712477396,
+      "perPlayer": 0.674502712477396
+    },
+    {
+      "order": "tidy",
+      "inPlay": 1044,
+      "byOne": 0.47413793103448276,
+      "perPlayer": 0.47413793103448276
+    }
+  ],
+  "botMsPerTurn": 6.517131771270815,
+  "seconds": 257.112
+}

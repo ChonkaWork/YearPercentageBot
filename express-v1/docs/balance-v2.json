@@ -1,0 +1,891 @@
+{
+  "generated": "2026-11-28",
+  "commit": "4b23f3b",
+  "games": 3000,
+  "noise": 0.6,
+  "beam": 24,
+  "constants": {
+    "NET_SCALE": [
+      0,
+      0,
+      2,
+      5,
+      9,
+      14,
+      19,
+      24,
+      29,
+      34,
+      39
+    ],
+    "LINE_POINT": 1,
+    "RIBBON": 3,
+    "RIBBON_TIE": 1,
+    "RIBBON_MIN": 4,
+    "CASTLE_CELL": 1,
+    "CASTLE_FULL": 2,
+    "QUEST_FIRST": 7,
+    "QUEST_SECOND": 3,
+    "QUEST_N": {
+      "fiveStops": 7,
+      "longBoth": 8
+    },
+    "LOOSE2": 1,
+    "SPECIALS_PER_GAME": 3,
+    "RAIL_WEIGHTS": {
+      "railS": 3,
+      "railC": 3,
+      "railT": 3
+    },
+    "ROAD_WEIGHTS": {
+      "roadS": 3,
+      "roadC": 3,
+      "roadT": 3
+    },
+    "FREE_WEIGHTS": {
+      "S": 3,
+      "C": 3,
+      "T": 3
+    },
+    "MAGIC2_WEIGHTS": {
+      "stS": 3,
+      "stC": 3,
+      "via": 1,
+      "owl": 1,
+      "wand": 1
+    },
+    "BEAM2": 24,
+    "noise": 0.6,
+    "bot weights": {
+      "future": 0.75,
+      "piecesPerRound": 4,
+      "transferCost": 1.5,
+      "line": 1,
+      "lineOpen": 0.3,
+      "ribbon": 0.6,
+      "castle": 1,
+      "castleReach": 0.3,
+      "quest": 1.1,
+      "specialHold": 5.5,
+      "mobility": 0.15,
+      "noise": 0,
+      "specialMin": 1.5,
+      "loose": [
+        0,
+        0.15,
+        0.2,
+        0.3,
+        0.45,
+        0.65,
+        0.85,
+        1
+      ]
+    }
+  },
+  "targets": [
+    {
+      "id": "N1",
+      "metric": "Win share of seat 0 (ties half)",
+      "target": "48-52%",
+      "result": "51.5%",
+      "pass": true
+    },
+    {
+      "id": "N2",
+      "metric": "Mean final total",
+      "target": "45-75",
+      "result": "60.7",
+      "pass": true
+    },
+    {
+      "id": "N3",
+      "metric": "Standard deviation of final total",
+      "target": "7-14",
+      "result": "10.2",
+      "pass": true
+    },
+    {
+      "id": "N4",
+      "metric": "Games decided by fewer than 5 points",
+      "target": "25-50%",
+      "result": "30%",
+      "pass": true
+    },
+    {
+      "id": "N5",
+      "metric": "Exact ties on total",
+      "target": "under 8%",
+      "result": "3.3%",
+      "pass": true
+    },
+    {
+      "id": "N6",
+      "metric": "Strong beats greedy",
+      "target": "at least 65%",
+      "result": "95.3% (600 games)",
+      "pass": true
+    },
+    {
+      "id": "N7",
+      "metric": "Greedy beats random",
+      "target": "at least 95%",
+      "result": "100% (300 games)",
+      "pass": true
+    },
+    {
+      "id": "N8",
+      "metric": "Share of positive points: networks / lines incl. ribbons / castle / quests",
+      "target": "30-45% / 22-36% / 8-18% / 8-20%",
+      "result": "39.7% / 33.1% / 12.8% / 14.4%",
+      "pass": true
+    },
+    {
+      "id": "N9",
+      "metric": "Mean loose-end penalty",
+      "target": "1.5-6",
+      "result": "3.88",
+      "pass": true
+    },
+    {
+      "id": "N10",
+      "metric": "Leader after the networks stage is not the winner",
+      "target": "15-40%",
+      "result": "27.2%",
+      "pass": true
+    },
+    {
+      "id": "N11",
+      "metric": "Loose-end stage changes who is ahead or makes/breaks a tie",
+      "target": "3-15%",
+      "result": "8.3%",
+      "pass": true
+    },
+    {
+      "id": "N12",
+      "metric": "Specials used per player per game (mean)",
+      "target": "2.3-3.0",
+      "result": "2.76",
+      "pass": true
+    },
+    {
+      "id": "N13",
+      "metric": "Each special kind: share of player-games in which it is used",
+      "target": "20-75% for every kind",
+      "result": "kingsX 93%, kazan 93%, weave 42%, twinRail 14%, twinRoad 14%, duo 20%",
+      "pass": false
+    },
+    {
+      "id": "N14",
+      "metric": "Mean round of the first special; share with all specials used by round 3",
+      "target": "2.5-5.0; under 25%",
+      "result": "2.69; 0.3%",
+      "pass": true
+    },
+    {
+      "id": "N15",
+      "metric": "Standard strong beats noSpecials / earlySpecials",
+      "target": "55-80% / at least 52%",
+      "result": "noSpecials 87.3% / earlySpecials 60.1%",
+      "pass": false
+    },
+    {
+      "id": "N16",
+      "metric": "Standard strong beats netOnly, longOnly, tidyOnly, railOnly",
+      "target": "at least 60% each",
+      "result": "netOnly 72.1%, longOnly 97.3%, tidyOnly 74.2%, railOnly 82.6%",
+      "pass": true
+    },
+    {
+      "id": "N17",
+      "metric": "Standard strong beats castleOnly",
+      "target": "at least 80%",
+      "result": "castleOnly 99.8%",
+      "pass": true
+    },
+    {
+      "id": "N18",
+      "metric": "Standard strong beats noQuests",
+      "target": "55-80%",
+      "result": "noQuests 56.8%",
+      "pass": true
+    },
+    {
+      "id": "N19",
+      "metric": "Skip rate per die face; mean dice skipped per player per game",
+      "target": "under 6% for every face; at most 1.0",
+      "result": "max 0.9%; 0.11",
+      "pass": true
+    },
+    {
+      "id": "N20",
+      "metric": "Mean total with >= 2 wand faces minus with none; the same for owl",
+      "target": "each within -5..+5",
+      "result": "wand 5.26 (514/1336 games); owl 3.17 (513/1309)",
+      "pass": false
+    },
+    {
+      "id": "N21",
+      "metric": "Largest share of one kind: wand picks; owl picks; rail share of free-die picks",
+      "target": "at most 50%; at most 60%; 35-65%",
+      "result": "19.5%; 27.5%; 49.4%",
+      "pass": true
+    },
+    {
+      "id": "N22",
+      "metric": "Each quest: share of games in which at least one player fulfils it",
+      "target": "25-90%",
+      "result": "express 20.7%, fiveStops 91.1%, fourSides 95.2%, heart 86.8%, longBoth 66.9%, nightBus 22.3%, ring 43.9%",
+      "pass": false
+    },
+    {
+      "id": "N23",
+      "metric": "Each quest: both fulfil in the same round, among games where both fulfilled it",
+      "target": "under 60%",
+      "result": "express 44.2%, fiveStops 52.5%, fourSides 40.1%, heart 79.2%, longBoth 43.2%, nightBus 39.4%, ring 32.1%",
+      "pass": false
+    },
+    {
+      "id": "N24",
+      "metric": "Exits in the largest network (mean); share with all 10 exits in one network; mean scoring networks",
+      "target": "5.5-8.0; under 8%; 1.2-2.2",
+      "result": "7.3; 1.1%; 1.06",
+      "pass": false
+    },
+    {
+      "id": "N25",
+      "metric": "Mean longest rail; mean longest road; share of ribbons that are ties",
+      "target": "6-10; 6-10; under 25%",
+      "result": "9.23; 9.3; 15.2%",
+      "pass": true
+    },
+    {
+      "id": "N26",
+      "metric": "Mean lit windows; share with a full castle",
+      "target": "5-8; 10-45%",
+      "result": "7.55; 35.1%",
+      "pass": true
+    },
+    {
+      "id": "N27",
+      "metric": "Mean empty cells at game end",
+      "target": "information",
+      "result": "18.35",
+      "pass": true
+    }
+  ],
+  "magicFaces": [
+    {
+      "face": "stS",
+      "gamesMany": 2197,
+      "gamesNone": 160,
+      "diff": -0.87
+    },
+    {
+      "face": "stC",
+      "gamesMany": 2181,
+      "gamesNone": 173,
+      "diff": -2.2
+    },
+    {
+      "face": "via",
+      "gamesMany": 552,
+      "gamesNone": 1295,
+      "diff": -0.62
+    },
+    {
+      "face": "owl",
+      "gamesMany": 513,
+      "gamesNone": 1309,
+      "diff": 3.17
+    },
+    {
+      "face": "wand",
+      "gamesMany": 514,
+      "gamesNone": 1336,
+      "diff": 5.26
+    }
+  ],
+  "categories": [
+    {
+      "category": "networks",
+      "mean": 25.63,
+      "share": 0.4,
+      "p10": 19,
+      "p50": 24,
+      "p90": 34
+    },
+    {
+      "category": "longest rail",
+      "mean": 9.23,
+      "share": 0.14,
+      "p10": 6,
+      "p50": 9,
+      "p90": 13
+    },
+    {
+      "category": "longest road",
+      "mean": 9.3,
+      "share": 0.14,
+      "p10": 6,
+      "p50": 9,
+      "p90": 13
+    },
+    {
+      "category": "ribbons",
+      "mean": 2.85,
+      "share": 0.04,
+      "p10": 0,
+      "p50": 3,
+      "p90": 6
+    },
+    {
+      "category": "castle windows",
+      "mean": 8.25,
+      "share": 0.13,
+      "p10": 6,
+      "p50": 8,
+      "p90": 11
+    },
+    {
+      "category": "quests",
+      "mean": 9.32,
+      "share": 0.14,
+      "p10": 0,
+      "p50": 7,
+      "p90": 14
+    },
+    {
+      "category": "loose ends (minus)",
+      "mean": -3.88,
+      "share": 0,
+      "p10": -6,
+      "p50": -4,
+      "p90": -2
+    }
+  ],
+  "stages": [
+    {
+      "stage": "castle",
+      "leaderChanges": 0,
+      "meanAbsLead": 2.2
+    },
+    {
+      "stage": "networks",
+      "leaderChanges": 0.523,
+      "meanAbsLead": 4.8
+    },
+    {
+      "stage": "road",
+      "leaderChanges": 0.221,
+      "meanAbsLead": 5.3
+    },
+    {
+      "stage": "rail",
+      "leaderChanges": 0.19899999999999998,
+      "meanAbsLead": 5.4
+    },
+    {
+      "stage": "ribbons",
+      "leaderChanges": 0.10800000000000001,
+      "meanAbsLead": 6.9
+    },
+    {
+      "stage": "quests",
+      "leaderChanges": 0.20600000000000002,
+      "meanAbsLead": 9.3
+    },
+    {
+      "stage": "loose",
+      "leaderChanges": 0.083,
+      "meanAbsLead": 9.6
+    }
+  ],
+  "specials": [
+    {
+      "kind": "kingsX",
+      "used": 0.93,
+      "meanRound": 4.1
+    },
+    {
+      "kind": "kazan",
+      "used": 0.93,
+      "meanRound": 4.13
+    },
+    {
+      "kind": "weave",
+      "used": 0.42,
+      "meanRound": 6.05
+    },
+    {
+      "kind": "twinRail",
+      "used": 0.14,
+      "meanRound": 6.01
+    },
+    {
+      "kind": "twinRoad",
+      "used": 0.14,
+      "meanRound": 6.04
+    },
+    {
+      "kind": "duo",
+      "used": 0.2,
+      "meanRound": 6.77
+    }
+  ],
+  "specialHistogram": [
+    0,
+    48,
+    1374,
+    4578,
+    0
+  ],
+  "faces": [
+    {
+      "die": "rail",
+      "face": "railS",
+      "rolled": 13862,
+      "skipped": 114,
+      "skipRate": 0.008223921512047323
+    },
+    {
+      "die": "rail",
+      "face": "railC",
+      "rolled": 13882,
+      "skipped": 95,
+      "skipRate": 0.006843394323584498
+    },
+    {
+      "die": "rail",
+      "face": "railT",
+      "rolled": 14256,
+      "skipped": 105,
+      "skipRate": 0.007365319865319866
+    },
+    {
+      "die": "road",
+      "face": "roadS",
+      "rolled": 14006,
+      "skipped": 127,
+      "skipRate": 0.009067542481793518
+    },
+    {
+      "die": "road",
+      "face": "roadC",
+      "rolled": 13942,
+      "skipped": 72,
+      "skipRate": 0.005164251900731602
+    },
+    {
+      "die": "road",
+      "face": "roadT",
+      "rolled": 14052,
+      "skipped": 112,
+      "skipRate": 0.007970395673213778
+    },
+    {
+      "die": "free",
+      "face": "S",
+      "rolled": 13964,
+      "skipped": 2,
+      "skipRate": 0.00014322543683758235
+    },
+    {
+      "die": "free",
+      "face": "C",
+      "rolled": 13986,
+      "skipped": 3,
+      "skipRate": 0.0002145002145002145
+    },
+    {
+      "die": "free",
+      "face": "T",
+      "rolled": 14050,
+      "skipped": 1,
+      "skipRate": 0.00007117437722419929
+    },
+    {
+      "die": "magic",
+      "face": "stS",
+      "rolled": 14026,
+      "skipped": 4,
+      "skipRate": 0.00028518465706544986
+    },
+    {
+      "die": "magic",
+      "face": "stC",
+      "rolled": 13966,
+      "skipped": 0,
+      "skipRate": 0
+    },
+    {
+      "die": "magic",
+      "face": "via",
+      "rolled": 4758,
+      "skipped": 3,
+      "skipRate": 0.0006305170239596469
+    },
+    {
+      "die": "magic",
+      "face": "owl",
+      "rolled": 4652,
+      "skipped": 1,
+      "skipRate": 0.00021496130696474635
+    },
+    {
+      "die": "magic",
+      "face": "wand",
+      "rolled": 4598,
+      "skipped": 0,
+      "skipRate": 0
+    }
+  ],
+  "freeChoice": [
+    {
+      "kind": "rail",
+      "count": 20754,
+      "share": 0.4942134590655808
+    },
+    {
+      "kind": "road",
+      "count": 21240,
+      "share": 0.5057865409344192
+    }
+  ],
+  "owlChoice": [
+    {
+      "kind": "railT",
+      "count": 1281,
+      "share": 0.2754246398623952
+    },
+    {
+      "kind": "roadT",
+      "count": 1188,
+      "share": 0.25542894001290045
+    },
+    {
+      "kind": "roadC",
+      "count": 614,
+      "share": 0.13201462051171792
+    },
+    {
+      "kind": "railC",
+      "count": 541,
+      "share": 0.11631907116749086
+    },
+    {
+      "kind": "roadS",
+      "count": 527,
+      "share": 0.11330896581380348
+    },
+    {
+      "kind": "railS",
+      "count": 500,
+      "share": 0.1075037626316921
+    }
+  ],
+  "wandChoice": [
+    {
+      "kind": "roadT",
+      "count": 896,
+      "share": 0.1948673336233145
+    },
+    {
+      "kind": "railT",
+      "count": 849,
+      "share": 0.18464549804262723
+    },
+    {
+      "kind": "stS",
+      "count": 804,
+      "share": 0.17485863418877773
+    },
+    {
+      "kind": "via",
+      "count": 684,
+      "share": 0.1487603305785124
+    },
+    {
+      "kind": "stC",
+      "count": 626,
+      "share": 0.13614615050021747
+    },
+    {
+      "kind": "railC",
+      "count": 205,
+      "share": 0.044584602000869944
+    },
+    {
+      "kind": "roadS",
+      "count": 189,
+      "share": 0.0411048281861679
+    },
+    {
+      "kind": "roadC",
+      "count": 176,
+      "share": 0.03827751196172249
+    },
+    {
+      "kind": "railS",
+      "count": 169,
+      "share": 0.036755110917790344
+    }
+  ],
+  "quests": [
+    {
+      "quest": "express",
+      "inPlay": 1131,
+      "anyShare": 0.20689655172413793,
+      "bothShare": 0.04597701149425287,
+      "sameRoundShare": 0.4423076923076923,
+      "meanFirstRound": 3.98
+    },
+    {
+      "quest": "fiveStops",
+      "inPlay": 1191,
+      "anyShare": 0.9109991603694374,
+      "bothShare": 0.6809403862300588,
+      "sameRoundShare": 0.5252774352651048,
+      "meanFirstRound": 6.32
+    },
+    {
+      "quest": "fourSides",
+      "inPlay": 1114,
+      "anyShare": 0.952423698384201,
+      "bothShare": 0.7675044883303411,
+      "sameRoundShare": 0.40116959064327484,
+      "meanFirstRound": 5.62
+    },
+    {
+      "quest": "heart",
+      "inPlay": 1521,
+      "anyShare": 0.8678500986193294,
+      "bothShare": 0.6101249178172256,
+      "sameRoundShare": 0.7920258620689655,
+      "meanFirstRound": 1.62
+    },
+    {
+      "quest": "longBoth",
+      "inPlay": 1433,
+      "anyShare": 0.6692254012561061,
+      "bothShare": 0.28611304954640615,
+      "sameRoundShare": 0.4317073170731707,
+      "meanFirstRound": 5.11
+    },
+    {
+      "quest": "nightBus",
+      "inPlay": 1127,
+      "anyShare": 0.22271517302573204,
+      "bothShare": 0.05856255545696539,
+      "sameRoundShare": 0.3939393939393939,
+      "meanFirstRound": 3.89
+    },
+    {
+      "quest": "ring",
+      "inPlay": 1483,
+      "anyShare": 0.4389750505731625,
+      "bothShare": 0.1112609575185435,
+      "sameRoundShare": 0.3212121212121212,
+      "meanFirstRound": 4.36
+    }
+  ],
+  "networks": {
+    "largestHistogram": [
+      0,
+      0,
+      0,
+      20,
+      63,
+      313,
+      926,
+      1933,
+      1935,
+      742,
+      68
+    ],
+    "railHistogram": [
+      0,
+      0,
+      0,
+      7,
+      106,
+      383,
+      637,
+      704,
+      786,
+      687,
+      719,
+      614,
+      526,
+      394,
+      228,
+      209
+    ],
+    "roadHistogram": [
+      0,
+      0,
+      0,
+      4,
+      76,
+      375,
+      634,
+      721,
+      758,
+      706,
+      696,
+      643,
+      530,
+      394,
+      245,
+      218
+    ],
+    "ribbons": {
+      "railWin": 2556,
+      "railTie": 444,
+      "roadWin": 2531,
+      "roadTie": 469,
+      "none": 0
+    }
+  },
+  "scores": {
+    "mean": 60.70183333333333,
+    "sd": 10.168619872459287,
+    "p10": 47,
+    "p50": 61,
+    "p90": 74,
+    "histogram": [
+      {
+        "from": 0,
+        "count": 0
+      },
+      {
+        "from": 5,
+        "count": 0
+      },
+      {
+        "from": 10,
+        "count": 0
+      },
+      {
+        "from": 15,
+        "count": 0
+      },
+      {
+        "from": 20,
+        "count": 0
+      },
+      {
+        "from": 25,
+        "count": 4
+      },
+      {
+        "from": 30,
+        "count": 31
+      },
+      {
+        "from": 35,
+        "count": 111
+      },
+      {
+        "from": 40,
+        "count": 240
+      },
+      {
+        "from": 45,
+        "count": 449
+      },
+      {
+        "from": 50,
+        "count": 766
+      },
+      {
+        "from": 55,
+        "count": 1036
+      },
+      {
+        "from": 60,
+        "count": 1179
+      },
+      {
+        "from": 65,
+        "count": 1000
+      },
+      {
+        "from": 70,
+        "count": 670
+      },
+      {
+        "from": 75,
+        "count": 369
+      },
+      {
+        "from": 80,
+        "count": 116
+      },
+      {
+        "from": 85,
+        "count": 26
+      },
+      {
+        "from": 90,
+        "count": 2
+      },
+      {
+        "from": 95,
+        "count": 1
+      }
+    ],
+    "closeShare": 0.2996666666666667,
+    "tieShare": 0.03266666666666666
+  },
+  "variants": [
+    {
+      "opponent": "greedy",
+      "games": 600,
+      "standardShare": 0.9533333333333334
+    },
+    {
+      "opponent": "netOnly",
+      "games": 600,
+      "standardShare": 0.7208333333333333
+    },
+    {
+      "opponent": "longOnly",
+      "games": 600,
+      "standardShare": 0.9733333333333334
+    },
+    {
+      "opponent": "castleOnly",
+      "games": 600,
+      "standardShare": 0.9983333333333333
+    },
+    {
+      "opponent": "tidyOnly",
+      "games": 600,
+      "standardShare": 0.7416666666666667
+    },
+    {
+      "opponent": "noQuests",
+      "games": 600,
+      "standardShare": 0.5683333333333334
+    },
+    {
+      "opponent": "noSpecials",
+      "games": 600,
+      "standardShare": 0.8725
+    },
+    {
+      "opponent": "earlySpecials",
+      "games": 600,
+      "standardShare": 0.6008333333333333
+    },
+    {
+      "opponent": "railOnly",
+      "games": 600,
+      "standardShare": 0.8258333333333333
+    }
+  ],
+  "extra": {
+    "totalMean": 60.7,
+    "botMsPerTurn": 0
+  }
+}

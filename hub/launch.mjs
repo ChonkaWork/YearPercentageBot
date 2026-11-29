@@ -16,6 +16,7 @@ const IS_WIN = process.platform === 'win32';
 /** The games. `port` is each game's own default hub port; keep it, phones keep their saves per port. */
 const GAMES = [
   { id: 'express', dir: 'express', name: 'Чух-Чух Експрес', port: 5191, kind: 'hub' },
+  { id: 'express1', dir: 'express-v1', name: 'Чух-Чух (перша версія)', port: 5231, kind: 'hub' },
   { id: 'detective', dir: 'detective', name: 'Опівнічний гарбуз', port: 5195, kind: 'hub' },
   { id: 'swamp', dir: 'swamp', name: 'Відьмині мочарі', port: 5201, kind: 'hub' },
   { id: 'quilt', dir: 'quilt', name: 'Шито-крито', port: 5211, kind: 'hub' },
@@ -227,7 +228,7 @@ async function banner() {
   for (const g of games) {
     const st = state.get(g.id);
     const where = g.kind === 'static' ? 'соло, без хаба' : `порт ${g.port}`;
-    say(`    ${g.name.padEnd(20)} ${(LABEL[st.status] ?? st.status).padEnd(14)} ${where}${st.note ? ` (${st.note})` : ''}`);
+    say(`    ${g.name.padEnd(24)} ${(LABEL[st.status] ?? st.status).padEnd(14)} ${where}${st.note ? ` (${st.note})` : ''}`);
   }
   say('');
   say(`  На телефоні відкрий:  ${main}`);
