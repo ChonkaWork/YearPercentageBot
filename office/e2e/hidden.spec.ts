@@ -14,11 +14,12 @@ test('hidden: while A hires and reorders, B sees nothing but the ready tick; aft
     // A plays a recruit: hires, buys, floors, reorders (every intent but ready)
     const sent: string[] = [];
     for (let i = 0; i < 30; i++) {
-      const it = await dbg(a, (api) => api.bot.step('manager'));
-      if (it.t === 'ready') break;
+      const it = await dbg(a, (api) => api.bot.next('manager'));
+      if (it.t === 'ready') break;                       // stop before the bot readies: that tick is checked below
+      await dbg(a, (api, x) => api.send(x), it);
       sent.push(it.t);
     }
-    expect(sent.length).toBeGreaterThan(2);
+    expect(sent.length).toBeGreaterThan(0);              // round 1 money buys one or two hires
     expect(await dbg(a, (api) => api.view()!.me.board.length)).toBeGreaterThan(0);
     await dbg(a, (api) => api.send({ t: 'freeze', on: true }));
     // B's page and view are untouched

@@ -10,7 +10,7 @@ export interface OfficeDebug {
   state(): Snapshot;
   view(): GameView | null;
   send(intent: Intent): Promise<void>;
-  bot: { step(level?: BotLevel): Promise<Intent>; turn(level?: BotLevel): Promise<void> };
+  bot: { next(level?: BotLevel): Promise<Intent>; step(level?: BotLevel): Promise<Intent>; turn(level?: BotLevel): Promise<void> };
   battle: { skip(): void; speed(n: 1 | 2 | 4): void; beat(): number; beats(): number };
   play(rounds?: number): Promise<void>;
   net: { cut(ms: number): void };

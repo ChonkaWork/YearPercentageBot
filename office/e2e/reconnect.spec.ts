@@ -1,5 +1,5 @@
+import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { startHub } from '../server/hub';
 import { RULES } from '../src/shared/constants';
 import { dbg, finishRound, ID, seatBoth } from './helpers';
 
@@ -33,6 +33,25 @@ test('reconnect: net.cut mid-recruit keeps coins, board and market; the banner s
   }
 });
 
+/** A hub of its own as a child process (the Playwright loader cannot import the server code: it reads `cards.json`). */
+async function spawnHub(port: number, data: string): Promise<{ close(): Promise<void> }> {
+  const child: ChildProcess = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server/hub.ts', '--port', String(port), '--host', '127.0.0.1',
+    '--no-qr', '--data', data, '--seed', '7'], { cwd: process.cwd(), stdio: 'ignore' });
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    try { if ((await fetch(`http://127.0.0.1:${port}/healthz`)).ok) break; } catch { /* not up yet */ }
+    if (Date.now() > deadline) { child.kill(); throw new Error('hub did not start'); }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return {
+    close: () => new Promise<void>((done) => {
+      if (child.exitCode !== null) { done(); return; }
+      child.once('exit', () => done());
+      child.kill('SIGTERM');
+    }),
+  };
+}
+
 test('reconnect: a hub restart mid-game restores the room with the same views', async ({ browser }) => {
   test.setTimeout(120_000);
   // an own hub (so that the test can stop it) that serves the same build as the shared one
@@ -40,9 +59,8 @@ test('reconnect: a hub restart mid-game restores the room with the same views', 
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const data = mkdtempSync(join(tmpdir(), 'office-e2e-restart-'));
-  const opts = { host: '127.0.0.1', dataDir: data, homeCode: '1111', seed: 7, log: () => {} };
-  let hub = await startHub({ ...opts, port: 0 });
-  const port = hub.port;
+  const port = Number(process.env.E2E_PORT ?? 4225) + 10;
+  let hub = await spawnHub(port, data);
   const baseURL = `http://127.0.0.1:${port}`;
   const { a, b, close } = await seatBoth(browser, ['Оля', 'Андрій'], baseURL);
   try {
@@ -55,7 +73,7 @@ test('reconnect: a hub restart mid-game restores the room with the same views', 
 
     await hub.close();
     await expect(a.getByTestId(ID.banner)).toBeVisible({ timeout: 20_000 });
-    hub = await startHub({ ...opts, port });
+    hub = await spawnHub(port, data);
     for (const p of [a, b]) await expect.poll(() => dbg(p, (api) => api.state().link), { timeout: 30_000 }).toBe('online');
     await expect(a.getByTestId(ID.banner)).toBeHidden({ timeout: 20_000 });
     await expect.poll(() => dbg(a, (api) => JSON.stringify(api.view()))).toBe(wantA);

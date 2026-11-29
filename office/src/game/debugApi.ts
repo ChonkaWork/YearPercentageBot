@@ -12,7 +12,7 @@ export interface OfficeDebug {
   view(): GameView | null;
   send(intent: Intent): Promise<void>;
   solo: { start(level: BotLevel, seed?: number): Promise<void> };
-  bot: { step(level?: BotLevel): Promise<Intent>; turn(level?: BotLevel): Promise<void> };
+  bot: { next(level?: BotLevel): Promise<Intent>; step(level?: BotLevel): Promise<Intent>; turn(level?: BotLevel): Promise<void> };
   battle: { skip(): void; speed(n: 1 | 2 | 4): void; beat(): number; beats(): number };
   play(rounds?: number): Promise<void>;
   net: { cut(ms: number): void };
@@ -44,11 +44,15 @@ async function waitFor(pred: () => boolean, ms: number): Promise<boolean> {
 }
 
 export function installDebugApi(): void {
-  const step = async (level: BotLevel = 'manager'): Promise<Intent> => {
+  /** The intent the bot would send now, without sending it. */
+  const next = async (level: BotLevel = 'manager'): Promise<Intent> => {
     const v = latestSnapshot().view;
     if (!v) throw new Error('no game');
     const { botStep } = await import('../ai/bots');
-    const intent = botStep(v, level);
+    return botStep(v, level);
+  };
+  const step = async (level: BotLevel = 'manager'): Promise<Intent> => {
+    const intent = await next(level);
     await sendAndWait(intent);
     return intent;
   };
@@ -65,7 +69,7 @@ export function installDebugApi(): void {
     view: () => latestSnapshot().view,
     send: sendAndWait,
     solo: { start: async (level, seed) => { await startSolo(level, loadName() || UI.nameDefault, { seed }); } },
-    bot: { step, turn },
+    bot: { next, step, turn },
     battle: {
       skip: () => { battleRegistry.player?.skip(); },
       speed: (n) => { battleRegistry.player?.setSpeed(n); saveSpeed(n); },
