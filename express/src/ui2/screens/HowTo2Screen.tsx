@@ -1,13 +1,12 @@
-// How to play «Нічний рейс» (PLAN-V2 7.1, 9.4): six swipeable cards, each with a small demo built from `Board2`, the dice row and
+// How to play «Нічний рейс»: six swipeable cards, each with a small demo built from `Board2`, the dice row and
 // the specials row. Shown automatically the first time the ruleset is started (`seenHowTo2`) and from the Title. The card texts
 // come from `howTo2Cards()`; nothing here shows a score of anybody.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { UK } from '../../content/uk';
-import { FIXTURE_BOARD, FIXTURE_LAYOUT } from '../../content2/fixtures';
+import { FIXTURE_BOARD, FIXTURE_ERRORS, FIXTURE_LAYOUT } from '../../content2/fixtures';
 import { howTo2Cards, UK2 } from '../../content2/uk2';
 import { longestLine } from '../../engine2';
 import { gameAudio } from '../../game/audioHost';
-import { CASTLE_CELLS } from '../../shared/constants2';
 import type { Dice2, Placed2 } from '../../shared/types2';
 import { useGame } from '../../state';
 import { Board2 } from '../board/Board2';
@@ -16,7 +15,7 @@ import { DiceRow2 } from '../components/Dice2';
 import { SpecialsRow } from '../components/SpecialsRow';
 
 const NO = [false, false, false, false];
-const SAMPLE: Dice2 = { rail: 'railC', road: 'roadT', free: 'C', magic: 'stC' };
+const SAMPLE: Dice2 = { routes: ['railC', 'roadT', 'railS'], special: 'stC' };
 const noop = (): void => undefined;
 const at = (cells: number[]): Placed2[] => FIXTURE_BOARD.filter((p) => cells.includes(p.cell));
 
@@ -24,22 +23,22 @@ function Demo({ children, wide = false }: { children: ReactNode; wide?: boolean 
   return <div className={`demo2${wide ? ' wide' : ''}`} aria-hidden="true">{children}</div>;
 }
 
-/** Card 1: one map, ten named stops, two networks. */
+/** Card 1: one map, twelve named stops, networks. */
 function DemoMap() {
   return (
     <Demo>
-      <Board2 layout={FIXTURE_LAYOUT} pieces={at([4, 11, 12, 13, 27, 34, 40, 41, 46, 47, 5, 19, 26])} round={5} variant="full" litExits={[1, 2, 3, 4, 5]} />
+      <Board2 layout={FIXTURE_LAYOUT} pieces={at([35, 36, 37, 38, 45, 13, 20, 27, 7, 14, 21])} round={5} variant="full" litExits={[3, 4, 7, 9, 10, 11]} />
     </Demo>
   );
 }
 
-/** Card 2: the four dice. */
+/** Card 2: the four dice: three route dice and the special die. */
 function DemoDice() {
   return (
     <Demo wide>
-      <DiceRow2 dice={SAMPLE} used={NO} dead={NO} selected={2} tumbleKey="howto" tumble={false} onSelect={noop} />
+      <DiceRow2 dice={SAMPLE} used={NO} dead={NO} selected={0} tumbleKey="howto" tumble={false} onSelect={noop} />
       <div className="demo-row">
-        <div className="demo-cap">{UK2.dieRail} · {UK2.dieRoad} · {UK2.dieFree} · {UK2.dieMagic}</div>
+        <div className="demo-cap">{UK2.dieRoute} × 3 · {UK2.dieSpecial}</div>
       </div>
     </Demo>
   );
@@ -47,8 +46,8 @@ function DemoDice() {
 
 /** Card 3: where a piece may go: the gold dots, a ghost that fits. */
 function DemoWhere() {
-  const ctx = useMemo<GhostCtx>(() => ({ layout: FIXTURE_LAYOUT, pieces: at([4, 11, 12, 13, 27, 34, 41, 46, 47]) }), []);
-  const ghost = useMemo(() => placeGhost2(ctx, 'railC', 5, { rot: 1, flip: false }), [ctx]);
+  const ctx = useMemo<GhostCtx>(() => ({ layout: FIXTURE_LAYOUT, pieces: at([35, 36, 37, 13, 20, 27, 7, 14, 21, 1, 2, 3]) }), []);
+  const ghost = useMemo(() => placeGhost2(ctx, 'railC', 38, { rot: 2, flip: false }), [ctx]);
   const dots = useMemo(() => legalCells2(ctx, 'railC'), [ctx]);
   return (
     <Demo>
@@ -61,18 +60,18 @@ function DemoWhere() {
 function DemoSpecials() {
   return (
     <Demo wide>
-      <SpecialsRow used={['weave']} thisRound selected="kingsX" onSelect={noop} />
+      <SpecialsRow used={['stCorner']} thisRound selected="roadCross" onSelect={noop} />
       <div className="demo-cap">{UK2.specialsTitle}</div>
     </Demo>
   );
 }
 
-/** Card 5: what counts: the longest line, the lit windows. */
+/** Card 5: what counts: the longest road that passes a crossroads twice, the centre, the errors. */
 function DemoScore() {
   const cells = useMemo(() => longestLine(FIXTURE_BOARD, 'road'), []);
   return (
     <Demo>
-      <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="stage" highlight={{ cells: cells.length > 0 ? cells : [...CASTLE_CELLS], tone: 'road' }} litWindows={[16, 17, 18, 23, 24, 25]} />
+      <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="stage" highlight={{ cells, tone: 'road' }} looseMarks={[...FIXTURE_ERRORS]} />
     </Demo>
   );
 }

@@ -1,5 +1,5 @@
 // Marginal power of each special piece: strong with only kind K (or `all`) vs strong that places no special.
-// usage: npx tsx scripts/special-power2.ts kingsX,kazan,weave,twinRail,twinRoad,duo,all 150   (env overrides as in lib2/env2.ts)
+// usage: npx tsx scripts/special-power2.ts roadFork,railFork,roadCross,railCross,stCorner,stThrough,all 150   (env overrides as in lib2/env2.ts)
 import { applyEnv2 } from './lib2/env2';
 import { DEFAULT_WEIGHTS2, VARIANTS2 } from '../src/ai2';
 import { chunks2, runPool2 } from './lib2/pool2';

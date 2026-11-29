@@ -1,7 +1,8 @@
-// Solo session of «Нічний рейс» (PLAN-V2 5.7): the night engine plus a bot in seat 1. The UI talks to `Session2` only.
+// Solo session of «Нічний рейс»: the night engine plus a bot in seat 1. The UI talks to `Session2` only.
 import { botRound2, DEFAULT_WEIGHTS2, SIM_NOISE, withNoise } from '../ai2';
 import type { BotLevel2 } from '../ai2';
 import { applyIntent2, decodeGame2, encodeGame2, newGame2, redactFor2 } from '../engine2';
+import { NIGHT_RULES_REV } from '../shared/constants2';
 import { hash32 } from '../shared/rng';
 import type { Session2, Session2Snapshot, StorageLike, TimerLike } from '../shared/session';
 import type { Seat } from '../shared/types';
@@ -27,7 +28,8 @@ export interface LocalSession2Options {
   slot?: string | null;
 }
 
-interface Saved { game: string; gameIndex: number; seed: number; level: 'greedy' | 'strong'; name: string }
+/** `rev` is the revision of the night rules of the build that saved it: a save without it (or with another one) is not resumable. */
+interface Saved { rev: number; game: string; gameIndex: number; seed: number; level: 'greedy' | 'strong'; name: string }
 
 const defaultTimers: TimerLike = {
   set: (fn, ms) => setTimeout(fn, ms),
@@ -37,9 +39,10 @@ const defaultTimers: TimerLike = {
 function validSaved(x: unknown): Saved | null {
   if (typeof x !== 'object' || x === null) return null;
   const s = x as Record<string, unknown>;
+  if (s.rev !== NIGHT_RULES_REV) return null;
   if (typeof s.game !== 'string' || typeof s.gameIndex !== 'number' || !Number.isInteger(s.gameIndex) || s.gameIndex < 0) return null;
   if (typeof s.seed !== 'number' || (s.level !== 'greedy' && s.level !== 'strong') || typeof s.name !== 'string') return null;
-  return { game: s.game, gameIndex: s.gameIndex, seed: s.seed, level: s.level, name: s.name };
+  return { rev: NIGHT_RULES_REV, game: s.game, gameIndex: s.gameIndex, seed: s.seed, level: s.level, name: s.name };
 }
 
 /** Bot is seat 1 «Бот Добрик»; the snapshot game is `redactFor2(game, 0)` and `rules: 'night'`. Saves under `chuh.solo2`. */
@@ -77,7 +80,7 @@ export function createLocalSession2(o: LocalSession2Options): Session2 & { setFa
   };
   const save = (): void => {
     if (!game) return;
-    const data: Saved = { game: encodeGame2(game), gameIndex, seed, level: o.botLevel, name };
+    const data: Saved = { rev: NIGHT_RULES_REV, game: encodeGame2(game), gameIndex, seed, level: o.botLevel, name };
     try { o.storage.setItem(key, JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: Date.now(), data })); } catch { /* storage full or blocked */ }
   };
   const load = (): Saved | null => {

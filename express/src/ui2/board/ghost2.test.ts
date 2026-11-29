@@ -7,11 +7,10 @@ import { canFlip2, flipGhost2, legalCells2, moveGhost2, placeGhost2, rotateGhost
 
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 
-/** A small local fake of the engine rule of PLAN-V2 2.5 (V1's `canPlace2` is the real one): occupied, mismatch, no_link. */
+/** A small local fake of the placing rule (`canPlace2` is the real one): occupied, and at least one end joined to a matching end or exit. */
 const fakeCanPlace: CanPlace2Fn = (layout: Layout2, pieces: Placed2[], kind: Kind2, cell: number, rot, flip): PlaceCheck => {
   if (pieces.some((p) => p.cell === cell)) return 'occupied';
   const groups = exitsOf2(kind, rot, flip);
-  let link = false;
   for (const e of groups.flat()) {
     const nx = (cell % 7) + DX[e.dir], ny = Math.floor(cell / 7) + DY[e.dir];
     let far: 'rail' | 'road' | null = null;   // the net the other side offers, if any
@@ -23,11 +22,9 @@ const fakeCanPlace: CanPlace2Fn = (layout: Layout2, pieces: Placed2[], kind: Kin
       const back = n ? exitsOf2(n.kind, n.rot, n.flip).flat().find((x) => x.dir === ((e.dir + 2) % 4) as Dir) : undefined;
       far = back ? back.net : null;
     }
-    // a board exit on a side where the piece has no exit is irrelevant; a facing exit of another net is a mismatch
-    if (far !== null && far !== e.net) return 'mismatch';
-    if (far === e.net) link = true;
+    if (far === e.net) return 'ok';
   }
-  return link ? 'ok' : 'no_link';
+  return 'no_link';
 };
 
 const ctx = (pieces: Placed2[] = FIXTURE_BOARD, canPlace: CanPlace2Fn = fakeCanPlace): GhostCtx => ({ layout: FIXTURE_LAYOUT, pieces, canPlace });
@@ -35,10 +32,9 @@ const sig = (kind: Kind2, rot: 0 | 1 | 2 | 3, flip: boolean): string => JSON.str
 
 describe('placeGhost2: the first legal orientation', () => {
   it('keeps the preferred orientation when it is legal', () => {
-    // cell 3 (3,0) is free; its neighbour cell 4 holds railS rot0 (N-S) whose sides E/W are blank, cell 2 is a rail exit (N side, slot 0 is road)
     const empty = ctx([]);
-    // slot 1 is hogsmeade (rail) at cell 4 north: a railS N-S on cell 4 is legal with rot 0
-    const g = placeGhost2(empty, 'railS', 4, { rot: 0, flip: false });
+    // slot 1 is a rail exit at cell 3 (north side): a railS N-S on cell 3 is legal with rot 0
+    const g = placeGhost2(empty, 'railS', 3, { rot: 0, flip: false });
     expect(g.legal).toBe(true);
     expect(g.rot).toBe(0);
     expect(g.reason).toBe('ok');
@@ -46,8 +42,8 @@ describe('placeGhost2: the first legal orientation', () => {
 
   it('takes the next legal orientation in orientsOf order when the preferred one is illegal', () => {
     const empty = ctx([]);
-    // railS on cell 4 with rot 1 (E-W) does not touch the north exit: no_link; rot 0 (N-S) is the next legal one
-    const g = placeGhost2(empty, 'railS', 4, { rot: 1, flip: false });
+    // railS on cell 3 with rot 1 (E-W) does not touch the north exit: no_link; rot 0 (N-S) is the next legal one
+    const g = placeGhost2(empty, 'railS', 3, { rot: 1, flip: false });
     expect(g.legal).toBe(true);
     expect(g.rot).toBe(0);
   });
@@ -62,11 +58,11 @@ describe('placeGhost2: the first legal orientation', () => {
     expect(occ.reason).toBe('occupied');
   });
 
-  it('a mismatch cell reports mismatch', () => {
-    // slot 1 is a rail exit at cell 4 (north); a road piece pointing north there mismatches
-    const g = placeGhost2(ctx([]), 'roadS', 4, { rot: 0, flip: false });
+  it('a road piece at a rail exit has nothing of its own type to join', () => {
+    // slot 1 is a rail exit at cell 3 (north); a road piece pointing north there joins nothing
+    const g = placeGhost2(ctx([]), 'roadS', 3, { rot: 0, flip: false });
     expect(g.legal).toBe(false);
-    expect(g.reason).toBe('mismatch');
+    expect(g.reason).toBe('no_link');
   });
 
   it('the ghost is always stored canonically', () => {
@@ -80,9 +76,10 @@ describe('placeGhost2: the first legal orientation', () => {
   });
 
   it('moveGhost2 keeps the orientation where it is legal', () => {
-    const g0 = placeGhost2(ctx([]), 'railS', 4, { rot: 0, flip: false });
-    const g1 = moveGhost2(ctx([]), g0, 2 + 0);
-    expect(g1.cell).toBe(2);
+    const g0 = placeGhost2(ctx([]), 'railS', 3, { rot: 0, flip: false });
+    const g1 = moveGhost2(ctx([]), g0, 45);
+    expect(g1.cell).toBe(45);
+    expect(g1.legal).toBe(true);   // the south rail exit: still north-south
   });
 });
 
@@ -113,7 +110,7 @@ describe('rotateGhost2 and flipGhost2', () => {
   });
 
   it('flip toggles the flip of a kind that has mirror forms and keeps the cell and kind', () => {
-    for (const kind of ['stC', 'duo'] as const) {
+    for (const kind of ['stC'] as const) {
       const g0 = placeGhost2(ctx([]), kind, 24, { rot: 1, flip: false });
       const g1 = flipGhost2(ctx([]), g0);
       expect(g1.flip, kind).toBe(!g0.flip);
@@ -125,15 +122,16 @@ describe('rotateGhost2 and flipGhost2', () => {
 
   it('flip is a no-op for a mirror-symmetric kind, and canFlip2 says so', () => {
     expect(canFlip2('railS')).toBe(false);
-    expect(canFlip2('kingsX')).toBe(false);
+    expect(canFlip2('roadCross')).toBe(false);
+    expect(canFlip2('stThrough')).toBe(false);
     expect(canFlip2('stC')).toBe(true);
-    const g0 = placeGhost2(ctx([]), 'kingsX', 24, { rot: 0, flip: false });
+    const g0 = placeGhost2(ctx([]), 'roadCross', 24, { rot: 0, flip: false });
     const g1 = flipGhost2(ctx([]), g0);
-    expect(sig('kingsX', g1.rot, g1.flip)).toBe(sig('kingsX', g0.rot, g0.flip));
+    expect(sig('roadCross', g1.rot, g1.flip)).toBe(sig('roadCross', g0.rot, g0.flip));
   });
 
   it('the flag follows legality of the new orientation', () => {
-    const g = placeGhost2(ctx([]), 'railS', 4, { rot: 0, flip: false });
+    const g = placeGhost2(ctx([]), 'railS', 3, { rot: 0, flip: false });
     expect(g.legal).toBe(true);
     expect(rotateGhost2(ctx([]), g).legal).toBe(false);
   });
@@ -161,17 +159,7 @@ describe('legalCells2: the gold dots', () => {
   });
 });
 
-// V7: this block runs against the real engine as soon as V1's `canPlace2` stops throwing (it is skipped while it is a stub).
-const engineReady = ((): boolean => {
-  try {
-    canPlace2(FIXTURE_LAYOUT, [], 'railS', 0, 0, false);
-    return true;
-  } catch {
-    return false;
-  }
-})();
-
-describe.skipIf(!engineReady)('legalCells2 against the real engine', () => {
+describe('legalCells2 against the real engine', () => {
   it('legal dots equal the cells where canPlace2 is ok for some orientation', () => {
     for (const kind of KINDS2) {
       const dots = legalCells2({ layout: FIXTURE_LAYOUT, pieces: FIXTURE_BOARD }, kind);

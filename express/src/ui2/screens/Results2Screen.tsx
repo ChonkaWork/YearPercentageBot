@@ -1,4 +1,4 @@
-// Results 2 (PLAN-V2 6.5, 7.1): the staged reveal of the sealed scores, then the results screen. A page that loads into a game that is
+// Results 2: the staged reveal of the sealed scores, then the results screen. A page that loads into a game that is
 // already over shows the results at once with «Переглянути ще раз».
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { UK } from '../../content/uk';
@@ -85,7 +85,7 @@ function Loaded({ snap, g }: { snap: Session2Snapshot; g: Game2State & { final: 
               <span className="nm">{names[s]}</span>
               <span className="rv-final-board">
                 <Board2 layout={g.layout} pieces={g.players[s].pieces} round={7} variant="final" names={false}
-                  litWindows={fin[s].castle.cells} looseMarks={fin[s].loose} litExits={fin[s].networks.flatMap((n) => n.exits)} />
+                  litWindows={fin[s].centre.cells} looseMarks={fin[s].errors} litExits={fin[s].networks.flatMap((n) => n.exits)} />
               </span>
               <span className="tot" data-testid={i === 0 ? 'total2-own' : 'total2-opp'}>{fin[s].total}</span>
             </button>
@@ -106,7 +106,7 @@ function Loaded({ snap, g }: { snap: Session2Snapshot; g: Game2State & { final: 
             <div className="rv-big-name">{names[big]}</div>
             <div className="rv-big-board">
               <Board2 layout={g.layout} pieces={g.players[big].pieces} round={7} variant="final" testId="board2-final-big"
-                litWindows={fin[big].castle.cells} looseMarks={fin[big].loose} litExits={fin[big].networks.flatMap((n) => n.exits)} />
+                litWindows={fin[big].centre.cells} looseMarks={fin[big].errors} litExits={fin[big].networks.flatMap((n) => n.exits)} />
             </div>
           </div>
         </div>

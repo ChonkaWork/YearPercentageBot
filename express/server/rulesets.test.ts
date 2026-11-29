@@ -43,7 +43,7 @@ describe('pax adapter', () => {
 
 describe('night parseIntent', () => {
   const die = { t: 'die', die: 2, kind: 'railC', cell: 24, rot: 3, flip: true };
-  const special = { t: 'special', kind: 'kingsX', cell: 0, rot: 0, flip: false };
+  const special = { t: 'special', kind: 'roadFork', cell: 0, rot: 0, flip: false };
   it('accepts every valid Intent2 shape', () => {
     expect(parseIntent2({ t: 'act', action: die })).toEqual({ t: 'act', action: die });
     expect(parseIntent2({ t: 'act', action: special })).toEqual({ t: 'act', action: special });
@@ -51,7 +51,7 @@ describe('night parseIntent', () => {
     for (const kind of ['railS', 'railC', 'railT', 'roadS', 'roadC', 'roadT', 'stS', 'stC', 'via']) {
       expect(parseIntent2({ t: 'act', action: { ...die, kind } })).not.toBeNull();
     }
-    for (const kind of ['kingsX', 'kazan', 'weave', 'twinRail', 'twinRoad', 'duo']) {
+    for (const kind of ['roadFork', 'railFork', 'roadCross', 'railCross', 'stCorner', 'stThrough']) {
       expect(parseIntent2({ t: 'act', action: { ...special, kind } })).not.toBeNull();
     }
     expect(parseIntent2({ t: 'act', action: { ...die, cell: 0, die: 0, rot: 0 } })).not.toBeNull();

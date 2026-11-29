@@ -43,7 +43,7 @@ test('night layout of every screen fits the phone @portrait @small', async ({ pa
   await page.getByTestId('btn-solo').click();
   await expect(page.getByTestId('game2-screen')).toBeVisible();
   await noHorizontalScroll(page, 'game 2');
-  for (const id of ['board2-own', 'board2-opp-mini', 'die2-0', 'die2-1', 'die2-2', 'die2-3', 'btn2-rotate', 'btn2-flip', 'btn2-undo', 'btn2-done', 'tray2', 'specials-row', 'round2-label', 'btn-notebook', 'quest-strip']) {
+  for (const id of ['board2-own', 'board2-opp-mini', 'die2-0', 'die2-1', 'die2-2', 'die2-3', 'btn2-rotate', 'btn2-flip', 'btn2-undo', 'btn2-done', 'tray2', 'specials-row', 'round2-label', 'btn-notebook']) {
     await inViewport(page, id);
   }
   const vp = page.viewportSize()!;

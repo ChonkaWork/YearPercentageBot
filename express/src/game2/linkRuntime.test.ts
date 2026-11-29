@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { newGame2 } from '../engine2';
-import { fixtureLayout } from '../engine2/layout';
+import { fixedLayout } from '../engine2/layout';
 import { piecesOf, railTwo, transferTwo } from '../engine2/testkit';
 import type { Action2, Game2State, Placed2 } from '../shared/types2';
 import type { VehicleAudio } from '../ui2/vehicles/vehicleRun';
 import { createLinkDirector, type LinkEvent } from './linkDirector';
 import { createLinkRuntime } from './linkRuntime';
 
-const layout = fixtureLayout();
+const layout = fixedLayout();
 const act = (p: Placed2): Action2 => ({ t: 'die', die: 0, kind: p.kind as 'railS', cell: p.cell, rot: p.rot, flip: p.flip });
 const game = (pieces: Placed2[]): Game2State => {
-  const g = newGame2({ seed: 1, layout, quests: ['express', 'fiveStops', 'heart'] });
+  const g = newGame2({ seed: 1, layout });
   const p0 = { ...g.players[0], pieces, pending: pieces.map(act), pendingCount: pieces.length };
   return { ...g, players: [p0, g.players[1]] };
 };
@@ -70,7 +70,7 @@ describe('linkRuntime', () => {
     const texts = r.rt.layer('own').pops.map((p) => p.text).filter(Boolean);
     expect(texts).toHaveLength(1);
     expect(texts[0]).toMatch(/^Новий рейс: .+ - .+$/);
-    expect(texts[0]).toMatch(/Платформа 9¾|Верескли/);
+    expect(texts[0]).toMatch(/Платформа 9¾|Ґрінґотс/);
     expect(/\d/.test(texts[0].replace('9¾', ''))).toBe(false);
   });
 

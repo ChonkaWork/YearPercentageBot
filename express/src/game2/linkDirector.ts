@@ -1,10 +1,9 @@
 // The link director of «Нічний рейс» (PLAN-V2 6.3): pure and time-free. It is fed session snapshots of the night game and answers
 // with events for the link runtime and the screen: one run per link at the moment my own action appears, at most 3 waiting,
-// cancel on undo, the ambient train and bus (my longest lines), and the round end (the opponent's new pieces draw in, the quest
-// rosettes flip). No DOM, no timers, no audio. The "no leaks" rule: nothing the director emits during `place` carries a score.
+// cancel on undo, the ambient train and bus (my longest lines), and the round end (the opponent's new pieces draw in). No DOM, no timers, no audio. The "no leaks" rule: nothing the director emits during `place` carries a score.
 import { diffLinks, longestLine, type Link } from '../engine2';
 import type { Seat } from '../shared/types';
-import type { Action2, Game2State, Layout2, Net, Placed2, QuestId } from '../shared/types2';
+import type { Action2, Game2State, Layout2, Net, Placed2 } from '../shared/types2';
 
 export type BoardKey = 'own' | 'opp';
 export type PlayMode = 'run' | 'highlight' | 'pop';
@@ -15,10 +14,8 @@ export interface LinkPlay {
   board: BoardKey;
   far: boolean;
   mode: PlayMode;
-  /** The two exits that were joined; null for a play that only flashes the castle windows. */
-  link: Link | null;
-  /** The action lit the ninth window: the windows flash and the pop of 9.1 shows. */
-  castleFull: boolean;
+  /** The two exits that were joined. */
+  link: Link;
   actionIndex: number;
   round: number;
   /** The layout and the pieces at the moment of the action: the route is computed from them. */
@@ -36,7 +33,6 @@ export interface AmbientPlan {
   lines: AmbientLine[];
 }
 
-export interface QuestFlip { quest: QuestId; seat: Seat; board: BoardKey; rank: 'first' | 'second' }
 export interface RoundEndInfo {
   round: number;
   /** The seventh round ended: the phase is now `sealed`. */
@@ -48,7 +44,6 @@ export interface RoundEndInfo {
   oppLinks: { slots: [number, number]; via: Link['via'] }[];
   /** The opponent's board after the round: the routes of `oppLinks` are computed from it. */
   oppBoard: { layout: Layout2; pieces: Placed2[] };
-  questFlips: QuestFlip[];
 }
 
 export type LinkEvent =
@@ -58,7 +53,7 @@ export type LinkEvent =
   | { type: 'roundEnd'; info: RoundEndInfo }
   | { type: 'reset' };
 
-export interface LinkLogEntry { seat: Seat; slots: [number, number] | null; played: PlayMode }
+export interface LinkLogEntry { seat: Seat; slots: [number, number]; played: PlayMode }
 
 export const MAX_WAITING = 3;
 export const AMBIENT_MIN = 3;
@@ -83,7 +78,7 @@ export function buildAmbientPlan(layout: Layout2, pieces: Placed2[], board: Boar
   return { board, seat, layout, pieces, lines };
 }
 
-interface SeatMem { pending: Action2[]; pieces: Placed2[]; sig: string; questsDone: Partial<Record<QuestId, number>> }
+interface SeatMem { pending: Action2[]; pieces: Placed2[]; sig: string }
 interface Prev { key: string; round: number; phase: Game2State['phase']; seats: [SeatMem, SeatMem] }
 interface Lane { active: LinkPlay | null; queue: LinkPlay[] }
 
@@ -104,7 +99,7 @@ export function createLinkDirector(o: { reduced: () => boolean }): LinkDirector 
 
   const memOf = (g: Game2State, s: Seat): SeatMem => {
     const p = g.players[s];
-    return { pending: p.pending, pieces: p.pieces, sig: pieceSig(p.pieces), questsDone: p.questsDone };
+    return { pending: p.pending, pieces: p.pieces, sig: pieceSig(p.pieces) };
   };
 
   function activate(ev: LinkEvent[]): void {
@@ -113,16 +108,16 @@ export function createLinkDirector(o: { reduced: () => boolean }): LinkDirector 
     ev.push({ type: 'start', play: lane.active });
   }
 
-  function submit(g: Game2State, link: Link | null, castleFull: boolean, actionIndex: number, pieces: Placed2[]): LinkEvent[] {
+  function submit(g: Game2State, link: Link, actionIndex: number, pieces: Placed2[]): LinkEvent[] {
     const ev: LinkEvent[] = [];
     let mode: PlayMode = o.reduced() ? 'highlight' : 'run';
     if (lane.active !== null && lane.queue.length >= MAX_WAITING) mode = 'pop';
     const play: LinkPlay = {
-      id: nextId++, seat: me, board: 'own', far: false, mode, link, castleFull, actionIndex, round: g.round, layout: g.layout, pieces,
+      id: nextId++, seat: me, board: 'own', far: false, mode, link, actionIndex, round: g.round, layout: g.layout, pieces,
     };
     live.set(play.id, play);
     if (live.size > 64) live.delete(live.keys().next().value as number);
-    log.push({ seat: me, slots: link ? link.slots : null, played: mode });
+    log.push({ seat: me, slots: link.slots, played: mode });
     if (mode === 'pop') ev.push({ type: 'start', play });
     else { lane.queue.push(play); activate(ev); }
     return ev;
@@ -157,22 +152,11 @@ export function createLinkDirector(o: { reduced: () => boolean }): LinkDirector 
       for (const l of diffLinks(g.layout, cur, next).links) oppLinks.push({ slots: l.slots, via: l.via });
       cur = next;
     }
-    const flips: QuestFlip[] = [];
-    for (const s of [0, 1] as Seat[]) {
-      const was = p.seats[s].questsDone;
-      const now = g.players[s].questsDone;
-      for (const q of g.quests) {
-        if (now[q] === undefined || was[q] !== undefined) continue;
-        const other = g.players[s === 0 ? 1 : 0].questsDone[q];
-        flips.push({ quest: q, seat: s, board: s === me ? 'own' : 'opp', rank: other !== undefined && other < (now[q] as number) ? 'second' : 'first' });
-      }
-    }
-    flips.sort((a, b) => (a.board === b.board ? 0 : a.board === 'own' ? -1 : 1));
     return {
       round: p.round, last: final,
       toast: final ? null : g.round === 7 ? 'lastRound' : 'roundEnd',
       drawIn: fresh.map((pc) => pc.cell),
-      oppLinks, oppBoard: { layout: g.layout, pieces: g.players[opp].pieces }, questFlips: flips,
+      oppLinks, oppBoard: { layout: g.layout, pieces: g.players[opp].pieces },
     };
   }
 
@@ -214,20 +198,17 @@ export function createLinkDirector(o: { reduced: () => boolean }): LinkDirector 
       if (k < before.pending.length) ev.push(...cancelFrom(k));
       const added = after.pending.slice(k);
       if (added.length > 0 && g.phase === 'place') {
-        const found: { i: number; links: Link[]; castleFull: boolean; pieces: Placed2[] }[] = [];
+        const found: { i: number; links: Link[]; pieces: Placed2[] }[] = [];
         let b1 = after.pieces;
         for (let i = added.length - 1; i >= 0; i--) {
           const b0 = piecesWithout(b1, [added[i]]);
           const d = diffLinks(g.layout, b0, b1);
-          found.push({ i, links: d.links, castleFull: d.castleFull, pieces: b1 });
+          found.push({ i, links: d.links, pieces: b1 });
           b1 = b0;
         }
         found.reverse();
         for (const f of found) {
-          f.links.forEach((l, li) => {
-            ev.push(...submit(g, l, f.castleFull && li === f.links.length - 1, k + f.i, f.pieces));
-          });
-          if (f.links.length === 0 && f.castleFull) ev.push(...submit(g, null, true, k + f.i, f.pieces));
+          for (const l of f.links) ev.push(...submit(g, l, k + f.i, f.pieces));
         }
       }
       if (before.sig !== after.sig) ev.push(ambient(g));

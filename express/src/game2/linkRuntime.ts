@@ -1,5 +1,5 @@
 // The link runtime (PLAN-V2 6.3): turns link director events into moving vehicles on my own board. Plain TypeScript, no React.
-// It owns one frame loop (`tick`), the sprites, the particle pools, the pops, the route highlights and the castle flash. Views read
+// It owns one frame loop (`tick`), the sprites, the particle pools, the pops and the route highlights. Views read
 // its state through `VehicleLayerData` and write transforms; nothing allocates per frame in the hot path.
 // A link makes a vehicle ride from one exit to the other along the drawn rails and roads (train on rail, bus on road, a transfer
 // hop at stations). The opponent's links never run: at round end they get a gold route highlight on their board.
@@ -44,8 +44,6 @@ export interface LinkRuntime {
   onStructure(fn: () => void): () => void;
   onFrame(fn: () => void): () => void;
   readonly structureVersion: number;
-  /** True while the nine castle windows flash. */
-  castleFlash(): boolean;
   vehicles(): VehicleInfo[];
   clear(): void;
   now(): number;
@@ -53,7 +51,6 @@ export interface LinkRuntime {
 
 const POP_MS = 1700;
 const HIGHLIGHT_MS = 900;
-const CASTLE_FLASH_MS = 2200;
 const SIDE = 30;
 const RUN_SCALE = 1.3;
 const AMBIENT_SCALE = 0.78;
@@ -111,7 +108,6 @@ export function createLinkRuntime(o: LinkRuntimeOpts): LinkRuntime {
   let version = 0;
   let clock = 0;
   let seq = 1;
-  let castleUntil = -1;
   const tmp: PointOut = { x: 0, y: 0, angle: 0, hidden: false, cell: -1 };
 
   const bump = (): void => { version++; structureSubs.forEach((f) => f()); };
@@ -137,33 +133,22 @@ export function createLinkRuntime(o: LinkRuntimeOpts): LinkRuntime {
 
   // ------------------------------------------------------------------ plays
   const popSpot = (play: LinkPlay): { x: number; y: number } => {
-    const slot = play.link ? play.link.slots[0] : -1;
-    const c = slot >= 0 ? cellCentre(play.layout.exits[slot].cell) : { x: 350, y: 350 };
+    const c = cellCentre(play.layout.exits[play.link.slots[0]].cell);
     return { x: Math.max(250, Math.min(450, c.x)), y: Math.max(80, Math.min(620, c.y - 36)) };
   };
 
   function celebrate(play: LinkPlay, withBell: boolean): void {
     const spot = popSpot(play);
-    if (play.link) {
-      const [a, b] = play.link.slots;
-      addPop('own', spot.x, spot.y, fmt2(UK2.popLink, { a: nameOf(play.layout, a), b: nameOf(play.layout, b) }), '#dfe6ff', play.id);
-    }
+    const [a, b] = play.link.slots;
+    addPop('own', spot.x, spot.y, fmt2(UK2.popLink, { a: nameOf(play.layout, a), b: nameOf(play.layout, b) }), '#dfe6ff', play.id);
     if (withBell) o.audio.playSfx('bell', { far: false });
-    if (play.castleFull) {
-      castleUntil = clock + CASTLE_FLASH_MS;
-      later(CASTLE_FLASH_MS, () => { bump(); });
-      later(play.link ? 500 : 0, () => {
-        addPop('own', 350, 330, UK2.popCastleFull, GOLD, play.id);
-        o.audio.playSfx('chime', { far: false });
-      });
-    }
     o.haptic();
     bump();
   }
 
   function startPlay(play: LinkPlay): void {
     playOf.set(play.id, play);
-    if (play.mode === 'pop' || !play.link) { celebrate(play, play.link !== null); later(play.link ? 900 : 1200, () => handle(o.finished(play.id))); return; }
+    if (play.mode === 'pop') { celebrate(play, true); later(900, () => handle(o.finished(play.id))); return; }
     const vp = routePath(play.layout, play.pieces, play.link.slots[0], play.link.slots[1]);
     if (!vp) { celebrate(play, true); handle(o.finished(play.id)); return; }
     if (play.mode === 'highlight') {
@@ -401,7 +386,6 @@ export function createLinkRuntime(o: LinkRuntimeOpts): LinkRuntime {
       highlights[b] = highlights[b].filter((h) => clock - h.born < HIGHLIGHT_MS + 200);
       if (pops[b].length !== n0 || highlights[b].length !== h0) { structural = true; syncLists(); }
     }
-    if (castleUntil >= 0 && clock >= castleUntil) { castleUntil = -1; structural = true; }
     if (structural) bump();
     frameSubs.forEach((f) => f());
   }
@@ -437,7 +421,7 @@ export function createLinkRuntime(o: LinkRuntimeOpts): LinkRuntime {
     for (const e of entries) if (e.v) cancelVehicleRun(e.v, o.audio);
     entries = [];
     for (const b of ['own', 'opp'] as BoardKey[]) { pops[b] = []; highlights[b] = []; shimmers[b] = []; data[b].pool.clear(); }
-    plan = null; castleUntil = -1;
+    plan = null;
     timers.length = 0; playOf.clear();
     syncSprites(); syncLists();
     bump();
@@ -456,7 +440,6 @@ export function createLinkRuntime(o: LinkRuntimeOpts): LinkRuntime {
     onStructure(fn) { structureSubs.add(fn); return () => { structureSubs.delete(fn); }; },
     onFrame(fn) { frameSubs.add(fn); return () => { frameSubs.delete(fn); }; },
     get structureVersion() { return version; },
-    castleFlash: () => castleUntil >= 0,
     vehicles() {
       const out: VehicleInfo[] = [];
       for (const e of entries) {

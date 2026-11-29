@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeGame, encodeGame, legalWillowCells } from '../src/engine/index.ts';
 import { MAP_PAIRS, pairForGame } from '../src/content/maps.ts';
 import { GRID } from '../src/shared/constants.ts';
+import { NIGHT_RULES_REV } from '../src/shared/constants2.ts';
 import { LEGACY_7X7_GAME } from '../src/engine/legacy7.fixture.ts';
 import { mulberry32 } from '../src/shared/rng.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS } from '../src/shared/wire.ts';
@@ -327,7 +328,7 @@ describe('rooms saved by the 7x7 build', () => {
     expect(c.last('rejected')).toMatchObject({ error: 'no_room' });
   });
 
-  it('a lobby-only pax room of the old build is dropped too, a night room without a grid is kept', () => {
+  it('a lobby-only pax room of the old build is dropped too; a night room needs the current night rules revision', () => {
     const { s, a } = joined();
     const base = s.rooms.snapshot()[0] as unknown as Record<string, unknown>;
     const { grid: _g, ...noGrid } = base;
@@ -336,7 +337,12 @@ describe('rooms saved by the 7x7 build', () => {
     expect(removed).toEqual([a.code]);
     expect(rooms.snapshot()).toHaveLength(0);
     const night = { ...noGrid, game: null, rules: 'night', seats: paxLobby.seats };
-    const kept = reload([night]);
+    const old = reload([night]);
+    expect(old.removed).toEqual([a.code]);               // a night room saved before the classic rules carries no revision
+    expect(old.rooms.snapshot()).toHaveLength(0);
+    const wrong = reload([{ ...night, nightRev: NIGHT_RULES_REV - 1 }]);
+    expect(wrong.removed).toEqual([a.code]);
+    const kept = reload([{ ...night, nightRev: NIGHT_RULES_REV }]);
     expect(kept.removed).toEqual([]);
     expect(kept.rooms.snapshot()).toHaveLength(1);
   });

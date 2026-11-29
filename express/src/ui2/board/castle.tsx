@@ -1,6 +1,6 @@
-// The castle zone of the night map (PLAN-V2 7.3): a faint castle silhouette across the central 3x3, a thin dotted frame, and nine
-// windows (one per castle cell, in the cell's top-left corner where no piece strokes run) that glow when their cell is lit.
-import { CASTLE_CELLS } from '../../shared/constants2';
+// The castle zone of the night map: a faint castle silhouette across the central 3x3, a thin dotted frame, and nine windows (one
+// per central cell, in the cell's top-left corner where no piece strokes run) that glow when their cell is filled.
+import { CENTRE_CELLS } from '../../shared/constants2';
 import { cellX, cellY } from './geometry2';
 
 /** Origin (board units) and side of the zone. */
@@ -43,7 +43,7 @@ export function CastleMark() {
 export function CastleWindows({ lit }: { lit: ReadonlySet<number> }) {
   return (
     <g pointerEvents="none" className="castle-windows">
-      {CASTLE_CELLS.map((c) => {
+      {CENTRE_CELLS.map((c) => {
         const on = lit.has(c);
         return (
           <g key={c} transform={`translate(${cellX(c)} ${cellY(c)})`} data-window={c} data-lit={on ? '1' : '0'}>

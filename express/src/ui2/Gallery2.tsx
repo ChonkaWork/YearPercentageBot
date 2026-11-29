@@ -1,11 +1,11 @@
-// Dev gallery behind `?gallery2` (PLAN-V2 8.4): every kind in every orientation, the fixture board in every variant, the dice, the
+// Dev gallery behind `?gallery2`: every kind in every orientation, the fixture board in every variant, the dice, the
 // specials row and a looping demo run with a transfer. Not for players; V2 mounts it in `App.tsx`.
 // `?gallery2&section=board|kinds|dice|run|variants` shows one section; `&grey` renders everything in greyscale.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FIXTURE_BOARD, FIXTURE_LAYOUT, FIXTURE_LOOSE } from '../content2/fixtures';
+import { FIXTURE_BOARD, FIXTURE_ERRORS, FIXTURE_LAYOUT } from '../content2/fixtures';
 import { UK2 } from '../content2/uk2';
-import { KINDS2, orientsOf } from '../engine2/pieces';
-import type { Dice2, SpecialKind } from '../shared/types2';
+import { canonOrient, KINDS2, orientsOf } from '../engine2/pieces';
+import type { Dice2, Placed2, SpecialKind } from '../shared/types2';
 import { ParticlePool, STEAM } from '../ui/train/particles';
 import { Board2 } from './board/Board2';
 import { PieceIcon2 } from './board/Glyph2';
@@ -26,10 +26,16 @@ const galleryCtx = (): GhostCtx => ({
   canPlace: (_l, pieces, _k, cell) => (pieces.some((p) => p.cell === cell) ? 'occupied' : 'ok'),
 });
 
-const SAMPLE_DICE: Dice2 = { rail: 'railC', road: 'roadT', free: 'C', magic: 'stC' };
-const SAMPLE_DICE_B: Dice2 = { rail: 'railS', road: 'roadS', free: 'T', magic: 'owl' };
-const SAMPLE_DICE_C: Dice2 = { rail: 'railT', road: 'roadC', free: 'S', magic: 'wand' };
-const SAMPLE_DICE_D: Dice2 = { rail: 'railC', road: 'roadS', free: 'S', magic: 'via' };
+const SAMPLE_DICE: Dice2 = { routes: ['railC', 'roadT', 'railS'], special: 'stC' };
+const SAMPLE_DICE_B: Dice2 = { routes: ['railS', 'roadS', 'roadC'], special: 'stS' };
+const SAMPLE_DICE_C: Dice2 = { routes: ['railT', 'roadC', 'railC'], special: 'via' };
+const SAMPLE_DICE_D: Dice2 = { routes: ['roadT', 'roadS', 'railS'], special: 'stC' };
+
+/** The pieces under the demo run: a rail curve, the station `stC`, a road curve and a straight road (cells 46, 47, 40, 41). */
+const RUN_BOARD: Placed2[] = ([['railC', 46, 1], ['stC', 47, 3], ['roadC', 40, 1], ['roadS', 41, 1]] as const).map(([kind, cell, rot]) => {
+  const c = canonOrient(kind, rot, false);
+  return { cell, kind, rot: c.rot, flip: c.flip, round: 1 };
+});
 
 const silentAudio: VehicleAudio = {
   chuff: { start: () => 1, setSpeed: () => undefined, stop: () => undefined },
@@ -37,7 +43,7 @@ const silentAudio: VehicleAudio = {
   playSfx: () => undefined,
 };
 
-/** The looping demo: a train from the Shack to Diagon Alley with a transfer onto the bus, then back. */
+/** The looping demo: a train with a transfer onto the bus, then back. */
 function RunDemo({ size }: { size: number }) {
   const [version, setVersion] = useState(0);
   const sub = useRef(new Set<() => void>());
@@ -80,7 +86,7 @@ function RunDemo({ size }: { size: number }) {
   }, [data]);
   return (
     <div className="boardbox" style={{ width: size, height: size }}>
-      <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="own" looseMarks={[FIXTURE_LOOSE]} litExits={[3, 4, 5]}>
+      <Board2 layout={FIXTURE_LAYOUT} pieces={RUN_BOARD} round={5} variant="own">
         <VehicleLayer data={data} subscribeFrame={subscribe} variant="full" version={version} />
       </Board2>
     </div>
@@ -97,10 +103,10 @@ function BoardSection({ size }: { size: number }) {
       <h2 className="display">Власна дошка: привид, точки, обірваний кінець</h2>
       <div className="row">
         <div className="boardbox" style={{ width: size, height: size }}>
-          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="own" looseMarks={[FIXTURE_LOOSE]} ghost={ghost} dots={dots} testId="board2-own" />
+          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="own" looseMarks={[...FIXTURE_ERRORS]} ghost={ghost} dots={dots} testId="board2-own" />
         </div>
         <div className="boardbox" style={{ width: size, height: size }}>
-          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="own" ghost={badGhost} highlight={{ cells: [27, 34, 40], tone: 'road' }} litExits={[0, 7]} />
+          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="own" ghost={badGhost} highlight={{ cells: [27, 26, 25], tone: 'road' }} litExits={[0, 7]} />
         </div>
       </div>
     </>
@@ -115,13 +121,13 @@ function VariantsSection({ size }: { size: number }) {
         <div className="boardbox" style={{ width: 96, height: 96 }}><Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="mini" /></div>
         <div className="boardbox" style={{ width: 48, height: 48 }}><Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="mini" /></div>
         <div className="boardbox" style={{ width: size, height: size }}>
-          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="full" looseMarks={[FIXTURE_LOOSE]} />
+          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="full" looseMarks={[...FIXTURE_ERRORS]} />
         </div>
         <div className="boardbox" style={{ width: size, height: size }}>
-          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={7} variant="final" looseMarks={[FIXTURE_LOOSE]} highlight={{ cells: [16, 23], tone: 'castle' }} drawIn={[12]} />
+          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={7} variant="final" looseMarks={[...FIXTURE_ERRORS]} highlight={{ cells: [17, 18, 24, 25], tone: 'castle' }} drawIn={[12]} />
         </div>
         <div className="boardbox" style={{ width: size, height: size }}>
-          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="stage" looseMarks={[FIXTURE_LOOSE]} litWindows={[16, 17, 18, 23, 24, 25, 30, 31, 32]} />
+          <Board2 layout={FIXTURE_LAYOUT} pieces={FIXTURE_BOARD} round={5} variant="stage" looseMarks={[...FIXTURE_ERRORS]} litWindows={[16, 17, 18, 23, 24, 25, 30, 31, 32]} />
         </div>
       </div>
     </>
@@ -144,8 +150,8 @@ function DiceSection() {
       <h2 className="display">Особливі шматки</h2>
       <div className="row" style={{ flexDirection: 'column', gap: 10 }}>
         <SpecialsRow used={[]} thisRound selected={spec} onSelect={setSpec} />
-        <SpecialsRow used={['weave']} thisRound selected={null} onSelect={setSpec} />
-        <SpecialsRow used={['kingsX', 'duo']} thisRound={false} selected={null} onSelect={setSpec} />
+        <SpecialsRow used={['stCorner']} thisRound selected={null} onSelect={setSpec} />
+        <SpecialsRow used={['roadFork', 'railCross']} thisRound={false} selected={null} onSelect={setSpec} />
       </div>
     </>
   );

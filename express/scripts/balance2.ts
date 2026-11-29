@@ -1,4 +1,4 @@
-// npm run sim2: strong vs strong, variant matches, strong vs greedy, greedy vs random (PLAN-V2 5.3).
+// npm run sim2: strong vs strong, variant matches, strong vs greedy, greedy vs random.
 // Writes docs/BALANCE-V2.md and docs/balance-v2.json. Flags: --games N --variant-games N --no-write --out-dir DIR --quick
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyEnv2 } from './lib2/env2';
 import { BEAM2, DEFAULT_WEIGHTS2, SIM_NOISE, VARIANTS2 } from '../src/ai2';
-import { TUNING2 } from '../src/engine2';
+import { NETWORK_POINTS, ROUTE_FACES, SPECIAL_DIE_FACES, SPECIALS_PER_GAME, SPECIALS_PER_ROUND } from '../src/shared/constants2';
 import { buildReport, renderMarkdown } from '../src/sim2/metrics';
 import type { MatchResult2, GameResult2 } from '../src/sim2/runner';
 import { chunks2, runPool2 } from './lib2/pool2';
@@ -44,10 +44,7 @@ const pick = <T,>(tag: string): T[] => results.flatMap((r, i) => (tags[i] === ta
 let commit = 'unknown';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim(); } catch { /* not a git checkout */ }
 const constants: Record<string, unknown> = {
-  NET_SCALE: TUNING2.NET_SCALE, LINE_POINT: TUNING2.LINE_POINT, RIBBON: TUNING2.RIBBON, RIBBON_TIE: TUNING2.RIBBON_TIE, RIBBON_MIN: TUNING2.RIBBON_MIN,
-  CASTLE_CELL: TUNING2.CASTLE_CELL, CASTLE_FULL: TUNING2.CASTLE_FULL, QUEST_FIRST: TUNING2.QUEST_FIRST, QUEST_SECOND: TUNING2.QUEST_SECOND,
-  QUEST_N: TUNING2.QUEST_N, LOOSE2: TUNING2.LOOSE2, SPECIALS_PER_GAME: TUNING2.SPECIALS_PER_GAME, RAIL_WEIGHTS: TUNING2.RAIL_WEIGHTS,
-  ROAD_WEIGHTS: TUNING2.ROAD_WEIGHTS, FREE_WEIGHTS: TUNING2.FREE_WEIGHTS, MAGIC2_WEIGHTS: TUNING2.MAGIC2_WEIGHTS,
+  NETWORK_POINTS, ROUTE_FACES, 'SPECIAL_DIE_FACES (assumed)': SPECIAL_DIE_FACES, SPECIALS_PER_ROUND, SPECIALS_PER_GAME,
   BEAM2, noise: SIM_NOISE, 'bot weights': { ...DEFAULT_WEIGHTS2 },
 };
 const variants: Record<string, MatchResult2[]> = {};
@@ -57,7 +54,7 @@ const report = buildReport({
   main: pick<GameResult2>('main'), vsGreedy: pick<MatchResult2>('greedy'), greedyVsRandom: pick<MatchResult2>('random'), variants,
 });
 for (const t of report.targets) console.log(`${t.pass ? 'ok  ' : 'FAIL'} ${t.id.padEnd(4)} ${t.metric}: ${t.result} (target ${t.target})`);
-if (args.includes('--json')) console.log(JSON.stringify({ categories: report.categories, stages: report.stages, quests: report.quests, specials: report.specials, magicFaces: report.magicFaces }));
+if (args.includes('--json')) console.log(JSON.stringify({ categories: report.categories, stages: report.stages, specials: report.specials }));
 if (!noWrite) {
   if (outDirArg >= 0) mkdirSync(docsDir, { recursive: true });
   writeFileSync(join(docsDir, 'BALANCE-V2.md'), renderMarkdown(report));

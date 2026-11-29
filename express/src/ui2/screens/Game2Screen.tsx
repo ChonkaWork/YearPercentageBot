@@ -1,12 +1,12 @@
-// The game screen of «Нічний рейс» (PLAN-V2 7.2): top bar with the opponent's mini board (last revealed state), quest strip, own
-// board, tray with four dice, the row of specials and the action buttons. No score number anywhere: the notebook is the only place
-// with per-category values, and only for my own board. Placement works by tap and by drag; the board shows a ghost until
+// The game screen of «Нічний рейс»: top bar with the opponent's mini board (last revealed state), own board, tray with four dice,
+// the row of specials and the action buttons. No score number anywhere: the notebook is the only place with per-category values,
+// and only for my own board. Placement works by tap and by drag; the board shows a ghost until
 // «Намалювати» is pressed.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPE } from 'react';
 import { errorText, fmt, UK } from '../../content/uk';
-import { questRewardText, errorText2, fmt2, UK2 } from '../../content2/uk2';
+import { errorText2, fmt2, UK2 } from '../../content2/uk2';
 import {
-  analyze2, hasLegalAction2, kindsForDie2, orientsOf, questProgress, specialsLeft, usedDice2,
+  analyze2, hasLegalAction2, kindsForDie2, orientsOf, routeErrors, specialsLeft, usedDice2,
 } from '../../engine2';
 import { gameAudio } from '../../game/audioHost';
 import { reducedMotion } from '../../game/sessionHost';
@@ -15,10 +15,10 @@ import { linkRuntime, onLinkEvents } from '../../game2/host2';
 import { leave2, send2 } from '../../game2/host2';
 import { SealedSlot } from '../reveal';
 import { HAPTICS, vibrate } from '../../platform';
-import { CASTLE_CELLS, ROUNDS2 } from '../../shared/constants2';
+import { ROUNDS2 } from '../../shared/constants2';
 import type { Session2Snapshot } from '../../shared/session';
 import type { Rot, Seat } from '../../shared/types';
-import type { DieKind, Game2State, Kind2, QuestId, SpecialKind } from '../../shared/types2';
+import type { DieKind, Game2State, Kind2, SpecialKind } from '../../shared/types2';
 import { hintsOn } from '../../state/settings';
 import { useGame } from '../../state';
 import { Sheet } from '../../ui/components/Sheet';
@@ -29,7 +29,6 @@ import { cellAtPoint } from '../board/geometry2';
 import { canFlip2, flipGhost2, legalCells2, moveGhost2, placeGhost2, rotateGhost2, type Ghost2, type GhostCtx } from '../board/ghost2';
 import { DiceRow2 } from '../components/Dice2';
 import { Notebook } from '../components/Notebook';
-import { QuestIcon, QuestStrip, questRank, Rosette2 } from '../components/QuestStrip';
 import { SpecialsRow } from '../components/SpecialsRow';
 import { VehicleLayer } from '../vehicles/VehicleLayer';
 
@@ -89,23 +88,20 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   const [sel, setSel] = useState<Sel>(null);
   const [kind, setKind] = useState<Kind2 | null>(null);
   const [ghost, setGhost] = useState<Ghost2 | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const pref = useRef<{ rot: Rot; flip: boolean }>({ rot: 0, flip: false });
   const ctx = useMemo<GhostCtx>(() => ({ layout: g.layout, pieces: me.pieces }), [g.layout, me.pieces]);
 
-  const kindsOfSel = (s: Sel): Kind2[] => (s === null ? [] : s.src === 'die' ? kindsForDie2(g.dice, s.die) : [s.kind]);
   const select = useCallback((s: Sel): void => {
     setSel(s);
     const ks = s === null ? [] : s.src === 'die' ? kindsForDie2(g.dice, s.die) : [s.kind];
     setKind(ks[0] ?? null);
     setGhost(null);
-    setPickerOpen(false);
   }, [g.dice]);
 
   const usedKey = used.join('');
   const specKey = `${sl.thisRound}:${me.specialsUsed.join()}`;
   useEffect(() => {
-    if (!canAct) { setSel(null); setKind(null); setGhost(null); setPickerOpen(false); return; }
+    if (!canAct) { setSel(null); setKind(null); setGhost(null); return; }
     if (sel?.src === 'die' && !used[sel.die]) return;
     if (sel?.src === 'special' && sl.thisRound && sl.kinds.includes(sel.kind)) return;
     const order = DICE.filter((d) => !used[d]);
@@ -139,7 +135,6 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
 
   // ------------------------------------------------------------- round end: draw-ins, flips, dice
   const [oppDraw, setOppDraw] = useState<{ cells: number[]; shown: number } | null>(null);
-  const [flip, setFlip] = useState<Partial<Record<QuestId, boolean>>>({});
   const [diceReady, setDiceReady] = useState(true);
   const endTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = (fn: () => void, ms: number): void => { endTimers.current.push(setTimeout(fn, ms)); };
@@ -155,13 +150,6 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
         setOppDraw({ cells: info.drawIn, shown: 0 });
         info.drawIn.forEach((_, i) => later(() => setOppDraw((d) => (d ? { ...d, shown: i + 1 } : d)), 120 * (i + 1)));
         later(() => setOppDraw(null), 120 * info.drawIn.length + 600);
-      }
-      if (info.questFlips.length > 0) {
-        const f: Partial<Record<QuestId, boolean>> = {};
-        for (const q of info.questFlips) f[q.quest] = true;
-        setFlip(f);
-        later(() => setFlip({}), 1700);
-        if (!instant) later(() => sfx('fanfare'), 500);
       }
       if (!info.last && !instant) { setDiceReady(false); later(() => setDiceReady(true), 1100); }
     }
@@ -191,11 +179,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   // ------------------------------------------------------------- board data
   const an = useMemo(() => analyze2(g.layout, me.pieces), [g.layout, me.pieces]);
   const litExits = useMemo(() => [...new Set(an.networks.flatMap((n) => n.exits))], [an]);
-  const progress = useMemo(() => {
-    const out = {} as Record<QuestId, number>;
-    for (const q of g.quests) out[q] = questProgress(q, g.layout, me.pieces);
-    return out;
-  }, [g.quests, g.layout, me.pieces]);
+  const errors = useMemo(() => routeErrors(g.layout, me.pieces), [g.layout, me.pieces]);
   const oppPieces = useMemo(() => {
     if (!oppDraw) return them.pieces;
     const hide = new Set(oppDraw.cells.slice(oppDraw.shown));
@@ -208,8 +192,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   const [pick, setPick] = useState<{ cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' } | null>(null);
   const pickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (pickTimer.current) clearTimeout(pickTimer.current); }, []);
-  const castleFlash = linkRuntime.castleFlash();
-  const highlight = pick ?? (castleFlash ? { cells: [...CASTLE_CELLS], tone: 'castle' as const } : null);
+  const highlight = pick;
 
   // ------------------------------------------------------------- actions
   const ownSvg = useRef<SVGSVGElement | null>(null);
@@ -224,10 +207,9 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   const selectDie = (d: Die): void => {
     if (Date.now() < suppressUntil.current) return;
     if (!canAct || used[d]) return;
-    if (sel?.src === 'die' && sel.die === d) { if (kindsForDie2(g.dice, d).length > 1) setPickerOpen((v) => !v); return; }
+    if (sel?.src === 'die' && sel.die === d) return;
     sfx('click'); buzz('select');
     select({ src: 'die', die: d });
-    setPickerOpen(kindsForDie2(g.dice, d).length > 1);
   };
   const selectSpecial = (k: SpecialKind): void => {
     if (Date.now() < suppressUntil.current) return;
@@ -235,13 +217,6 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
     sfx('click'); buzz('select');
     select({ src: 'special', kind: k });
   };
-  const pickKind = (k: Kind2): void => {
-    sfx('click');
-    setKind(k);
-    setPickerOpen(false);
-    if (ghost) setG(placeGhost2(ctx, k, ghost.cell, pref.current));
-  };
-
   const onCell = (c: number): void => {
     if (Date.now() < suppressUntil.current) return;
     if (!canAct || kind === null) return;
@@ -365,7 +340,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   // ------------------------------------------------------------- sheets
   const [oppOpen, setOppOpen] = useState(false);
   const [nbOpen, setNbOpen] = useState(false);
-  const [sheet, setSheet] = useState<null | { t: 'quest'; id: QuestId } | { t: 'menu' }>(null);
+  const [sheet, setSheet] = useState<null | { t: 'menu' }>(null);
 
   const myName = snap.names[seat], oppName = snap.names[opp];
   const doneLabel = (s: Seat, p: typeof me): JSX.Element => {
@@ -376,7 +351,6 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   };
 
   // ------------------------------------------------------------- hint line
-  const selKinds = kindsOfSel(sel);
   const selDead = sel?.src === 'die' && dead[sel.die];
   let hint = '';
   let warn = false;
@@ -384,21 +358,13 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   else if (me.done && !them.done) hint = fmt(UK.waitingOpp, { name: oppName });
   else if (selDead) { hint = UK.skipNote; warn = true; }
   else if (canAct && sel?.src === 'special') hint = UK2.hint[sel.kind];
-  else if (canAct && sel?.src === 'die' && selKinds.length > 1 && kind !== null) hint = UK2.kind[kind];
-  else if (canAct && sel?.src === 'die') {
-    const d = sel.die;
-    hint = d === 2 ? UK2.hint.free : d === 3 ? (UK2.hint as Record<string, string>)[g.dice.magic] : UK2.kind[(d === 0 ? g.dice.rail : g.dice.road)];
-  } else if (me.done) hint = UK.isDone;
+  else if (canAct && sel?.src === 'die' && kind !== null) hint = (UK2.hint as Record<string, string>)[kind] ?? UK2.kind[kind];
+  else if (me.done) hint = UK.isDone;
 
-  const showPicker = pickerOpen && canAct && sel?.src === 'die' && selKinds.length > 1;
-  const pickerTitle = sel?.src === 'die' ? (sel.die === 2 ? UK2.pickNet : g.dice.magic === 'owl' ? UK2.pickOwl : UK2.pickWand) : '';
   const confirmMode = canAct && ghost !== null;
 
   const banner = snap.link === 'reconnecting' ? UK.netLost : snap.mode === 'online' && !snap.connected[opp] ? UK.oppLost : null;
   const oppTitle = fmt2(UK2.oppFullTitle, { name: oppName, n: g.phase === 'place' ? Math.max(0, g.round - 1) : g.round });
-
-  const questSheet = sheet?.t === 'quest' ? sheet.id : null;
-  const qMine = me.questsDone, qTheirs = them.questsDone;
 
   return (
     <div className="game2" data-testid="game2-screen" onPointerDownCapture={skip}>
@@ -426,22 +392,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
         </div>
       </div>
 
-      <QuestStrip quests={g.quests} progress={progress} mine={qMine} theirs={qTheirs} flip={flip} onOpen={(id) => setSheet({ t: 'quest', id })} />
-
       <div className="tray2" data-testid="tray2">
-        {showPicker && (
-          <div className="picker2" data-testid="picker2">
-            <div className="ptitle">{pickerTitle}</div>
-            <div className="pkinds">
-              {selKinds.map((k) => (
-                <button key={k} type="button" className="kind2" data-testid={`kind2-${k}`} aria-pressed={kind === k} aria-label={UK2.kind[k]} onClick={() => pickKind(k)}>
-                  <PieceIcon2 kind={k} size={40} />
-                </button>
-              ))}
-            </div>
-            <div className="kname">{kind ? UK2.kind[kind] : ''}</div>
-          </div>
-        )}
         <DiceRow2
           dice={g.dice} used={used} dead={dead} selected={canAct && sel?.src === 'die' ? sel.die : null}
           tumbleKey={diceStamp} tumble={!instant} hidden={!diceReady && g.phase === 'place'}
@@ -474,7 +425,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
       <div className="board2-wrap" data-testid="board2-wrap">
         <Board2
           layout={g.layout} pieces={me.pieces} round={g.round} variant="own" testId="board2-own" testIdPrefix="c2-" playArea
-          ghost={ghost} dots={marks} litExits={litExits} looseMarks={an.loose} drawIn={drawCells} highlight={highlight}
+          ghost={ghost} dots={marks} litExits={litExits} looseMarks={errors} drawIn={drawCells} highlight={highlight}
           labelSlot={labelSlot} onExit={(s) => { setLabelSlot(s); setTimeout(() => setLabelSlot((x) => (x === s ? null : x)), 2600); }}
           svgRef={ownSvg} onCell={onCell} onCellDown={(c, e) => onGhostDown(c, e)}
         >
@@ -513,18 +464,6 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
         />
       )}
 
-      {questSheet && (
-        <Sheet onClose={() => setSheet(null)} testId="quest-sheet">
-          <h2 className="qsheet-title"><span className="qbig"><QuestIcon id={questSheet} /></span>{UK2.questTitle[questSheet]}</h2>
-          <p className="desc">{UK2.questDesc[questSheet]}</p>
-          <p className="hint">{questRewardText()}</p>
-          <div className="qstatus">
-            {qMine[questSheet] === undefined && qTheirs[questSheet] === undefined && <span>{UK2.questNobody}</span>}
-            {qMine[questSheet] !== undefined && <span><Rosette2 rank={questRank(questSheet, qMine, qTheirs, 'mine') ?? 'first'} mine />{fmt2(UK2.questMine, { n: qMine[questSheet] as number })}</span>}
-            {qTheirs[questSheet] !== undefined && <span><Rosette2 rank={questRank(questSheet, qMine, qTheirs, 'theirs') ?? 'first'} mine={false} />{fmt2(UK2.questOpp, { name: oppName, n: qTheirs[questSheet] as number })}</span>}
-          </div>
-        </Sheet>
-      )}
       {sheet?.t === 'menu' && (
         <Sheet onClose={() => setSheet(null)} center testId="menu-sheet">
           <h2>{UK.menu}</h2>

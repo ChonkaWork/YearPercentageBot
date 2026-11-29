@@ -1,4 +1,4 @@
-// Runs a reveal script on a clock (PLAN-V2 6.5 "Player"). The caller owns the clock (`tick(dtMs)`), so tests use a fake one.
+// Runs a reveal script on a clock (the reveal player). The caller owns the clock (`tick(dtMs)`), so tests use a fake one.
 // Everything the stage shows is a pure function of `(step, t)` (`stageView`) plus the state of the vehicle that rides the
 // longest line or network; sounds and ledger landings come from a per-step timeline. No DOM, no timers.
 import type { SfxName } from '../audio';
@@ -37,22 +37,17 @@ export interface Timeline {
 }
 
 export const CELL_TICK_MS = 120;
-export const CASTLE_START = 300;
-export const LOOSE_START = 400;
-export const LOOSE_GAP = 150;
-export const QUEST_START = 400;
-export const QUEST_GAP = 900;
+export const CENTRE_START = 300;
+export const ERR_START = 400;
+export const ERR_GAP = 150;
 export const NET_RIDE_MS = 2400;
 export const LINE_RIDE_MS = 2800;
 /** The tail of a step that a tap jumps to: the end state stays visible for this long. */
 export const SETTLE_MS = 350;
-/** Ribbons: rail count 300-1300, drum 1400, stamp 1700; road count 2000-2700, drum 2800, stamp 3100; landed 3300. */
-export const RIBBON = { railFrom: 300, railTo: 1300, railDrum: 1400, railStamp: 1700, roadFrom: 2000, roadTo: 2700, roadDrum: 2800, roadStamp: 3100, land: 3300 } as const;
 export const TOTAL_ROLL_MS = 1500;
 export const TOTAL_VERDICT = 1700;
 
 const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
-const awarded = (a: [number, number]): boolean => a[0] > 0 || a[1] > 0;
 
 export function timelineOf(step: RevealStep, reduced: boolean): Timeline {
   const v = step.visual;
@@ -60,12 +55,10 @@ export function timelineOf(step: RevealStep, reduced: boolean): Timeline {
   const base = { ms: reduced ? MS.reduced : step.ms, rideAt: null as number | null, rideMs: 0, waveMs: 0 };
   const done = (landAt: number, events: Ev[]): Timeline => ({ ...base, events: events.sort((a, b) => a.at - b.at), landAt });
   switch (v.t) {
-    case 'castle': {
+    case 'centre': {
       if (reduced) return done(300, [{ at: 300, sfx: 'stamp' }]);
-      v.cells.forEach((_, i) => ev.push({ at: CASTLE_START + CELL_TICK_MS * i, sfx: 'tick' }));
-      const end = CASTLE_START + CELL_TICK_MS * v.cells.length;
-      if (v.full) ev.push({ at: end + 150, sfx: 'chime' });
-      const land = end + (v.full ? 700 : 300);
+      v.cells.forEach((_, i) => ev.push({ at: CENTRE_START + CELL_TICK_MS * i, sfx: 'tick' }));
+      const land = CENTRE_START + CELL_TICK_MS * v.cells.length + 300;
       ev.push({ at: land, sfx: 'stamp' });
       return done(land, ev);
     }
@@ -91,27 +84,11 @@ export function timelineOf(step: RevealStep, reduced: boolean): Timeline {
       base.rideMs = LINE_RIDE_MS;
       return done(150 + LINE_RIDE_MS + 200, [{ at: 150 + LINE_RIDE_MS + 200, sfx: 'stamp' }]);
     }
-    case 'ribbons': {
-      if (reduced) {
-        const e: Ev[] = [{ at: 100, sfx: 'drum' }];
-        if (awarded(v.railAward) || awarded(v.roadAward)) e.push({ at: 250, sfx: 'stamp' });
-        return done(300, e);
-      }
-      const e: Ev[] = [{ at: RIBBON.railDrum, sfx: 'drum' }, { at: RIBBON.roadDrum, sfx: 'drum' }];
-      if (awarded(v.railAward)) e.push({ at: RIBBON.railStamp, sfx: 'stamp' });
-      if (awarded(v.roadAward)) e.push({ at: RIBBON.roadStamp, sfx: 'stamp' });
-      return done(RIBBON.land, e);
-    }
-    case 'quests': {
-      if (reduced) return done(300, v.rows.some((r) => r.points[0] > 0 || r.points[1] > 0) ? [{ at: 300, sfx: 'fanfare' }] : []);
-      v.rows.forEach((r, i) => ev.push({ at: QUEST_START + QUEST_GAP * i, sfx: r.points[0] > 0 || r.points[1] > 0 ? 'fanfare' : 'tick' }));
-      return done(QUEST_START + QUEST_GAP * 2 + 600, ev);
-    }
-    case 'loose': {
+    case 'errors': {
       const n = v.ends.length;
       if (reduced) return done(300, [{ at: 300, sfx: n > 0 ? 'minus' : 'chime' }]);
-      v.ends.forEach((_, i) => ev.push({ at: LOOSE_START + LOOSE_GAP * i, sfx: 'minus' }));
-      const land = LOOSE_START + LOOSE_GAP * n + 300;
+      v.ends.forEach((_, i) => ev.push({ at: ERR_START + ERR_GAP * i, sfx: 'minus' }));
+      const land = ERR_START + ERR_GAP * n + 300;
       if (n === 0) ev.push({ at: 700, sfx: 'chime' });
       return done(n === 0 ? 700 : land, ev);
     }
@@ -137,20 +114,15 @@ export interface StageView {
   /** The step's end state is on screen (t >= ms, or done). */
   atEnd: boolean;
   done: boolean;
-  /** Castle: windows lit so far (the first n of `visual.cells`) and the full-castle sparkle. */
-  castleLit: number;
-  sparkle: boolean;
+  /** Centre: cells counted so far (the first n of `visual.cells`). */
+  centreLit: number;
   /** Network: slots whose signs are lit, and how many cells of `visual.wave` the glow has reached. */
   exitsLit: number[];
   flood: number;
   /** Lines: cells counted so far (the first n of `visual.cells`). */
   counted: number;
-  /** Loose ends shown so far. */
-  loose: number;
-  /** Quest rows flipped so far. */
-  quests: number;
-  /** Ribbons. */
-  ribbon: { rail: [number, number]; road: [number, number]; phase: 'rail' | 'road'; railDrum: boolean; railStamp: boolean; roadDrum: boolean; roadStamp: boolean };
+  /** Errors shown so far. */
+  errors: number;
   /** Total step: the totals rolling up and whether the verdict is out. */
   roll: [number, number];
   verdict: boolean;
@@ -172,18 +144,16 @@ export function stageView(step: RevealStep, tl: Timeline, t: number, o: { reduce
   const landed = t >= tl.landAt;
   const all = reduced ? true : landed;
   const sv: StageView = {
-    idx: step.i, step, t, ms: tl.ms, reduced, landed, atEnd, done: false, castleLit: 0, sparkle: false, exitsLit: [], flood: 0, counted: 0, loose: 0, quests: 0,
-    ribbon: { rail: [0, 0], road: [0, 0], phase: 'rail', railDrum: false, railStamp: false, roadDrum: false, roadStamp: false },
+    idx: step.i, step, t, ms: tl.ms, reduced, landed, atEnd, done: false, centreLit: 0, exitsLit: [], flood: 0, counted: 0, errors: 0,
     roll: [0, 0], verdict: false, running: [o.prevRunning[0], o.prevRunning[1]], vehicleId: 0, vehicle: null,
   };
   const p = landed ? ease(clamp01((t - tl.landAt) / 500)) : 0;
   sv.running = [lerp(o.prevRunning[0], step.running[0], p), lerp(o.prevRunning[1], step.running[1], p)];
   if (reduced && landed) sv.running = [step.running[0], step.running[1]];
   switch (v.t) {
-    case 'castle': {
+    case 'centre': {
       const n = v.cells.length;
-      sv.castleLit = reduced || landed ? n : Math.min(n, Math.max(0, Math.floor((t - CASTLE_START) / CELL_TICK_MS) + 1));
-      sv.sparkle = v.full && (reduced ? true : t >= CASTLE_START + CELL_TICK_MS * n + 150);
+      sv.centreLit = reduced || landed ? n : Math.min(n, Math.max(0, Math.floor((t - CENTRE_START) / CELL_TICK_MS) + 1));
       break;
     }
     case 'network': {
@@ -195,24 +165,7 @@ export function stageView(step: RevealStep, tl: Timeline, t: number, o: { reduce
       break;
     }
     case 'line': sv.counted = all ? v.cells.length : Math.min(v.cells.length, o.rideCells); break;
-    case 'loose': sv.loose = all ? v.ends.length : Math.min(v.ends.length, Math.max(0, Math.floor((t - LOOSE_START) / LOOSE_GAP) + 1)); break;
-    case 'quests': sv.quests = all ? v.rows.length : v.rows.filter((_, i) => t >= QUEST_START + QUEST_GAP * i).length; break;
-    case 'ribbons': {
-      const r = sv.ribbon;
-      if (reduced) {
-        r.rail = [v.rail[0], v.rail[1]]; r.road = [v.road[0], v.road[1]]; r.phase = 'road';
-        r.railDrum = r.roadDrum = true; r.railStamp = awarded(v.railAward); r.roadStamp = awarded(v.roadAward);
-        break;
-      }
-      const pr = clamp01((t - RIBBON.railFrom) / (RIBBON.railTo - RIBBON.railFrom));
-      const pd = clamp01((t - RIBBON.roadFrom) / (RIBBON.roadTo - RIBBON.roadFrom));
-      r.rail = [Math.round(v.rail[0] * pr), Math.round(v.rail[1] * pr)];
-      r.road = [Math.round(v.road[0] * pd), Math.round(v.road[1] * pd)];
-      r.phase = t >= RIBBON.roadFrom - 100 ? 'road' : 'rail';
-      r.railDrum = t >= RIBBON.railDrum; r.railStamp = t >= RIBBON.railStamp && awarded(v.railAward);
-      r.roadDrum = t >= RIBBON.roadDrum; r.roadStamp = t >= RIBBON.roadStamp && awarded(v.roadAward);
-      break;
-    }
+    case 'errors': sv.errors = all ? v.ends.length : Math.min(v.ends.length, Math.max(0, Math.floor((t - ERR_START) / ERR_GAP) + 1)); break;
     case 'total': {
       const pr = reduced ? 1 : ease(clamp01(t / TOTAL_ROLL_MS));
       sv.roll = [Math.round(v.totals[0] * pr), Math.round(v.totals[1] * pr)];
@@ -243,7 +196,7 @@ export function createRevealPlayer(
   let runVeh: VehicleRun | null = null;
   let runId = 0;
   let rideCells = 0;
-  let lineIx = new Map<number, number>();
+  let lastRideCell = -1;
   let finalFired = false;
   let rows = new Map<RevealCat, [number | null, number | null]>();
   let running: [number, number] = [0, 0];
@@ -264,8 +217,7 @@ export function createRevealPlayer(
     reducedNow = o.reduced();
     const step = script[i];
     tl = timelineOf(step, reducedNow);
-    lineIx = new Map();
-    if (step.visual.t === 'line') step.visual.cells.forEach((c, k) => lineIx.set(c, k));
+    lastRideCell = -1;
     const ride = step.visual.t === 'line' || step.visual.t === 'network' ? step.visual.ride : null;
     if (ride && !reducedNow && !o.fast() && tl.rideAt !== null) {
       runVeh = createVehicleRun(++runId, ride, { far: false, mini: false, targetMs: tl.rideMs });
@@ -332,9 +284,10 @@ export function createRevealPlayer(
       const dt = Math.min(use, Math.max(0, t - Math.max(t0, timeline.rideAt)));
       if (dt > 0) {
         const r = advanceVehicleRun(runVeh, dt, audio);
-        if (step.visual.t === 'line' && r.cell >= 0) {
-          const k = lineIx.get(r.cell);
-          if (k !== undefined && k + 1 > rideCells) { rideCells = k + 1; audio.playSfx('tick'); }
+        if (step.visual.t === 'line' && r.cell >= 0 && r.cell !== lastRideCell) {
+          // one count per cell passage: a cell the line passes again counts again
+          lastRideCell = r.cell;
+          if (rideCells < step.visual.cells.length) { rideCells++; audio.playSfx('tick'); }
         }
         if (r.arrived && step.visual.t === 'line') rideCells = step.visual.cells.length;
       }
@@ -409,8 +362,7 @@ export function createRevealPlayer(
       sv.vehicle = runVeh;
       sv.vehicleId = runVeh ? runId : 0;
       const key = [
-        sv.idx, sv.done ? 1 : 0, sv.landed ? 1 : 0, sv.atEnd ? 1 : 0, sv.castleLit, sv.sparkle ? 1 : 0, sv.exitsLit.join('.'), sv.flood, sv.counted, sv.loose, sv.quests,
-        sv.ribbon.rail.join(), sv.ribbon.road.join(), sv.ribbon.phase, sv.ribbon.railDrum ? 1 : 0, sv.ribbon.railStamp ? 1 : 0, sv.ribbon.roadDrum ? 1 : 0, sv.ribbon.roadStamp ? 1 : 0,
+        sv.idx, sv.done ? 1 : 0, sv.landed ? 1 : 0, sv.atEnd ? 1 : 0, sv.centreLit, sv.exitsLit.join('.'), sv.flood, sv.counted, sv.errors,
         sv.roll.join(), sv.verdict ? 1 : 0, sv.running.join(), sv.vehicleId, sv.reduced ? 1 : 0, replayKey(),
       ].join('|');
       if (cached && key === cachedKey) return cached;
