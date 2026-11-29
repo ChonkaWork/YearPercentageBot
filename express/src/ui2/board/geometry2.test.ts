@@ -74,7 +74,7 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
     }
   });
 
-  it('the specials draw each net on its own: crossroads as two through lines, forks with a stem, corners as curves', () => {
+  it('the specials draw each net on its own: crossroads as two through lines, forks with a stem, the corner station as four stems meeting at its plate', () => {
     for (const kind of ['roadCross', 'railCross'] as const) {
       const p = glyphPaths(kind, 0, false);
       expect(p.strokes.filter((s) => s.role === 'through')).toHaveLength(2);
@@ -88,7 +88,7 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
       expect(p.stations).toHaveLength(1);
     }
     const c = glyphPaths('stCorner', 0, false);
-    expect(c.strokes.filter((s) => s.role === 'curve')).toHaveLength(2);
+    expect(c.strokes.filter((s) => s.role === 'stem')).toHaveLength(4);
     expect(c.stations).toHaveLength(1);
     const t = glyphPaths('stThrough', 0, false);
     expect(t.strokes.filter((s) => s.role === 'through')).toHaveLength(2);

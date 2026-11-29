@@ -144,13 +144,13 @@ export function glyphPaths(kind: Kind2, rot: Rot, flip: boolean): GlyphPaths {
         }
       }
       const rest = arms.filter((e) => !used.has(e));
-      if (rest.length === 2) strokes.push({ net, d: traversal(rest[0].dir, rest[1].dir).d, from: rest[0].dir, to: rest[1].dir, group: gi, role: 'curve', over: false });
+      // a mixed group (a station joins both nets) draws its adjacent arms as stems into the central plate, so they visibly meet there
+      if (rest.length === 2 && !mixed) strokes.push({ net, d: traversal(rest[0].dir, rest[1].dir).d, from: rest[0].dir, to: rest[1].dir, group: gi, role: 'curve', over: false });
       else for (const e of rest) strokes.push({ net, d: stemD(e.dir), from: e.dir, to: null, group: gi, role: 'stem', over: false });
     }
     if (mixed) {
-      // the station sits in the middle of the tile; between two curves it lies along their diagonal
-      const curved = strokes.some((s) => s.group === gi && s.role === 'curve');
-      stations.push({ x: 50, y: 50, angle: curved ? 45 : 0, px: 50, py: 50, group: gi });
+      // the station sits in the middle of the tile, where all the arms of the group meet
+      stations.push({ x: 50, y: 50, angle: 0, px: 50, py: 50, group: gi });
     }
   });
   const bridgeRail = isVia ? strokes.find((s) => s.over) : undefined;
