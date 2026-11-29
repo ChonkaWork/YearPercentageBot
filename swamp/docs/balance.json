@@ -1,0 +1,348 @@
+{
+  "config": {
+    "size": 6,
+    "rounds": 8,
+    "first": "abba",
+    "bonusCosy": 5,
+    "bonusFrugal": 5,
+    "headStart": 1,
+    "tiles": "mochari-1",
+    "games": 4000,
+    "seed": 20261129
+  },
+  "crone vs crone": {
+    "winA": 0.507,
+    "winB": 0.4915,
+    "draws": 0.0015,
+    "firstPick": 0.4875,
+    "meanA": 66.537,
+    "meanB": 66.439,
+    "score": {
+      "mean": 66.488,
+      "sd": 10.5763,
+      "p10": 53,
+      "p50": 66,
+      "p90": 80,
+      "min": 33,
+      "max": 110
+    },
+    "margin": {
+      "mean": 9.9,
+      "p50": 8,
+      "p90": 20,
+      "within5": 0.3415,
+      "over25": 0.0378
+    },
+    "terrainShare": {
+      "bog": 0.1768,
+      "wood": 0.1615,
+      "moor": 0.1746,
+      "lake": 0.1613,
+      "grave": 0.163,
+      "garden": 0.1628
+    },
+    "terrainPerLand": {
+      "bog": 10.315,
+      "wood": 9.4213,
+      "moor": 10.1831,
+      "lake": 9.4094,
+      "grave": 9.5115,
+      "garden": 9.4965
+    },
+    "bestTerrainOfLand": {
+      "bog": 0.1913,
+      "wood": 0.1519,
+      "moor": 0.1819,
+      "lake": 0.1554,
+      "grave": 0.1575,
+      "garden": 0.1621
+    },
+    "bestRegionShare": 0.4549,
+    "drownedPerLand": 0.296,
+    "frugalRate": 0.722,
+    "cosyRate": 0.8083,
+    "cellsFilled": 31.408,
+    "decidedBy": {
+      "score": 0.9698,
+      "region": 0.0245,
+      "wisps": 0.0043,
+      "draw": 0.0015
+    },
+    "firstPickWithHeadStart": {
+      "0": 0.4565,
+      "1": 0.4875,
+      "2": 0.515,
+      "3": 0.5451,
+      "4": 0.5773
+    },
+    "winnerPickedFirstMoreOften": 0.4827
+  },
+  "toad vs toad": {
+    "winA": 0.5103,
+    "winB": 0.4895,
+    "draws": 0.0003,
+    "firstPick": 0.5166,
+    "meanA": 67.0918,
+    "meanB": 66.7728,
+    "score": {
+      "mean": 66.9323,
+      "sd": 11.998,
+      "p10": 52,
+      "p50": 67,
+      "p90": 82,
+      "min": 33,
+      "max": 117
+    },
+    "margin": {
+      "mean": 12.053,
+      "p50": 10,
+      "p90": 24,
+      "within5": 0.277,
+      "over25": 0.0875
+    },
+    "terrainShare": {
+      "bog": 0.1849,
+      "wood": 0.1693,
+      "moor": 0.1762,
+      "lake": 0.1652,
+      "grave": 0.1573,
+      "garden": 0.1471
+    },
+    "terrainPerLand": {
+      "bog": 11.1431,
+      "wood": 10.2029,
+      "moor": 10.6206,
+      "lake": 9.9544,
+      "grave": 9.4805,
+      "garden": 8.8645
+    },
+    "bestTerrainOfLand": {
+      "bog": 0.2037,
+      "wood": 0.1744,
+      "moor": 0.1819,
+      "lake": 0.1645,
+      "grave": 0.1465,
+      "garden": 0.129
+    },
+    "bestRegionShare": 0.4746,
+    "drownedPerLand": 0.2999,
+    "frugalRate": 0.7216,
+    "cosyRate": 0.5116,
+    "cellsFilled": 31.4003,
+    "decidedBy": {
+      "score": 0.9735,
+      "region": 0.0233,
+      "wisps": 0.003,
+      "draw": 0.0003
+    },
+    "firstPickWithHeadStart": {
+      "0": 0.4913,
+      "1": 0.5166,
+      "2": 0.5414,
+      "3": 0.5655,
+      "4": 0.5886
+    },
+    "winnerPickedFirstMoreOften": 0.5004
+  },
+  "crone vs toad": {
+    "winA": 0.737,
+    "winB": 0.2628,
+    "draws": 0.0003,
+    "firstPick": 0.5029,
+    "meanA": 71.2755,
+    "meanB": 62.4468,
+    "score": {
+      "mean": 66.8611,
+      "sd": 12.1828,
+      "p10": 51,
+      "p50": 67,
+      "p90": 83,
+      "min": 29,
+      "max": 115
+    },
+    "margin": {
+      "mean": 13.0048,
+      "p50": 11,
+      "p90": 26,
+      "within5": 0.265,
+      "over25": 0.1125
+    },
+    "terrainShare": {
+      "bog": 0.1778,
+      "wood": 0.1628,
+      "moor": 0.1747,
+      "lake": 0.1613,
+      "grave": 0.1632,
+      "garden": 0.1602
+    },
+    "terrainPerLand": {
+      "bog": 10.5681,
+      "wood": 9.672,
+      "moor": 10.3837,
+      "lake": 9.5865,
+      "grave": 9.6974,
+      "garden": 9.5196
+    },
+    "bestTerrainOfLand": {
+      "bog": 0.1944,
+      "wood": 0.1658,
+      "moor": 0.177,
+      "lake": 0.154,
+      "grave": 0.1564,
+      "garden": 0.1525
+    },
+    "bestRegionShare": 0.4639,
+    "drownedPerLand": 0.3051,
+    "frugalRate": 0.7246,
+    "cosyRate": 0.6621,
+    "cellsFilled": 31.3898,
+    "decidedBy": {
+      "score": 0.9753,
+      "region": 0.0213,
+      "wisps": 0.0033,
+      "draw": 0.0003
+    },
+    "firstPickWithHeadStart": {
+      "0": 0.476,
+      "1": 0.5029,
+      "2": 0.5281,
+      "3": 0.5534,
+      "4": 0.5781
+    },
+    "winnerPickedFirstMoreOften": 0.5801
+  },
+  "toad vs random": {
+    "winA": 0.9958,
+    "winB": 0.0043,
+    "draws": 0,
+    "firstPick": 0.5003,
+    "meanA": 69.2728,
+    "meanB": 32.0653,
+    "score": {
+      "mean": 50.669,
+      "sd": 21.1702,
+      "p10": 24,
+      "p50": 50,
+      "p90": 79,
+      "min": 4,
+      "max": 109
+    },
+    "margin": {
+      "mean": 37.254,
+      "p50": 37,
+      "p90": 55,
+      "within5": 0.011,
+      "over25": 0.794
+    },
+    "terrainShare": {
+      "bog": 0.1909,
+      "wood": 0.1563,
+      "moor": 0.1763,
+      "lake": 0.1574,
+      "grave": 0.1601,
+      "garden": 0.159
+    },
+    "terrainPerLand": {
+      "bog": 8.4345,
+      "wood": 6.9041,
+      "moor": 7.7865,
+      "lake": 6.9521,
+      "grave": 7.0728,
+      "garden": 7.0246
+    },
+    "bestTerrainOfLand": {
+      "bog": 0.2283,
+      "wood": 0.175,
+      "moor": 0.1819,
+      "lake": 0.1498,
+      "grave": 0.1335,
+      "garden": 0.1316
+    },
+    "bestRegionShare": 0.3983,
+    "drownedPerLand": 0.4481,
+    "frugalRate": 0.6111,
+    "cosyRate": 0.5878,
+    "cellsFilled": 31.1038,
+    "decidedBy": {
+      "score": 1,
+      "region": 0,
+      "wisps": 0,
+      "draw": 0
+    },
+    "firstPickWithHeadStart": {
+      "0": 0.4998,
+      "1": 0.5003,
+      "2": 0.5003,
+      "3": 0.5005,
+      "4": 0.5031
+    },
+    "winnerPickedFirstMoreOften": 0.176
+  },
+  "crone vs random": {
+    "winA": 0.9985,
+    "winB": 0.0015,
+    "draws": 0,
+    "firstPick": 0.5015,
+    "meanA": 73.3835,
+    "meanB": 31.716,
+    "score": {
+      "mean": 52.5498,
+      "sd": 22.9916,
+      "p10": 24,
+      "p50": 52,
+      "p90": 82,
+      "min": 8,
+      "max": 116
+    },
+    "margin": {
+      "mean": 41.6875,
+      "p50": 42,
+      "p90": 59,
+      "within5": 0.001,
+      "over25": 0.887
+    },
+    "terrainShare": {
+      "bog": 0.1763,
+      "wood": 0.1465,
+      "moor": 0.1696,
+      "lake": 0.1546,
+      "grave": 0.173,
+      "garden": 0.18
+    },
+    "terrainPerLand": {
+      "bog": 7.9753,
+      "wood": 6.6273,
+      "moor": 7.6745,
+      "lake": 6.996,
+      "grave": 7.8288,
+      "garden": 8.143
+    },
+    "bestTerrainOfLand": {
+      "bog": 0.2133,
+      "wood": 0.164,
+      "moor": 0.1737,
+      "lake": 0.1458,
+      "grave": 0.1568,
+      "garden": 0.1465
+    },
+    "bestRegionShare": 0.3941,
+    "drownedPerLand": 0.4273,
+    "frugalRate": 0.632,
+    "cosyRate": 0.729,
+    "cellsFilled": 31.1455,
+    "decidedBy": {
+      "score": 1,
+      "region": 0,
+      "wisps": 0,
+      "draw": 0
+    },
+    "firstPickWithHeadStart": {
+      "0": 0.5015,
+      "1": 0.5015,
+      "2": 0.5015,
+      "3": 0.5015,
+      "4": 0.5015
+    },
+    "winnerPickedFirstMoreOften": 0.301
+  }
+}
