@@ -208,3 +208,30 @@ Numbers: `docs/BALANCE-V2.md` / `docs/balance-v2.json` (3000 strong-vs-strong ga
 7. **`litWindows`** (V3 note 5): kept as the local graph walk in `ui2/board/litWindows.ts` (pinned to the fixture board by its test); the two `ghost2` engine-parity tests are no longer skipped (verified, 15 of 15 run).
 8. **e2e**: `e2e/helpers2.ts` and seven `e2e/v2-*.spec.ts` files (solo, hidden, hub-game, link, reveal, reconnect, mixed-lobby, layout; the layout spec carries `@portrait @small`). The results screen at 360x640 scrolls vertically (the winner, both boards and the rematch button are on the first screen, the ledger and «На головну» below); the layout spec checks horizontal overflow everywhere and the viewport for the first-screen controls. The v1 specs are unchanged.
 9. **`playwright.config.ts`** (a v1 file, one line): the e2e hub is now started on an emptied `.rooms-e2e`. The hub restores its rooms from that folder and refuses `create` at `WIRE_LIMITS.rooms` (20) open rooms, so two suite runs in a row (about 10 rooms per run with the night specs) ended with «Щось пішло не так» on the second run. Specs are unchanged.
+
+## Класичні правила
+
+The night mode was reworked so that its **mechanics** follow the original roll-and-write railway game one to one. Name, look, art, the night/HP atmosphere, place names and wording stay ours. «Пасажири» is untouched. Where this section disagrees with `PLAN-V2.md` or the sections above, this section wins.
+
+**What changed**
+
+- Board: 7x7 as before, a fixed layout of 12 exits for both players (3 per side at index 1, 3 and 5: top and bottom road, rail, road; left and right rail, road, rail; 6 road and 6 rail). Two place names were added in the existing style (`hagrid` «Хатина Геґріда», rail; `honey` «Медові руці», road). The random layout, `APART_PAIRS` and the layout rules of PLAN 2.1 are gone.
+- Dice: three identical route dice (each face once: road straight, curve, T; rail straight, curve, T) and one special die (overpass `via`, straight station `stS`, curve station `stC`). The free die, the owl, the wand and the picker are gone. A die is exactly its face. `Dice2` is `{ routes, special }`.
+- Specials: six new ones replace the old six (`roadFork`, `railFork`, `roadCross`, `railCross`, `stCorner`, `stThrough`; all ends are joined in the tile, the four with both nets are stations). Still at most 1 per round, 3 per game, each once, in any round.
+- Placement: a piece needs at least one end joined to an exit or a drawn end of the same net. Mismatched ends are no longer rejected (`mismatch` is removed from `IntentError2`); they just do not join.
+- Scoring, at the end only: networks by the table 0 0 4 8 12 16 20 24 28 32 36 40 45 (index = distinct exits) + longest road + longest rail + centre (1 per filled cell of rows 2-4, columns 2-4) - errors. Tie: fewer errors, else shared win.
+- Longest line is now a longest **trail** (`engine2/longest.ts`): each segment (a joined pair of ends) once, passing a cell again along other segments counts again (a crossroads counts twice), stations do not break it, an overpass keeps its two lines apart. Expansion cap 200000 as before.
+- Removed: quests, ribbons, the castle bonus and lit-window rule, `NET_SCALE`, `RIBBON*`, `QUEST_*`, `LOOSE2`, the tuning layer (`engine2/tuning.ts`; the rules have no tunables), the quest strip, quest sheets, quest and ribbon reveal steps. The reveal ledger is Мережі, Найдовше шосе, Найдовша залізниця, Центр, Помилки, Разом. The castle picture stays as the look of the centre; its windows glow where a central cell is filled.
+- Bots (`ai2`): the evaluator values networks (with the potential of joining more exits), both longest trails, the centre and errors; the ribbon, castle and quest terms are gone. Variants: `netOnly`, `longOnly`, `centreOnly`, `tidyOnly`, `noSpecials`, `earlySpecials`. `docs/BALANCE-V2.md` is regenerated.
+- Saves: a night save or room file carries `NIGHT_RULES_REV` (`shared/constants2.ts`, now 3); an older or missing one is dropped and a new game starts (`localSession2.ts`, `server/rooms.ts` / `store.ts`; `decodeGame2` also rejects the old shape). «Пасажири» saves are unaffected.
+
+**Interpretations (the rulebook is silent or the owner remembered the FAQ)**
+
+1. **Special-die faces.** The rulebook shows the three kinds but not their counts; the die has two faces of each (`SPECIAL_DIE_FACES` in `shared/constants2.ts`, marked as assumed).
+2. **Mismatch placement.** Per the publisher's FAQ as the owner remembers it, a route may sit next to a route of the other type or next to an exit of the other type as long as one of its ends is legally joined. The unjoined ends cost an error at the end.
+3. **Wrong-type exit is an error.** An end facing a board exit of the other net is an error; an end facing the plain edge where there is no exit is not; an end facing an empty cell, a blank side or an end of the other net is an error.
+4. **Closed lines.** A longest line that returns to its start cell counts that cell once (a loop of 12 cells scores 12): the two ends of a line are part passages that join into one. An open line scores its segments plus one (a straight run of 3 cells scores 3).
+5. **A station in the middle of a line** does not break the line of either net: the line passes between two ends of its own net in the same tile, and the station tile counts for both lines.
+6. **Special-die kinds on the die are fixed**; the roll is per round and the same for both players (`rollRound2(seed, round)`), as before.
+
+**Bots and balance under the classic rules** (3000 strong-vs-strong games, `docs/BALANCE-V2.md`): seat 0 wins 49.2%, mean total 51.3 (sd 5.3), decided by under 5 points 55%, exact ties 6.5%, strong beats greedy 95.5%, greedy beats random 100%. One target is missed and left as measured: the bot rarely draws the two crossroads specials (`roadCross`, `railCross` in 12% of player-games against 64-72% for the station specials), because its evaluation does not value a crossing line passing a cell twice ahead of time. This is a bot weakness, not a rule problem.

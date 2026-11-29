@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_BOARD, FIXTURE_LAYOUT } from '../content2/fixtures';
 import { finalScores } from '../engine2';
-import { gameWith, lineOf, railTwo, usePlanDefaults2 } from '../engine2/testkit';
+import { gameWith, lineOf, railTwo } from '../engine2/testkit';
 import type { Seat } from '../shared/types';
 import type { Final2, Game2State, Placed2 } from '../shared/types2';
 import { createRevealPlayer, stageView, timelineOf, SETTLE_MS, type RevealAudio } from './revealPlayer';
 import { buildRevealScript, REVEAL_CATS, scriptMs, type RevealStep } from './revealScript';
 
-usePlanDefaults2();
 
 function over(boards: [Placed2[], Placed2[]], o?: Parameters<typeof gameWith>[1]): Game2State {
   const g = gameWith(boards, { layout: FIXTURE_LAYOUT, ...o });
@@ -101,14 +100,14 @@ describe('revealPlayer: the clock', () => {
       const sum = [0, 1].map((k) => s.ledger.filter((r) => r.cat !== 'total').reduce((a, r) => a + (r.value[k] ?? 0), 0));
       expect(s.running).toEqual(sum);
     }
-    expect(rowsSeen).toEqual(['castle', 'networks', 'road', 'rail', 'ribbons', 'quests', 'loose']);
+    expect(rowsSeen).toEqual(['networks', 'road', 'rail', 'centre', 'errors']);
   });
 
   it('the total row is hidden until the first landing, then shows the running sum', () => {
     const { p } = make();
     p.tick(100);
     expect(p.state().ledger.at(-1)?.value).toEqual([null, null]);
-    p.tick(2000);
+    p.tick(8000);
     expect(p.state().ledger.at(-1)?.value).not.toEqual([null, null]);
   });
 });
@@ -149,8 +148,8 @@ describe('revealPlayer: tap, skip, replay, fast', () => {
     const s = p.state();
     const fin = GAME.final as [Final2, Final2];
     expect(s.done).toBe(true);
-    expect(s.ledger.find((r) => r.cat === 'castle')?.value).toEqual([fin[0].castle.points, fin[1].castle.points]);
-    expect(s.ledger.find((r) => r.cat === 'loose')?.value).toEqual([-fin[0].loose.length, -fin[1].loose.length]);
+    expect(s.ledger.find((r) => r.cat === 'centre')?.value).toEqual([fin[0].centre.points, fin[1].centre.points]);
+    expect(s.ledger.find((r) => r.cat === 'errors')?.value).toEqual([-fin[0].errors.length, -fin[1].errors.length]);
     expect(s.ledger.find((r) => r.cat === 'total')?.value).toEqual([fin[0].total, fin[1].total]);
     expect(log.sfx.filter((x) => x === 'win' || x === 'lose')).toHaveLength(1);
     p.skip();
@@ -263,7 +262,7 @@ describe('revealPlayer: vehicles', () => {
 });
 
 describe('revealPlayer: sounds', () => {
-  it('a drum precedes every ribbon stamp, a minus thuds once per loose end, win or lose fires once at the end', () => {
+  it('a minus thuds once per error, win or lose fires once at the end', () => {
     const { p, log, script } = make();
     const marks: { sfx: string; step: number }[] = [];
     let n = 0;
@@ -272,14 +271,9 @@ describe('revealPlayer: sounds', () => {
       p.tick(10);
       while (n < log.sfx.length) marks.push({ sfx: log.sfx[n++], step });
     }
-    const rib = script.find((s) => s.cat === 'ribbons') as RevealStep;
-    const inRib = marks.filter((m) => m.step === rib.i).map((m) => m.sfx);
-    const stamps = inRib.filter((x) => x === 'stamp').length;
-    expect(inRib.filter((x) => x === 'drum').length).toBeGreaterThanOrEqual(stamps);
-    for (let i = 0; i < inRib.length; i++) if (inRib[i] === 'stamp') expect(inRib.slice(0, i)).toContain('drum');
-    const loose = (GAME.final as [Final2, Final2]).reduce((t, f) => t + f.loose.length, 0);
-    expect(loose).toBeGreaterThan(0);
-    expect(log.sfx.filter((x) => x === 'minus')).toHaveLength(loose);
+    const errors = (GAME.final as [Final2, Final2]).reduce((t, f) => t + f.errors.length, 0);
+    expect(errors).toBeGreaterThan(0);
+    expect(log.sfx.filter((x) => x === 'minus')).toHaveLength(errors);
     const last = marks.filter((m) => m.sfx === 'win' || m.sfx === 'lose');
     expect(last).toHaveLength(1);
     expect(last[0].step).toBe(script.length - 1);
@@ -297,24 +291,26 @@ describe('revealPlayer: sounds', () => {
     expect(t.log.sfx.at(-1)).toBe('win');
   });
 
-  it('a wave of exit dings lights the network exits in order and the castle ticks once per window', () => {
+  it('ticks once per centre cell during the centre step', () => {
     const { p, log, script } = make();
-    const net = script.findIndex((s) => s.cat === 'networks' && s.seat === 0 && s.visual.t === 'network');
-    const castle = script[0].visual.t === 'castle' ? script[0].visual.cells.length : 0;
-    let guard = 0;
-    while (p.state().step < 1 && guard++ < 1000) p.tick(10);
-    expect(log.sfx.filter((x) => x === 'tick')).toHaveLength(castle);
-    expect(net).toBeGreaterThan(0);
+    const ci = script.findIndex((s) => s.cat === 'centre' && s.seat === 0);
+    const cells = script[ci].visual.t === 'centre' ? script[ci].visual.cells.length : 0;
+    expect(cells).toBeGreaterThan(0);
+    let before = 0, guard = 0;
+    while (p.state().step < ci && guard++ < 100000) p.tick(10);
+    before = log.sfx.filter((x) => x === 'tick').length;
+    while (p.state().step < ci + 1 && guard++ < 100000) p.tick(10);
+    expect(log.sfx.filter((x) => x === 'tick').length - before).toBe(cells);
   });
 });
 
 describe('stageView and timelines', () => {
-  const castleStep = buildRevealScript(GAME, 0)[0];
+  const castleStep = buildRevealScript(GAME, 0).find((s) => s.cat === 'centre' && s.seat === 0) as RevealStep;
 
-  it('lights the castle windows 120 ms apart, then lands', () => {
+  it('lights the centre cells 120 ms apart, then lands', () => {
     const tl = timelineOf(castleStep, false);
-    const n = castleStep.visual.t === 'castle' ? castleStep.visual.cells.length : 0;
-    const at = (t: number): number => stageView(castleStep, tl, t, { reduced: false, rideCells: 0, prevRunning: [0, 0] }).castleLit;
+    const n = castleStep.visual.t === 'centre' ? castleStep.visual.cells.length : 0;
+    const at = (t: number): number => stageView(castleStep, tl, t, { reduced: false, rideCells: 0, prevRunning: [0, 0] }).centreLit;
     expect(at(0)).toBe(0);
     expect(at(300)).toBe(1);
     expect(at(300 + 119)).toBe(1);

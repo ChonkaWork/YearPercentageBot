@@ -1,21 +1,23 @@
-// Bot evaluation weights of «Нічний рейс» (PLAN-V2 5.1) and the search width. Tunable per PLAN-V2 5.5.
+// Bot evaluation weights of «Нічний рейс» (classic rules) and the search width.
 export interface Weights2 {
+  /** Value of the networks the board could still join (potential), per point of gain. */
   future: number;
   piecesPerRound: number;
   transferCost: number;
+  /** Per cell of the longest rail and road. */
   line: number;
+  /** Bonus per open end of a longest line that can still grow. */
   lineOpen: number;
-  ribbon: number;
-  castle: number;
-  castleReach: number;
-  quest: number;
+  /** Per filled central cell. */
+  centre: number;
+  /** Bonus for a special piece still in hand, per piece that can still be used. */
   specialHold: number;
   mobility: number;
-  /** Seeded evaluation noise (PLAN-V2 5.2); 0 only in deterministic tests. */
+  /** Seeded evaluation noise; 0 only in deterministic tests. */
   noise: number;
   /** Greedy: a special is placed when it beats the current evaluation by more than this. */
   specialMin: number;
-  /** Loose-end cost multiplier indexed by round (index 0 unused). */
+  /** Error cost multiplier indexed by round (index 0 unused): an error can still be closed in early rounds. */
   loose: number[];
   /** Multiplier of the network points of the board as it stands (1 default). */
   net?: number;
@@ -23,18 +25,16 @@ export interface Weights2 {
   noSpecials?: boolean;
   /** Experiments: only these special kinds may be placed. */
   specialKinds?: string[];
-  /** Values only rail: the free die and owl pick rail when legal, road line and road potential count 0. */
-  railOnly?: boolean;
 }
 
-/** Search width of the strong bot (PLAN-V2 5.2). */
+/** Search width of the strong bot. */
 export const BEAM2 = 24;
-/** Evaluation noise used by every sim match and by the solo opponent (PLAN-V2 5.2). */
+/** Evaluation noise used by every sim match and by the solo opponent. */
 export const SIM_NOISE = 0.6;
 
 export const DEFAULT_WEIGHTS2: Weights2 = {
-  future: 0.75, piecesPerRound: 4, transferCost: 1.5, line: 1, lineOpen: 0.3, ribbon: 0.6, castle: 1, castleReach: 0.3,
-  quest: 1.1, specialHold: 5.5, mobility: 0.15, noise: 0, specialMin: 1.5,
+  future: 0.75, piecesPerRound: 4, transferCost: 1.5, line: 1, lineOpen: 0.3, centre: 1,
+  specialHold: 3, mobility: 0.15, noise: 0, specialMin: 1.5,
   loose: [0, 0.15, 0.2, 0.3, 0.45, 0.65, 0.85, 1],
 };
 

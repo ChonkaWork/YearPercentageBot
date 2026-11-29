@@ -97,9 +97,9 @@ const PLATE_OFFSET_LINE = 21;
 const PLATE_OFFSET_ARC = 17;
 
 /**
- * What to draw for a piece. Per group: two exits of one net are one `curve` or `through` stroke; three exits are a `through`
- * line (the opposite pair) plus a `stem` from the third exit to the middle; two exits of two nets are two `half` strokes meeting at
- * the station plate; a station with three exits has its through line in one net and a stem in the other.
+ * What to draw for a piece. Per group: two exits of one net are one `curve` or `through` stroke; two exits of two nets are two `half`
+ * strokes meeting at the station plate; a group of three or four exits draws each net on its own (opposite exits as a `through` line,
+ * a leftover adjacent pair as a `curve`, a single exit as a `stem`), with the station plate in the middle when both nets meet.
  */
 export function glyphPaths(kind: Kind2, rot: Rot, flip: boolean): GlyphPaths {
   const groups = exitsOf2(kind, rot, flip);
@@ -132,27 +132,30 @@ export function glyphPaths(kind: Kind2, rot: Rot, flip: boolean): GlyphPaths {
       }
       return;
     }
-    // three exits: the opposite pair of one net is the through line, the remaining exit is the stem
-    const pair = pairOf(g);
-    const stem = g.find((e) => e !== pair[0] && e !== pair[1]) as Exit2;
-    strokes.push({ net: stem.net, d: stemD(stem.dir), from: stem.dir, to: null, group: gi, role: 'stem', over: false });
-    strokes.push({ net: pair[0].net, d: traversal(pair[0].dir, pair[1].dir).d, from: pair[0].dir, to: pair[1].dir, group: gi, role: 'through', over: false });
+    // three or four exits: per net, opposite pairs are straight through lines, two left-over exits (adjacent) are a curve, one is a stem
+    for (const net of ['road', 'rail'] as const) {
+      const arms = g.filter((e) => e.net === net);
+      const used = new Set<Exit2>();
+      for (let i = 0; i < arms.length; i++) {
+        for (let j = i + 1; j < arms.length; j++) {
+          if (used.has(arms[i]) || used.has(arms[j]) || (arms[i].dir + 2) % 4 !== arms[j].dir) continue;
+          strokes.push({ net, d: traversal(arms[i].dir, arms[j].dir).d, from: arms[i].dir, to: arms[j].dir, group: gi, role: 'through', over: false });
+          used.add(arms[i]); used.add(arms[j]);
+        }
+      }
+      const rest = arms.filter((e) => !used.has(e));
+      if (rest.length === 2) strokes.push({ net, d: traversal(rest[0].dir, rest[1].dir).d, from: rest[0].dir, to: rest[1].dir, group: gi, role: 'curve', over: false });
+      else for (const e of rest) strokes.push({ net, d: stemD(e.dir), from: e.dir, to: null, group: gi, role: 'stem', over: false });
+    }
     if (mixed) {
-      const heading = pair[0].dir === 3 || pair[0].dir === 1 ? 0 : 90;
-      const [sx, sy] = vec(stem.dir);
-      const px = 50 - sx * PLATE_OFFSET_LINE, py = 50 - sy * PLATE_OFFSET_LINE;
-      stations.push({ x: 50, y: 50, angle: heading, px, py, group: gi });
+      // the station sits in the middle of the tile; between two curves it lies along their diagonal
+      const curved = strokes.some((s) => s.group === gi && s.role === 'curve');
+      stations.push({ x: 50, y: 50, angle: curved ? 45 : 0, px: 50, py: 50, group: gi });
     }
   });
   const bridgeRail = isVia ? strokes.find((s) => s.over) : undefined;
   const bridge = bridgeRail ? { angle: bridgeRail.from === 0 || bridgeRail.from === 2 ? 90 : 0 } : null;
   return { strokes, stations, bridge };
-}
-
-/** The opposite pair of a three-exit group (the straight way through). */
-function pairOf(g: Exit2[]): [Exit2, Exit2] {
-  for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if ((g[i].dir + 2) % 4 === g[j].dir) return [g[i], g[j]];
-  return [g[0], g[1]];
 }
 
 /** Edge midpoints of the exits of one net, as `x,y` keys; what the strokes of that net must reach (tests, ghost plates). */

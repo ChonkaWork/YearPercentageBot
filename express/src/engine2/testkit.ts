@@ -1,32 +1,12 @@
-// Test helpers for the engine2 tests (and `randomRound2`, re-exported from random.ts). Imports vitest: never import this
-// file from production code (use `randomRound2` from the index).
-import { afterAll, beforeAll } from 'vitest';
+// Test helpers for the engine2 tests (and `randomRound2`, re-exported from random.ts). Never import this file from production code.
 import type { Dir, Rot, Seat } from '../shared/types';
-import type { Game2State, Kind2, Layout2, Net, PlaceId2, Placed2, Player2, QuestId } from '../shared/types2';
+import type { Game2State, Kind2, Layout2, Net, Placed2, Player2 } from '../shared/types2';
 import { dirBetween } from './board';
 import { canonOrient, exitsOf2, orientsOf } from './pieces';
-import { applyTuning2, TUNING2 } from './tuning';
-import { fixtureLayout, PLACE_NET } from './layout';
+import { fixedLayout } from './layout';
 import { newGame2 } from './game';
 
 export { randomRound2 } from './random';
-
-/** The engine tests state the rules with the numbers of PLAN-V2 4.2; run them on those numbers whatever V4 tuned. */
-export function usePlanDefaults2(): void {
-  let saved = '';
-  beforeAll(() => {
-    saved = JSON.stringify(TUNING2);
-    applyTuning2({
-      NET_SCALE: [0, 0, 2, 5, 8, 12, 16, 21, 27, 33, 40], LINE_POINT: 1, RIBBON: 3, RIBBON_TIE: 1, RIBBON_MIN: 4,
-      CASTLE_CELL: 1, CASTLE_FULL: 2, QUEST_FIRST: 6, QUEST_SECOND: 3,
-      QUEST_N: { fiveStops: 5, longBoth: 6 }, LOOSE2: 1,
-      SPECIALS_PER_ROUND: 1, SPECIALS_PER_GAME: 3,
-      RAIL_WEIGHTS: { railS: 3, railC: 3, railT: 2 }, ROAD_WEIGHTS: { roadS: 3, roadC: 3, roadT: 2 },
-      FREE_WEIGHTS: { S: 3, C: 3, T: 2 }, MAGIC2_WEIGHTS: { stS: 3, stC: 3, via: 2, owl: 1, wand: 1 },
-    });
-  });
-  afterAll(() => { applyTuning2(JSON.parse(saved)); });
-}
 
 /** `[kind, cell, rot, flip?, round?]` -> canonical placed piece. */
 export type PieceSpec = [Kind2, number, Rot] | [Kind2, number, Rot, boolean] | [Kind2, number, Rot, boolean, number];
@@ -37,11 +17,10 @@ export function piecesOf(specs: PieceSpec[]): Placed2[] {
   });
 }
 
-/** A game on the fixture layout with the given boards, for scoring and quest tests. */
-export function gameWith(boards: [Placed2[], Placed2[]], o: { layout?: Layout2; quests?: [QuestId, QuestId, QuestId];
-  questsDone?: [Player2['questsDone'], Player2['questsDone']]; seed?: number } = {}): Game2State {
-  const g = newGame2({ seed: o.seed ?? 1, layout: o.layout ?? fixtureLayout(), quests: o.quests ?? ['express', 'fiveStops', 'heart'] });
-  const players = g.players.map((p, i) => ({ ...p, pieces: boards[i], questsDone: o.questsDone?.[i] ?? {} })) as [Player2, Player2];
+/** A game on the fixed layout with the given boards, for scoring tests. */
+export function gameWith(boards: [Placed2[], Placed2[]], o: { layout?: Layout2; seed?: number } = {}): Game2State {
+  const g = newGame2({ seed: o.seed ?? 1, layout: o.layout ?? fixedLayout() });
+  const players = g.players.map((p, i) => ({ ...p, pieces: boards[i] })) as [Player2, Player2];
   return { ...g, players };
 }
 
@@ -54,11 +33,6 @@ export function deepFreeze<T>(o: T): T {
     for (const v of Object.values(o as Record<string, unknown>)) deepFreeze(v);
   }
   return o;
-}
-
-/** Fixture layout with some slots re-assigned to other places of the same net (for named-exit quests). */
-export function layoutWith(places: Record<number, PlaceId2>, base: Layout2 = fixtureLayout()): Layout2 {
-  return { exits: base.exits.map((e, s) => (places[s] ? { ...e, place: places[s], net: PLACE_NET[places[s]] } : e)) };
 }
 
 /** A single-group piece whose exits are exactly `exits` (search over the eight basic and transfer kinds). */
@@ -77,10 +51,10 @@ export function pieceFor(cell: number, exits: Partial<Record<Dir, Net>>, round =
 export const RING: number[] = [0, 1, 2, 3, 4, 5, 6, 13, 20, 27, 34, 41, 48, 47, 46, 45, 44, 43, 42, 35, 28, 21, 14, 7];
 
 /**
- * A closed loop of 24 pieces round the border that joins all ten exits of `layout` in one network: a transfer
+ * A closed loop of 24 pieces round the border that joins all twelve exits of `layout` in one network: a transfer
  * (`stS`) sits between every two neighbouring exits of different nets.
  */
-export function ringPieces(layout: Layout2 = fixtureLayout()): Placed2[] {
+export function ringPieces(layout: Layout2 = fixedLayout()): Placed2[] {
   const n = RING.length;
   const idx = (cell: number): number => RING.indexOf(cell);
   const sorted = layout.exits.slice().sort((a, b) => idx(a.cell) - idx(b.cell));
@@ -102,10 +76,10 @@ export function ringPieces(layout: Layout2 = fixtureLayout()): Placed2[] {
   });
 }
 
-/** The part of the ring from the exit of slot `from` to the exit of slot `from + k - 1` (mod 10): a network of `k` exits. */
-export function ringArc(from: number, k: number, layout: Layout2 = fixtureLayout()): Placed2[] {
+/** The part of the ring from the exit of slot `from` to the exit of slot `from + k - 1` (mod 12): a network of `k` exits. */
+export function ringArc(from: number, k: number, layout: Layout2 = fixedLayout()): Placed2[] {
   const all = ringPieces(layout);
-  const a = RING.indexOf(layout.exits[from].cell), b = RING.indexOf(layout.exits[(from + k - 1) % 10].cell);
+  const a = RING.indexOf(layout.exits[from].cell), b = RING.indexOf(layout.exits[(from + k - 1) % 12].cell);
   const out: Placed2[] = [];
   for (let i = a; ; i = (i + 1) % RING.length) {
     out.push(all[i]);
@@ -126,22 +100,17 @@ export function squareLoop(): Placed2[] {
     ['railC', 32, 3], ['railS', 31, 1], ['railS', 30, 1], ['railC', 29, 0], ['railS', 22, 0], ['railS', 15, 0]]);
 }
 
-/** Rail serpentine from the west exit (slot 7) through all nine castle cells; `center` replaces the piece on cell 24. */
+/** Rail serpentine from the west exit (slot 9, cell 35) through all nine centre cells; `center` replaces the piece on cell 24. */
 export function serpentine(center: Kind2 = 'railS', rot: Rot = 1): Placed2[] {
   return piecesOf([['railS', 35, 1], ['railC', 36, 3], ['railC', 29, 1], ['railS', 30, 1], ['railS', 31, 1], ['railC', 32, 3],
     ['railC', 25, 2], [center, 24, rot], ['railC', 23, 0], ['railC', 16, 1], ['railS', 17, 1], ['railS', 18, 1]]);
 }
 
-/** Rail line from slot 7 (cell 35) east and down to slot 5 (cell 46): a network of two rail exits. */
+/** Rail line from slot 9 (cell 35) east and down to slot 7 (cell 45): a network of two rail exits, no error. */
 export function railTwo(): Placed2[] {
-  return piecesOf([['railS', 35, 1], ['railS', 36, 1], ['railS', 37, 1], ['railS', 38, 1], ['railC', 39, 2], ['railS', 46, 0]]);
+  return piecesOf([['railS', 35, 1], ['railS', 36, 1], ['railS', 37, 1], ['railC', 38, 2], ['railS', 45, 0]]);
 }
-/** Rail exit slot 7 and road exit slot 8 joined by the transfer `stS` on cell 28. */
+/** Rail exit slot 9 and road exit slot 10 joined by the station `stS` on cell 28: a network of two exits, no error. */
 export function transferTwo(): Placed2[] {
   return piecesOf([['railC', 35, 3], ['stS', 28, 2], ['roadC', 21, 2]]);
-}
-/** `kingsX` on cell 35 joining slot 7 (rail), slot 8 (road, north arm) and slot 5 (rail, east arm). */
-export function kingsThree(): Placed2[] {
-  return piecesOf([['kingsX', 35, 0], ['roadS', 28, 0], ['roadC', 21, 2], ['railS', 36, 1], ['railS', 37, 1], ['railS', 38, 1],
-    ['railC', 39, 2], ['railS', 46, 0]]);
 }

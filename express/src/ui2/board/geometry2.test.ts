@@ -47,7 +47,7 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
     }
     expect(glyphPaths('railS', 0, false).strokes.every((s) => s.net === 'rail')).toBe(true);
     expect(glyphPaths('roadT', 1, false).strokes.every((s) => s.net === 'road')).toBe(true);
-    const nets = new Set(glyphPaths('weave', 0, false).strokes.map((s) => s.net));
+    const nets = new Set(glyphPaths('stThrough', 0, false).strokes.map((s) => s.net));
     expect([...nets].sort()).toEqual(['rail', 'road']);
   });
 
@@ -65,13 +65,34 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
   });
 
   it('a three-exit group is a through line plus a stem that ends in the middle', () => {
-    for (const kind of ['railT', 'roadT', 'kingsX', 'kazan'] as const) {
+    for (const kind of ['railT', 'roadT'] as const) {
       const p = glyphPaths(kind, 0, false);
       expect(p.strokes.filter((s) => s.role === 'stem')).toHaveLength(1);
       expect(p.strokes.filter((s) => s.role === 'through')).toHaveLength(1);
       const stem = p.strokes.find((s) => s.role === 'stem')!;
       expect(near(nums(stem.d).slice(-2), [50, 50])).toBe(true);
     }
+  });
+
+  it('the specials draw each net on its own: crossroads as two through lines, forks with a stem, corners as curves', () => {
+    for (const kind of ['roadCross', 'railCross'] as const) {
+      const p = glyphPaths(kind, 0, false);
+      expect(p.strokes.filter((s) => s.role === 'through')).toHaveLength(2);
+      expect(p.strokes).toHaveLength(2);
+      expect(p.stations).toHaveLength(0);
+    }
+    for (const kind of ['roadFork', 'railFork'] as const) {
+      const p = glyphPaths(kind, 0, false);
+      expect(p.strokes.filter((s) => s.role === 'through')).toHaveLength(1);
+      expect(p.strokes.filter((s) => s.role === 'stem')).toHaveLength(2);        // one stem of each net
+      expect(p.stations).toHaveLength(1);
+    }
+    const c = glyphPaths('stCorner', 0, false);
+    expect(c.strokes.filter((s) => s.role === 'curve')).toHaveLength(2);
+    expect(c.stations).toHaveLength(1);
+    const t = glyphPaths('stThrough', 0, false);
+    expect(t.strokes.filter((s) => s.role === 'through')).toHaveLength(2);
+    expect(t.stations).toHaveLength(1);
   });
 
   it('splitTraversal halves meet at the middle, on the circle for an arc and at the centre for a line', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CASTLE_CELLS, NET_SCALE, SLOTS } from './constants2';
+import { CENTRE_CELLS, NETWORK_POINTS, ROUTE_FACES, SLOTS, SPECIAL_DIE_FACES } from './constants2';
 import { RULESET_IDS, rulesOf } from './ruleset';
 import type { Game2State } from './types2';
 import type { GameState } from './types';
@@ -19,13 +19,13 @@ describe('ruleset helpers', () => {
 });
 
 describe('constants2', () => {
-  it('match the plan geometry', () => {
-    expect(SLOTS).toHaveLength(10);
-    expect(CASTLE_CELLS).toHaveLength(9);
-    expect(NET_SCALE).toHaveLength(11);
-    expect(NET_SCALE[10]).toBe(39);
-    // never the classic 4*(n-1) line; the tuned scale touches it at n = 7 only (docs/DEVIATIONS-V2.md, V4)
-    expect([2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => NET_SCALE[n] === 4 * (n - 1))).toEqual([7]);
-    for (let n = 3; n <= 10; n++) expect(NET_SCALE[n] - NET_SCALE[n - 1]).toBeGreaterThanOrEqual(NET_SCALE[n - 1] - NET_SCALE[n - 2]);
+  it('match the classic rules', () => {
+    expect(SLOTS).toHaveLength(12);
+    expect(CENTRE_CELLS).toHaveLength(9);
+    expect(NETWORK_POINTS).toHaveLength(13);
+    expect(NETWORK_POINTS[12]).toBe(45);
+    expect(NETWORK_POINTS.slice(2, 12)).toEqual([4, 8, 12, 16, 20, 24, 28, 32, 36, 40]);
+    expect(ROUTE_FACES).toHaveLength(6);
+    expect(Object.values(SPECIAL_DIE_FACES).reduce((a, b) => a + b, 0)).toBe(6);
   });
 });

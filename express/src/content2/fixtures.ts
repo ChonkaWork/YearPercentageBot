@@ -1,20 +1,11 @@
-// Hand-made fixtures for V1-V6 to render and test against before (and next to) the real engine (PLAN-V2 2.1, 8.1).
-import { SLOTS } from '../shared/constants2';
-import type { Rot } from '../shared/types';
-import type { BoardExit, Kind2, Layout2, Net, Placed2, PlaceId2 } from '../shared/types2';
+// Hand-made fixtures for the UI, the how-to pictures and tests (classic rules): the fixed layout and a legal board of 19 pieces.
+import { fixedLayout } from '../engine2/layout';
 import { canonOrient } from '../engine2/pieces';
-import { PLACES2 } from './places2';
+import type { Rot } from '../shared/types';
+import type { Kind2, Layout2, Placed2 } from '../shared/types2';
 
-/** Slots 0..9 of `FIXTURE_LAYOUT` in order (PLAN-V2 2.1). */
-const FIXTURE_PLACES: PlaceId2[] = ['cauldron', 'hogsmeade', 'gringotts', 'burrow', 'diagon', 'shack', 'privet',
-  'platform', 'godric', 'quidditch'];
-
-/** The fixed layout of how-to pictures and engine tests. Nets come from the places. */
-export const FIXTURE_LAYOUT: Layout2 = {
-  exits: FIXTURE_PLACES.map((place, slot): BoardExit => ({
-    slot, cell: SLOTS[slot].cell, side: SLOTS[slot].side, net: PLACES2[place].net as Net, place,
-  })),
-};
+/** The fixed layout of every game (also the how-to pictures and the engine tests). */
+export const FIXTURE_LAYOUT: Layout2 = fixedLayout();
 
 const P = (round: number, cell: number, kind: Kind2, rot: Rot, flip = false): Placed2 => {
   const c = canonOrient(kind, rot, flip);
@@ -22,28 +13,29 @@ const P = (round: number, cell: number, kind: Kind2, rot: Rot, flip = false): Pl
 };
 
 /**
- * A legal board of 20 pieces on `FIXTURE_LAYOUT`, built over 5 rounds (at most 4 dice and one special per round):
+ * A legal board of 19 pieces on `FIXTURE_LAYOUT`, built over 5 rounds (at most 4 dice and one special per round):
  *
- * - network A, rail, 2 exits (slots 1 and 2): cells 4, 11, 12, 13. Cell 12 is a `via`: the rail runs over a road;
- * - network B, 3 exits, rail and road joined by the transfer `stC` on cell 47 (slots 3, 4, 5): cells 27, 34, 40, 41, 46, 47;
- *   the road over the `via` (cells 5, 19, 26) feeds into it at cell 27 without joining the rail;
- * - network C, 2 exits (slots 8 road and 9 rail) joined by the special `kingsX` on cell 23 in the castle: cells 7, 8, 9, 16, 21, 22, 23;
- * - exactly one loose end: the south exit of the `kingsX` on cell 23 points at the empty cell 30.
- * Both nets, two station kinds (`stC`, `kingsX`), one `via`, one special, castle cells 16 and 23 lit.
- * Pieces are stored in canonical orientation. This is a fixture, not engine output: V1 asserts it is legal.
+ * - rail, exits 7 and 9 (south and west): cells 35, 36, 37, 38, 45;
+ * - rail and road joined by the station `stC` on cell 7, exits 10 and 11 (west side): cells 7, 14, 21;
+ * - rail and road joined by the station `stS` on cell 2, exits 0 and 1 (top): cells 1, 2, 3;
+ * - rail and road joined by the station `stS` on cell 20, exits 3 and 4 (east side): cells 13, 20, 27;
+ * - from cell 27 a road runs west over an overpass (`via` on 26, its rail ends dangling) to the special crossroads on cell 25, which
+ *   a small loop of four curves (18, 17, 24 and the crossroads) closes: the longest road passes the crossroads twice.
+ * Four networks of two exits, one overpass, one station of each kind, one special. Errors: the south end of the crossroads and the two
+ * rail ends of the overpass (`FIXTURE_ERRORS`). Pieces are stored in canonical orientation. This is a fixture, not engine output.
  */
 export const FIXTURE_BOARD: Placed2[] = [
   // round 1
-  P(1, 4, 'railS', 0), P(1, 27, 'roadT', 1), P(1, 46, 'railC', 1), P(1, 7, 'railS', 1),
+  P(1, 35, 'railS', 1), P(1, 1, 'roadC', 0), P(1, 13, 'railC', 1), P(1, 7, 'stC', 3, true),
   // round 2
-  P(2, 21, 'roadS', 1), P(2, 11, 'railC', 0), P(2, 34, 'roadS', 0), P(2, 47, 'stC', 3),
-  // round 3 (the special is the 5th piece)
-  P(3, 8, 'railS', 1), P(3, 22, 'roadS', 1), P(3, 13, 'railS', 1), P(3, 41, 'roadT', 3), P(3, 23, 'kingsX', 3),
-  // round 4
-  P(4, 40, 'roadC', 1), P(4, 9, 'railC', 2), P(4, 26, 'roadC', 0), P(4, 12, 'via', 1),
+  P(2, 36, 'railS', 1), P(2, 14, 'roadS', 0), P(2, 3, 'railC', 3), P(2, 27, 'roadT', 3),
+  // round 3
+  P(3, 37, 'railS', 1), P(3, 21, 'roadC', 3), P(3, 20, 'stS', 0), P(3, 2, 'stS', 1),
+  // round 4 (the special is the 5th piece)
+  P(4, 38, 'railC', 2), P(4, 45, 'railS', 0), P(4, 26, 'via', 0), P(4, 18, 'roadC', 2), P(4, 25, 'roadCross', 0),
   // round 5
-  P(5, 16, 'railS', 0), P(5, 19, 'roadS', 0), P(5, 5, 'roadS', 0),
+  P(5, 24, 'roadC', 0), P(5, 17, 'roadC', 1),
 ];
 
-/** The cell of the loose end in `FIXTURE_BOARD` and its direction (south of the `kingsX`). */
-export const FIXTURE_LOOSE = { cell: 23, dir: 2 } as const;
+/** The route ends of `FIXTURE_BOARD` that join nothing and do not face the edge: the crossroads' south end and the overpass' rail ends. */
+export const FIXTURE_ERRORS = [{ cell: 25, dir: 2 }, { cell: 26, dir: 0 }, { cell: 26, dir: 2 }] as const;

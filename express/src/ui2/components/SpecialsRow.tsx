@@ -1,4 +1,4 @@
-// The row of six special pieces (PLAN-V2 7.2, 2.4): 44 px tiles with a count «n з 3». A used kind is crossed out; all tiles are
+// The row of six special pieces (44 px tiles) with a count «n з 3». A used kind is crossed out; all tiles are
 // dimmed when this round's special is already placed or the game limit is reached. Test ids `specials-row`, `special-<kind>`,
 // `specials-count`.
 import type { PointerEvent as RPE } from 'react';

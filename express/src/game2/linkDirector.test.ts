@@ -5,10 +5,10 @@ import type { Seat } from '../shared/types';
 import type { Action2, Game2State, Intent2, Placed2 } from '../shared/types2';
 import { createLinkDirector, MAX_WAITING, type LinkEvent } from './linkDirector';
 
-const base = (): Game2State => newGame2({ seed: 3, quests: ['express', 'fiveStops', 'heart'] });
+const base = (): Game2State => newGame2({ seed: 3 });
 const actionOf = (p: Placed2, die: 0 | 1 | 2 | 3 = 0): Action2 => ({ t: 'die', die, kind: p.kind as 'railS', cell: p.cell, rot: p.rot, flip: p.flip });
-/** Slots 1 and 2 of the fixture layout are joined (slot 2 is the newly joined one) by this rail chain; the last piece makes the link. */
-const chain = (): Placed2[] => piecesOf([['railS', 4, 0], ['railC', 11, 0], ['railS', 12, 1], ['railS', 13, 1]]);
+/** Slots 9 and 7 are joined (slot 7 is the newly joined one) by this rail chain; the last piece makes the link. */
+const chain = (): Placed2[] => piecesOf([['railS', 35, 1], ['railS', 36, 1], ['railS', 37, 1], ['railC', 38, 2], ['railS', 45, 0]]);
 
 function withPieces(g: Game2State, seat: Seat, pieces: Placed2[]): Game2State {
   const pl = { ...g.players[seat], pieces, pending: pieces.map((p) => actionOf(p)), pendingCount: pieces.length };
@@ -19,9 +19,8 @@ function withPieces(g: Game2State, seat: Seat, pieces: Placed2[]): Game2State {
 const startsOf = (ev: LinkEvent[]) => ev.flatMap((e) => (e.type === 'start' ? [e.play] : []));
 
 describe('linkDirector: my own links', () => {
-  it('one run per link at the moment the action appears; the first feed only plans the ambient vehicles', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const g0 = { ...base(), layout: fixtureLayout() };
+  it('one run per link at the moment the action appears; the first feed only plans the ambient vehicles', () => {
+    const g0 = base();
     const d = createLinkDirector({ reduced: () => false });
     const first = d.feed(g0, 0);
     expect(first.map((e) => e.type)).toEqual(['ambient']);
@@ -32,41 +31,37 @@ describe('linkDirector: my own links', () => {
     expect(starts).toHaveLength(1);
     expect(starts[0].mode).toBe('run');
     expect(starts[0].board).toBe('own');
-    expect(starts[0].link?.slots).toEqual([2, 1]);
-    expect(starts[0].pieces).toHaveLength(4);
-    expect(d.log.at(-1)).toMatchObject({ slots: [2, 1], played: 'run' });
+    expect(starts[0].link.slots).toEqual([7, 9]);
+    expect(starts[0].pieces).toHaveLength(5);
+    expect(d.log.at(-1)).toMatchObject({ slots: [7, 9], played: 'run' });
   });
 
-  it('a link made by several actions that arrive in one snapshot still plays once', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const g0 = { ...base(), layout: fixtureLayout() };
+  it('a link made by several actions that arrive in one snapshot still plays once', () => {
+    const g0 = base();
     const d = createLinkDirector({ reduced: () => false });
     d.feed(g0, 0);
     expect(startsOf(d.feed(withPieces(g0, 0, chain()), 0))).toHaveLength(1);
   });
 
-  it('undo cancels the run of the removed action', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const g0 = { ...base(), layout: fixtureLayout() };
+  it('undo cancels the run of the removed action', () => {
+    const g0 = base();
     const d = createLinkDirector({ reduced: () => false });
     d.feed(g0, 0);
     const ev = d.feed(withPieces(g0, 0, chain()), 0);
     const id = startsOf(ev)[0].id;
-    const undone = d.feed(withPieces(g0, 0, chain().slice(0, 3)), 0);
+    const undone = d.feed(withPieces(g0, 0, chain().slice(0, 4)), 0);
     expect(undone.filter((e) => e.type === 'cancel')).toEqual([{ type: 'cancel', id }]);
   });
 
-  it('reduced motion gives highlight plays', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const g0 = { ...base(), layout: fixtureLayout() };
+  it('reduced motion gives highlight plays', () => {
+    const g0 = base();
     const d = createLinkDirector({ reduced: () => true });
     d.feed(g0, 0);
     expect(startsOf(d.feed(withPieces(g0, 0, chain()), 0))[0].mode).toBe('highlight');
   });
 
-  it('at most 3 runs wait; more become pops; finishing a run starts the next', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const g0 = { ...base(), layout: fixtureLayout() };
+  it('at most 3 runs wait; more become pops; finishing a run starts the next', () => {
+    const g0 = base();
     const d = createLinkDirector({ reduced: () => false });
     d.feed(g0, 0);
     const ring = ringPieces(g0.layout);
@@ -83,23 +78,11 @@ describe('linkDirector: my own links', () => {
     while (startsOf(next).length > 0) { seen++; next = d.finished(startsOf(next)[0].id); }
     expect(seen).toBe(MAX_WAITING);
   });
-
-  it('castleFull without a link flashes the windows through its own play', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const { serpentine } = await import('../engine2/testkit');
-    const g0 = { ...base(), layout: fixtureLayout() };
-    const d = createLinkDirector({ reduced: () => false });
-    d.feed(g0, 0);
-    const pcs = serpentine('railS', 1);
-    const ev = d.feed(withPieces(g0, 0, pcs), 0);
-    expect(startsOf(ev).some((p) => p.castleFull)).toBe(true);
-  });
 });
 
 describe('linkDirector: ambient plan, opponent, round end', () => {
-  it('ambient plan: nothing below 3 cells, one train and one bus above, recomputed on change', async () => {
-    const { fixtureLayout } = await import('../engine2/layout');
-    const g0 = { ...base(), layout: fixtureLayout() };
+  it('ambient plan: nothing below 3 cells, one train and one bus above, recomputed on change', () => {
+    const g0 = base();
     const d = createLinkDirector({ reduced: () => false });
     const plan = (ev: LinkEvent[]) => ev.flatMap((e) => (e.type === 'ambient' ? [e.plan] : []))[0];
     expect(plan(d.feed(g0, 0)).lines).toEqual([]);
@@ -113,7 +96,7 @@ describe('linkDirector: ambient plan, opponent, round end', () => {
     expect(d.feed(withPieces(g0, 0, more), 0).filter((e) => e.type === 'ambient')).toEqual([]);
   });
 
-  it('a round end draws the opponent pieces in, flips quests and emits no runs', () => {
+  it('a round end draws the opponent pieces in and emits no runs', () => {
     let g = newGame2({ seed: 5 });
     const d = createLinkDirector({ reduced: () => false });
     d.feed(redactFor2(g, 0), 0);

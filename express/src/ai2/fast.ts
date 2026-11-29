@@ -1,10 +1,10 @@
-// Allocation-light board analysis for the bots of «Нічний рейс» (PLAN-V2 5.1). Mirrors engine2 `analyze2`, `longestLine`,
-// `canPlace2` and `questProgress` (cross-checked in `fast.test.ts`) on mutable typed arrays, so a search can place and remove
-// pieces cheaply. Imports `shared` and `engine2` only.
-import { CASTLE_CELLS } from '../shared/constants2';
+// Allocation-light board analysis for the bots of «Нічний рейс» (classic rules). Mirrors engine2 `analyze2`, `longestLine`, `canPlace2`
+// and `routeErrors` (cross-checked in `fast.test.ts`) on mutable typed arrays, so a search can place and remove pieces cheaply.
+// Imports `shared` and `engine2` only.
+import { CENTRE_CELLS } from '../shared/constants2';
 import { mulberry32 } from '../shared/rng';
-import type { Layout2, Placed2, QuestId } from '../shared/types2';
-import { isStationKind, KINDS2, orientsOf, shapeOf, slotOfPlace, TUNING2, netPoints } from '../engine2';
+import type { Layout2, Placed2 } from '../shared/types2';
+import { KINDS2, orientsOf, shapeOf, netPoints } from '../engine2';
 
 export const NK = KINDS2.length;
 export const KIDX: Record<string, number> = {};
@@ -24,9 +24,7 @@ export const NGRP = new Uint8Array(NSI);
 const GALL = new Uint8Array(NSI * 2);
 const GRAIL = new Uint8Array(NSI * 2);
 const GROAD = new Uint8Array(NSI * 2);
-const STATION_KIND = new Uint8Array(NK);
 KINDS2.forEach((k, ki) => {
-  STATION_KIND[ki] = isStationKind(k) ? 1 : 0;
   for (let rot = 0; rot < 4; rot++) {
     for (let f = 0; f < 2; f++) {
       const si = siOf(ki, rot, f);
@@ -56,10 +54,11 @@ for (let c = 0; c < 49; c++) {
   if (y < 6) NB[c * 4 + 2] = c + 7;
   if (x > 0) NB[c * 4 + 3] = c - 1;
 }
-const CASTLE = new Uint8Array(49);
-for (const c of CASTLE_CELLS) CASTLE[c] = 1;
-const POP = new Uint8Array(1024);
-for (let i = 1; i < 1024; i++) POP[i] = POP[i >> 1] + (i & 1);
+const CENTRE = new Uint8Array(49);
+for (const c of CENTRE_CELLS) CENTRE[c] = 1;
+const NSLOT = 12;
+const POP = new Uint8Array(1 << NSLOT);
+for (let i = 1; i < POP.length; i++) POP[i] = POP[i >> 1] + (i & 1);
 
 // Zobrist keys (two independent 32-bit words) for the board hash.
 const Z1 = new Int32Array(49 * NSI), Z2 = new Int32Array(49 * NSI);
@@ -75,20 +74,17 @@ export interface FastLayout {
   slotCell: Int8Array;
   slotSide: Int8Array;
   slotNet: Int8Array;
-  slotOf: Record<string, number>;
 }
 const FL_CACHE = new WeakMap<Layout2, FastLayout>();
 export function fastLayout(layout: Layout2): FastLayout {
   let fl = FL_CACHE.get(layout);
   if (fl) return fl;
-  const bnet = new Int8Array(49 * 4), slotCell = new Int8Array(10), slotSide = new Int8Array(10), slotNet = new Int8Array(10);
+  const bnet = new Int8Array(49 * 4), slotCell = new Int8Array(NSLOT), slotSide = new Int8Array(NSLOT), slotNet = new Int8Array(NSLOT);
   layout.exits.forEach((e, s) => {
     bnet[e.cell * 4 + e.side] = e.net === 'rail' ? 1 : 2;
     slotCell[s] = e.cell; slotSide[s] = e.side; slotNet[s] = e.net === 'rail' ? 1 : 2;
   });
-  const slotOf: Record<string, number> = {};
-  for (const p of ['platform', 'hogsmeade', 'cauldron', 'privet', 'burrow', 'quidditch'] as const) slotOf[p] = slotOfPlace(layout, p);
-  fl = { layout, bnet, slotCell, slotSide, slotNet, slotOf };
+  fl = { layout, bnet, slotCell, slotSide, slotNet };
   FL_CACHE.set(layout, fl);
   return fl;
 }
@@ -126,26 +122,20 @@ export const zobrist = (cell: number, si: number): [number, number] => [Z1[cell 
 export const zobristAt = (cell: number, si: number): number => cell * NSI + si;
 export const Z1ARR = Z1, Z2ARR = Z2;
 
-/** The placing rule of PLAN-V2 2.5 on a working board. */
+/** The placing rule on a working board: free cell, and one end joins an exit or a neighbour end of its own net. */
 export function okAt(w: Work, si: number, cell: number): boolean {
   if (w.shp[cell] >= 0) return false;
   const bnet = w.fl.bnet;
-  let linked = false;
   for (let d = 0; d < 4; d++) {
     const net = FACING[si * 4 + d];
     if (net === 0) continue;
-    const bn = bnet[cell * 4 + d];
-    if (bn !== 0) { if (bn !== net) return false; linked = true; }
+    if (bnet[cell * 4 + d] === net) return true;
     const n = NB[cell * 4 + d];
     if (n < 0) continue;
     const s2 = w.shp[n];
-    if (s2 < 0) continue;
-    const back = FACING[s2 * 4 + ((d + 2) & 3)];
-    if (back === 0) continue;
-    if (back !== net) return false;
-    linked = true;
+    if (s2 >= 0 && FACING[s2 * 4 + ((d + 2) & 3)] === net) return true;
   }
-  return linked;
+  return false;
 }
 
 /** Empty cells that touch a piece or carry a board exit (the only cells a legal piece can go to). Returns the count. */
@@ -181,12 +171,12 @@ export class FastAnalysis {
   /** Exit count of the largest component, and the root holding it (lowest root on ties; -1 when none). */
   bestRoot = -1;
   bestExits = 0;
-  litCount = 0;
-  litCell = new Uint8Array(49);
+  /** Filled cells of the centre. */
+  centreCount = 0;
+  /** Route errors as the board stands: ends facing an empty cell count (they can still be closed), `loosePerm` of them never can. */
   loose = 0;
   loosePerm = 0;
-  cycles = 0;
-  exitRoot = new Int16Array(10);
+  exitRoot = new Int16Array(NSLOT);
   /** Open exits: exits (of present nodes) whose neighbour cell is on the board and empty. */
   openEnds = 0;
 }
@@ -215,15 +205,21 @@ export function analyzeFast(w: Work, an: FastAnalysis, only = 0): void {
     const c = w.cells[i], si = shp[c];
     for (let d = 0; d < 4; d++) {
       const g = GOF[si * 4 + d];
-      if (g < 0 || !((km[si * 2 + g] >> d) & 1)) continue;
+      if (g < 0) continue;
+      const own = FACING[si * 4 + d];
+      const inKm = ((km[si * 2 + g] >> d) & 1) === 1;
       const n = NB[c * 4 + d];
-      if (n < 0) continue;
+      if (n < 0) {
+        const bn = w.fl.bnet[c * 4 + d];
+        if (bn !== 0 && bn !== own && (only === 0 || own === only)) { loose++; perm++; }   // faces an exit of the other net
+        continue;
+      }
+      if (!inKm) continue;
       const s2 = shp[n];
       if (s2 < 0) { loose++; open++; continue; }
       const back = (d + 2) & 3;
       const f2 = FACING[s2 * 4 + back];
-      if (f2 === 0) { loose++; perm++; continue; }
-      if (f2 !== FACING[si * 4 + d]) continue;
+      if (f2 !== own) { loose++; perm++; continue; }
       const g2 = GOF[s2 * 4 + back];
       if (!((km[s2 * 2 + g2] >> back) & 1)) continue;
       if (d === 1 || d === 2) edges++;
@@ -243,9 +239,8 @@ export function analyzeFast(w: Work, an: FastAnalysis, only = 0): void {
     }
   }
   an.nRoots = nRoots; an.nodes = nodes; an.edges = edges; an.loose = loose; an.loosePerm = perm; an.openEnds = open;
-  an.cycles = edges - nodes + nRoots;
   const { slotCell, slotSide, slotNet } = w.fl;
-  for (let s = 0; s < 10; s++) {
+  for (let s = 0; s < NSLOT; s++) {
     const c = slotCell[s], si = shp[c];
     an.exitRoot[s] = -1;
     if (si < 0 || FACING[si * 4 + slotSide[s]] !== slotNet[s]) continue;
@@ -262,43 +257,45 @@ export function analyzeFast(w: Work, an: FastAnalysis, only = 0): void {
     if (k > bestExits || (k === bestExits && k > 0 && r < bestRoot)) { bestExits = k; bestRoot = r; }
   }
   an.netPts = netPts; an.bestRoot = bestRoot; an.bestExits = bestExits;
-  let lit = 0;
-  an.litCell.fill(0);
-  for (const c of CASTLE_CELLS) {
-    for (let g = 0; g < 2; g++) {
-      const id = c * 2 + g;
-      if (on[id] && mask[root[id]] !== 0) { lit++; an.litCell[c] = 1; break; }
-    }
-  }
-  an.litCount = lit;
+  let centre = 0;
+  for (const c of CENTRE_CELLS) if (shp[c] >= 0) centre++;
+  an.centreCount = centre;
 }
 
-export const popcount = (m: number): number => POP[m & 1023];
+export const popcount = (m: number): number => POP[m & ((1 << NSLOT) - 1)];
 
 // ---------------------------------------------------------------- longest line
 
-const HAS = new Uint8Array(49);
-const THR = new Uint8Array(49 * 4);
-const VISITED = new Uint8Array(49);
-const STACK = new Int8Array(64);
-let bestLen = 0, expansions = 0, stopped = false, totalCells = 0, bestPath: Int8Array = new Int8Array(64), capLeft = 0;
+const HAS = new Uint8Array(49);          // bitmask of the sides of a cell that carry an end of the net
+const THR = new Uint8Array(49 * 4);      // for an entry side: the other sides of the same group that carry the net
+const JOIN = new Uint8Array(49);         // bitmask of sides joined to a matching end of the neighbour
+const USED = new Uint8Array(49);         // bitmask of sides whose segment the trail already used
+const COMP = new Int16Array(49);
+const COMP_EDGES = new Int16Array(49);
+const STACK = new Int8Array(128);
+const FLOOD = new Uint8Array(49);
+const ORDER = [0, 3, 1, 2];
+let bestLen = 0, expansions = 0, stopped = false, capLeft = 0, bestPath: Int8Array = new Int8Array(128), usedCount = 0, limit = 0;
 
 function dfs(cell: number, entry: number, depth: number): void {
   expansions++;
-  if (depth > bestLen) {
-    bestLen = depth;
-    for (let i = 0; i < depth; i++) bestPath[i] = STACK[i];
-    if (bestLen === totalCells) { stopped = true; return; }
+  const score = depth - (depth > 1 && cell === STACK[0] ? 1 : 0);   // a closed line counts its start cell once
+  if (score > bestLen) {
+    bestLen = score;
+    for (let i = 0; i < score; i++) bestPath[i] = STACK[i];
   }
+  if (bestLen === limit + 1) { stopped = true; return; }
   if (expansions >= capLeft) { stopped = true; return; }
-  const outs = entry < 0 ? HAS[cell] : THR[cell * 4 + entry];
-  for (let d = 0; d < 4; d++) {
-    if (!((outs >> d) & 1)) continue;
-    const n = NB[cell * 4 + d];
-    if (n < 0 || VISITED[n] || !((HAS[n] >> ((d + 2) & 3)) & 1)) continue;
-    VISITED[n] = 1; STACK[depth] = n;
-    dfs(n, (d + 2) & 3, depth + 1);
-    VISITED[n] = 0;
+  if (depth + (limit - usedCount) <= bestLen) return;
+  const outs = entry < 0 ? 15 : THR[cell * 4 + entry];
+  for (let k = 0; k < 4; k++) {
+    const d = ORDER[k];
+    if (!((outs >> d) & 1) || !((JOIN[cell] >> d) & 1) || ((USED[cell] >> d) & 1)) continue;
+    const n = NB[cell * 4 + d], back = (d + 2) & 3;
+    USED[cell] |= 1 << d; USED[n] |= 1 << back; usedCount++;
+    STACK[depth] = n;
+    dfs(n, back, depth + 1);
+    USED[cell] &= ~(1 << d); USED[n] &= ~(1 << back); usedCount--;
     if (stopped) return;
   }
 }
@@ -306,10 +303,12 @@ function dfs(cell: number, entry: number, depth: number): void {
 /** Number of expansions of the last `longestFast` call. */
 export const lastExpansionsFast = (): number => expansions;
 
-/** Length of the longest line of `net` (1 rail, 2 road); the cells (travel order) land in `out`. Bounded by `cap` expansions. */
+/**
+ * Length (cell passages) of the longest trail of `net` (1 rail, 2 road), as `longestLine` of the engine; the cells (travel order)
+ * land in `out`. Bounded by `cap` expansions.
+ */
 export function longestFast(w: Work, net: number, cap: number, out: Int8Array): number {
-  HAS.fill(0);
-  totalCells = 0;
+  HAS.fill(0); JOIN.fill(0); USED.fill(0); COMP.fill(-1);
   for (let i = 0; i < w.n; i++) {
     const c = w.cells[i], si = w.shp[c];
     let any = 0;
@@ -321,116 +320,54 @@ export function longestFast(w: Work, net: number, cap: number, out: Int8Array): 
       THR[c * 4 + d] = outs;
     }
     HAS[c] = any;
-    if (any) totalCells++;
   }
-  bestLen = 0; expansions = 0; stopped = false; capLeft = cap; bestPath = out;
-  for (let c = 0; c < 49 && !stopped; c++) {
+  for (let i = 0; i < w.n; i++) {
+    const c = w.cells[i];
+    for (let d = 0; d < 4; d++) {
+      if (!((HAS[c] >> d) & 1)) continue;
+      const n = NB[c * 4 + d];
+      if (n >= 0 && ((HAS[n] >> ((d + 2) & 3)) & 1)) JOIN[c] |= 1 << d;
+    }
+  }
+  let nComp = 0;
+  for (let i = 0; i < w.n; i++) {
+    const c = w.cells[i];
+    if (!HAS[c] || COMP[c] >= 0) continue;
+    let edges = 0, head = 0, tail = 0;
+    FLOOD[tail++] = c; COMP[c] = nComp;
+    while (head < tail) {
+      const u = FLOOD[head++];
+      for (let d = 0; d < 4; d++) {
+        if (!((JOIN[u] >> d) & 1)) continue;
+        edges++;
+        const n = NB[u * 4 + d];
+        if (COMP[n] < 0) { COMP[n] = nComp; FLOOD[tail++] = n; }
+      }
+    }
+    COMP_EDGES[nComp++] = edges >> 1;
+  }
+  bestLen = 0; expansions = 0; capLeft = cap; bestPath = out;
+  for (let c = 0; c < 49 && expansions < cap; c++) {
     if (!HAS[c]) continue;
-    VISITED[c] = 1; STACK[0] = c;
+    limit = COMP_EDGES[COMP[c]];
+    if (limit + 1 <= bestLen) continue;
+    stopped = false; usedCount = 0;
+    STACK[0] = c;
     dfs(c, -1, 1);
-    VISITED[c] = 0;
   }
   return bestLen;
 }
 
-// ---------------------------------------------------------------- quest progress
-
-const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
-const dist = (a: number, b: number): number => Math.abs((a % 7) - (b % 7)) + Math.abs(Math.floor(a / 7) - Math.floor(b / 7));
-
-/** Per-evaluation scratch shared by quest progress and the evaluator. */
-export class QuestScratch {
-  an = new FastAnalysis();
-  rail = new Int8Array(64);
-  road = new Int8Array(64);
+/** Per-evaluation scratch of the evaluator: the two longest lines, computed on demand. */
+export class LineScratch {
+  rail = new Int8Array(128);
+  road = new Int8Array(128);
   railLen = -1;
   roadLen = -1;
   cap = 200000;
   reset(): void { this.railLen = -1; this.roadLen = -1; }
 }
-export function lens(w: Work, qs: QuestScratch): void {
+export function lens(w: Work, qs: LineScratch): void {
   if (qs.railLen < 0) qs.railLen = longestFast(w, 1, qs.cap, qs.rail);
   if (qs.roadLen < 0) qs.roadLen = longestFast(w, 2, qs.cap, qs.road);
-}
-
-const anOnly = new FastAnalysis();
-
-function pairProgress(w: Work, an: FastAnalysis, a: string, b: string): { done: boolean; v: number } {
-  const sa = w.fl.slotOf[a], sb = w.fl.slotOf[b];
-  const ca = an.exitRoot[sa], cb = an.exitRoot[sb];
-  if (ca >= 0 && ca === cb) return { done: true, v: 1 };
-  let best = 12;
-  const anchors = (c: number, slot: number, out: number[]): void => {
-    if (c < 0) { out.push(w.fl.slotCell[slot]); return; }
-    for (let i = 0; i < w.n; i++) {
-      const cell = w.cells[i];
-      if ((an.on[cell * 2] && an.root[cell * 2] === c) || (an.on[cell * 2 + 1] && an.root[cell * 2 + 1] === c)) out.push(cell);
-    }
-  };
-  const xs: number[] = [], ys: number[] = [];
-  anchors(ca, sa, xs); anchors(cb, sb, ys);
-  for (const x of xs) for (const y of ys) best = Math.min(best, dist(x, y));
-  const near = clamp(1 - best / 10, 0, 1);
-  return { done: false, v: (ca >= 0 ? 0.2 : 0) + (cb >= 0 ? 0.2 : 0) + 0.5 * near };
-}
-
-function evalQuestFast(id: QuestId, w: Work, an: FastAnalysis, qs: QuestScratch): { done: boolean; v: number } {
-  const N = TUNING2.QUEST_N;
-  switch (id) {
-    case 'express': analyzeFast(w, anOnly, 1); return pairProgress(w, anOnly, 'platform', 'hogsmeade');
-    case 'nightBus': analyzeFast(w, anOnly, 2); return pairProgress(w, anOnly, 'cauldron', 'privet');
-    case 'fiveStops': {
-      let best = 0;
-      for (let i = 0; i < an.nRoots; i++) best = Math.max(best, POP[an.mask[an.roots[i]]]);
-      return { done: best >= N.fiveStops, v: 0.9 * best / N.fiveStops };
-    }
-    case 'fourSides': {
-      let best = 0, done = false;
-      for (let i = 0; i < an.nRoots; i++) {
-        const m = an.mask[an.roots[i]];
-        let sides = 0;
-        for (let s = 0; s < 10; s++) if ((m >> s) & 1) sides |= 1 << w.fl.slotSide[s];
-        const k = POP[sides];
-        best = Math.max(best, k);
-        if (POP[m] >= 2 && k === 4) done = true;
-      }
-      return { done, v: 0.9 * best / 4 };
-    }
-    case 'heart': {
-      const si = w.shp[24];
-      if (si < 0) return { done: false, v: 0 };
-      const station = STATION_KIND[kindOfSi(si)] === 1;
-      const lit = an.litCell[24] === 1;
-      return { done: station && lit, v: 0.3 + (station ? 0.3 : 0) + (lit ? 0.3 : 0) };
-    }
-    case 'ring': {
-      // largest component by distinct cells
-      let big = 0;
-      for (let i = 0; i < an.nRoots; i++) {
-        const r = an.roots[i];
-        let cnt = 0;
-        for (let k = 0; k < w.n; k++) {
-          const c = w.cells[k];
-          const r0 = an.on[c * 2] ? an.root[c * 2] : -1, r1 = an.on[c * 2 + 1] ? an.root[c * 2 + 1] : -1;
-          if (r0 === r || r1 === r) cnt++;
-        }
-        big = Math.max(big, cnt);
-      }
-      return { done: an.cycles > 0, v: 0.9 * Math.min(1, big / 8) };
-    }
-    case 'longBoth': {
-      lens(w, qs);
-      const a = qs.railLen, b = qs.roadLen;
-      return { done: a >= N.longBoth && b >= N.longBoth, v: 0.95 * (Math.min(a, N.longBoth) + Math.min(b, N.longBoth)) / (2 * N.longBoth) };
-    }
-  }
-}
-
-/** `questProgress` of the engine on a working board (`an` = `analyzeFast(w, an, 0)` of the same board). */
-export function progressFast(id: QuestId, w: Work, an: FastAnalysis, qs: QuestScratch): number {
-  const r = evalQuestFast(id, w, an, qs);
-  return r.done ? 1 : clamp(r.v, 0, 0.95);
-}
-export function fulfilledFast(id: QuestId, w: Work, an: FastAnalysis, qs: QuestScratch): boolean {
-  return evalQuestFast(id, w, an, qs).done;
 }

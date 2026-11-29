@@ -1,4 +1,4 @@
-// The night-map board renderer (PLAN-V2 7.3): one SVG with viewBox "-50 -50 800 800", a deep-blue sheet with a dotted silver grid,
+// The night-map board renderer: one SVG with viewBox "-50 -50 800 800", a deep-blue sheet with a dotted silver grid,
 // the castle watermark, pieces as silver rails and amber roads, exit signs in the margin. The same component draws the own board,
 // the mini board, the enlarged opponent board, the reveal stage and the final boards. V5 and V6 build on this contract.
 import { memo, useMemo, type PointerEvent as RPE, type ReactNode, type Ref } from 'react';
@@ -9,7 +9,7 @@ import { CastleMark, CastleWindows } from './castle';
 import { ExitName, ExitSign } from './exits';
 import { cellX, cellY, MID, VIEW_BOX, vec } from './geometry2';
 import { Glyph2 } from './Glyph2';
-import { litCastleCells } from './litWindows';
+import { filledCentreCells } from './litWindows';
 
 export type Board2Variant = 'own' | 'mini' | 'full' | 'stage' | 'final';
 
@@ -22,8 +22,9 @@ export interface Board2Props {
   /** Legal-cell dots. */
   dots?: ReadonlySet<number>;
   highlight?: { cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' } | null;
-  /** Castle cells drawn glowing (default: computed from the pieces). */
+  /** Castle windows drawn glowing (default: the filled centre cells of the pieces). */
   litWindows?: number[];
+  /** Route ends that count as errors (little buffer stops). */
   looseMarks?: { cell: number; dir: Dir }[];
   /** Slots drawn lit. */
   litExits?: number[];
@@ -81,7 +82,7 @@ function Buffer({ cell, dir }: { cell: number; dir: Dir }) {
 function Board2Impl(p: Board2Props) {
   const { layout, pieces, round, variant } = p;
   const mini = variant === 'mini';
-  const lit = useMemo(() => new Set(p.litWindows ?? litCastleCells(layout, pieces)), [p.litWindows, layout, pieces]);
+  const lit = useMemo(() => new Set(p.litWindows ?? filledCentreCells(pieces)), [p.litWindows, pieces]);
   const drawIn = useMemo(() => new Set(p.drawIn ?? []), [p.drawIn]);
   const litExits = useMemo(() => new Set(p.litExits ?? []), [p.litExits]);
   const occupied = useMemo(() => new Set(pieces.map((pc) => pc.cell)), [pieces]);

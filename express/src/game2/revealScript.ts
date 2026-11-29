@@ -1,29 +1,27 @@
-// The reveal script of «Нічний рейс» (PLAN-V2 6.5): a pure list of steps built from a finished game. Each step says what is on stage,
+// The reveal script of «Нічний рейс» (classic rules): a pure list of steps built from a finished game. Each step says what is on stage,
 // which seat gains what, the ledger row after it and the totals so far. No clock, no DOM: `revealPlayer.ts` runs it, the UI draws it.
 import { buildPath2, diameterRoute, finalScores, decideWinner2, lineSteps, waveOrder, type VehiclePath } from '../engine2';
 import type { Dir, Seat } from '../shared/types';
-import type { Final2, Game2State, Net, QuestId } from '../shared/types2';
+import type { Final2, Game2State, Net } from '../shared/types2';
 
-export type RevealCat = 'castle' | 'networks' | 'road' | 'rail' | 'ribbons' | 'quests' | 'loose' | 'total';
+export type RevealCat = 'networks' | 'road' | 'rail' | 'centre' | 'errors' | 'total';
 /** The ledger rows in screen order (the order of the stages, with the total last). */
-export const REVEAL_CATS: RevealCat[] = ['castle', 'networks', 'road', 'rail', 'ribbons', 'quests', 'loose', 'total'];
+export const REVEAL_CATS: RevealCat[] = ['networks', 'road', 'rail', 'centre', 'errors', 'total'];
 
 export type RevealVisual =
-  | { t: 'castle'; cells: number[]; full: boolean }
+  | { t: 'centre'; cells: number[] }
   | { t: 'network'; exits: number[]; wave: { cell: number; d: number }[]; ride: VehiclePath | null; points: number;
       /** Wave distance of the cell of each exit (aligned with `exits`), so the exit signs light when the wave reaches them. */
       exitAt: number[] }
   | { t: 'networksRest'; count: number; points: number }                 // networks after the third, shown as one line (count 0: none at all)
   | { t: 'line'; net: Net; cells: number[]; ride: VehiclePath | null }
-  | { t: 'ribbons'; rail: [number, number]; road: [number, number]; railAward: [number, number]; roadAward: [number, number] }   // lengths and awards by seat
-  | { t: 'quests'; rows: { id: QuestId; rounds: [number | null, number | null]; points: [number, number] }[] }
-  | { t: 'loose'; ends: { cell: number; dir: Dir }[] }
+  | { t: 'errors'; ends: { cell: number; dir: Dir }[] }
   | { t: 'total'; winner: Seat | 'tie'; viewer: Seat; totals: [number, number] };
 
 export interface RevealStep {
   i: number;
   cat: RevealCat;
-  /** Whose board is on stage; null = both (ribbons, quests, total). */
+  /** Whose board is on stage; null = both (total). */
   seat: Seat | null;
   visual: RevealVisual;
   /** Points this step adds, by seat. */
@@ -38,8 +36,8 @@ export interface RevealStep {
 
 /** Nominal durations (PLAN-V2 6.5 table). */
 export const MS = {
-  castle: 2500, network: 4000, networksRest: 2200, networksNone: 1800, line: 3500, lineShort: 2000,
-  ribbons: 4000, quests: 3500, looseMin: 2500, total: 3000, reduced: 1200,
+  centre: 2500, network: 4000, networksRest: 2200, networksNone: 1800, line: 3500, lineShort: 2000,
+  errorsMin: 2500, total: 3000, reduced: 1200,
 } as const;
 /** How many networks get a step of their own; the rest is one line. */
 export const NETWORK_STEPS = 3;
@@ -52,8 +50,7 @@ export function buildRevealScript(g: Game2State, viewer: Seat, o: { reduced?: bo
   const winner = g.winner ?? decideWinner2(fin);
   const order: Seat[] = viewer === 0 ? [0, 1] : [1, 0];
   const ledgerVals: Record<RevealCat, [number | null, number | null]> = {
-    castle: [null, null], networks: [null, null], road: [null, null], rail: [null, null],
-    ribbons: [null, null], quests: [null, null], loose: [null, null], total: [null, null],
+    networks: [null, null], road: [null, null], rail: [null, null], centre: [null, null], errors: [null, null], total: [null, null],
   };
   const running: [number, number] = [0, 0];
   const steps: RevealStep[] = [];
@@ -68,13 +65,6 @@ export function buildRevealScript(g: Game2State, viewer: Seat, o: { reduced?: bo
     });
   };
   const only = (seat: Seat, v: number): [number, number] => (seat === 0 ? [v, 0] : [0, v]);
-
-  // 1. castle
-  for (const s of order) {
-    const c = fin[s].castle;
-    const cells = c.cells.slice().sort((a, b) => centreDist(a) - centreDist(b) || a - b);
-    push('castle', s, { t: 'castle', cells, full: c.full }, only(s, c.points), MS.castle, [[s, c.points]]);
-  }
 
   // 2. networks
   for (const s of order) {
@@ -99,7 +89,7 @@ export function buildRevealScript(g: Game2State, viewer: Seat, o: { reduced?: bo
     }
   }
 
-  // 3. road, 4. rail
+  // 2b. road and rail
   for (const net of ['road', 'rail'] as const) {
     for (const s of order) {
       const line = fin[s][net];
@@ -109,36 +99,21 @@ export function buildRevealScript(g: Game2State, viewer: Seat, o: { reduced?: bo
     }
   }
 
-  // 5. ribbons
-  {
-    const rail: [number, number] = [fin[0].rail.cells.length, fin[1].rail.cells.length];
-    const road: [number, number] = [fin[0].road.cells.length, fin[1].road.cells.length];
-    const railAward: [number, number] = [fin[0].railRibbon, fin[1].railRibbon];
-    const roadAward: [number, number] = [fin[0].roadRibbon, fin[1].roadRibbon];
-    const a: [number, number] = [railAward[0] + roadAward[0], railAward[1] + roadAward[1]];
-    push('ribbons', null, { t: 'ribbons', rail, road, railAward, roadAward }, a, MS.ribbons, [[0, a[0]], [1, a[1]]]);
-  }
-
-  // 6. quests
-  {
-    const rows = g.quests.map((id, k) => ({
-      id,
-      rounds: [fin[0].quests[k].round, fin[1].quests[k].round] as [number | null, number | null],
-      points: [fin[0].quests[k].points, fin[1].quests[k].points] as [number, number],
-    }));
-    const q: [number, number] = [fin[0].questPoints, fin[1].questPoints];
-    push('quests', null, { t: 'quests', rows }, q, MS.quests, [[0, q[0]], [1, q[1]]]);
-  }
-
-  // 7. loose ends (the sting comes last on purpose)
+  // 4. centre
   for (const s of order) {
-    const ends = fin[s].loose.map((l) => ({ cell: l.cell, dir: l.dir }));
-    const n = ends.length;
-    const minus = fin[s].total - (fin[s].netPoints + fin[s].rail.points + fin[s].road.points + fin[s].railRibbon + fin[s].roadRibbon + fin[s].castle.points + fin[s].questPoints);
-    push('loose', s, { t: 'loose', ends }, only(s, minus), Math.max(MS.looseMin, 400 + 150 * n + 800), [[s, minus]]);
+    const c = fin[s].centre;
+    const cells = c.cells.slice().sort((a, b) => centreDist(a) - centreDist(b) || a - b);
+    push('centre', s, { t: 'centre', cells }, only(s, c.points), MS.centre, [[s, c.points]]);
   }
 
-  // 8. total
+  // 5. errors (the sting comes last on purpose)
+  for (const s of order) {
+    const ends = fin[s].errors.map((l) => ({ cell: l.cell, dir: l.dir }));
+    const n = ends.length;
+    push('errors', s, { t: 'errors', ends }, only(s, 0 - n), Math.max(MS.errorsMin, 400 + 150 * n + 800), [[s, 0 - n]]);
+  }
+
+  // 6. total
   const totals: [number, number] = [fin[0].total, fin[1].total];
   ledgerVals.total = [totals[0], totals[1]];
   steps.push({

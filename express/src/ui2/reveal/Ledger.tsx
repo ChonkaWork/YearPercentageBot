@@ -1,4 +1,4 @@
-// The ledger (PLAN-V2 6.5): a two-column table, my name and the opponent's, one row per category and a «Разом» row.
+// The ledger: a two-column table, my name and the opponent's, one row per category and a «Разом» row.
 // A row shows «?» until its step has landed; «Разом» is the running sum of the rows shown, so the lead can turn in front of both players.
 import { UK2 } from '../../content2/uk2';
 import type { RevealCat } from '../../game2/revealScript';
@@ -6,8 +6,7 @@ import type { LedgerRow } from '../../game2/revealPlayer';
 import type { Seat } from '../../shared/types';
 
 const LABEL: Record<RevealCat, string> = {
-  castle: UK2.revCastle, networks: UK2.revNetworks, road: UK2.revRoad, rail: UK2.revRail,
-  ribbons: UK2.revRibbons, quests: UK2.revQuests, loose: UK2.revLoose, total: UK2.revTotal,
+  networks: UK2.revNetworks, road: UK2.revRoad, rail: UK2.revRail, centre: UK2.revCentre, errors: UK2.revErrors, total: UK2.revTotal,
 };
 
 export const catTitle = (c: RevealCat): string => LABEL[c];
@@ -20,7 +19,7 @@ const Crown = () => (
 
 export function fmtValue(cat: RevealCat, v: number | null): string {
   if (v === null) return UK2.revHidden;
-  if (cat === 'loose') return v === 0 ? '0' : `-${Math.abs(v)}`;
+  if (cat === 'errors') return v === 0 ? '0' : `-${Math.abs(v)}`;
   return String(v);
 }
 
@@ -67,7 +66,7 @@ export function Ledger({ rows, seat, names, active, running, showLead }: LedgerP
               return (
                 <td
                   key={side}
-                  className={`v ${side}${v === null ? ' hidden' : ''}${r.cat === 'loose' && v ? ' neg' : ''}${r.cat === 'total' && lead === side ? ' lead' : ''}`}
+                  className={`v ${side}${v === null ? ' hidden' : ''}${r.cat === 'errors' && v ? ' neg' : ''}${r.cat === 'total' && lead === side ? ' lead' : ''}`}
                   data-testid={`ledger-${r.cat}-${side}`}
                   data-value={v === null ? '' : String(v)}
                 >

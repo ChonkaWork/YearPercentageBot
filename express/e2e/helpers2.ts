@@ -1,4 +1,4 @@
-// Helpers of the «Нічний рейс» e2e specs (PLAN-V2 8.8). v1's helpers.ts is not touched.
+// Helpers of the «Нічний рейс» e2e specs. v1's helpers.ts is not touched.
 import { expect, type Browser, type Page } from '@playwright/test';
 
 /** Minimal view of `window.__chuh.v2` (the real type is `Debug2` in src/game2/debugApi2.ts). */
@@ -9,9 +9,8 @@ export interface Chuh2 {
     game: null | {
       round: number; phase: 'place' | 'sealed' | 'over'; seed: number; winner: number | 'tie' | null;
       layout: { exits: { slot: number; cell: number; net: string; place: string }[] };
-      quests: string[];
       players: { done: boolean; ready: boolean; pendingCount: number; pending: unknown[]; pieces: { cell: number; round: number }[]; specialsUsed: string[] }[];
-      final: null | { total: number; netPoints: number; loose: unknown[] }[];
+      final: null | { total: number; netPoints: number; errors: unknown[] }[];
     };
   };
   startSolo(o?: { seed?: number; bot?: 'greedy' | 'strong' }): void;
@@ -114,8 +113,6 @@ export async function tapDie2(page: Page, die: number): Promise<boolean> {
   const before = await pendingCount(page);
   const dieBtn = page.getByTestId(`die2-${die}`);
   if ((await dieBtn.getAttribute('aria-pressed')) !== 'true') await dieBtn.click();
-  const kind = page.getByTestId(`kind2-${a.kind}`);
-  if (await kind.count()) await kind.click();
   await page.getByTestId(`c2-${a.cell}`).click();
   await confirmGhost(page);
   await expect.poll(() => pendingCount(page)).toBe(before + 1);

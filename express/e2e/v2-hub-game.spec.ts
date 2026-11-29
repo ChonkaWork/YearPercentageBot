@@ -18,6 +18,8 @@ test('night hub game: B (switch on «Пасажири») joins from the list, 7 
     expect(await dbg2(b, (api) => api.state().rules)).toBe('night');
     const layout0 = await dbg2(a, (api) => JSON.stringify(api.state().game?.layout));
     expect(await dbg2(b, (api) => JSON.stringify(api.state().game?.layout))).toBe(layout0);   // one map for both
+    expect(JSON.parse(layout0 as string).exits).toHaveLength(12);                              // the fixed layout of twelve exits
+    const seed0 = await dbg2(a, (api) => api.state().game?.seed);
 
     await playBothToSealed(a, b);
     await expect(a.getByTestId('sealed-overlay')).toBeVisible();
@@ -39,7 +41,7 @@ test('night hub game: B (switch on «Пасажири») joins from the list, 7 
     // ledgers mirror each other and equal the engine's totals
     const final = await dbg2(a, (api) => api.state().game?.final);
     expect(final).toEqual(await dbg2(b, (api) => api.state().game?.final));
-    for (const cat of ['castle', 'networks', 'rail', 'road', 'ribbons', 'quests', 'loose', 'total']) {
+    for (const cat of ['networks', 'rail', 'road', 'centre', 'errors', 'total']) {
       const av = await a.getByTestId(`ledger-${cat}-own`).getAttribute('data-value');
       const bv = await b.getByTestId(`ledger-${cat}-opp`).getAttribute('data-value');
       expect(av, cat).toBe(bv);
@@ -48,15 +50,16 @@ test('night hub game: B (switch on «Пасажири») joins from the list, 7 
     await expect(a.getByTestId('ledger-total-own')).toHaveAttribute('data-value', String(final![0].total));
     await expect(b.getByTestId('ledger-total-own')).toHaveAttribute('data-value', String(final![1].total));
 
-    // rematch needs both; the new game has another layout
+    // rematch needs both; the new game has the same fixed layout and another seed (other dice)
     await a.getByTestId('btn-rematch2').click();
     await expect(a.getByTestId('btn-rematch2')).toBeDisabled();
     await b.getByTestId('btn-rematch2').click();
     await expect(a.getByTestId('game2-screen')).toBeVisible();
     await expect(b.getByTestId('game2-screen')).toBeVisible();
     await expect.poll(() => dbg2(a, (api) => api.state().game?.round)).toBe(1);
-    expect(await dbg2(a, (api) => JSON.stringify(api.state().game?.layout))).not.toBe(layout0);
-    expect(await dbg2(b, (api) => JSON.stringify(api.state().game?.layout))).not.toBe(layout0);
+    expect(await dbg2(a, (api) => JSON.stringify(api.state().game?.layout))).toBe(layout0);
+    expect(await dbg2(a, (api) => api.state().game?.seed)).not.toBe(seed0);
+    expect(await dbg2(b, (api) => api.state().game?.seed)).not.toBe(seed0);
   } finally { await close(); }
 });
 

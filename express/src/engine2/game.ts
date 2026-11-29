@@ -1,38 +1,33 @@
-// Game state machine of «Нічний рейс» (PLAN-V2 2.3-2.7, 4.3). Pure; `applyIntent2` never mutates and never throws.
-import { hash32, mulberry32, pickWeighted } from '../shared/rng';
+// Game state machine of «Нічний рейс» (classic rules). Pure; `applyIntent2` never mutates and never throws.
+import { hash32, mulberry32 } from '../shared/rng';
 import type { Rot, Seat } from '../shared/types';
 import type {
-  Action2, Dice2, Game2State, Intent2, IntentError2, Kind2, Layout2, Placed2, Player2, QuestId, Shape,
+  Action2, BasicKind, Dice2, Game2State, Intent2, IntentError2, Kind2, Layout2, Placed2, Player2, TransferKind,
 } from '../shared/types2';
-import { ROUNDS2 } from '../shared/constants2';
-import { drawLayout } from './layout';
+import { ROUNDS2, ROUTE_FACES, SPECIALS_PER_GAME, SPECIAL_DIE_FACES } from '../shared/constants2';
+import { fixedLayout } from './layout';
 import { canPlace2, hasLegalAction2, kindsForDie2, usedDice2 } from './legal';
 import { canonOrient, isSpecial, KINDS2 } from './pieces';
-import { drawQuests, questFulfilled } from './quests';
 import { decideWinner2, finalScores } from './scoring';
-import { TUNING2 } from './tuning';
 
-/** Stateless: the same roll for both players, from the game seed and the round. */
+const SPECIAL_DIE: TransferKind[] = (Object.entries(SPECIAL_DIE_FACES) as [TransferKind, number][]).flatMap(([k, n]) => Array<TransferKind>(n).fill(k));
+
+/** Stateless: the same roll for both players, from the game seed and the round. Three route dice, then the special die. */
 export function rollRound2(seed: number, round: number): Dice2 {
   const rng = mulberry32(hash32(seed, 2, round));
-  const rail = pickWeighted(rng, TUNING2.RAIL_WEIGHTS);
-  const road = pickWeighted(rng, TUNING2.ROAD_WEIGHTS);
-  const free = pickWeighted<Shape>(rng, TUNING2.FREE_WEIGHTS);
-  const magic = pickWeighted(rng, TUNING2.MAGIC2_WEIGHTS);
-  return { rail, road, free, magic };
+  const route = (): BasicKind => ROUTE_FACES[Math.floor(rng() * ROUTE_FACES.length)];
+  const routes: [BasicKind, BasicKind, BasicKind] = [route(), route(), route()];
+  return { routes, special: SPECIAL_DIE[Math.floor(rng() * SPECIAL_DIE.length)] };
 }
 
 export const freshPlayer2 = (): Player2 => ({
-  pieces: [], pending: [], pendingCount: 0, done: false, specialsUsed: [], questsDone: {}, skipped: 0, ready: false,
+  pieces: [], pending: [], pendingCount: 0, done: false, specialsUsed: [], skipped: 0, ready: false,
 });
 
 /** Overrides are for tests and debug. */
-export function newGame2(o: { seed: number; layout?: Layout2; quests?: [QuestId, QuestId, QuestId] }): Game2State {
-  const rng = mulberry32(hash32(o.seed, 2, 0));
-  const layout = drawLayout(rng);
-  const quests = drawQuests(rng);
+export function newGame2(o: { seed: number; layout?: Layout2 }): Game2State {
   return {
-    v: 2, rules: 'night', seed: o.seed, layout: o.layout ?? layout, quests: o.quests ?? quests, round: 1, phase: 'place',
+    v: 2, rules: 'night', seed: o.seed, layout: o.layout ?? fixedLayout(), round: 1, phase: 'place',
     dice: rollRound2(o.seed, 1), players: [freshPlayer2(), freshPlayer2()], final: null, winner: null,
   };
 }
@@ -49,11 +44,7 @@ function withPlayer(g: Game2State, seat: Seat, p: Player2): Game2State {
 }
 
 function endRound(g: Game2State): Game2State {
-  const adv = (p: Player2): Player2 => {
-    const questsDone = { ...p.questsDone };
-    for (const id of g.quests) if (questsDone[id] === undefined && questFulfilled(id, g.layout, p.pieces)) questsDone[id] = g.round;
-    return { ...p, questsDone, pending: [], pendingCount: 0, done: false };
-  };
+  const adv = (p: Player2): Player2 => ({ ...p, pending: [], pendingCount: 0, done: false });
   const players: [Player2, Player2] = [adv(g.players[0]), adv(g.players[1])];
   if (g.round >= ROUNDS2) return { ...g, players, phase: 'sealed' };
   const round = g.round + 1;
@@ -88,7 +79,7 @@ function act(g: Game2State, seat: Seat, a: Action2): Result {
   if (a.t !== 'special') return fail('bad_intent');
   if (!isSpecial(a.kind as Kind2)) return fail('bad_kind');
   if (p.pending.some((x) => x.t === 'special')) return fail('special_round');
-  if (p.specialsUsed.length >= TUNING2.SPECIALS_PER_GAME) return fail('special_limit');
+  if (p.specialsUsed.length >= SPECIALS_PER_GAME) return fail('special_limit');
   if (p.specialsUsed.includes(a.kind)) return fail('special_used');
   return place(g, seat, { t: 'special', kind: a.kind, cell: a.cell, rot: a.rot as Rot, flip: a.flip }, p);
 }

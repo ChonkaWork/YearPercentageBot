@@ -1,4 +1,4 @@
-// Bots of «Нічний рейс» (PLAN-V2 5.2): random, greedy and a beam-search `strong` bot over the dice of one round plus at
+// Bots of «Нічний рейс» (classic rules): random, greedy and a beam-search `strong` bot over the dice of one round plus at
 // most one special piece. The bot sees my board and the opponent's redacted board only (no peeking at this round's pieces).
 import type { Seat } from '../shared/types';
 import type { Action2, Game2State, Intent2 } from '../shared/types2';
@@ -24,21 +24,18 @@ interface Turn {
   w: Weights2;
   fl: ReturnType<typeof fastLayout>;
   dieKinds: number[][];
-  railFirst: boolean[];
   spKinds: number[];
   spAllowedRoot: boolean;
 }
 
 const FR = new Uint8Array(49);
-const isRailKind = (ki: number): boolean => KINDS2[ki].startsWith('rail');
 
 function turnOf(g: Game2State, seat: Seat, w: Weights2): Turn {
   const p = g.players[seat];
   const dieKinds = ([0, 1, 2, 3] as const).map((d) => kindsForDie2(g.dice, d).map((k) => KIDX[k]));
-  const railFirst = [false, false, w.railOnly === true, w.railOnly === true && g.dice.magic === 'owl'];
   const sl = specialsLeft(p);
   return {
-    g, seat, ctx: evalCtx(g, seat, w), w, fl: fastLayout(g.layout), dieKinds, railFirst,
+    g, seat, ctx: evalCtx(g, seat, w), w, fl: fastLayout(g.layout), dieKinds,
     spKinds: sl.kinds.filter((k) => !w.specialKinds || w.specialKinds.includes(k)).map((k) => KIDX[k]), spAllowedRoot: sl.thisRound && w.noSpecials !== true,
   };
 }
@@ -56,18 +53,11 @@ function forEachDie(T: Turn, work: Work, mask: number, fn: (die: number, ki: num
   const nf = frontier(work, FR);
   for (let die = 0; die < 4; die++) {
     if (!((mask >> die) & 1)) continue;
-    const kinds = T.dieKinds[die];
-    const pass = (rail: boolean | null): number => {
-      let n = 0;
-      for (const ki of kinds) {
-        if (rail !== null && isRailKind(ki) !== rail) continue;
-        for (const si of ORIENT_SI[ki]) {
-          for (let i = 0; i < nf; i++) if (okAt(work, si, FR[i])) { fn(die, ki, si, FR[i]); n++; }
-        }
+    for (const ki of T.dieKinds[die]) {
+      for (const si of ORIENT_SI[ki]) {
+        for (let i = 0; i < nf; i++) if (okAt(work, si, FR[i])) fn(die, ki, si, FR[i]);
       }
-      return n;
-    };
-    if (T.railFirst[die] && kinds.length > 1) { if (pass(true) === 0) pass(false); } else pass(null);
+    }
   }
 }
 
@@ -206,7 +196,7 @@ function greedySteps(T: Turn): Step[] {
 
 /** Every legal placement of one die (or of the specials with `die = -1`) on the seat's board; tests cross-check the engine. */
 export function fastLegalActions(g: Game2State, seat: Seat, die: -1 | 0 | 1 | 2 | 3, w: Weights2 = DEFAULT_WEIGHTS2): Action2[] {
-  const T = turnOf(g, seat, { ...w, noSpecials: false, railOnly: false });
+  const T = turnOf(g, seat, { ...w, noSpecials: false });
   const p = g.players[seat];
   if (g.phase !== 'place' || p.done) return [];
   const node = rootNode(T);

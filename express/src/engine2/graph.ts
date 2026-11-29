@@ -1,17 +1,14 @@
-// Networks, components, lit castle cells, loose ends (PLAN-V2 2.6). Pure.
-import { CASTLE_CELLS } from '../shared/constants2';
+// Networks, components and route errors (classic rules). Pure.
 import type { Dir } from '../shared/types';
 import type { Exit2, Layout2, Net, Placed2 } from '../shared/types2';
 import { neighbour2, opposite, shapeOf } from './board';
+import { exitAt } from './layout';
 
 export interface Comp { exits: number[]; cells: number[] }          // slots ascending; cells ascending, each cell once
 export interface Analysis2 {
   comps: Comp[];
   compOf(cell: number, group: number): number;
   networks: Comp[];                    // comps with >= 2 exits, most exits first, then lowest slot
-  lit: number[];                       // lit castle cells
-  loose: { cell: number; dir: Dir }[];
-  cycles: number;
   exitComp: number[];                  // per slot: comp index, or -1 when nothing is attached
 }
 
@@ -61,7 +58,7 @@ export function buildGraph(layout: Layout2, pieces: Placed2[], only?: Net): Grap
       half++;
     }
   }
-  const slotNode = new Int32Array(10).fill(-1);
+  const slotNode = new Int32Array(12).fill(-1);
   layout.exits.forEach((be, s) => {
     const p = pieceAt[be.cell];
     if (!p || (only && be.net !== only)) return;
@@ -92,7 +89,7 @@ export function analyze2(layout: Layout2, pieces: Placed2[], opts?: { only?: Net
     if (!c.cells.includes(gr.nodes[i].cell)) c.cells.push(gr.nodes[i].cell);
   }
   const exitComp: number[] = [];
-  for (let s = 0; s < 10; s++) {
+  for (let s = 0; s < 12; s++) {
     const nd = gr.slotNode[s];
     if (nd < 0) { exitComp.push(-1); continue; }
     exitComp.push(nodeComp[nd]);
@@ -101,26 +98,36 @@ export function analyze2(layout: Layout2, pieces: Placed2[], opts?: { only?: Net
   for (const c of comps) c.cells.sort((a, b) => a - b);   // exits were pushed in slot order
   const networks = comps.filter((c) => c.exits.length >= 2)
     .sort((a, b) => b.exits.length - a.exits.length || a.exits[0] - b.exits[0]);
-  const lit: number[] = [];
-  for (const cell of CASTLE_CELLS) {
-    for (let g = 0; g < 2; g++) {
-      const id = gr.nodeAt[cell * 2 + g];
-      if (id >= 0 && comps[nodeComp[id]].exits.length > 0) { lit.push(cell); break; }
-    }
-  }
-  const loose: { cell: number; dir: Dir }[] = [];
-  for (const nd of gr.nodes) {
-    for (const e of nd.exits) {
-      const nb = neighbour2(nd.cell, e.dir);
-      if (nb === null) continue;
-      const np = gr.pieceAt[nb];
-      if (!np || shapeOf(np.kind, np.rot, np.flip).facing[opposite(e.dir)] === null) loose.push({ cell: nd.cell, dir: e.dir });
-    }
-  }
-  loose.sort((a, b) => a.cell - b.cell || a.dir - b.dir);
   return {
     comps,
     compOf: (cell, group) => (cell < 0 || cell > 48 || group < 0 || group > 1 ? -1 : gr.nodeAt[cell * 2 + group] < 0 ? -1 : nodeComp[gr.nodeAt[cell * 2 + group]]),
-    networks, lit, loose, cycles: gr.edges - n + comps.length, exitComp,
+    networks, exitComp,
   };
+}
+
+/**
+ * Route ends that count as errors: an end joins nothing and does not face the plain map edge. An end faces the board edge at a
+ * non-exit position: fine. At an exit of its own net: joined. At an exit of the other net: an error. An end facing an empty cell, a blank
+ * side or an end of the other net is an error. Sorted by cell, then direction.
+ */
+export function routeErrors(layout: Layout2, pieces: Placed2[]): { cell: number; dir: Dir }[] {
+  const at: (Placed2 | null)[] = new Array(49).fill(null);
+  for (const p of pieces) at[p.cell] = p;
+  const out: { cell: number; dir: Dir }[] = [];
+  for (const p of pieces) {
+    const facing = shapeOf(p.kind, p.rot, p.flip).facing;
+    for (let d = 0; d < 4; d++) {
+      const net = facing[d];
+      if (net === null) continue;
+      const nb = neighbour2(p.cell, d as Dir);
+      if (nb === null) {
+        const be = exitAt(layout, p.cell, d as Dir);
+        if (be && be.net !== net) out.push({ cell: p.cell, dir: d as Dir });
+        continue;
+      }
+      const np = at[nb];
+      if (!np || shapeOf(np.kind, np.rot, np.flip).facing[opposite(d)] !== net) out.push({ cell: p.cell, dir: d as Dir });
+    }
+  }
+  return out.sort((a, b) => a.cell - b.cell || a.dir - b.dir);
 }

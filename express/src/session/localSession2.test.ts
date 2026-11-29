@@ -112,6 +112,23 @@ describe('local session 2', () => {
     expect(st2.getItem('chuh.solo2')).toBeNull();
   });
 
+  it('a save of the old night rules (no revision, a 10-exit game) is dropped and a new game starts', () => {
+    const storage = new MemoryStorage();
+    const a = mk({ fast: true, seed: 3 }, new FakeTimers(), storage);
+    a.s.dispose();
+    const env = JSON.parse(storage.getItem('chuh.solo2') as string) as { data: Record<string, unknown> };
+    // the same game text, saved by a build without the revision marker
+    const { rev: _rev, ...old } = env.data;
+    storage.setItem('chuh.solo2', JSON.stringify({ ...env, data: old }));
+    expect(mk({ fast: true, seed: 77, resume: true }, new FakeTimers(), storage).s.get().game!.seed).toBe(77);
+    // another revision
+    storage.setItem('chuh.solo2', JSON.stringify({ ...env, data: { ...old, rev: 1 } }));
+    expect(mk({ fast: true, seed: 78, resume: true }, new FakeTimers(), storage).s.get().game!.seed).toBe(78);
+    // the current revision resumes
+    storage.setItem('chuh.solo2', JSON.stringify(env));
+    expect(mk({ fast: true, seed: 79, resume: true }, new FakeTimers(), storage).s.get().game!.seed).toBe(3);
+  });
+
   it('illegal intents set lastError and change nothing', () => {
     const { s } = mk({ seed: 2 });
     const before = s.get().game;
