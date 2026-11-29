@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement } from 'react';
 import { card } from '../../content/cards';
 import { Art } from '../art/Art';
 import { DeptGlyph, IconBolt, IconCoin, IconTarget } from '../art/glyphs';
+import { X } from '../../content/ws3';
 import { cardShort } from '../names';
 
 export type CardTileSize = 'row' | 'hand' | 'big';
@@ -32,7 +33,7 @@ export function DeckCardTile({ id, size, ally, dim, badge, state, onClick, testI
       {size !== 'row' ? <span className="c-art"><Art id={id} dept={c.dept} /></span> : null}
       <span className="c-name">{size === 'hand' ? cardShort(id) : c.name}</span>
       {size === 'row' ? <span className="c-kind">{c.dept ? <DeptGlyph dept={c.dept} size={12} /> : null}{kindGlyph(c.kind)}</span> : null}
-      {badge ? <span className={`c-badge ${badge === 'ГРАЙ' ? 'play' : ''}`}>{badge}</span> : null}
+      {badge ? <span className={`c-badge ${badge === X.play ? 'play' : ''}`}>{badge}</span> : null}
     </button>
   );
 }

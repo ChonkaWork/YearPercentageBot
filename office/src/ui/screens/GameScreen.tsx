@@ -5,7 +5,7 @@ import { card, emp } from '../../content/cards';
 import { BRANCH, coinsText, DEPT, fmt, UI } from '../../content/uk';
 import { X } from '../../content/ws3';
 import { errorText } from '../../content/uk';
-import { partnerName, send } from '../../game/sessionHost';
+import { leaveGame, partnerName, send } from '../../game/sessionHost';
 import { RULES } from '../../shared/constants';
 import type { Dept, GameView, Unit } from '../../shared/types';
 import { useApp } from '../../state/store';
@@ -260,7 +260,7 @@ export function GameScreen({ v }: { v: GameView }): ReactElement {
               {handItems.length === 0 ? <p className="note">{X.nothingDrawn}</p> : null}
               {handItems.map((it) => (
                 <DeckCardTile key={`${it.isHand ? 'h' : 'p'}${it.i}-${it.id}`} id={it.id} size="hand" dim={!it.isHand}
-                  state={it.isHand && target === it.i ? 'selected' : it.isHand ? 'play' : ''} badge={it.isHand ? 'ГРАЙ' : outcome(it.id)}
+                  state={it.isHand && target === it.i ? 'selected' : it.isHand ? 'play' : ''} badge={it.isHand ? X.play : outcome(it.id)}
                   testId={it.isHand ? `hand-${it.i}` : `played-${it.i}`} onClick={() => onHandTile(it.isHand, it.i)} />
               ))}
               {handN > 5 ? <span className="hand-more" aria-hidden="true" /> : null}
@@ -387,7 +387,7 @@ export function GameScreen({ v }: { v: GameView }): ReactElement {
           </div>
           {bonusUnits[bonusPick] ? (
             <div className="bonus-detail" data-testid="bonus-detail">
-              <b>{emp(bonusUnits[bonusPick]).name}</b> · {DEPT[emp(bonusUnits[bonusPick]).dept].name}
+              <p><b>{emp(bonusUnits[bonusPick]).name}</b> · {DEPT[emp(bonusUnits[bonusPick]).dept].name}</p>
               <p className="ability">{emp(bonusUnits[bonusPick]).text || X.noAbility}</p>
               <p className="flavor">{emp(bonusUnits[bonusPick]).flavor}</p>
             </div>
@@ -407,7 +407,7 @@ export function GameScreen({ v }: { v: GameView }): ReactElement {
       ) : null}
       {confirm?.kind === 'leave' ? (
         <Confirm text={UI.leaveConfirm} yes={UI.leave} no={UI.readyBack} testId="confirm-leave" onNo={() => setConfirm(null)}
-          onYes={() => { setConfirm(null); void import('../../game/sessionHost').then((m) => m.leaveGame()); }} />
+          onYes={() => { setConfirm(null); leaveGame(); }} />
       ) : null}
     </Frame>
   );

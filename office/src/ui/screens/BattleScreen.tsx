@@ -68,7 +68,7 @@ export function BattleScreen({ v }: { v: GameView }): ReactElement {
 
   const tileEl = (uid: number): HTMLElement | null => rootRef.current?.querySelector<HTMLElement>(`[data-uid="${uid}"]`) ?? null;
   const posOf = (uid: number): { x: number; y: number } | null => {
-    const el = tileEl(uid); const root = rootRef.current;
+    const el = rootRef.current?.querySelector<HTMLElement>(`[data-slot="${uid}"]`) ?? null; const root = rootRef.current;
     if (!el || !root) return null;
     const r = el.getBoundingClientRect(); const b = root.getBoundingClientRect();
     return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height * 0.3 };
@@ -150,6 +150,7 @@ export function BattleScreen({ v }: { v: GameView }): ReactElement {
     const pre = rowsBefore(beats, i);
     putRows(i === 0 ? rec.start : pre);
     if (i === 0) setBudget([lossBefore(0), lossBefore(1)]);
+    if (!st.playing) return clearTimers;               // a fixture frozen at a beat: show where the beat starts
     const reduced = reducedMotion();
     const end = beat.ms / sp;
     const finish = (): void => putRows(beat.after);
@@ -280,6 +281,7 @@ export function BattleScreen({ v }: { v: GameView }): ReactElement {
         </header>
         <ConnectionBanner />
 
+        <div className="arena">
         <div className="bbar" data-testid="bbar-opp"><span className="bname">{nameOf(opp)} · {branchOf(opp)}</span><BudgetBar health={budget[opp]} testId="budget-opp" /></div>
         {renderRow(opp)}
 
@@ -291,6 +293,7 @@ export function BattleScreen({ v }: { v: GameView }): ReactElement {
 
         {renderRow(me)}
         <div className="bbar" data-testid="bbar-me"><span className="bname">{nameOf(me)} · {branchOf(me)}</span><BudgetBar health={budget[me]} testId="budget-me" /></div>
+        </div>
 
         <div className="floaters" aria-hidden="true">
           {floaters.map((f) => (

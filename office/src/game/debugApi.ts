@@ -2,6 +2,7 @@
 import type { BotLevel } from '../ai/bots';
 import type { Snapshot } from '../shared/session';
 import type { GameView, Intent } from '../shared/types';
+import { UI } from '../content/uk';
 import { loadName, saveSpeed } from '../state/profile';
 import { battleRegistry } from './battlePlayer';
 import { currentSession, latestSnapshot, startSolo } from './sessionHost';
@@ -63,7 +64,7 @@ export function installDebugApi(): void {
     state: () => latestSnapshot(),
     view: () => latestSnapshot().view,
     send: sendAndWait,
-    solo: { start: async (level, seed) => { await startSolo(level, loadName() || 'Гість', { seed }); } },
+    solo: { start: async (level, seed) => { await startSolo(level, loadName() || UI.nameDefault, { seed }); } },
     bot: { step, turn },
     battle: {
       skip: () => { battleRegistry.player?.skip(); },

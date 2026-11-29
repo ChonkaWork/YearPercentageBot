@@ -10,6 +10,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/game.css';
 import { createRoot } from 'react-dom/client';
+import { UI } from './content/uk';
 import { App } from './App';
 import { installDebugApi } from './game/debugApi';
 import { attach, openOnline, setHoldOnline, startSolo, urlParams } from './game/sessionHost';
@@ -29,8 +30,8 @@ if (fixture) {
   void import('./ui/fixtures').then((m) => { const s = m.createFixtureSession(fixture); if (s) attach(s, 'fixture'); });
 } else if (solo === 'intern' || solo === 'assistant' || solo === 'manager') {
   setHoldOnline(true);
-  void startSolo(solo, loadName() || 'Гість');
+  void startSolo(solo, loadName() || UI.nameDefault);
 } else if (hasSavedSession()) void openOnline();
-else if (savedLocal()) { setHoldOnline(true); void startSolo(savedLocal()!.level, loadName() || 'Гість'); }
+else if (savedLocal()) { setHoldOnline(true); void startSolo(savedLocal()!.level, loadName() || UI.nameDefault); }
 
 createRoot(document.getElementById('root') as HTMLElement).render(<App />);

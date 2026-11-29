@@ -5,6 +5,7 @@ import { errorText, GAME_SUBTITLE, GAME_TITLE, UI } from '../../content/uk';
 import { X } from '../../content/ws3';
 import { openOnline, startSolo } from '../../game/sessionHost';
 import { NAME_MAX } from '../../shared/constants';
+import { HOME_ROOM } from '../../shared/wire';
 import { cleanName, loadName, saveName, savedLocal } from '../../state/profile';
 import { useApp } from '../../state/store';
 import { IconChevron } from '../art/glyphs';
@@ -47,7 +48,8 @@ export function TitleScreen(): ReactElement {
   useEffect(() => { void openOnline(); }, []);
 
   const withName = (fn: (n: string) => void): void => { const n = cleanName(name); saveName(n); fn(n); };
-  const home = (): void => withName((n) => { void openOnline().then((s) => s?.join('1111', n)); });
+  // «Кімната 1111»: the first phone creates it (the hub gives the free home code to a new room), the second joins it
+  const home = (): void => withName((n) => { void openOnline().then((s) => { if (!s) return; if (s.get().rooms.some((r) => r.code === HOME_ROOM)) s.join(HOME_ROOM, n); else s.create(n); }); });
   const create = (): void => withName((n) => { void openOnline().then((s) => s?.create(n)); });
   const join = (c: string): void => withName((n) => { void openOnline().then((s) => s?.join(c.trim().toUpperCase(), n)); });
   const solo = (level: BotLevel): void => withName((n) => { void startSolo(level, n); });

@@ -40,9 +40,9 @@ function playTo(seed: number, round: number, keepBattle = false): GameState {
 let uid = 9000;
 const unit = (id: string, o: Partial<Unit> & { gold?: boolean } = {}): Unit => ({ uid: uid++, id, gold: false, atk: 0, hp: 0, kw: [], temp: [], ...o });
 
-function craftFull(s: GameState): GameState {
+function craftFull(s: GameState, coinsOverride?: number): GameState {
   const p = s.players[0];
-  p.floor = 4; p.upCost = 5; p.coins = 7; p.frozen = false; p.shredded = false; p.ready = false;
+  p.floor = 4; p.upCost = 5; p.coins = coinsOverride ?? 7; s.players[1].ready = false; p.frozen = false; p.shredded = false; p.ready = false;
   p.board = [
     unit('jim', { atk: 5, hp: 4 }), unit('kevin', { atk: 2, hp: 3 }), unit('kevin', { atk: 2, hp: 3 }),
     unit('dwight', { gold: true, atk: 8, hp: 8 }), unit('darryl', { atk: 3, hp: 7, kw: ['taunt'] }),
@@ -67,7 +67,10 @@ export function buildFixture(name: FixtureName): { state: GameState; battle?: { 
       return { state: s };
     }
     case 'recruit-early': return { state: playTo(SEED, 1) };
-    case 'recruit-full': return { state: craftFull(playTo(SEED, 8)) };
+    case 'recruit-full': {
+      const c = new URLSearchParams(location.search).get('coins');
+      return { state: craftFull(playTo(SEED, 8), c && /^\d+$/.test(c) ? Number(c) : undefined) };
+    }
     case 'bonus': {
       const s = playTo(SEED, 5);
       s.players[0].bonus = ['dwight', 'angela', 'darryl'];
