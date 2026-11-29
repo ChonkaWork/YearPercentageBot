@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120e1f">
+<title>Ігри вдома</title>
+<style>
+  :root {
+    --bg0: #120e1f; --bg1: #221a3a; --card: #efe0bd; --card-edge: #b99f6a; --ink: #2a1f3a; --ink-soft: #5d5070;
+    --gold: #f2b25c; --ok: #4fae7d; --wait: #d9a441; --bad: #b5412f; --muted: rgba(239, 224, 189, .65);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: linear-gradient(180deg, var(--bg0), var(--bg1)); color: var(--card);
+    font-family: Georgia, 'Times New Roman', serif; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 30px; margin: 4px 0 4px; color: var(--gold); font-weight: 700; letter-spacing: .3px; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
+  .list { display: grid; gap: 14px; }
+  a.game {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-decoration: none;
+    background: var(--card); color: var(--ink); border: 1px solid var(--card-edge); border-radius: 14px;
+    padding: 16px 16px 15px; min-height: 88px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease;
+  }
+  a.game:active { transform: scale(.98); }
+  a.game[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .name { font-size: 21px; font-weight: 700; }
+  .desc { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
+  .tag { font-size: 13px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--card-edge); white-space: nowrap; }
+  .status { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--wait); flex: none; }
+  .dot.up { background: var(--ok); }
+  .dot.broken { background: var(--bad); }
+  .foot { margin-top: 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .err { color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ігри вдома</h1>
+  <p class="sub">Обери гру. Для гри на двох обоє відкриваєте ту саму.</p>
+  <div class="list" id="list"><p class="err">Завантажую…</p></div>
+  <p class="foot">Щоб повернутися сюди, просто натисни «назад» у браузері або відкрий цю адресу знову.</p>
+</main>
+<script>
+  const INFO = {
+    express: { desc: 'Залізниця на двох: «Пасажири» і «Нічний рейс». Кімната 1111.', tag: 'на двох' },
+    detective: { desc: 'Детектив на двох, приблизно пів години. Кімната 1111.', tag: 'на двох' },
+    racer: { desc: 'Аркадні перегони, кампанію можна їхати вдвох.', tag: 'на двох' },
+    ashen: { desc: 'Темний декбілдер-рогалик.', tag: 'соло' },
+  };
+  const LABEL = { up: 'працює', starting: 'запускається…', building: 'збирається на ноуті…', installing: 'встановлюється на ноуті…', waiting: 'чекає черги…', broken: 'не працює' };
+  const list = document.getElementById('list');
+  const hrefOf = (g) => g.path ? g.path : `${location.protocol}//${location.hostname}:${g.port}/`;
+
+  function render(games) {
+    list.replaceChildren(...games.map((g) => {
+      const info = INFO[g.id] || { desc: '', tag: '' };
+      const a = document.createElement('a');
+      a.className = 'game';
+      a.href = hrefOf(g);
+      a.dataset.testid = 'game-' + g.id;
+      if (g.status !== 'up') a.setAttribute('aria-disabled', 'true');
+      const name = document.createElement('span'); name.className = 'name'; name.textContent = g.name;
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = info.tag;
+      const desc = document.createElement('span'); desc.className = 'desc'; desc.textContent = info.desc;
+      const status = document.createElement('span'); status.className = 'status';
+      const dot = document.createElement('span'); dot.className = 'dot ' + g.status;
+      const label = document.createElement('span'); label.textContent = (LABEL[g.status] || g.status) + (g.note ? ` (${g.note})` : '');
+      status.append(dot, label);
+      a.append(name, tag, desc, status);
+      return a;
+    }));
+  }
+
+  async function tick() {
+    try {
+      const r = await fetch('/status', { cache: 'no-store' });
+      const games = await r.json();
+      render(games);
+      const pending = games.some((g) => g.status !== 'up' && g.status !== 'broken');
+      setTimeout(tick, pending ? 2000 : 10000);
+    } catch {
+      list.innerHTML = '<p class="err">Ноут не відповідає. Перевір, що вікно з іграми відкрите.</p>';
+      setTimeout(tick, 4000);
+    }
+  }
+  tick();
+</script>
+</body>
+</html>

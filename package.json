@@ -1,0 +1,9 @@
+{
+  "name": "home-games",
+  "private": true,
+  "description": "One command for all games on the laptop: npm run lan",
+  "type": "module",
+  "scripts": {
+    "lan": "node hub/launch.mjs"
+  }
+}
