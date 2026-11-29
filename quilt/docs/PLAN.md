@@ -124,7 +124,7 @@ Higher score wins. Equal scores: **the player who moved second in this game wins
 151 cells in total for 128 quilt cells; 22 spiders; about 8 patches are left in the circle at the end.
 
 ### 2.9 Why these numbers (short; details in `docs/BALANCE.md`)
-- 8x8 and a 40-step track make time the scarce thing: a strong bot covers about 56 of 64 cells and spins about 5 times a game.
+- 8x8 and a 40-step track make time the scarce thing: a strong bot covers about 56 of 64 cells and spins about 6 times a game.
 - Every bell pays a flat 2 thread on top of the spiders. This keeps the early game from stalling without making the spider snowball bigger.
 - The first mover's edge is about half a point; the tie rule (2.6) cancels it.
 
@@ -350,8 +350,8 @@ Room rules: exactly detective's (`server/rooms.ts`), with these points:
 - **Placement (both):** try every orientation and position, keep the one with the most edges touching the quilt border or other patches. The strong bot re-ranks the best six by a penalty for sealed pockets of 1-4 cells and by progress towards the cat's square.
 - **greedy («Тітка Мотря»):** takes the action with the best immediate value: `2 x cells + spiders x bells still ahead - cost - time`; a pass is worth 0. One ply, no look at the opponent.
 - **strong («Кума Солоха»):** a 4-action look-ahead (minimax with alpha-beta over buy/buy/buy/pass, turn order as in the rules); every leaf is scored by playing the game to the end with the greedy rule for both sides and taking the real score difference (ties resolved by `tieTo`).
-- Strength (BALANCE.md): strong beats greedy about 3 games in 4; greedy beats random 93%.
-- Cost: about 20 ms per move on a laptop at depth 4, so well under half a second on a phone. Run it on the main thread inside the bot's "thinking" timeout; no worker.
+- Strength (BALANCE.md): strong beats greedy 78.5% of the time at the shipped depth; greedy beats random 91%.
+- Cost: about 12 ms per move on average on a laptop at depth 4 (476 ms for a whole bot-vs-bot game), so well under half a second on a phone. Run it on the main thread inside the bot's "thinking" timeout; no worker.
 
 The bot lives only in the browser (`LocalSession`, mode `bot`). The hub has no bot.
 
@@ -487,7 +487,7 @@ The whole reveal is at most about 10 s. Under `prefers-reduced-motion` only step
 - `engine.test.ts` (given, WS1 extends): turn order (behind moves; same space → the later arrival; a token on 40 never moves); pass to 40 when the opponent is there; bells pay `2 + spiders` including the patch just bought, several bells in one move; bonus patches: taken by reaching and by passing over, `pending` blocks buy/pass (`patch_first`), two in one move, none for a full quilt; the cat: first 6x6 only, also by a bonus patch, never moves; every error code of section 5 in the stated order; end only when both are on 40 and `pending === 0`; score and `tieTo`; rematch (new circle, loser first, `game + 1`); the input is never mutated.
 - `geometry.test.ts` (WS1): 1-8 orientations per patch and exact counts for a few (`skrynia` 1, `mitla` 2, `kazhan` 4, `zhaba` 8); `orient` matches `orientations`; `fitsAt` bounds and overlap; `hasSquare`; `firstSpot` returns a legal spot or null; `magnet` reach; `reorient` keeps the patch inside.
 - `view.test.ts`, `preview.test.ts` (WS1): `viewFor` for both seats along a scripted game; `previewMove` equals what `applyIntent` then does (thread, position, bells, bonus patches, next player) for every legal action along 20 bot games.
-- `bot.test.ts` (WS2): both levels return only legal intents along 50 seeded games; deterministic; strong beats greedy in at least 60 of 100 seeded games at depth 2 (the sim's number is about 73%).
+- `bot.test.ts` (WS2): both levels return only legal intents along 50 seeded games; deterministic; strong beats greedy in at least 60 of 100 seeded games at depth 2 (the sim's number is 72%).
 - `localSession.test.ts` (WS2): bot mode plays to `done` with `botDelay: 0`; the bot handles its own bonus patches and several turns in a row; hot seat follows the turn; save and resume; a damaged save is dropped.
 - `lastAction.test.ts`, `reveal.test.ts` (WS2): the toast rules of 8.3; the reveal script: step order, the hole interval cap, the cat branch, the tie line.
 - `uk.test.ts` (WS2): `plural` for 0, 1, 2, 5, 11, 12, 21, 22, 25, 101; every `IntentError` and `RoomError` has a text; every `PieceDef` has a name and an accusative.
