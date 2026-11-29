@@ -1,6 +1,5 @@
 // Creates and holds the one Session (online through the hub, or local: bot / one phone) and feeds the UI store.
 import { errorText } from '../content/uk';
-import { STORAGE } from '../shared/constants';
 import type { Session, Snapshot } from '../shared/session';
 import type { BotLevel, Intent, Seat } from '../shared/types';
 import { vibrate } from '../platform';
@@ -67,13 +66,6 @@ function detach(): void {
   kind = null;
 }
 
-interface OnlineMod { createOnlineSession(o: { url: string; name?: string; storage: Store; seatKey?: string }): DebugSession }
-interface SocketMod { wsUrlFor(loc: Location): string }
-
-// `import.meta.glob` is a dynamic import that does not break the build while the file is missing (WS1 delivers it).
-const onlineLoaders = import.meta.glob('../session/onlineSession.ts');
-const socketLoaders = import.meta.glob('../session/socket.ts');
-
 /** A local game is starting: the hub must not be opened over it. */
 export function setHoldOnline(on: boolean): void { holdOnline = on; }
 
@@ -84,11 +76,8 @@ export function openOnline(): Promise<DebugSession | null> {
   if (opening) return opening;
   opening = (async () => {
     try {
-      const lo = Object.values(onlineLoaders)[0];
-      const ls = Object.values(socketLoaders)[0];
-      if (!lo || !ls) throw new Error('online session is not built yet');
-      const [{ createOnlineSession }, { wsUrlFor }] = await Promise.all([lo() as Promise<OnlineMod>, ls() as Promise<SocketMod>]);
-      const s = createOnlineSession({ url: wsUrlFor(location), name: loadName(), storage: storage(), seatKey: STORAGE.session });
+      const [{ createOnlineSession }, { wsUrlFor }] = await Promise.all([import('../session/onlineSession'), import('../session/socket')]);
+      const s = createOnlineSession({ url: wsUrlFor(location), name: loadName(), storage: storage(), target: window });
       if (session && kind !== 'online') { try { s.dispose(); } catch { /* ignore */ } return session; }
       attach(s, 'online');
       return s;

@@ -26,7 +26,7 @@ export function ActionBar({ yourTurn, pending, passGain, placing, cost, ready, w
         <button type="button" className="btn-icon" data-testid="btn-rotate" onClick={rotate} disabled={disabled}><Rotate size={22} /><span>{UK.btnRotate}</span></button>
         <button type="button" className="btn-icon" data-testid="btn-flip" onClick={flip} disabled={disabled}><Flip size={22} /><span>{UK.btnFlip}</span></button>
         <button type="button" className="btn-icon" data-testid="btn-cancel" onClick={cancel} disabled={disabled}><Cross size={22} /><span>{UK.btnCancel}</span></button>
-        <button type="button" className="btn btn-sew" data-testid="btn-sew" onClick={sew} disabled={!ready || disabled}>
+        <button type="button" className={'btn btn-sew' + (ready ? '' : ' bad')} data-testid="btn-sew" onClick={sew} disabled={!ready || disabled}>
           {ready ? fmt(UK.btnSewCost, { cost }) : UK.btnSewBad}
         </button>
       </div>
@@ -36,6 +36,7 @@ export function ActionBar({ yourTurn, pending, passGain, placing, cost, ready, w
     return (
       <div className="actionbar placing" data-testid="actionbar">
         <button type="button" className="btn btn-sew" data-testid="btn-sew" onClick={sew} disabled={!ready || disabled}>{UK.btnSewLatka}</button>
+        <button type="button" className="btn-help" data-testid="btn-howto" aria-label={UK.btnHowTo} onClick={() => openSheet('howto')}><Question size={26} /></button>
       </div>
     );
   }
