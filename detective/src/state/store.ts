@@ -40,7 +40,7 @@ export const useApp = create<AppState>((set) => ({
   setSnap: (snap) => set({ snap }),
   setTab: (tab) => set({ tab, sheet: null }),
   openSheet: (sheet) => set({ sheet }),
-  pushToast: (text, kind = 'info') => set((s) => ({ toasts: [...s.toasts.slice(-2), { id: ++toastSeq, text, kind }] })),
+  pushToast: (text, kind = 'info') => set((s) => ({ toasts: [...s.toasts.slice(-1), { id: ++toastSeq, text, kind }] })),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setNbSeen: (nbSeen) => set({ nbSeen }),
   reset: () => set({ tab: 'investigate', sheet: null, toasts: [], nbSeen: null, giveUpResume: false }),

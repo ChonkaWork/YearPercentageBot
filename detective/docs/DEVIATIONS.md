@@ -22,3 +22,15 @@
 - **Default guest name** when a name is empty is `Гість` (not in `uk.ts`; hub-side only).
 - **`rev`** restarts from 0 when a room is restored from disk; clients must not compare it across hub restarts.
 - Online client validates a `state` frame only loosely (`game.v === 1`, phase, seat, arrays): it does not import the case.
+
+# Deviations from PLAN.md (WS3, UI)
+
+- **Header hint button** has the testid `header-hint` (it opens the Notebook tab); `btn-hint` is the "take a hint" button in the Notebook, which asks for confirmation first (`btn-confirm-yes` / `btn-confirm-no`). Two elements with one testid would break strict locators.
+- **Case order of nodes**: the view carries no case order, so available nodes are listed in unlock order inside a place.
+- **Minutes**: `view` has no `minutesPerMark`; `src/game/format.ts` hardcodes 15 (= `case.json`). The try button of a lock shows the node cost, the wrong-guess line shows 15 min (`wrongCost` is not in the view).
+- **`seen`** is sent when a fresh row has been at least 60 % visible for 1.5 s (IntersectionObserver), not 1.5 s after any render.
+- **Final phase** has three panes at the top (answers, my cards, notebook) instead of a tab bar; the hint button is hidden outside `play`.
+- **Result buttons** (again, to title) are at the end of the scroll, not sticky, to keep the screen readable at 360x640.
+- **Solo strip** is shown on every game screen (brief, game, final, result), above the footer, not only above the tab bar; `?solo` starts straight into the game, skipping the Title.
+- **Toasts**: only the latest one is kept on screen; errors from `lastError` are shown as toasts too.
+- **Extra testids**: `btn-close`, `btn-leave`, `btn-back`, `btn-again`, `btn-to-title`, `btn-solo`, `btn-create`, `btn-join`, `name-input`, `code-input`, `room-<code>`, `keypad-erase`, `suspect-<id>`, `pin-<id>`, `unpin-<id>`, `question-<q>`, `final-pane-<id>`, `lock-wrong`, `code-display`, `stars`, `result-score`, `result-title`, `ans-<q>`, `connecting-screen`.

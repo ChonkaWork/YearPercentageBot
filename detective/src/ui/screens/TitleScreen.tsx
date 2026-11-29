@@ -50,7 +50,7 @@ export function TitleScreen(): ReactElement {
           <p className="tag">{UK.titleTagline}</p>
         </div>
 
-        {!canNet && snap.link !== 'local' ? <div className="err" role="status" data-testid="title-offline">{UK.offline}</div> : null}
+        {!canNet && snap.link !== 'local' && snap.status === 'idle' ? <div className="err" role="status" data-testid="title-offline">{UK.offline}</div> : null}
         {snap.lastError ? <div className="err" role="alert" data-testid="title-error">{errorText(snap.lastError)}</div> : null}
 
         <div className="field">

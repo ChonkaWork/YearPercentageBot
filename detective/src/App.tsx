@@ -37,7 +37,7 @@ function Screen(): ReactElement {
     return <ResultScreen v={v} />;
   }
   if (snap.status === 'lobby') return <LobbyScreen />;
-  if ((snap.status === 'idle' || snap.status === 'connecting') && !giveUp && !snap.lastError && snap.link !== 'local' && hasSavedSession()) return <Splash />;
+  if (snap.status === 'connecting' && !giveUp && !snap.lastError && snap.link !== 'local' && hasSavedSession()) return <Splash />;
   return <TitleScreen />;
 }
 

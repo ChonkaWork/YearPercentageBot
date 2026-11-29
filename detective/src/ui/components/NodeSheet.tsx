@@ -77,6 +77,11 @@ function OpenSheet({ view, node, onClose }: { view: GameView; node: NodeCard; on
       foot={<button type="button" className="btn primary" data-testid="btn-open" disabled={!ready} onClick={go}>{label}</button>}>
       {!lock ? <p className="aloud" style={{ fontStyle: 'normal' }}>{costText(node.cost)}</p> : <></>}
       {lock ? <p className="prompt">{lock.prompt}</p> : <></>}
+      {showWrong && wrong ? (
+        <div className="wrongbox" data-testid="lock-wrong" role="alert">
+          <b>{UK.lockWrongTitle}</b>{wrong.text} {fmt(UK.lockWrongCost, { min: marksToMin(1) })}
+        </div>
+      ) : <></>}
       {lock?.kind === 'code' ? <Keypad digits={lock.digits} value={value} onChange={setValue} /> : <></>}
       {lock?.kind === 'choice' ? (
         <div className="opts" role="radiogroup">
@@ -86,11 +91,6 @@ function OpenSheet({ view, node, onClose }: { view: GameView; node: NodeCard; on
               <span className="radio" />{o.text}
             </button>
           ))}
-        </div>
-      ) : <></>}
-      {showWrong && wrong ? (
-        <div className="wrongbox" data-testid="lock-wrong" role="alert">
-          <b>{UK.lockWrongTitle}</b>{wrong.text} {fmt(UK.lockWrongCost, { min: marksToMin(1) })}
         </div>
       ) : <></>}
       {lock && lock.kind === 'code' && tried.length > 0 ? (

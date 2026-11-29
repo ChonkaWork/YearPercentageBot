@@ -8,7 +8,6 @@ import { IDLE_SNAPSHOT, useApp } from '../state/store';
 import { diffToasts } from './diff';
 
 type DebugSession = Session & { debugCut?(ms: number): void };
-type OnlineFactory = (o: { url: string; name: string; storage: Storage; seatKey?: string }) => DebugSession;
 
 let session: DebugSession | null = null;
 let kind: 'online' | 'local' | null = null;
@@ -23,11 +22,6 @@ export function urlParams(): URLSearchParams {
 export function currentSession(): DebugSession | null { return session; }
 export function sessionKind(): 'online' | 'local' | null { return kind; }
 export function latestSnapshot(): Snapshot { return session?.get() ?? useApp.getState().snap; }
-
-function wsUrl(): string {
-  const proto = typeof location !== 'undefined' && location.protocol === 'https:' ? 'wss' : 'ws';
-  return `${proto}://${typeof location !== 'undefined' ? location.host : 'localhost:5195'}/ws`;
-}
 
 function attach(s: DebugSession, k: 'online' | 'local'): void {
   detach();
@@ -61,14 +55,10 @@ function detach(): void {
 export function openOnline(): Promise<DebugSession | null> {
   if (session && kind === 'online') return Promise.resolve(session);
   if (opening) return opening;
-  const loaders = import.meta.glob('../session/onlineSession.ts');
-  const load = Object.values(loaders)[0];
   opening = (async () => {
     try {
-      if (!load) throw new Error('no online session');
-      const mod = (await load()) as { createOnlineSession?: OnlineFactory };
-      if (!mod.createOnlineSession) throw new Error('no createOnlineSession');
-      const s = mod.createOnlineSession({ url: wsUrl(), name: loadName(), storage: localStorage, seatKey: STORAGE.session });
+      const [{ createOnlineSession }, { wsUrlFor }] = await Promise.all([import('../session/onlineSession'), import('../session/socket')]);
+      const s = createOnlineSession({ url: wsUrlFor(location), name: loadName(), storage: localStorage, seatKey: STORAGE.session });
       attach(s, 'online');
       return s;
     } catch {

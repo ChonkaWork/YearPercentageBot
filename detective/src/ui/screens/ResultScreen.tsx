@@ -17,17 +17,7 @@ export function ResultScreen({ v }: { v: GameView }): ReactElement | null {
   const pName = partnerName(snap);
   const missed = (['scout', 'scribe'] as Role[]).map((role) => ({ role, items: r.missed.filter((m) => m.role === role) })).filter((g) => g.items.length > 0);
   return (
-    <Frame testId="result-screen"
-      foot={(
-        <div className="frame-foot">
-          <button type="button" className={`btn ${againMine ? 'quiet' : 'primary'}`} data-testid="btn-again" aria-pressed={againMine}
-            onClick={() => send({ t: 'again', on: !againMine })}>{UK.btnAgain}</button>
-          <p className="status-line">
-            {againMine ? UK.againYou : v.again[other] && snap.link !== 'local' ? fmt(UK.againPartner, { name: pName }) : ' '}
-          </p>
-          <button type="button" className="btn quiet" data-testid="btn-to-title" style={{ minHeight: 44, fontSize: 20 }} onClick={leaveGame}>{UK.btnToTitle}</button>
-        </div>
-      )}>
+    <Frame testId="result-screen">
       <div className="rtop">
         <p className="sec-title" style={{ fontSize: 24 }}>{UK.resultTitle}</p>
         <Stars n={r.stars} />
@@ -71,6 +61,14 @@ export function ResultScreen({ v }: { v: GameView }): ReactElement | null {
             <ul>{g.items.map((m, i) => <li key={i}><b>{m.title}.</b> {m.pin}</li>)}</ul>
           </div>
         ))}
+      </div>
+      <div className="sec">
+        <button type="button" className={`btn ${againMine ? 'quiet' : 'primary'}`} data-testid="btn-again" aria-pressed={againMine}
+          onClick={() => send({ t: 'again', on: !againMine })}>{UK.btnAgain}</button>
+        <p className="status-line">
+          {againMine ? UK.againYou : v.again[other] && snap.link !== 'local' ? fmt(UK.againPartner, { name: pName }) : '\u00a0'}
+        </p>
+        <button type="button" className="btn quiet" data-testid="btn-to-title" style={{ minHeight: 44, fontSize: 20 }} onClick={leaveGame}>{UK.btnToTitle}</button>
       </div>
     </Frame>
   );

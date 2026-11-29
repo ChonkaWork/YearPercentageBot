@@ -135,3 +135,6 @@
 .missed li { margin-bottom: 6px; font-size: 16px; line-height: 1.3; }
 .missed ul { margin: 4px 0 0; padding-left: 20px; }
 .gfoot:empty { display: none; }
+.verdict svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pin > span svg { width: 20px; height: 20px; stroke: var(--parchment); opacity: .55; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pin > span { flex: none; width: 36px !important; display: grid; place-items: center; align-self: center; }
