@@ -1,0 +1,16 @@
+:root {
+  --night-0: #120e1f; --night-1: #1b1530; --night-2: #2b2145;
+  --parchment: #efe0bd; --parchment-shade: #d8c294; --parchment-edge: #b99f6a;
+  --ink: #2a1f3a; --ink-soft: #5d5070;
+  --candle: #f2b25c; --flame: #ffd98a; --ember: #e2703a;
+  --moss: #6f9a6a;      /* Scout accent */
+  --lapis: #6d8fc9;     /* Scribe accent */
+  --wax: #b5412f;       /* suspicion, wrong guess */
+  --ok: #4fae7d;        /* cleared, correct */
+  --dawn: #f0c9a8;
+  --font-display: 'Caveat', cursive; --font-body: 'Alegreya', serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --accent: var(--moss);
+}
