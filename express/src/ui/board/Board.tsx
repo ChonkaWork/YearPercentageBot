@@ -1,4 +1,4 @@
-// The board renderer (PLAN 5.2, 5.3): an SVG with viewBox 0 0 700 700, one parchment sheet of 7x7 cells drawn as ink.
+// The board renderer (PLAN 5.2, 5.3): an SVG with viewBox 0 0 BOARD_SIZE (GRID x GRID cells of 100 units), one parchment sheet drawn as ink.
 // The same component draws the own board, the live mini board, the expanded opponent board and the final boards.
 import { memo, useEffect, useMemo, useRef, type PointerEvent as RPE, type ReactNode, type Ref } from 'react';
 import { analyze } from '../../engine';
@@ -7,6 +7,7 @@ import type { BoardState, MapDef, PlacedPiece } from '../../shared/types';
 import { Fireplace, Forest, Lake, Willow } from './terrain';
 import { PieceGlyph } from './PieceGlyph';
 import { cellX, cellY, MID, stationStub, vec, BOARD_SIZE } from './geometry';
+import { GRID, ROUNDS } from '../../shared/constants';
 import type { Ghost } from './ghost';
 import { depotIcon, stationIcon } from './stationIcons';
 import { ColorSymbol, COLOR_VAR } from './symbols';
@@ -87,27 +88,27 @@ function BoardImpl(p: BoardProps) {
   useEffect(() => { known.current = new Set(keys); });
 
   const terrain = (c: number): 'plain' | 'lake' | 'forest' => {
-    const ch = map.rows[Math.floor(c / 7)][c % 7];
+    const ch = map.rows[Math.floor(c / GRID)][c % GRID];
     return ch === '~' ? 'lake' : ch === '^' ? 'forest' : 'plain';
   };
   const stationCells = new Set(map.stations.map((s) => s.cell));
   const pieceAt = new Map(board.pieces.map((pc) => [pc.cell, pc]));
   const delivering = new Set(analysis.delivering);
   const showName = (c: number): boolean => !mini && (p.names === true || p.labelCell === c);
-  const cells = Array.from({ length: 49 }, (_, i) => i);
+  const cells = Array.from({ length: GRID * GRID }, (_, i) => i);
 
   const stubs: { cell: number; d: number }[] = [];
   for (const pc of board.pieces) {
     for (const d of exitDirs(pc.kind, pc.rot)) {
       const [vx, vy] = vec(d);
-      const nx = (pc.cell % 7) + vx, ny = Math.floor(pc.cell / 7) + vy;
-      if (nx < 0 || ny < 0 || nx > 6 || ny > 6) continue;
-      const n = ny * 7 + nx;
+      const nx = (pc.cell % GRID) + vx, ny = Math.floor(pc.cell / GRID) + vy;
+      if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue;
+      const n = ny * GRID + nx;
       if (stationCells.has(n) || n === map.depot) stubs.push({ cell: n, d: (d + 2) % 4 });
     }
   }
 
-  const looseMarks = round >= 5 || p.variant === 'final' ? analysis.looseEnds : [];
+  const looseMarks = round >= ROUNDS - 2 || p.variant === 'final' ? analysis.looseEnds : [];
 
   return (
     <svg
@@ -118,7 +119,7 @@ function BoardImpl(p: BoardProps) {
       data-play-area={p.playArea ? '' : undefined}
       role="img"
     >
-      <rect x={7} y={7} width={686} height={686} rx={mini ? 36 : 6} fill="url(#paper-grad)" filter={mini ? undefined : 'url(#deckle)'} className="paper" />
+      <rect x={7} y={7} width={BOARD_SIZE - 14} height={BOARD_SIZE - 14} rx={mini ? 36 : 6} fill="url(#paper-grad)" filter={mini ? undefined : 'url(#deckle)'} className="paper" />
       <g className="terrain">
         {cells.map((c) => {
           const t = terrain(c);
@@ -133,8 +134,8 @@ function BoardImpl(p: BoardProps) {
       </g>
       {!mini && (
         <g className="grid">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <g key={i}><path d={`M${i * 100} 14 V686`} /><path d={`M14 ${i * 100} H686`} /></g>
+          {Array.from({ length: GRID - 1 }, (_, k) => k + 1).map((i) => (
+            <g key={i}><path d={`M${i * 100} 14 V${BOARD_SIZE - 14}`} /><path d={`M14 ${i * 100} H${BOARD_SIZE - 14}`} /></g>
           ))}
         </g>
       )}
@@ -212,7 +213,7 @@ function BoardImpl(p: BoardProps) {
           })}
         </g>
       )}
-      <rect x={7} y={7} width={686} height={686} rx={6} fill="url(#vignette)" pointerEvents="none" className="vignette" />
+      <rect x={7} y={7} width={BOARD_SIZE - 14} height={BOARD_SIZE - 14} rx={6} fill="url(#vignette)" pointerEvents="none" className="vignette" />
       {p.floo && p.floo.size > 0 && (
         <g className="floo-marks" pointerEvents="none">
           {[...p.floo].map((c) => (

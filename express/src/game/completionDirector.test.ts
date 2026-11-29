@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Action, GameState, PlayerState, Seat } from '../shared/types';
-import { H, V, boardOf, game, ordMap, type Spec } from '../engine/testkit';
+import { H, V, T, boardOf, game, ordMap, type Spec } from '../engine/testkit';
 import {
   ambientTrainCount, buildAmbientPlan, createDirector, MAX_WAITING, type DirectorEvent, type Play,
 } from './completionDirector';
@@ -9,7 +9,8 @@ const base = (): GameState => ({ ...game(), maps: [ordMap(), ordMap()], orders: 
 
 /** Appends one piece to a seat's board and pending (no engine validation: the director only diffs). */
 function put(g: GameState, seat: Seat, spec: Spec): GameState {
-  const [kind, cell, rot] = spec;
+  const [kind, rot] = [spec[0], spec[2]];
+  const cell = T(spec[1]); // specs are T-cells (see testkit)
   const p = g.players[seat];
   const a: Action = { t: 'piece', die: Math.min(3, p.pending.length) as 0 | 1 | 2 | 3, kind, cell, rot };
   const np: PlayerState = {

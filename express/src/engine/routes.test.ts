@@ -1,12 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import type { Dir, PieceKind, Rot } from '../shared/types';
 import {
-  buildPath, diffCompletions, distinctRots, exitsOf, loopThrough, mirrorRot, neighbour, pointAt, routeBetween,
+  buildPath as realBuildPath, diffCompletions as realDiff, distinctRots, exitsOf, loopThrough as realLoop, mirrorRot, neighbour, pointAt,
+  routeBetween as realRoute,
 } from './index';
-import type { RouteStep } from './index';
+import type { RouteStep, TrainPath } from './index';
+import type { BoardState, MapDef } from '../shared/types';
+import { GRID } from '../shared/constants';
 import { opposite } from './pieces';
 import type { Spec } from './testkit';
-import { H, V, boardOf, mapOf, ordMap } from './testkit';
+import { H, V, T, unT, boardOf, mapOf, ordMap } from './testkit';
+
+// Cells in this file are T-cells (the 7-wide drawing of the old board, see testkit `T`); these shims convert at the engine boundary.
+const tStep = (st: RouteStep): RouteStep => ({ ...st, cell: T(st.cell) });
+const uStep = (st: RouteStep): RouteStep => ({ ...st, cell: unT(st.cell) });
+const routeBetween = (m: MapDef, b: BoardState, from: number, to: number): RouteStep[] | null => {
+  const r = realRoute(m, b, T(from), T(to));
+  return r && r.map(uStep);
+};
+const buildPath = (m: MapDef, b: BoardState, steps: RouteStep[]): TrainPath => {
+  const p = realBuildPath(m, b, steps.map(tStep));
+  return { ...p, segs: p.segs.map((s) => ({ ...s, cell: unT(s.cell) })), stops: p.stops.map((s) => ({ ...s, cell: unT(s.cell) })) };
+};
+const loopThrough = (m: MapDef, b: BoardState, cell: number): number[] | null => realLoop(m, b, T(cell))?.map(unT) ?? null;
+const diffCompletions = (...a: Parameters<typeof realDiff>): ReturnType<typeof realDiff> =>
+  realDiff(a[0], a[1], a[2], a[3], a[4]).map((c) => {
+    if (c.kind === 'loop') return { ...c, cells: c.cells.map(unT) };
+    return 'from' in c ? { ...c, from: unT(c.from), to: unT(c.to) } : c;
+  });
 
 const KINDS: PieceKind[] = ['straight', 'curve', 'switch', 'cross', 'dcurve', 'halt', 'bridge', 'tunnelS', 'tunnelC'];
 const ROTS: Rot[] = [0, 1, 2, 3];
@@ -29,14 +50,14 @@ function checkContiguous(path: ReturnType<typeof buildPath>): void {
 describe('paths through every piece', () => {
   // piece in the middle (3,3) = cell 24, stations on its four sides
   const map = mapOf({ 0: 'D', 17: 'r', 25: 'g', 31: 'b', 23: 'y' });
-  const MID = 24;
+  const MID = T(24);
 
   for (const kind of KINDS) {
     it(`${kind}: every rotation and mirror, every ordered exit pair in a group`, () => {
       let cases = 0;
       for (const r0 of ROTS) {
         for (const rot of [r0, mirrorRot(kind, r0)]) {
-          const board = boardOf([[kind, MID, rot] as Spec]);
+          const board = boardOf([[kind, 24, rot] as Spec]);
           for (const group of exitsOf(kind, rot)) {
             for (const a of group) {
               for (const b of group) {
@@ -48,7 +69,7 @@ describe('paths through every piece', () => {
                   { cell: MID, enter: a, exit: b },
                   { cell: endCell, enter: opposite(b), exit: null },
                 ];
-                const path = buildPath(map, board, steps);
+                const path = realBuildPath(map, board, steps);
                 checkContiguous(path);
                 const piece = path.segs.filter((s) => s.cell === MID);
                 expect(piece).toHaveLength(1);
@@ -63,7 +84,7 @@ describe('paths through every piece', () => {
                 expect(angDiff(into.angle, angleOf(opposite(a))), 'entry heading').toBeLessThan(1e-3);
                 expect(angDiff(out.angle, angleOf(b)), 'exit heading').toBeLessThan(1e-3);
                 // the end points lie on the cell borders
-                const cx = (MID % 7) * 100, cy = Math.floor(MID / 7) * 100;
+                const cx = (MID % GRID) * 100, cy = Math.floor(MID / GRID) * 100;
                 const mid = [[50, 0], [100, 50], [50, 100], [0, 50]];
                 expect(piece[0].x0 - cx).toBeCloseTo(mid[a][0], 6);
                 expect(piece[0].y0 - cy).toBeCloseTo(mid[a][1], 6);
@@ -219,7 +240,7 @@ describe('loopThrough', () => {
     expect(c).toHaveLength(5);
     expect(new Set(c)).toEqual(new Set([16, 17, 23, 24]));
     for (let i = 1; i < c.length; i++) {
-      expect(Math.abs((c[i] % 7) - (c[i - 1] % 7)) + Math.abs(Math.floor(c[i] / 7) - Math.floor(c[i - 1] / 7))).toBe(1);
+      expect(Math.abs((c[i] % 7) - (c[i - 1] % 7)) + Math.abs(Math.floor(c[i] / 7) - Math.floor(c[i - 1] / 7))).toBe(1); // T-cells
     }
   });
   it('null when the cell is on no cycle', () => {

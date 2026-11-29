@@ -28,7 +28,7 @@ async function playAGame(a: Page, b: Page): Promise<void> {
 }
 
 for (const variant of ['list', 'code'] as const) {
-  test(`hub game, join by ${variant}: names, live opponent board, 7 rounds, same results, same map for both, rematch gives the other map`, async ({ browser }) => {
+  test(`hub game, join by ${variant}: names, live opponent board, 8 rounds, same results, same map for both, rematch gives the other map`, async ({ browser }) => {
     test.setTimeout(170_000);
     const { a, b, close } = await twoPlayers(browser);
     try {

@@ -1,15 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import type { Action, Dice, GameState, PieceKind, Rot } from '../shared/types';
 import {
-  applyIntent, canPlace, hasLegalAction, kindsForDie, legalActions, legalWillowCells, redactFor, rollRound, usedDice,
+  applyIntent as realApply, canPlace as realCanPlace, hasLegalAction, kindsForDie, legalActions, legalWillowCells as realWillow, redactFor, rollRound, usedDice,
 } from './index';
 import { exitMask } from './pieces';
 import {
-  boardOf, clone, deepFreeze, finishRound, findSeed, game, must, readyToFinish, rotWith, stdMap, withBoard, withDice,
+  T, TS, boardOf, clone, deepFreeze, finishRound, findSeed, game, must as realMust, readyToFinish, rotWith, stdMap, tIntent, withBoard, withDice,
 } from './testkit';
+import { GRID } from '../shared/constants';
+import type { BoardState, GameState as GS, Intent, MapDef, Seat } from '../shared/types';
+
+// Cells in this file are T-cells (the 7-wide drawing of the old board, see testkit `T`); these shims convert them to board indices.
+const applyIntent = (g: GS, seat: Seat, i: Intent): ReturnType<typeof realApply> => realApply(g, seat, tIntent(i));
+const must = (g: GS, seat: Seat, i: Intent): GS => realMust(g, seat, tIntent(i));
+const canPlace = (m: MapDef, b: BoardState, k: PieceKind, cell: number, rot: Rot): boolean => realCanPlace(m, b, k, T(cell), rot);
+const legalWillowCells = (g: GS, seat: Seat): number[] => realWillow(g, seat);
 
 const ALL: PieceKind[] = ['straight', 'curve', 'switch', 'cross', 'dcurve', 'halt', 'bridge', 'tunnelS', 'tunnelC'];
-// STD map: depot 0; lakes 8 9 31; forest 17 18 36; stations 3 6 14 20 28 34 42 48.
+// STD map (T-cells): depot 0; lakes 8 9 31; forest 17 18 36; stations 3 6 14 20 28 34 42 48.
 const map = stdMap();
 const empty = boardOf([]);
 const dice = (track: Dice['track'], magic: Dice['magic']): Dice => ({ track, magic });
@@ -74,7 +82,8 @@ describe('legality', () => {
 
   it('rejects out of range input without throwing', () => {
     expect(canPlace(map, empty, 'straight', -1, 0)).toBe(false);
-    expect(canPlace(map, empty, 'straight', 49, 0)).toBe(false);
+    expect(realCanPlace(map, empty, 'straight', GRID * GRID, 0)).toBe(false);
+    expect(realCanPlace(map, empty, 'straight', GRID * GRID - 1, 0)).toBe(false); // the last cell has no neighbour that connects
     expect(canPlace(map, empty, 'straight', 1.5, 0)).toBe(false);
   });
 });
@@ -166,7 +175,7 @@ describe('dice faces', () => {
     for (const die of [0, 1, 2, 3] as const) {
       const acts = legalActions(g, 0, die);
       expect(acts.length).toBeGreaterThan(0);
-      for (const a of acts) expect(applyIntent(g, 0, { t: 'act', action: a }).ok).toBe(true);
+      for (const a of acts) expect(realApply(g, 0, { t: 'act', action: a }).ok).toBe(true);
     }
     expect(legalActions(g, 0, 0).every((a) => a.t === 'piece' && a.kind === 'straight')).toBe(true);
     const sw = legalActions(withDice(g, dice(['cross', 'cross', 'cross'], 'willow')), 0, 0);
@@ -187,11 +196,11 @@ describe('willow phase', () => {
 
   it('legal targets: plain, free, not next to the depot', () => {
     const cells = legalWillowCells(w, 1);
-    expect(cells.length).toBe(32);
-    for (const bad of [0, 1, 7, 3, 8, 9, 17, 36, 14]) expect(cells).not.toContain(bad);
+    expect(cells.length).toBe(GRID * GRID - 17); // minus the 15 map features and the 2 cells next to the depot
+    for (const bad of TS([0, 1, 7, 3, 8, 9, 17, 36, 14])) expect(cells).not.toContain(bad);
     const taken = withBoard(w, 1, boardOf([['straight', 22, 0]], { willows: [23] }));
-    expect(legalWillowCells(taken, 1)).not.toContain(22);
-    expect(legalWillowCells(taken, 1)).not.toContain(23);
+    expect(legalWillowCells(taken, 1)).not.toContain(T(22));
+    expect(legalWillowCells(taken, 1)).not.toContain(T(23));
   });
 
   it('picks are hidden by redactFor, private picks stay visible to their owner, input untouched', () => {
@@ -201,10 +210,10 @@ describe('willow phase', () => {
     if (!a.ok) return;
     deepFreeze(a.state);
     expect(a.state.phase).toBe('willow');
-    expect(a.state.players[0].willowPick).toBe(24);
+    expect(a.state.players[0].willowPick).toBe(T(24));
     expect(redactFor(a.state, 1).players[0].willowPick).toBe(-1);
-    expect(redactFor(a.state, 0).players[0].willowPick).toBe(24);
-    expect(a.state.players[0].willowPick).toBe(24);
+    expect(redactFor(a.state, 0).players[0].willowPick).toBe(T(24));
+    expect(a.state.players[0].willowPick).toBe(T(24));
     expect(redactFor(w, 0)).toEqual(w);
   });
 
@@ -224,27 +233,27 @@ describe('willow phase', () => {
     const a = must(w, 0, { t: 'willow', cell: 24 }); // on seat 1's map
     const b = must(a, 1, { t: 'willow', cell: 25 }); // on seat 0's map
     expect(b.phase).toBe('place');
-    expect(b.players[1].board.willows).toEqual([24]);
-    expect(b.players[0].board.willows).toEqual([25]);
+    expect(b.players[1].board.willows).toEqual([T(24)]);
+    expect(b.players[0].board.willows).toEqual([T(25)]);
     expect(b.players[0].willowPick).toBeNull();
     expect(b.players[1].willowPick).toBeNull();
     expect(usedDice(b.players[0], b.dice)[3]).toBe(true);
     expect(legalActions(b, 0, 3)).toEqual([]);
     // the willow cell only takes tunnels
     const tracks = withDice(b, dice(['straight', 'straight', 'straight'], 'willow'));
-    const b2 = withBoard(tracks, 0, { ...tracks.players[0].board, pieces: [{ cell: 26, kind: 'straight', rot: 1, round: 1 }] });
+    const b2 = withBoard(tracks, 0, { ...tracks.players[0].board, pieces: [{ cell: T(26), kind: 'straight', rot: 1, round: 1 }] });
     expect(canPlace(map, b2.players[0].board, 'straight', 25, 1)).toBe(false);
     expect(canPlace(map, b2.players[0].board, 'tunnelS', 25, 1)).toBe(true);
   });
 
   it('a player with no legal target auto-passes', () => {
     const cells = legalWillowCells(w, 1);
-    const full = boardOf(cells.map((c) => ['straight', c, 0] as [PieceKind, number, Rot]));
+    const full: BoardState = { pieces: cells.map((c) => ({ cell: c, kind: 'straight' as const, rot: 0 as Rot, round: 1 })), floo: [], willows: [] };
     const g = withBoard(w, 1, full); // seat 0 has no legal target on seat 1's map
     expect(legalWillowCells(g, 1)).toEqual([]);
     const r = must(g, 1, { t: 'willow', cell: 24 });
     expect(r.phase).toBe('place');
-    expect(r.players[0].board.willows).toEqual([24]);
+    expect(r.players[0].board.willows).toEqual([T(24)]);
     expect(r.players[1].board.willows).toEqual([]);
     expect(applyIntent(g, 0, { t: 'willow', cell: 24 })).toEqual({ ok: false, error: 'illegal_cell' });
   });

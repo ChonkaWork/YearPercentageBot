@@ -7,7 +7,7 @@ import { PLACES2 } from '../content2/places2';
 import { fmt2, UK2 } from '../content2/uk2';
 import { buildPath2, lineSteps, routeBetween2, type VehiclePath } from '../engine2';
 import type { Layout2, Net } from '../shared/types2';
-import { cellCentre } from '../ui/board/geometry';
+import { cellCentre } from '../ui2/board/geometry2';
 import {
   AMBIENT_FACTOR, cruiseSpeed, pathData, pointInto, preparePath, runWindow, speedAt, windowProfile,
   type PointOut, type PreparedPath, type Profile,

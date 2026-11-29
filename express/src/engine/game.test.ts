@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GRID, ROUNDS } from '../shared/constants';
 import { mulberry32 } from '../shared/rng';
 import type { GameState, Intent, RoundScore, Seat } from '../shared/types';
 import {
@@ -54,7 +55,7 @@ describe('floo cap and map mode', () => {
     let games = 0, withFloo = 0;
     for (let seed = 1; seed <= 3000; seed++) {
       let n = 0;
-      for (let r = 1; r <= 7; r++) {
+      for (let r = 1; r <= ROUNDS; r++) {
         const d = rollRound(seed, r);
         expect(rollRound(seed, r)).toEqual(d);
         tally[d.magic] = (tally[d.magic] ?? 0) + 1;
@@ -64,10 +65,10 @@ describe('floo cap and map mode', () => {
       games++;
       if (n === 1) withFloo++;
     }
-    // 1 - (5/6)^7 is about 0.72 of games show floo at least once
+    // 1 - (5/6)^8 is about 0.77 of games show floo at least once
     expect(withFloo / games).toBeGreaterThan(0.65);
     expect(withFloo / games).toBeLessThan(0.78);
-    const total = games * 7;
+    const total = games * ROUNDS;
     for (const f of ['bridge', 'tunnel', 'wand', 'owl', 'willow']) expect(tally[f] / total).toBeGreaterThan(0.16);
     expect(tally.floo / total).toBeLessThan(0.13);
   });
@@ -93,13 +94,13 @@ describe('floo cap and map mode', () => {
 });
 
 describe('end of game', () => {
-  const lastRound = (): GameState => ({ ...ord(), round: 7 });
+  const lastRound = (): GameState => ({ ...ord(), round: ROUNDS });
 
-  it('round 7 produces final scores, winner and phase over', () => {
+  it('the last round produces final scores, winner and phase over', () => {
     let g = withBoard(lastRound(), 0, boardOf(LINE));
     g = finishRound(g);
     expect(g.phase).toBe('over');
-    expect(g.round).toBe(7);
+    expect(g.round).toBe(ROUNDS);
     expect(g.final).toEqual([
       { rounds: 14, looseEnds: 0, total: 14 },
       { rounds: 0, looseEnds: 0, total: 0 },
@@ -207,7 +208,7 @@ describe('serialisation', () => {
     expect(mut((x) => { x.v = 2; })).toBeNull();
     expect(mut((x) => { x.seed = 'a'; })).toBeNull();
     expect(mut((x) => { x.seed = 1.5; })).toBeNull();
-    expect(mut((x) => { x.round = 8; })).toBeNull();
+    expect(mut((x) => { x.round = ROUNDS + 1; })).toBeNull();
     expect(mut((x) => { x.round = '3'; })).toBeNull();
     expect(mut((x) => { x.phase = 'zzz'; })).toBeNull();
     expect(mut((x) => { x.phase = 'place'; })).toBeNull(); // final present
@@ -218,20 +219,20 @@ describe('serialisation', () => {
     expect(mut((x) => { x.dice.magic = 'zap'; })).toBeNull();
     expect(mut((x) => { x.dice.track = ['straight']; })).toBeNull();
     expect(mut((x) => { x.players = [x.players[0]]; })).toBeNull();
-    expect(mut((x) => { x.players[0].board.pieces.push({ cell: 49, kind: 'straight', rot: 0, round: 1 }); })).toBeNull();
+    expect(mut((x) => { x.players[0].board.pieces.push({ cell: GRID * GRID, kind: 'straight', rot: 0, round: 1 }); })).toBeNull();
     expect(mut((x) => { x.players[0].board.pieces.push({ cell: -1, kind: 'straight', rot: 0, round: 1 }); })).toBeNull();
     expect(mut((x) => { x.players[0].board.pieces.push({ cell: 3, kind: 'straight', rot: 0, round: 1 }); })).toBeNull(); // station
     expect(mut((x) => { x.players[0].board.pieces.push({ cell: 1, kind: 'zig', rot: 0, round: 1 }); })).toBeNull();
     expect(mut((x) => { x.players[0].board.pieces.push({ cell: 1, kind: 'straight', rot: 4, round: 1 }); })).toBeNull();
     expect(mut((x) => { x.players[0].board.floo = [1]; })).toBeNull(); // not a station
-    expect(mut((x) => { x.players[0].board.willows = [50]; })).toBeNull();
+    expect(mut((x) => { x.players[0].board.willows = [GRID * GRID + 1]; })).toBeNull();
     expect(mut((x) => { x.players[0].willowPick = 99; })).toBeNull();
     expect(mut((x) => { x.players[0].done = 'yes'; })).toBeNull();
     expect(mut((x) => { x.players[0].ordersDone = { bogus: 1 }; })).toBeNull();
     expect(mut((x) => { x.players[0].rounds = 'x'; })).toBeNull();
     expect(mut((x) => { x.players[0].pending = [{ t: 'floo', die: 1, cell: 3 }]; })).toBeNull();
     expect(mut((x) => { x.maps[0].stations.push({ cell: 1, color: 'r', place: 'privet' }); })).toBeNull(); // 9 stations
-    expect(mut((x) => { x.maps[0].stations.pop(); })).toBeNull(); // 7 stations
+    expect(mut((x) => { x.maps[0].stations.pop(); })).toBeNull(); // 7 stations (one too few)
     expect(mut((x) => { x.maps[0].stations[0].cell = 99; })).toBeNull();
     expect(mut((x) => { x.maps[0].stations[1].place = 'hogwarts'; })).toBeNull(); // two Hogwarts
     expect(mut((x) => { x.maps[0].rows[0] = 'short'; })).toBeNull();
@@ -261,12 +262,12 @@ describe('determinism and fuzz', () => {
       });
       if (sawWillow) willowGames++;
       expect(g.phase).toBe('over');
-      expect(g.round).toBe(7);
+      expect(g.round).toBe(ROUNDS);
       expect(g.final).not.toBeNull();
       expect(g.winner).not.toBeNull();
       for (const s of [0, 1] as const) {
         const p = g.players[s];
-        expect(p.rounds).toHaveLength(7);
+        expect(p.rounds).toHaveLength(ROUNDS);
         expect(p.pending).toEqual([]);
         expect(p.done).toBe(false);
         expect(g.final?.[s]).toEqual(finalScore(g, s));

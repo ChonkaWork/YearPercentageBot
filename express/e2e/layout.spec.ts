@@ -65,6 +65,9 @@ test('layout of every screen fits the phone @portrait @small', async ({ page }) 
   const vp = page.viewportSize()!;
   const board = (await page.getByTestId('board-own').boundingBox())!;
   expect(board.width).toBeGreaterThan(Math.min(vp.width - 24, 280));
+  // 8x8 board: cells stay at least 40 px wherever the screen is at least 360 wide and 560 tall (the board is square, width decides on a phone)
+  if (vp.width >= 360 && vp.height >= 560) expect(board.width / 8, 'cell size').toBeGreaterThanOrEqual(40);
+  expect(board.x + board.width).toBeLessThanOrEqual(vp.width + 0.5);
 
   await page.getByTestId('btn-menu').click();
   await noHorizontalScroll(page, 'game menu');

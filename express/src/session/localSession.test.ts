@@ -4,7 +4,9 @@ import { pairForGame } from '../content/maps';
 import { legalWillowCells, newGame } from '../engine';
 import type { Session, SessionSnapshot, StorageLike, TimerLike } from '../shared/session';
 import { MemoryStorage } from '../state/persistence';
-import { BOT_DELAY_MAX_MS, BOT_DELAY_MIN_MS, BOT_NAME, createLocalSession } from './localSession';
+import { GRID, ROUNDS } from '../shared/constants';
+import { LEGACY_7X7_GAME } from '../engine/legacy7.fixture';
+import { BOT_DELAY_MAX_MS, BOT_DELAY_MIN_MS, BOT_NAME, createLocalSession, hasResumableSolo } from './localSession';
 
 class FakeTimers implements TimerLike {
   private next = 1;
@@ -104,6 +106,33 @@ describe('local session', () => {
     const { s } = mk({ resume: true, seed: 5 }, new FakeTimers(), storage);
     expect(s.get().game!.round).toBe(1);
     expect(s.get().game!.seed).toBe(5);
+  });
+
+  it('a solo save of the 7x7 build is dropped: no resume offered, resume starts a fresh 8x8 game', () => {
+    expect(GRID).toBe(8);
+    expect(ROUNDS).toBe(8);
+    const storage = new MemoryStorage();
+    const old = { game: LEGACY_7X7_GAME, gameIndex: 1, seed: 3, level: 'strong', name: 'Оля', mapMode: 'same' };   // no `grid`, as the old build wrote it
+    storage.setItem('chuh.solo', JSON.stringify({ saveVersion: 1, savedAt: 1, data: old }));
+    expect(hasResumableSolo(storage)).toBe(false);
+    // even with a forged size marker the 7x7 game text itself does not decode
+    storage.setItem('chuh.solo', JSON.stringify({ saveVersion: 1, savedAt: 1, data: { ...old, grid: GRID } }));
+    expect(hasResumableSolo(storage)).toBe(false);
+    const { s } = mk({ resume: true, seed: 5 }, new FakeTimers(), storage);
+    const g = s.get().game!;
+    expect(g.round).toBe(1);
+    expect(g.seed).toBe(5);
+    expect(g.maps[0].rows).toHaveLength(GRID);
+    expect(g.maps[0].rows.every((r) => r.length === GRID)).toBe(true);
+    s.dispose();
+  });
+
+  it('a solo save of this build is resumable', () => {
+    const storage = new MemoryStorage();
+    expect(hasResumableSolo(storage)).toBe(false);
+    const { s } = mk({ seed: 3 }, new FakeTimers(), storage);
+    s.dispose();
+    expect(hasResumableSolo(storage)).toBe(true);
   });
 
   it('the bot plays the willow phase', () => {

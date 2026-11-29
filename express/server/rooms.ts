@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { MAP_PAIRS } from '../src/content/maps.ts';
 import type { AnyGame, AnyIntent, AnyIntentError, RulesetId } from '../src/shared/ruleset.ts';
+import { GRID } from '../src/shared/constants.ts';
 import type { Intent, MapMode, MapPair, Seat } from '../src/shared/types.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS, WIRE_VERSION, type C2S, type RoomError, type RoomView, type S2C } from '../src/shared/wire.ts';
 import { parseIntent, parseIntent2, RULESETS, type ServerRuleset } from './rulesets.ts';
@@ -435,7 +436,7 @@ export class Rooms {
       v: 1, code: room.code, seats: [seat(room.seats[0]), seat(room.seats[1])],
       game: room.game ? this.sets[room.rules].encode(room.game) : null, rematch: [room.rematch[0], room.rematch[1]],
       gamesPlayed: room.gamesPlayed, firstSeed: room.firstSeed, mapMode: room.mapMode, savedAt: this.now(),
-      ...(room.rules === 'night' ? { rules: 'night' as const } : {}),
+      ...(room.rules === 'night' ? { rules: 'night' as const } : { grid: GRID }),
     };
   }
 
@@ -443,6 +444,7 @@ export class Rooms {
     for (const saved of store.load()) {
       if (this.rooms.size >= WIRE_LIMITS.rooms) break;
       const rules: RulesetId = saved.rules === 'night' ? 'night' : 'pax';
+      if (rules === 'pax' && saved.grid !== GRID) { store.remove(saved.code); continue; }   // saved by a build with another board size
       let game: AnyGame | null = null;
       if (saved.game !== null) {
         try { game = this.sets[rules].decode(saved.game); } catch { game = null; }

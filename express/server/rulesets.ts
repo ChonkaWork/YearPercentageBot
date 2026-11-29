@@ -1,4 +1,5 @@
 // Ruleset registry of the hub (PLAN-V2 3.3): the seven functions rooms.ts needs from a game, per ruleset.
+import { GRID } from '../src/shared/constants.ts';
 import { applyIntent, decodeGame, encodeGame, newGame, redactFor } from '../src/engine/index.ts';
 import { applyIntent2, decodeGame2, encodeGame2, newGame2, redactFor2 } from '../src/engine2/index.ts';
 import { DIE_KINDS, SPECIAL_KINDS } from '../src/engine2/pieces.ts';
@@ -27,9 +28,9 @@ const KINDS: readonly PieceKind[] = ['straight', 'curve', 'switch', 'cross', 'dc
 
 function parseAction(x: unknown): Action | null {
   if (!isObj(x)) return null;
-  if (x.t === 'floo') return isInt(x.die, 3, 3) && isInt(x.cell, 0, 48) ? { t: 'floo', die: 3, cell: x.cell } : null;
+  if (x.t === 'floo') return isInt(x.die, 3, 3) && isInt(x.cell, 0, GRID * GRID - 1) ? { t: 'floo', die: 3, cell: x.cell } : null;
   if (x.t === 'piece') {
-    if (!isInt(x.die, 0, 3) || !isInt(x.cell, 0, 48) || !isInt(x.rot, 0, 3)) return null;
+    if (!isInt(x.die, 0, 3) || !isInt(x.cell, 0, GRID * GRID - 1) || !isInt(x.rot, 0, 3)) return null;
     if (typeof x.kind !== 'string' || !KINDS.includes(x.kind as PieceKind)) return null;
     return { t: 'piece', die: x.die as 0 | 1 | 2 | 3, kind: x.kind as PieceKind, cell: x.cell, rot: x.rot as 0 | 1 | 2 | 3 };
   }
@@ -40,7 +41,7 @@ function parseAction(x: unknown): Action | null {
 export function parseIntent(x: unknown): Intent | null {
   if (!isObj(x)) return null;
   switch (x.t) {
-    case 'willow': return isInt(x.cell, 0, 48) ? { t: 'willow', cell: x.cell } : null;
+    case 'willow': return isInt(x.cell, 0, GRID * GRID - 1) ? { t: 'willow', cell: x.cell } : null;
     case 'act': {
       const action = parseAction(x.action);
       return action ? { t: 'act', action } : null;

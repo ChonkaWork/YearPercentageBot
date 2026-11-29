@@ -1,21 +1,22 @@
 // Pure geometry for drawing (PLAN 5.3): rails as SVG path strings, shared by the board, dice, mini board and how-to demos.
 import { exitsOf } from '../../engine/pieces';
+import { GRID } from '../../shared/constants';
 import type { Dir, PieceKind, Rot } from '../../shared/types';
 
 export const CELL = 100;
-export const BOARD_SIZE = 700;
+export const BOARD_SIZE = GRID * CELL;
 /** Edge midpoints N E S W of a cell. */
 export const MID: readonly (readonly [number, number])[] = [[50, 0], [100, 50], [50, 100], [0, 50]];
 const CORNER: Record<string, readonly [number, number]> = { '0,1': [100, 0], '1,2': [100, 100], '2,3': [0, 100], '0,3': [0, 0] };
 
-export const cellX = (cell: number): number => (cell % 7) * CELL;
-export const cellY = (cell: number): number => Math.floor(cell / 7) * CELL;
+export const cellX = (cell: number): number => (cell % GRID) * CELL;
+export const cellY = (cell: number): number => Math.floor(cell / GRID) * CELL;
 export const cellCentre = (cell: number): { x: number; y: number } => ({ x: cellX(cell) + 50, y: cellY(cell) + 50 });
 
 /** Cell under a point in board units, or null outside. */
 export function cellAtPoint(x: number, y: number): number | null {
   if (x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return null;
-  return Math.floor(y / CELL) * 7 + Math.floor(x / CELL);
+  return Math.floor(y / CELL) * GRID + Math.floor(x / CELL);
 }
 
 export interface Traversal { a: Dir; b: Dir; d: string }

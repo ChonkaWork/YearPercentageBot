@@ -1,7 +1,7 @@
 // The completion director (PLAN 5.4, 5.5): pure and time-free. It is fed session snapshots and answers with events for the
 // train runtime and the screen. It decides what is a completion, queues runs (at most 3 waiting), merges pair + order,
 // cancels on undo, assigns the ambient trains and describes the round-end ticks. No DOM, no timers, no audio.
-import { DELIVERY, HALT } from '../shared/constants';
+import { DELIVERY, GRID, HALT } from '../shared/constants';
 import type { Action, BoardState, Color, GameState, MapDef, RoundScore, Seat } from '../shared/types';
 import { analyze, diffCompletions, routeBetween, type Completion } from '../engine';
 
@@ -180,10 +180,10 @@ export function createDirector(o: { reduced: () => boolean }): Director {
       const score = p.rounds[p.rounds.length - 1] ?? { round, deliveries: 0, colours: [], halts: 0, orders: [], total: 0 };
       const map = g.maps[s];
       const a = analyze(map, p.board);
-      const depotXY = [map.depot % 7, Math.floor(map.depot / 7)];
+      const depotXY = [map.depot % GRID, Math.floor(map.depot / GRID)];
       const ticks = score.colours.map((color) => {
         const cells = map.stations.filter((st) => st.color === color).map((st) => st.cell);
-        const far = (c: number): number => Math.abs((c % 7) - depotXY[0]) + Math.abs(Math.floor(c / 7) - depotXY[1]);
+        const far = (c: number): number => Math.abs((c % GRID) - depotXY[0]) + Math.abs(Math.floor(c / GRID) - depotXY[1]);
         return { color, cell: far(cells[0]) >= far(cells[1]) ? cells[0] : cells[1] };
       });
       const halts = p.board.pieces.filter((pc, i) => pc.kind === 'halt' && a.groupInN(pc.cell, 0) && i >= 0).map((pc) => pc.cell);

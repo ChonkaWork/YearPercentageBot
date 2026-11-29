@@ -1,4 +1,5 @@
-// npm run maps -- --target 12 --seed 2026 [--resume] [--from N] [--out file] [--raw N] [--no-confirm]
+// npm run maps -- --target 12 --seed 2026 [--resume] [--from N] [--out file] [--raw N] [--no-confirm] [--minutes M] [--rejected file]
+// --minutes M stops after M minutes (time box); --rejected file keeps candidates that failed stage 3 / 3b (with stats) to ship the closest ones.
 import { applyEnv } from './lib/env';
 // Generates map pairs and keeps those that pass the three fairness stages (PLAN 3.3).
 // --raw N skips the filter and writes N unfiltered candidate pairs (used to tune the balance constants).
@@ -22,6 +23,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(opt('out') ?? join(root, 'src', 'content', 'mapPairs.json'));
 const progressFile = join(tmpdir(), `chuh-maps-${hash32(...Array.from(out).map((c) => c.charCodeAt(0)))}.progress`);
 const t0 = Date.now();
+const minutes = Number(opt('minutes') ?? 0);
+const rejectedFile = opt('rejected') ? resolve(opt('rejected')!) : null;
+const rejectedList: MapPair[] = rejectedFile && existsSync(rejectedFile) ? (JSON.parse(readFileSync(rejectedFile, 'utf8')) as MapPair[]) : [];
 const log = (s: string): void => console.log(`[${((Date.now() - t0) / 60000).toFixed(1)}m] ${s}`);
 
 const name = (n: number): string => `p${String(n).padStart(2, '0')}`;
@@ -51,6 +55,7 @@ if (!raw && args.includes('--resume') && existsSync(out)) {
 const save = (): void => writeFileSync(out, JSON.stringify(pairs, null, 2) + '\n');
 
 while (pairs.length < (raw || target)) {
+  if (minutes && Date.now() - t0 > minutes * 60000) { log(`time box of ${minutes} min reached`); break; }
   const rng = mulberry32(hash32(seed, attempt));
   const cand = generatePair(rng);
   const me = attempt++;
@@ -78,6 +83,12 @@ while (pairs.length < (raw || target)) {
     const second = summarisePaired(again);
     if (!passesStage(3, second)) { failedAt = 4; summary = second; }
     else summary = summarisePaired([...stage3, ...again]);
+  }
+  if (failedAt && rejectedFile && failedAt >= 3) {
+    const r = relabel(cand, 900 + rejectedList.length + 1);
+    r.stats = toPairStats(summary!);
+    rejectedList.push(r);
+    writeFileSync(rejectedFile, JSON.stringify(rejectedList, null, 2) + '\n');
   }
   if (failedAt) { log(`candidate ${me}: rejected at stage ${failedAt === 4 ? '3b' : failedAt} (${fmt(summary!)})`); writeFileSync(progressFile, String(attempt)); continue; }
   const accepted = relabel(cand, pairs.length + 1);

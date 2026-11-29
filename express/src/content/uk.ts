@@ -1,6 +1,10 @@
 import type { Color, IntentError, MagicFace, OrderId, PieceKind, PlaceId } from '../shared/types';
 import type { RoomError } from '../shared/wire';
 import { TUNING } from '../engine/tuning';
+import { GRID, ROUNDS } from '../shared/constants';
+
+/** Cardinal numerals (nominative) for the how-to text; GRID and ROUNDS are 5..12 at most. */
+const WORDS = ['', 'один', 'два', 'три', 'чотири', "п'ять", 'шість', 'сім', 'вісім', "дев'ять", 'десять', 'одинадцять', 'дванадцять'];
 
 /** All user-visible text. Section 8 of docs/PLAN.md is the source. `{x}` marks a placeholder (see `fmt`). */
 export const UK = {
@@ -25,7 +29,9 @@ export const UK = {
   mapNoteDifferent: 'Різні мапи, перевірені на рівність',
   lobbyWaiting: 'Чекаємо другого машиніста… Код гри:',
   lobbyNoHub: 'Не бачу хаба. Запусти на ноутбуці `npm run lan` і відкрий адресу з термінала.',
-  roundLabel: 'Раунд {n} / 7',
+  roundLabel: `Раунд {n} / ${ROUNDS}`,
+  /** The same label with the length of the game as a parameter (the night ruleset has 7 rounds, «Пасажири» has ROUNDS). */
+  roundOf: 'Раунд {n} / {total}',
   confirm: 'Намалювати',
   done: 'Готово',
   doneHint: 'Спершу використай усі кубики, які можна поставити',
@@ -220,7 +226,7 @@ export function howToCards(t = TUNING): { title: string; body: string }[] {
   return [
     {
       title: 'Усі на борт!',
-      body: 'Ви - двоє машиністів чарівної залізниці. Мапа 7×7 і сім раундів, щоб розвезти чарівників. Зазвичай мапа однакова для обох. Коли створюєш гру, можна обрати й різні мапи, які ми перевірили на рівність.',
+      body: `Ви - двоє машиністів чарівної залізниці. Мапа ${GRID}×${GRID} і ${WORDS[ROUNDS] ?? ROUNDS} раундів, щоб розвезти чарівників. Зазвичай мапа однакова для обох. Коли створюєш гру, можна обрати й різні мапи, які ми перевірили на рівність.`,
     },
     {
       title: 'Кубики.',

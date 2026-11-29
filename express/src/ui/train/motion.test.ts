@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPath, pointAt } from '../../engine/path';
 import type { TrainPath } from '../../engine/path';
 import { routeBetween } from '../../engine/routes';
-import { H, boardOf, mapOf } from '../../engine/testkit';
+import { H, T, boardOf, mapOf } from '../../engine/testkit';
 import {
   EASE_UNITS, MIN_FRAC, STOP_DIP, cruiseSpeed, pathData, pointInto, preparePath, runWindow, speedAt, travelTime,
   windowProfile, type PointOut,
@@ -49,7 +49,7 @@ describe('speedAt', () => {
 describe('path helpers', () => {
   const map = mapOf({ 21: 'D', 25: 'r', 3: 'r', 28: 'g', 14: 'g', 40: 'b', 41: 'b', 6: 'y', 48: 'y' });
   const board = boardOf([H(22), ['curve', 23, 1], ['curve', 30, 3], H(29, 'tunnelS'), H(28)]);
-  const steps = routeBetween(map, boardOf([H(22), H(23), H(24)]), 21, 25)!;
+  const steps = routeBetween(map, boardOf([H(22), H(23), H(24)]), T(21), T(25))!;
   const path = buildPath(map, boardOf([H(22), H(23), H(24)]), steps);
 
   it('pointInto matches the engine pointAt everywhere', () => {

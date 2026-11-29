@@ -25,11 +25,11 @@ describe('generateMap (PLAN 3.1)', () => {
   it('finds a map for every seed', () => {
     expect(maps.length).toBe(200);
   });
-  it('rule 1: the depot is at x and y in 1..5', () => {
+  it('rule 1: the depot is at x and y in 1..GRID-2', () => {
     for (const m of maps) {
       expect(m.rows[Math.floor(m.depot / GRID)][m.depot % GRID]).toBe('D');
-      expect(m.depot % GRID).toBeGreaterThanOrEqual(1); expect(m.depot % GRID).toBeLessThanOrEqual(5);
-      expect(Math.floor(m.depot / GRID)).toBeGreaterThanOrEqual(1); expect(Math.floor(m.depot / GRID)).toBeLessThanOrEqual(5);
+      expect(m.depot % GRID).toBeGreaterThanOrEqual(1); expect(m.depot % GRID).toBeLessThanOrEqual(GRID - 2);
+      expect(Math.floor(m.depot / GRID)).toBeGreaterThanOrEqual(1); expect(Math.floor(m.depot / GRID)).toBeLessThanOrEqual(GRID - 2);
     }
   });
   it('rule 2: 8 stations, two per colour, not adjacent, distances in range', () => {
@@ -135,12 +135,12 @@ describe('mapMetrics', () => {
   });
   it('open map: span is the tree of track cells, no shortcut', () => {
     // four stations, each 3 steps from the depot = 2 track cells each
-    const rows = ['...r...', '.......', '.......', 'r..D..g', '.......', '.......', '...g...'];
-    expect(mapMetrics(mk(rows, [[3, 'r'], [21, 'r'], [27, 'g'], [45, 'g']]))).toEqual({ span: 8, shortcut: 0 });
+    const rows = ['...r....', '........', '........', 'r..D..g.', '........', '........', '...g....', '........'];
+    expect(mapMetrics(mk(rows, [[3, 'r'], [24, 'r'], [30, 'g'], [51, 'g']]))).toEqual({ span: 8, shortcut: 0 });
   });
   it('a lake wall makes the terrain shortcut visible', () => {
-    const open = mk(['.......', '.......', '.......', '.rD..g.', '.......', '.......', '.......'], [[22, 'r'], [26, 'g']]);
-    const wall = mk(['.......', '.......', '...~...', '.rD~.g.', '...~...', '...~...', '.......'], [[22, 'r'], [26, 'g']]);
+    const open = mk(['........', '........', '........', '.rD..g..', '........', '........', '........', '........'], [[25, 'r'], [29, 'g']]);
+    const wall = mk(['........', '........', '...~....', '.rD~.g..', '...~....', '...~....', '........', '........'], [[25, 'r'], [29, 'g']]);
     expect(mapMetrics(open)).toEqual({ span: 2, shortcut: 0 });
     // around the wall the depot needs 7 steps to the green station (6 cells); straight across it is 3 steps (2 cells)
     expect(mapMetrics(wall)).toEqual({ span: 6, shortcut: 4 });

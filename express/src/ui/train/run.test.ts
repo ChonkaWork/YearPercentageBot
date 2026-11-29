@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildPath } from '../../engine/path';
-import { H, boardOf, mapOf } from '../../engine/testkit';
+import { H, T, boardOf, mapOf } from '../../engine/testkit';
 import { routeBetween } from '../../engine/routes';
 import { advanceRun, cancelRun, createRun, newRunStep, type RunAudio } from './run';
 
@@ -18,7 +18,7 @@ function fakeAudio(): RunAudio & { log: string[]; speeds: number[]; voices: numb
 // depot 21 .. station 25 along row 3 (cells 22,23,24 are track)
 const map = mapOf({ 21: 'D', 25: 'r', 3: 'r', 28: 'g', 14: 'g', 40: 'b', 41: 'b', 6: 'y', 48: 'y' });
 const board = boardOf([H(22), H(23), H(24, 'halt')]);
-const steps = routeBetween(map, board, 21, 25)!;
+const steps = routeBetween(map, board, T(21), T(25))!;
 const path = buildPath(map, board, steps);
 
 describe('run controller', () => {
@@ -92,8 +92,8 @@ describe('run controller', () => {
 
   it('pauses at a Floo jump and still arrives', () => {
     const fm = mapOf({ 0: 'D', 24: 'r', 48: 'r', 6: 'g', 42: 'g', 3: 'b', 45: 'b', 21: 'y', 27: 'y' });
-    const fb = { pieces: [], floo: [24, 48], willows: [] };
-    const fsteps = routeBetween(fm, fb, 24, 48)!;
+    const fb = { pieces: [], floo: [T(24), T(48)], willows: [] };
+    const fsteps = routeBetween(fm, fb, T(24), T(48))!;
     const fpath = buildPath(fm, fb, fsteps);
     const audio = fakeAudio();
     const run = createRun(6, fpath, { far: false, mini: false });

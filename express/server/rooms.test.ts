@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { decodeGame, encodeGame, legalWillowCells } from '../src/engine/index.ts';
 import { MAP_PAIRS, pairForGame } from '../src/content/maps.ts';
+import { GRID } from '../src/shared/constants.ts';
+import { LEGACY_7X7_GAME } from '../src/engine/legacy7.fixture.ts';
 import { mulberry32 } from '../src/shared/rng.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS } from '../src/shared/wire.ts';
 import type { GameState, Intent, Seat } from '../src/shared/types.ts';
@@ -8,8 +10,10 @@ import { cleanName, parseFrame, Rooms, ABANDONED_MS } from './rooms.ts';
 import { FakeClient, nextIntent, TEST_PAIRS } from './testkit.ts';
 import type { RoomStore } from './store.ts';
 
+let lastClock = { t: 0 };
 function setup(seedOrRandom: number | (() => number) = 7) {
   const clock = { t: 1_000_000 };
+  lastClock = clock;
   const random = typeof seedOrRandom === 'number' ? mulberry32(seedOrRandom) : seedOrRandom;
   const rooms = new Rooms({ store: null, now: () => clock.t, random, pairs: TEST_PAIRS });
   return { rooms, clock };
@@ -30,6 +34,7 @@ function started(seed = 7) {
 /** Drives both clients (each from its own redacted view) until the game is over. */
 function playToEnd(a: FakeClient, b: FakeClient, rng: () => number): void {
   for (let guard = 0; guard < 4000; guard++) {
+    lastClock.t += 100;   // a game of 8 rounds is more frames than the rate limiter's burst, so time passes (10 frames per second per seat)
     if (a.view()?.game?.phase === 'over' && b.view()?.game?.phase === 'over') return;
     let moved = false;
     for (const c of [a, b]) {
@@ -295,6 +300,53 @@ describe('rematch', () => {
   });
 });
 
+describe('rooms saved by the 7x7 build', () => {
+  const joined = () => {
+    const s = setup(4);
+    const a = new FakeClient(s.rooms);
+    a.send({ t: 'create', name: 'Аня' });
+    a.view();
+    const b = new FakeClient(s.rooms);
+    b.send({ t: 'join', code: a.code, name: 'Богдан' });
+    b.view();
+    return { s, a };
+  };
+  const reload = (saved: unknown[]) => {
+    const removed: string[] = [];
+    const store = { load: () => saved, save: () => {}, remove: (c: string) => { removed.push(c); } } as unknown as RoomStore;
+    return { rooms: new Rooms({ store, random: mulberry32(9), pairs: TEST_PAIRS }), removed };
+  };
+
+  it('a running pax room of the old build (no grid, a 7x7 game) is not restored and its file is removed', () => {
+    const { s, a } = joined();
+    const old = s.rooms.snapshot().map((r) => { const { grid: _g, ...rest } = r as typeof r & { grid?: number }; return { ...rest, game: LEGACY_7X7_GAME }; });
+    const { rooms, removed } = reload(old);
+    expect(removed).toEqual([a.code]);
+    const c = new FakeClient(rooms);
+    c.send({ t: 'rejoin', code: a.code, token: a.token });
+    expect(c.last('rejected')).toMatchObject({ error: 'no_room' });
+  });
+
+  it('a lobby-only pax room of the old build is dropped too, a night room without a grid is kept', () => {
+    const { s, a } = joined();
+    const base = s.rooms.snapshot()[0] as unknown as Record<string, unknown>;
+    const { grid: _g, ...noGrid } = base;
+    const paxLobby = { ...noGrid, game: null, seats: [base.seats && (base.seats as unknown[])[0], null] };
+    const { rooms, removed } = reload([paxLobby]);
+    expect(removed).toEqual([a.code]);
+    expect(rooms.snapshot()).toHaveLength(0);
+    const night = { ...noGrid, game: null, rules: 'night', seats: paxLobby.seats };
+    const kept = reload([night]);
+    expect(kept.removed).toEqual([]);
+    expect(kept.rooms.snapshot()).toHaveLength(1);
+  });
+
+  it('a pax room saved by this build carries the board size', () => {
+    const { s } = joined();
+    expect((s.rooms.snapshot()[0] as { grid?: number }).grid).toBe(GRID);
+  });
+});
+
 describe('rejoin', () => {
   it('replaces the old socket and keeps the seat', () => {
     const { rooms, a, b } = started(2);
@@ -446,7 +498,7 @@ describe('frame validation', () => {
     const x = new FakeClient(rooms);
     const bad: unknown[] = [
       'not json', '[]', 'null', '7', '{}', '{"t":"nope"}', '{"t":"create"}', '{"t":"create","name":5}',
-      '{"t":"join","code":1,"name":"x"}', '{"t":"rejoin","code":"ABCD"}', '{"t":"intent"}', '{"t":"intent","intent":{"t":"willow","cell":49}}',
+      '{"t":"join","code":1,"name":"x"}', '{"t":"rejoin","code":"ABCD"}', '{"t":"intent"}', '{"t":"intent","intent":{"t":"willow","cell":64}}',
       '{"t":"intent","intent":{"t":"willow","cell":1.5}}', '{"t":"intent","intent":{"t":"act","action":{"t":"piece","die":4,"kind":"straight","cell":0,"rot":0}}}',
       '{"t":"intent","intent":{"t":"act","action":{"t":"piece","die":0,"kind":"nope","cell":0,"rot":0}}}',
       '{"t":"intent","intent":{"t":"act","action":{"t":"piece","die":0,"kind":"straight","cell":0,"rot":4}}}',
@@ -560,7 +612,7 @@ describe('fuzz', () => {
         const g = c.view()?.game;
         const intent = g && c.seat !== null ? nextIntent(g, c.seat, rng) : null;
         c.send({ t: 'intent', intent: intent ?? { t: pick(['done', 'undo', 'reset']) } });
-      } else c.send({ t: 'intent', intent: { t: 'act', action: { t: 'piece', die: Math.floor(rng() * 4), kind: pick(['straight', 'curve', 'bridge', 'tunnelS']), cell: Math.floor(rng() * 49), rot: Math.floor(rng() * 4) } } });
+      } else c.send({ t: 'intent', intent: { t: 'act', action: { t: 'piece', die: Math.floor(rng() * 4), kind: pick(['straight', 'curve', 'bridge', 'tunnelS']), cell: Math.floor(rng() * GRID * GRID), rot: Math.floor(rng() * 4) } } });
       for (const cl of clients) {
         const gv = cl.view()?.game;
         if (gv) {

@@ -16,7 +16,7 @@ export type OrderId = 'twoLines' | 'fourColours' | 'sixStations' | 'directHogwar
 export interface StationDef { cell: number; color: Color; place: PlaceId }
 export interface MapDef {
   id: string;                 // e.g. 'p03a'
-  rows: string[];             // 7 strings of 7 chars: '.' plain, '~' lake, '^' forest, 'D' depot, 'r' 'g' 'b' 'y' station
+  rows: string[];             // GRID strings of GRID chars: '.' plain, '~' lake, '^' forest, 'D' depot, 'r' 'g' 'b' 'y' station
   stations: StationDef[];     // 8 entries, 2 per colour, cells match rows; exactly one has place 'hogwarts'
   depot: number;
 }
@@ -57,7 +57,7 @@ export interface GameState {
   pairId: string;
   maps: [MapDef, MapDef];               // index = seat
   orders: [OrderId, OrderId, OrderId];
-  round: number;                        // 1..7; stays 7 when over
+  round: number;                        // 1..ROUNDS; stays ROUNDS when over
   phase: 'willow' | 'place' | 'over';
   dice: Dice;
   players: [PlayerState, PlayerState];

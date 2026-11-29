@@ -5,7 +5,7 @@ import { clearHost2, handleSnapshot2, startSolo2 as startSoloNight } from '../ga
 // night shell bits for the v1 screens (`ui` reaches `game2` only through `game`)
 export { activeRuleset, hasResumable2 } from '../game2/host2';
 export { HintsRow, nightName, roomBadgeText, RulesSwitch } from '../game2/shellBits';
-import { createLocalSession } from '../session/localSession';
+import { createLocalSession, hasResumableSolo } from '../session/localSession';
 import { createOnlineSession } from '../session/onlineSession';
 import type { CreateOptions } from '../session/onlineSession';
 import type { Session, Session2Snapshot, SessionSnapshot } from '../shared/session';
@@ -125,8 +125,7 @@ export function detach(): void {
 
 export function hasResumable(): boolean {
   try {
-    const st = browserStorage();
-    return st.getItem(keyFor('solo', slotParam())) !== null;
+    return hasResumableSolo(browserStorage(), slotParam());
   } catch { return false; }
 }
 

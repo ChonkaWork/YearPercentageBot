@@ -1,5 +1,6 @@
 // Test helpers for the engine tests (not imported by production code).
 import { afterAll, beforeAll } from 'vitest';
+import { GRID } from '../shared/constants';
 import { mulberry32 } from '../shared/rng';
 import type {
   Action, BoardState, Dice, GameState, Intent, MapDef, MapPair, PieceKind, PlaceId, PlayerState, Rot, Seat,
@@ -10,17 +11,34 @@ import { TUNING, applyTuning } from './tuning';
 import { legalActions, legalWillowCells } from './legal';
 import type { DieIndex } from './legal';
 
+/**
+ * Test cells. The engine tests were written for the 7x7 board with cells numbered x + 7y. The board is now GRID x GRID (8x8), so the fixtures keep
+ * that drawing as the top-left 7x7 window and `T(c)` converts such a "T-cell" into a real board index (same x and y). `mapOf`, `boardOf`, `H`, `V`
+ * and the `T*` helpers below take T-cells; everything the engine returns is a real index. The new edge (column and row 7) is covered by
+ * `edge8.test.ts`.
+ */
+export const T = (c: number): number => (c % 7) + GRID * Math.floor(c / 7);
+/** Inverse of `T` for cells inside the 7x7 window (used to compare engine output with T-cell literals). */
+export const unT = (c: number): number => (c % GRID) + 7 * Math.floor(c / GRID);
+/** An intent whose cells are T-cells, converted to board indices. */
+export function tIntent(i: Intent): Intent {
+  if (i.t === 'willow') return { ...i, cell: T(i.cell) };
+  if (i.t === 'act' && (i.action.t === 'piece' || i.action.t === 'floo')) return { ...i, action: { ...i.action, cell: T(i.action.cell) } } as Intent;
+  return i;
+}
+export const TS = (cs: readonly number[]): number[] => cs.map(T);
+
 const PLACE_LIST: PlaceId[] = ['hogwarts', 'hogsmeade', 'diagon', 'burrow', 'hagrid', 'shack', 'godric', 'gringotts',
   'cauldron', 'quidditch', 'honeydukes', 'privet'];
 
 /** Map from a sparse {cell: char} override list; '.' elsewhere. Chars: D depot, r g b y stations, ~ lake, ^ forest. */
 export function mapOf(chars: Record<number, string>, o: { hogwarts?: number; id?: string } = {}): MapDef {
-  const cells: string[] = new Array(49).fill('.');
-  for (const [c, ch] of Object.entries(chars)) cells[Number(c)] = ch;
+  const cells: string[] = new Array(GRID * GRID).fill('.');
+  for (const [c, ch] of Object.entries(chars)) cells[T(Number(c))] = ch;
   const rows: string[] = [];
-  for (let y = 0; y < 7; y++) rows.push(cells.slice(y * 7, y * 7 + 7).join(''));
+  for (let y = 0; y < GRID; y++) rows.push(cells.slice(y * GRID, y * GRID + GRID).join(''));
   const stationCells = cells.map((ch, i) => ('rgby'.includes(ch) ? i : -1)).filter((i) => i >= 0);
-  const hog = o.hogwarts ?? stationCells[0];
+  const hog = o.hogwarts !== undefined ? T(o.hogwarts) : stationCells[0];
   const others = PLACE_LIST.slice(1);
   const stations = stationCells.map((cell) => ({
     cell,
@@ -49,8 +67,8 @@ export const H = (cell: number, kind: PieceKind = 'straight'): Spec => [kind, ce
 export const V = (cell: number, kind: PieceKind = 'straight'): Spec => [kind, cell, 0];
 export function boardOf(specs: Spec[], extra: Partial<BoardState> = {}): BoardState {
   return {
-    pieces: specs.map(([kind, cell, rot]) => ({ cell, kind, rot, round: 1 })),
-    floo: [], willows: [], ...extra,
+    pieces: specs.map(([kind, cell, rot]) => ({ cell: T(cell), kind, rot, round: 1 })),
+    ...extra, floo: TS(extra.floo ?? []), willows: TS(extra.willows ?? []),
   };
 }
 
@@ -103,7 +121,7 @@ export function must(g: GameState, seat: Seat, intent: Intent): GameState {
 
 /** Marks dice 0..2 and the magic die as used with fake pending actions so that `done` is accepted (round-flow tests). */
 export function readyToFinish(g: GameState): GameState {
-  const fake: Action[] = [0, 1, 2, 3].map((die) => ({ t: 'piece', die: die as DieIndex, kind: 'straight', cell: 48, rot: 0 }) as Action);
+  const fake: Action[] = [0, 1, 2, 3].map((die) => ({ t: 'piece', die: die as DieIndex, kind: 'straight', cell: T(48), rot: 0 }) as Action);
   const players = g.players.map((p) => ({ ...p, pending: fake })) as [PlayerState, PlayerState];
   return { ...g, players, phase: 'place' };
 }

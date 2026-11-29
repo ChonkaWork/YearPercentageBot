@@ -15,7 +15,7 @@ import { linkRuntime, onLinkEvents } from '../../game2/host2';
 import { leave2, send2 } from '../../game2/host2';
 import { SealedSlot } from '../reveal';
 import { HAPTICS, vibrate } from '../../platform';
-import { CASTLE_CELLS } from '../../shared/constants2';
+import { CASTLE_CELLS, ROUNDS2 } from '../../shared/constants2';
 import type { Session2Snapshot } from '../../shared/session';
 import type { Rot, Seat } from '../../shared/types';
 import type { DieKind, Game2State, Kind2, QuestId, SpecialKind } from '../../shared/types2';
@@ -416,7 +416,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
           <div className="who2-row"><span className="who2-name">{oppName}</span>{doneLabel(opp, them)}</div>
         </div>
         <div className="roundbox2">
-          <div className="round2-label" data-testid="round2-label">{fmt(UK.roundLabel, { n: g.round })}</div>
+          <div className="round2-label" data-testid="round2-label">{fmt(UK.roundOf, { n: g.round, total: ROUNDS2 })}</div>
           <div className="top-btns">
             <button type="button" className="nbbtn" data-testid="btn-notebook" onClick={() => setNbOpen(true)} aria-label={UK2.notebookBtn}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z" /><path d="M6 3v18M9 8h6M9 12h6M9 16h4" /></svg>

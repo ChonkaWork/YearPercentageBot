@@ -3,6 +3,7 @@ import { botRound } from '../ai';
 import type { BotLevel } from '../ai';
 import { MAP_PAIRS, pairForGame } from '../content/maps';
 import { applyIntent, decodeGame, encodeGame, newGame, redactFor } from '../engine';
+import { GRID } from '../shared/constants';
 import { hash32 } from '../shared/rng';
 import type { Session, SessionSnapshot, StorageLike, TimerLike } from '../shared/session';
 import type { GameState, Intent, IntentError, MapMode, MapPair, Seat } from '../shared/types';
@@ -29,7 +30,8 @@ export interface LocalSessionOptions {
   mapMode?: MapMode;
 }
 
-interface Saved { game: string; gameIndex: number; seed: number; level: 'greedy' | 'strong'; name: string; mapMode?: MapMode }
+/** `grid` is the board size of the build that saved it: a save without it (or with another size) is not resumable. */
+interface Saved { grid: number; game: string; gameIndex: number; seed: number; level: 'greedy' | 'strong'; name: string; mapMode?: MapMode }
 
 const defaultTimers: TimerLike = {
   set: (fn, ms) => setTimeout(fn, ms),
@@ -39,13 +41,22 @@ const defaultTimers: TimerLike = {
 function validSaved(x: unknown): Saved | null {
   if (typeof x !== 'object' || x === null) return null;
   const s = x as Record<string, unknown>;
+  if (s.grid !== GRID) return null;
   if (typeof s.game !== 'string' || typeof s.gameIndex !== 'number' || !Number.isInteger(s.gameIndex) || s.gameIndex < 0) return null;
   if (typeof s.seed !== 'number' || (s.level !== 'greedy' && s.level !== 'strong') || typeof s.name !== 'string') return null;
   return {
-    game: s.game, gameIndex: s.gameIndex, seed: s.seed, level: s.level, name: s.name,
+    grid: GRID, game: s.game, gameIndex: s.gameIndex, seed: s.seed, level: s.level, name: s.name,
     // saves from before the map mode kept two maps
     mapMode: s.mapMode === 'same' ? 'same' : 'different',
   };
+}
+
+/** True when a solo save in `storage` can be resumed: a valid envelope holding a game this build can decode (an old 7x7 save cannot). */
+export function hasResumableSolo(storage: StorageLike, slot: string | null = null): boolean {
+  try {
+    const saved = validSaved(createPersistence({ storage, slot }).loadValue('solo'));
+    return !!saved && decodeGame(saved.game) !== null;
+  } catch { return false; }
 }
 
 export function createLocalSession(o: LocalSessionOptions): Session & { setFast(on: boolean): void } {
@@ -89,7 +100,7 @@ export function createLocalSession(o: LocalSessionOptions): Session & { setFast(
   };
   const save = (): void => {
     if (!game) return;
-    const data: Saved = { game: encodeGame(game), gameIndex, seed, level: o.botLevel, name, mapMode };
+    const data: Saved = { grid: GRID, game: encodeGame(game), gameIndex, seed, level: o.botLevel, name, mapMode };
     store.saveValue('solo', data);
   };
   const stopBot = (): void => {

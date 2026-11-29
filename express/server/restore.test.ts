@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { ROUNDS } from '../src/shared/constants.ts';
 import { mulberry32 } from '../src/shared/rng.ts';
 import { startHub, type HubHandle } from './hub.ts';
 import { drive, sleep, WsClient } from './testkit.ts';
@@ -68,7 +69,7 @@ describe('autosave and restore across a hub restart', () => {
     await drive(a2, b2, (g) => g.phase === 'over', rng);
     const final = a2.view()!.game!;
     expect(final.final).not.toBeNull();
-    expect(final.players[0].rounds.length).toBe(7);
+    expect(final.players[0].rounds.length).toBe(ROUNDS);
     await sleep(30);
     expect(b2.view()!.game).toEqual(final);
   }, 60000);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyIntent, hasLegalAction, legalWillowCells, newGame, usedDice } from '../engine';
 import { MAP_PAIRS } from '../content/maps';
+import { boardOf, withBoard } from '../engine/testkit';
 import type { GameState, Intent, Seat } from '../shared/types';
 import { botRound, evaluate, VARIANTS, VARIANT_NAMES, DEFAULT_WEIGHTS, willowPick } from './index';
 import type { BotLevel } from './index';
@@ -131,7 +132,8 @@ describe('evaluate and variants', () => {
       for (const seat of [0, 1] as Seat[]) for (const i of botRound(g, seat, 'strong')) g = must(g, seat, i);
       if (g.phase === 'willow') for (const seat of [0, 1] as Seat[]) for (const i of botRound(g, seat, 'strong')) g = must(g, seat, i);
     }
-    expect(evaluate(g, 0)).toBeGreaterThan(evaluate(g0, 0));
+    // same round, same dice: the played board against an empty one (the horizon shrinks every round, so g0 itself is no fair baseline)
+    expect(evaluate(g, 0)).toBeGreaterThan(evaluate(withBoard(g, 0, boardOf([])), 0));
     expect(VARIANT_NAMES.sort()).toEqual(['haltLover', 'noDeliveries', 'noOrders', 'oneColour', 'tidyOnly']);
     expect(VARIANTS.noDeliveries.delivery).toBe(0);
     expect(VARIANTS.noOrders.order).toBe(0);

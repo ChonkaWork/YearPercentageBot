@@ -5,7 +5,19 @@ import type { Dir, Rot } from '../../shared/types';
 import type { Exit2, Kind2, Net } from '../../shared/types2';
 import { CELL, MID, traversal, vec } from '../../ui/board/geometry';
 
-export { CELL, MID, cellX, cellY, cellCentre, cellAtPoint, BOARD_SIZE, vec } from '../../ui/board/geometry';
+export { CELL, MID, vec };
+
+// The night board is always 7x7. It does not follow the GRID of «Пасажири» (v1 is 8x8): these are its own cell helpers.
+const GRID2 = 7;
+export const BOARD_SIZE = GRID2 * CELL;
+export const cellX = (cell: number): number => (cell % GRID2) * CELL;
+export const cellY = (cell: number): number => Math.floor(cell / GRID2) * CELL;
+export const cellCentre = (cell: number): { x: number; y: number } => ({ x: cellX(cell) + 50, y: cellY(cell) + 50 });
+/** Cell under a point in board units, or null outside. */
+export function cellAtPoint(x: number, y: number): number | null {
+  if (x < 0 || y < 0 || x >= BOARD_SIZE || y >= BOARD_SIZE) return null;
+  return Math.floor(y / CELL) * GRID2 + Math.floor(x / CELL);
+}
 
 /** The 800-unit view box of Board2: the 7x7 grid is 0..700, the 50-unit margin holds the exit signs. */
 export const VIEW_MARGIN = 50;

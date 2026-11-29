@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { fmt, UK } from '../../content/uk';
 import { gameAudio } from '../../game/audioHost';
 import { leave, rematch, runtime } from '../../game/sessionHost';
+import { ROUNDS } from '../../shared/constants';
 import { useGame } from '../../state';
 import { Board } from '../board/Board';
 import { ScoreTable } from '../components/ScoreTable';
@@ -45,7 +46,7 @@ export function ResultsScreen() {
             <div key={s} className={`final-card${w === s ? ' win' : ''}`}>
               <div className="nm">{snap.names[s]}</div>
               <div style={{ width: '100%' }} data-testid={i === 0 ? 'final-own' : 'final-opp'}>
-                <Board map={g.maps[s]} board={g.players[s].board} round={7} variant="final" names={false}>
+                <Board map={g.maps[s]} board={g.players[s].board} round={ROUNDS} variant="final" names={false}>
                   <TrainLayer runtime={runtime} board={i === 0 ? 'own' : 'opp'} variant="full" />
                 </Board>
               </div>

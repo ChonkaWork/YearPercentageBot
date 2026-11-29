@@ -93,7 +93,7 @@ export async function pickWillowByTaps(page: Page): Promise<void> {
   await expect(marks.first()).toBeVisible();
   const cell = await page.evaluate(() => {
     const m = document.querySelector('[data-testid="opp-overlay"] .mark') as SVGCircleElement;
-    return Math.round((Number(m.getAttribute('cx')) - 50) / 100) + Math.round((Number(m.getAttribute('cy')) - 50) / 100) * 7;
+    return Math.round((Number(m.getAttribute('cx')) - 50) / 100) + Math.round((Number(m.getAttribute('cy')) - 50) / 100) * 8; // GRID
   });
   await page.getByTestId(`opp-cell-${cell}`).click();
   await page.getByTestId('btn-confirm').click();
