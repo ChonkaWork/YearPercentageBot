@@ -1,8 +1,9 @@
 # 8x8 / 8 rounds experiment («Пасажири»)
 
 Question: should the ruleset move from a 7x7 board with 7 rounds to 8x8 with 8 rounds? Complaint from real games: connecting all four houses to
-Platform 9¾ felt almost automatic and the board felt cramped. This is a measurement only; the shipped game is unchanged (browser build still uses 7 / 7,
-checked in `dist`: `GRID`/`ROUNDS` fall back to 7 because the bundle has no `process`).
+Platform 9¾ felt almost automatic and the board felt cramped. This started as a measurement only (browser build still on 7 / 7).
+
+**Outcome: shipped.** The owner decided for 8x8 / 8 rounds after this experiment; `GRID`/`ROUNDS` now default to 8 / 8 (the Node-only `CHUH_GRID` / `CHUH_ROUNDS` override stays), the maps are the fairness-filtered 8x8 set in `src/content/mapPairs.json`, and the numbers measured on the shipped build are in the «8x8 / 8 rounds» section of `DEVIATIONS.md` and in `BALANCE.md`. The text below is the experiment as it was run (written in the present tense of that time).
 
 ## Method
 

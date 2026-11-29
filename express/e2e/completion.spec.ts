@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { dbg, open, playUntilCompletion } from './helpers';
 
-const QUERY = 'debug&seed=7&pair=p01';
+const QUERY = 'debug&seed=7&pair=p03';   // a pair where the strong bot connects a pair of houses early (round 3); re-pick it when the map set changes
 
 test.describe('completion moment', () => {
   test('a delivery plays a run: the train moves, rides on as an ambient train, whistle and chuffs sound', async ({ page }) => {

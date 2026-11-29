@@ -138,3 +138,59 @@ Missed, with reasons:
   scores DELIVERY per round when both its stations are connected to the platform (floo counts), HALT per halt on that network, orders ORDER_FIRST / ORDER_SECOND (both
   in the same round: both FIRST), LOOSE_END per track end that leads nowhere at the end of the game. The two scoring cards are now four (passengers + example, magic, orders, final).
   The how-to demos no longer hard-code stale numbers (+3, 8, 4).
+
+
+## 8x8 / 8 rounds («Пасажири», v1)
+
+The owner switched the first ruleset from 7x7 / 7 rounds to 8x8 / 8 rounds after the measured experiment in `docs/SIZE8-EXPERIMENT.md`. «Нічний рейс» keeps its own 7x7 board and 7 rounds.
+
+- **Constants.** `GRID = 8, ROUNDS = 8`; `MAPGEN` lakes 4 / forest 4, same-colour distance 6-12, station-depot distance 5, depot in `1..GRID-2` (1..6). `DELIVERY 2`, `HALT 1`, `ORDER_FIRST 10`,
+  `ORDER_SECOND 5`, `ORDER_LONG_N 14`, `ORDER_TIDY_N 8`, the bot weights and the track weights are unchanged (the experiment found `DELIVERY 3` and piece-count order thresholds 10 / 17 worse). The Node-only
+  `CHUH_GRID` / `CHUH_ROUNDS` override stays (default now 8 / 8); the browser bundle has no `process` and always gets 8 / 8.
+- **Maps.** `src/content/mapPairs.json` is the 8x8 set (the 7x7 set is kept as `mapPairs7.json`, not loaded). `npm run maps` (strict pipeline: 300 greedy, 300 strong, 1200 strong games, a second independent 1200)
+  ran 60 minutes on three worker threads (seed 8088, 277 candidates, `--minutes 60`, `--rejected` keeps candidates that reached stage 3). **Only 5 pairs passed the strict filter** in that time
+  (8x8 games are about 35% slower and fewer candidates survive stage 1). The other 7 are the closest candidates that reached stage 3: they were re-measured with 1200 further strong paired games each
+  (`scripts/confirm-maps.ts`), pooled with their earlier 1200, and the 7 nearest to 50% whose pooled share is inside 47-53% were taken (all 19 rejected candidates that reached stage 3 were re-measured; the other 12 were farther from 50% or outside the band, p903 at 47.0% was the next one).
+  `stats.games` is 2400 for all 12 (5 strict ones: stage 3 + 3b; 7 closest: stage 3 + the confirm run; for these 7 the first 1200 games are the ones that selected them, so their pooled share is slightly flattered).
+  The band for a shipped pair is 47-53% (`src/sim/fairness.test.ts`, B1), not the strict 48-52%.
+
+  | Pair | Source | Games | Win share A (pooled) | Mean A-B | Win share A in the final `npm run sim` (fresh seeds, 1200) |
+  |---|---|---|---|---|---|
+| p01 | strict | 2400 | 50.6% | -0.09 | 52.8% |
+| p02 | strict | 2400 | 50.1% | -0.24 | 52.1% |
+| p03 | strict | 2400 | 50.9% | +0.63 | 50.1% |
+| p04 | strict | 2400 | 48.8% | -0.76 | 48.4% |
+| p05 | strict | 2400 | 51.2% | +0.87 | 52.9% |
+| p06 | closest (cand. 907) | 2400 | 50.8% | +0.57 | 48.9% |
+| p07 | closest (cand. 904) | 2400 | 51.6% | -0.87 | 53.6% |
+| p08 | closest (cand. 918) | 2400 | 48.2% | -1.23 | 50.4% |
+| p09 | closest (cand. 914) | 2400 | 52.3% | +0.65 | 53.6% |
+| p10 | closest (cand. 913) | 2400 | 52.6% | +1.33 | 53.6% |
+| p11 | closest (cand. 909) | 2400 | 47.4% | -1.52 | 46.5% |
+| p12 | closest (cand. 917) | 2400 | 52.9% | +2.98 | 50.3% |
+
+  The final simulation measures every shipped pair on independent seeds: 46.5-53.6% (SE of one pair is 1.4%), so **B1 is still marked NO**: p11 46.5%, and p07, p09, p10 at 53.6% are just outside the 47-53 band
+  while their pooled numbers are inside. p12 has the largest mean gap (+3.0 pooled, +2.4 fresh) although its win share is fair. A better set needs more generator time; run
+  `npm run maps -- --seed <n> --resume --target 12` for hours, or keep this set (the default same-map mode does not use the fairness of a pair at all).
+- **Balance on 8x8** (`docs/BALANCE.md`, 3000 strong games, 12 pairs x 1200 games, 600 per variant), against the 7x7 report: mean score 54.1 to 55.7; SD 16.9 to 20.5; games decided by < 5 points 24.5% to 18.6%;
+  exact ties 0.4% to 0.1%; strong beats greedy 94.7% to 96.2%; point sources deliveries 53.7 / orders 27.1 / halts 19.2 to 49.5 / 25.5 / 25.0; mean loose-end penalty 6.9 to 7.4; mean colours delivering 3.69 to 3.37
+  (B17 now passes); mean round of the first delivery 2.49 to 3.32; no dice skipped (0.03 to 0.00); halts are 73.6% of wand placements (69%).
+  The shape matches the experiment (houses connect later, the board is less crowded, results spread more), except the close-game share which is lower in the mirror-with-different-maps sim (18.6%) than
+  in the experiment's duel proxy (32%): the two use different opponents.
+- **Targets changed for 8x8** (only where the experiment justifies it): B4 SD 8-18 to 8-24 (experiment SD 21, relative 0.36); B11 halts 8-22 to 8-26 (24% of the points in the experiment, 25% measured); B1 band 47-53% (as already
+  agreed for 7x7). Still missed: B1 (above), B2 seat 0 51.3% (noise, as before), B5 18.6% (target 25-50; not changed: the experiment's 32% was measured with another opponent), B9 (tidyOnly 47.3%, haltLover 49.9%,
+  oneColour 63.6%: the standard bot is not retuned for 8x8 and does not beat them by 65%, as on 7x7), B15 (directHogwarts 96.3, sixStations 87.8 and others over their cap), B16 (threeHalts 90.9% in the same round, tidy ok) and B19 (73.6%).
+  The bot weights (`piecesPerRound 2.5`, loose-end curve) were not retuned; a `scripts/tune-weights.ts` pass is open work.
+- **Saves and rooms.** An old 7x7 solo save has no `grid` marker in its payload (it is now `{ grid, game, gameIndex, seed, level, name, mapMode }`) and its game text does not decode on an 8x8 build: `hasResumableSolo`
+  (`src/session/localSession.ts`) is false, so the title screen offers no resume, and `resume: true` starts a fresh game. A pax hub room file saved by the old build has no `grid` in `SavedRoom`
+  and is not restored (the file is removed, also for lobby-only rooms); night room files are untouched (night rooms never get a `grid`). The envelope `SAVE_VERSION` (shared with profile, settings and the night save) and `GameState.v`
+  (which `rulesOf` reads to tell the two rulesets apart; night is `v: 2`) were deliberately **not** bumped; the explicit marker is the board size. Tests: `src/session/localSession.test.ts`, `server/rooms.test.ts` ("rooms saved by the 7x7 build"),
+  `src/engine/size8.test.ts` (a literal game text of the old build, `src/engine/legacy7.fixture.ts`, is rejected). Online play between an old and a new build was never compatible across a size change; the hub frame check follows the board size (`server/rulesets.ts`, cells `0..GRID*GRID-1`).
+- **UI.** `geometry.ts` (`BOARD_SIZE = GRID * CELL`, cell maths), `Board.tsx` (grid lines, stubs, edge test, `Array(GRID*GRID)`), `ResultsScreen` (`round={ROUNDS}`; eight rows in the score table), `completionDirector.ts`; texts derive from GRID / ROUNDS
+  (`roundLabel` «Раунд {n} / 8», the first how-to card «Мапа 8×8 і вісім раундів»). Loose-end marks appear in the last three rounds (`round >= ROUNDS - 2`, was `>= 5` of 7).
+  Layout: on 360 px wide phones the 8x8 board is 344 px, a cell is 43 px (Pixel 7: 49.5 px); `e2e/layout.spec.ts` now asserts cells >= 40 px and the board inside the viewport. Screenshots: see the report of the 8x8 change (`express-shots/size8b`).
+- **Night ruleset stayed 7x7.** It used the v1 cell helpers and the v1 round label by accident of re-export: `ui2/board/geometry2.ts` now has its own 7x7 `cellX / cellY / cellCentre / cellAtPoint / BOARD_SIZE`, `game2/linkRuntime.ts` imports them from there,
+  and the night screen formats `UK.roundOf` with `ROUNDS2`. `src/shared/night7.test.ts` fails if a night file imports `shared/constants`, the v1 `Board`, or a grid-dependent helper of the v1 geometry. The night specs and tests are unchanged.
+- **Tests.** The engine tests keep their 7-wide drawings as a window of the 8x8 board: `T(c)` in `src/engine/testkit.ts` maps a cell of the old drawing (`x + 7y`) to the real index (`x + GRID*y`); `mapOf`, `boardOf`, `H`, `V` take such cells,
+  files that call the engine directly convert at their boundary (shims at the top of `legal.test.ts`, `routes.test.ts`). `src/engine/size8.test.ts` covers the real last row and column. `server/rooms.test.ts`: `playToEnd` advances the fake clock
+  (a game of 8 rounds has more frames than the rate limiter's burst of 40). `e2e/completion.spec.ts` plays pair `p03` of the new set (seed 7: the strong bot delivers in round 3; p01 of the old set no longer does).

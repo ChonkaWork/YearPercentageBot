@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-28",
-  "commit": "83ade44",
+  "generated": "2026-11-29",
+  "commit": "ebccf96",
   "constants": {
     "DELIVERY": 2,
     "HALT": 1,
@@ -34,11 +34,11 @@
       "willow": 1
     },
     "MAPGEN": {
-      "lakeCells": 3,
-      "forestCells": 3,
-      "sameColourMinDist": 5,
-      "sameColourMaxDist": 10,
-      "stationDepotMinDist": 4
+      "lakeCells": 4,
+      "forestCells": 4,
+      "sameColourMinDist": 6,
+      "sameColourMaxDist": 12,
+      "stationDepotMinDist": 5
     },
     "BEAM": 30,
     "bot weights": {
@@ -73,116 +73,116 @@
   "targets": [
     {
       "id": "B1",
-      "target": "48-52%",
-      "result": "46.8-52.5% (12 pairs, 1200 games each)",
+      "target": "47-53%",
+      "result": "46.5-53.6% (12 pairs, 1200 games each)",
       "pass": false
     },
     {
       "id": "B2",
       "target": "49-51%",
-      "result": "51.2%",
+      "result": "51.3%",
       "pass": false
     },
     {
       "id": "B3",
       "target": "50-85",
-      "result": "54.1",
+      "result": "55.7",
       "pass": true
     },
     {
       "id": "B4",
-      "target": "8-18",
-      "result": "16.9",
+      "target": "8-24",
+      "result": "20.5",
       "pass": true
     },
     {
       "id": "B5",
       "target": "25-50%",
-      "result": "24.5%",
+      "result": "18.6%",
       "pass": false
     },
     {
       "id": "B6",
       "target": "under 7%",
-      "result": "0.4%",
+      "result": "0.1%",
       "pass": true
     },
     {
       "id": "B7",
       "target": "at least 65%",
-      "result": "94.7%",
+      "result": "96.2%",
       "pass": true
     },
     {
       "id": "B8",
       "target": "at least 90%",
-      "result": "99.2%",
+      "result": "99.3%",
       "pass": true
     },
     {
       "id": "B9",
       "target": "at least 65% each",
-      "result": "noDeliveries 65.8%, oneColour 61.9%, tidyOnly 53.7%, haltLover 55.4%",
+      "result": "noDeliveries 69.2%, oneColour 63.6%, tidyOnly 47.3%, haltLover 49.9%",
       "pass": false
     },
     {
       "id": "B10",
       "target": "55-85%",
-      "result": "63.7%",
+      "result": "58.3%",
       "pass": true
     },
     {
       "id": "B11",
-      "target": "deliveries 45-70, orders 12-30, halts 8-22",
-      "result": "deliveries 53.7, orders 27.1, halts 19.2",
+      "target": "deliveries 45-70, orders 12-30, halts 8-26",
+      "result": "deliveries 49.5, orders 25.5, halts 25",
       "pass": true
     },
     {
       "id": "B12",
       "target": "2-8",
-      "result": "6.9",
+      "result": "7.4",
       "pass": true
     },
     {
       "id": "B13",
       "target": "under 10% each, under 4% for straight and curve",
-      "result": "worst dcurve 0.4%, straight 0.1%, curve 0.1%",
+      "result": "worst cross 0%, straight 0%, curve 0%",
       "pass": true
     },
     {
       "id": "B14",
       "target": "at most 1.5",
-      "result": "0.03",
+      "result": "0",
       "pass": true
     },
     {
       "id": "B15",
       "target": "25-92% each",
-      "result": "fourColours 93, sixStations 93.8, directHogwarts 97.6, hogwartsLoop 93.4, twoBridges 43.9, twoTunnels 44.6, junctions 78.8, threeHalts 59.9, tidy 61.1",
+      "result": "fourColours 81.7, sixStations 87.8, directHogwarts 96.3, hogwartsLoop 89.7, twoBridges 47.7, twoTunnels 53.3, junctions 86.5, threeHalts 70.3, tidy 53.8",
       "pass": false
     },
     {
       "id": "B16",
       "target": "under 55% each",
-      "result": "fourColours 27.1, sixStations 27.6, directHogwarts 30.6, hogwartsLoop 15.1, twoBridges 31, twoTunnels 34, junctions 32, threeHalts 89.3, tidy 46.4",
+      "result": "fourColours 18.4, sixStations 18.5, directHogwarts 19.4, hogwartsLoop 10.8, twoBridges 23.6, twoTunnels 29.3, junctions 32.5, threeHalts 90.9, tidy 40.6",
       "pass": false
     },
     {
       "id": "B17",
       "target": "2.2-3.6",
-      "result": "3.69",
-      "pass": false
+      "result": "3.37",
+      "pass": true
     },
     {
       "id": "B18",
       "target": "2.0-4.0",
-      "result": "2.49",
+      "result": "3.32",
       "pass": true
     },
     {
       "id": "B19",
       "target": "at most 60%",
-      "result": "69%",
+      "result": "73.6%",
       "pass": false
     }
   ],
@@ -190,231 +190,231 @@
     {
       "pair": "p01",
       "games": 1200,
-      "winShareA": 0.50125,
-      "meanA": 53.24583333333333,
-      "meanB": 52.086666666666666,
-      "sdA": 16.114956070263155,
-      "sdB": 17.99237598401558,
-      "looseA": 7.280833333333334,
-      "looseB": 7.001666666666667,
-      "skippedA": 0.0025,
-      "skippedB": 0.0008333333333333334
+      "winShareA": 0.5283333333333333,
+      "meanA": 52.7025,
+      "meanB": 53.00833333333333,
+      "sdA": 19.019650794558665,
+      "sdB": 17.76732944344334,
+      "looseA": 6.6691666666666665,
+      "looseB": 6.866666666666666,
+      "skippedA": 0,
+      "skippedB": 0
     },
     {
       "pair": "p02",
       "games": 1200,
-      "winShareA": 0.48541666666666666,
-      "meanA": 53.961666666666666,
-      "meanB": 53.88333333333333,
-      "sdA": 17.38237574031633,
-      "sdB": 17.139560262558774,
-      "looseA": 6.925833333333333,
-      "looseB": 6.9191666666666665,
-      "skippedA": 0.0075,
-      "skippedB": 0.011666666666666667
+      "winShareA": 0.5208333333333334,
+      "meanA": 58.611666666666665,
+      "meanB": 58.035,
+      "sdA": 20.73473265250116,
+      "sdB": 20.47607953672599,
+      "looseA": 7.56,
+      "looseB": 7.51,
+      "skippedA": 0.0016666666666666668,
+      "skippedB": 0
     },
     {
       "pair": "p03",
       "games": 1200,
-      "winShareA": 0.5216666666666666,
-      "meanA": 52.571666666666665,
-      "meanB": 51.6725,
-      "sdA": 16.86332827239552,
-      "sdB": 16.966686991657916,
-      "looseA": 6.9783333333333335,
-      "looseB": 6.823333333333333,
-      "skippedA": 0.0016666666666666668,
-      "skippedB": 0.005
+      "winShareA": 0.50125,
+      "meanA": 59.6775,
+      "meanB": 59.35583333333334,
+      "sdA": 18.769000770106462,
+      "sdB": 19.077233377335755,
+      "looseA": 7.315,
+      "looseB": 7.185,
+      "skippedA": 0.004166666666666667,
+      "skippedB": 0.0033333333333333335
     },
     {
       "pair": "p04",
       "games": 1200,
-      "winShareA": 0.525,
-      "meanA": 51.1025,
-      "meanB": 50.56583333333333,
-      "sdA": 18.128868515290844,
-      "sdB": 17.807627362990786,
-      "looseA": 6.87,
-      "looseB": 7.074166666666667,
-      "skippedA": 0,
-      "skippedB": 0.004166666666666667
+      "winShareA": 0.4841666666666667,
+      "meanA": 60.3475,
+      "meanB": 60.651666666666664,
+      "sdA": 18.559421341116696,
+      "sdB": 20.104904124709854,
+      "looseA": 7.900833333333333,
+      "looseB": 7.695833333333334,
+      "skippedA": 0.0016666666666666668,
+      "skippedB": 0
     },
     {
       "pair": "p05",
       "games": 1200,
-      "winShareA": 0.5079166666666667,
-      "meanA": 58.49583333333333,
-      "meanB": 57.87166666666667,
-      "sdA": 16.09484967706528,
-      "sdB": 15.799627234194656,
-      "looseA": 7.418333333333333,
-      "looseB": 7.0408333333333335,
-      "skippedA": 0.029166666666666667,
+      "winShareA": 0.52875,
+      "meanA": 50.0875,
+      "meanB": 48.9375,
+      "sdA": 20.235803670932007,
+      "sdB": 19.729452682963807,
+      "looseA": 7.279166666666667,
+      "looseB": 7.2375,
+      "skippedA": 0,
       "skippedB": 0
     },
     {
       "pair": "p06",
       "games": 1200,
-      "winShareA": 0.5058333333333334,
-      "meanA": 53.60916666666667,
-      "meanB": 53.92583333333334,
-      "sdA": 17.44175818008511,
-      "sdB": 16.875850435226948,
-      "looseA": 6.8758333333333335,
-      "looseB": 6.71,
-      "skippedA": 0.07083333333333333,
-      "skippedB": 0.13
+      "winShareA": 0.48875,
+      "meanA": 58.498333333333335,
+      "meanB": 58.3375,
+      "sdA": 19.359381496632736,
+      "sdB": 20.211399695420365,
+      "looseA": 7.5175,
+      "looseB": 6.965833333333333,
+      "skippedA": 0,
+      "skippedB": 0.0008333333333333334
     },
     {
       "pair": "p07",
       "games": 1200,
-      "winShareA": 0.4675,
-      "meanA": 51.7375,
-      "meanB": 52.708333333333336,
-      "sdA": 16.865664408692105,
-      "sdB": 17.31101739716623,
-      "looseA": 6.883333333333334,
-      "looseB": 7.293333333333333,
-      "skippedA": 0.0125,
-      "skippedB": 0.15166666666666667
+      "winShareA": 0.5358333333333334,
+      "meanA": 62.70166666666667,
+      "meanB": 63.025,
+      "sdA": 21.135631675620555,
+      "sdB": 18.062472674006955,
+      "looseA": 7.035833333333334,
+      "looseB": 7.825833333333334,
+      "skippedA": 0.043333333333333335,
+      "skippedB": 0
     },
     {
       "pair": "p08",
       "games": 1200,
-      "winShareA": 0.48,
-      "meanA": 50.235,
-      "meanB": 50.66416666666667,
-      "sdA": 17.35633823893219,
-      "sdB": 18.281727688549772,
-      "looseA": 6.748333333333333,
-      "looseB": 7.258333333333334,
-      "skippedA": 0.018333333333333333,
-      "skippedB": 0.05583333333333333
+      "winShareA": 0.50375,
+      "meanA": 52.850833333333334,
+      "meanB": 53.37583333333333,
+      "sdA": 20.976938351223897,
+      "sdB": 21.756586133223323,
+      "looseA": 7.7683333333333335,
+      "looseB": 7.304166666666666,
+      "skippedA": 0,
+      "skippedB": 0
     },
     {
       "pair": "p09",
       "games": 1200,
-      "winShareA": 0.515,
-      "meanA": 62.13916666666667,
-      "meanB": 61.5675,
-      "sdA": 14.65106403542183,
-      "sdB": 14.921438207552853,
-      "looseA": 6.92,
-      "looseB": 6.545833333333333,
+      "winShareA": 0.53625,
+      "meanA": 61.598333333333336,
+      "meanB": 60.9925,
+      "sdA": 20.058845803486008,
+      "sdB": 18.69528564026171,
+      "looseA": 7.451666666666667,
+      "looseB": 6.9575,
       "skippedA": 0.005833333333333334,
-      "skippedB": 0.1375
+      "skippedB": 0
     },
     {
       "pair": "p10",
       "games": 1200,
-      "winShareA": 0.5179166666666667,
-      "meanA": 55.685,
-      "meanB": 55.108333333333334,
-      "sdA": 17.669680897491702,
-      "sdB": 15.779969478831386,
-      "looseA": 6.515833333333333,
-      "looseB": 6.5841666666666665,
-      "skippedA": 0.004166666666666667,
-      "skippedB": 0.0008333333333333334
+      "winShareA": 0.53625,
+      "meanA": 53.384166666666665,
+      "meanB": 51.74166666666667,
+      "sdA": 19.21520932829419,
+      "sdB": 19.609233341696374,
+      "looseA": 6.868333333333333,
+      "looseB": 7.6175,
+      "skippedA": 0,
+      "skippedB": 0
     },
     {
       "pair": "p11",
       "games": 1200,
-      "winShareA": 0.49,
-      "meanA": 56.2325,
-      "meanB": 56.138333333333335,
-      "sdA": 15.65096070189976,
-      "sdB": 17.482292641953602,
-      "looseA": 6.636666666666667,
-      "looseB": 6.93,
-      "skippedA": 0.014166666666666666,
-      "skippedB": 0.0225
+      "winShareA": 0.46541666666666665,
+      "meanA": 57.10666666666667,
+      "meanB": 58.4125,
+      "sdA": 20.200090559311693,
+      "sdB": 19.904836410039238,
+      "looseA": 7.685833333333333,
+      "looseB": 7.183333333333334,
+      "skippedA": 0,
+      "skippedB": 0
     },
     {
       "pair": "p12",
       "games": 1200,
-      "winShareA": 0.5145833333333333,
-      "meanA": 56.3,
-      "meanB": 55.236666666666665,
-      "sdA": 16.623435731308028,
-      "sdB": 16.458930784157463,
-      "looseA": 7.043333333333333,
-      "looseB": 7.026666666666666,
-      "skippedA": 0.04416666666666667,
-      "skippedB": 0.09666666666666666
+      "winShareA": 0.5033333333333333,
+      "meanA": 56.3975,
+      "meanB": 53.9975,
+      "sdA": 19.24655428797495,
+      "sdB": 22.72016722537399,
+      "looseA": 7.238333333333333,
+      "looseB": 7.576666666666667,
+      "skippedA": 0,
+      "skippedB": 0.006666666666666667
     }
   ],
   "faces": {
     "rows": [
       {
         "face": "straight",
-        "rolled": 41878,
-        "skipped": 46,
-        "skipRate": 0.0010984287692822007
+        "rolled": 47816,
+        "skipped": 9,
+        "skipRate": 0.00018822151581060733
       },
       {
         "face": "curve",
-        "rolled": 41730,
-        "skipped": 36,
-        "skipRate": 0.0008626887131560029
+        "rolled": 47718,
+        "skipped": 5,
+        "skipRate": 0.00010478226245861101
       },
       {
         "face": "switch",
-        "rolled": 10756,
-        "skipped": 25,
-        "skipRate": 0.0023242841204908888
+        "rolled": 12242,
+        "skipped": 0,
+        "skipRate": 0
       },
       {
         "face": "halt",
-        "rolled": 10508,
+        "rolled": 12076,
         "skipped": 0,
         "skipRate": 0
       },
       {
         "face": "cross",
-        "rolled": 10536,
-        "skipped": 38,
-        "skipRate": 0.00360668185269552
+        "rolled": 11992,
+        "skipped": 4,
+        "skipRate": 0.000333555703802535
       },
       {
         "face": "dcurve",
-        "rolled": 10592,
-        "skipped": 46,
-        "skipRate": 0.004342900302114804
+        "rolled": 12156,
+        "skipped": 3,
+        "skipRate": 0.00024679170779861795
       },
       {
         "face": "bridge",
-        "rolled": 7112,
-        "skipped": 1,
-        "skipRate": 0.00014060742407199101
+        "rolled": 8762,
+        "skipped": 0,
+        "skipRate": 0
       },
       {
         "face": "tunnel",
-        "rolled": 6986,
-        "skipped": 3,
-        "skipRate": 0.00042943028914972805
+        "rolled": 8676,
+        "skipped": 2,
+        "skipRate": 0.0002305209774089442
       },
       {
         "face": "wand",
-        "rolled": 6904,
+        "rolled": 8488,
         "skipped": 0,
         "skipRate": 0
       },
       {
         "face": "owl",
-        "rolled": 6992,
-        "skipped": 14,
-        "skipRate": 0.002002288329519451
+        "rolled": 8762,
+        "skipped": 2,
+        "skipRate": 0.00022825838849577722
       },
       {
         "face": "floo",
-        "rolled": 6896,
+        "rolled": 4538,
         "skipped": 0,
         "skipRate": 0
       },
       {
         "face": "willow",
-        "rolled": 7110,
+        "rolled": 8774,
         "skipped": 0,
         "skipRate": 0
       }
@@ -422,23 +422,23 @@
     "wand": [
       {
         "kind": "straight",
-        "count": 1,
-        "share": 0.00014484356894553882
+        "count": 8,
+        "share": 0.000942507068803016
       },
       {
         "kind": "curve",
-        "count": 93,
-        "share": 0.01347045191193511
+        "count": 129,
+        "share": 0.015197926484448633
       },
       {
         "kind": "switch",
-        "count": 183,
-        "share": 0.026506373117033605
+        "count": 129,
+        "share": 0.015197926484448633
       },
       {
         "kind": "cross",
-        "count": 2,
-        "share": 0.00028968713789107763
+        "count": 1,
+        "share": 0.000117813383600377
       },
       {
         "kind": "dcurve",
@@ -447,23 +447,23 @@
       },
       {
         "kind": "halt",
-        "count": 4767,
-        "share": 0.6904692931633836
+        "count": 6251,
+        "share": 0.7364514608859567
       },
       {
         "kind": "bridge",
-        "count": 723,
-        "share": 0.10472190034762456
+        "count": 624,
+        "share": 0.07351555136663525
       },
       {
         "kind": "tunnelS",
-        "count": 631,
-        "share": 0.09139629200463499
+        "count": 714,
+        "share": 0.08411875589066918
       },
       {
         "kind": "tunnelC",
-        "count": 504,
-        "share": 0.07300115874855156
+        "count": 632,
+        "share": 0.07445805843543826
       }
     ]
   },
@@ -471,204 +471,204 @@
     {
       "order": "fourColours",
       "inPlay": 909,
-      "fulfilled": 0.9295929592959296,
-      "both": 0.6908690869086909,
-      "sameRound": 0.2710059171597633,
-      "meanFirstRound": 4.5065088757396445
+      "fulfilled": 0.8173817381738174,
+      "both": 0.45874587458745875,
+      "sameRound": 0.18438761776581428,
+      "meanFirstRound": 5.5060565275908475
     },
     {
       "order": "sixStations",
       "inPlay": 929,
-      "fulfilled": 0.93756727664155,
-      "both": 0.7072120559741658,
-      "sameRound": 0.2755453501722158,
-      "meanFirstRound": 4.369690011481056
+      "fulfilled": 0.8783638320775027,
+      "both": 0.5102260495156081,
+      "sameRound": 0.18504901960784315,
+      "meanFirstRound": 5.352941176470588
     },
     {
       "order": "directHogwarts",
       "inPlay": 914,
-      "fulfilled": 0.975929978118162,
-      "both": 0.8227571115973742,
-      "sameRound": 0.3060538116591928,
-      "meanFirstRound": 2.562780269058296
+      "fulfilled": 0.962800875273523,
+      "both": 0.6805251641137856,
+      "sameRound": 0.1943181818181818,
+      "meanFirstRound": 3.325
     },
     {
       "order": "hogwartsLoop",
       "inPlay": 877,
-      "fulfilled": 0.9338654503990877,
-      "both": 0.4925883694412771,
-      "sameRound": 0.1514041514041514,
-      "meanFirstRound": 2.567765567765568
+      "fulfilled": 0.8973774230330672,
+      "both": 0.4264538198403649,
+      "sameRound": 0.10800508259212198,
+      "meanFirstRound": 3.1041931385006354
     },
     {
       "order": "twoBridges",
       "inPlay": 1067,
-      "fulfilled": 0.4386129334582943,
-      "both": 0.18088097469540768,
-      "sameRound": 0.30982905982905984,
-      "meanFirstRound": 5.4252136752136755
+      "fulfilled": 0.47703842549203374,
+      "both": 0.17057169634489222,
+      "sameRound": 0.2357563850687623,
+      "meanFirstRound": 6.210216110019647
     },
     {
       "order": "twoTunnels",
       "inPlay": 1076,
-      "fulfilled": 0.44609665427509293,
-      "both": 0.22397769516728624,
-      "sameRound": 0.33958333333333335,
-      "meanFirstRound": 5.40625
+      "fulfilled": 0.533457249070632,
+      "both": 0.26301115241635686,
+      "sameRound": 0.2926829268292683,
+      "meanFirstRound": 6.13588850174216
     },
     {
       "order": "junctions",
       "inPlay": 1078,
-      "fulfilled": 0.7884972170686456,
-      "both": 0.5482374768089053,
-      "sameRound": 0.32,
-      "meanFirstRound": 3.8258823529411763
+      "fulfilled": 0.8645640074211502,
+      "both": 0.6530612244897959,
+      "sameRound": 0.3251072961373391,
+      "meanFirstRound": 4.320815450643777
     },
     {
       "order": "threeHalts",
       "inPlay": 1106,
-      "fulfilled": 0.5994575045207957,
-      "both": 0.5641952983725136,
-      "sameRound": 0.8929110105580694,
-      "meanFirstRound": 4.675716440422323
+      "fulfilled": 0.7034358047016275,
+      "both": 0.6708860759493671,
+      "sameRound": 0.9087403598971723,
+      "meanFirstRound": 5.048843187660668
     },
     {
       "order": "tidy",
       "inPlay": 1044,
-      "fulfilled": 0.6111111111111112,
-      "both": 0.32375478927203066,
-      "sameRound": 0.46394984326018807,
-      "meanFirstRound": 2.634796238244514
+      "fulfilled": 0.5383141762452107,
+      "both": 0.26436781609195403,
+      "sameRound": 0.40569395017793597,
+      "meanFirstRound": 2.7384341637010676
     }
   ],
   "scores": {
-    "mean": 54.147333333333336,
-    "sd": 16.912154299479393,
-    "p10": 32,
-    "p50": 55,
-    "p90": 75,
+    "mean": 55.712,
+    "sd": 20.500571575100366,
+    "p10": 28,
+    "p50": 57,
+    "p90": 81,
     "histogram": [
       {
         "from": 0,
-        "count": 33
+        "count": 57
       },
       {
         "from": 5,
-        "count": 24
+        "count": 63
       },
       {
         "from": 10,
-        "count": 46
+        "count": 76
       },
       {
         "from": 15,
-        "count": 88
+        "count": 105
       },
       {
         "from": 20,
-        "count": 109
+        "count": 168
       },
       {
         "from": 25,
-        "count": 182
+        "count": 221
       },
       {
         "from": 30,
-        "count": 291
+        "count": 274
       },
       {
         "from": 35,
-        "count": 354
+        "count": 316
       },
       {
         "from": 40,
-        "count": 476
+        "count": 383
       },
       {
         "from": 45,
-        "count": 587
+        "count": 492
       },
       {
         "from": 50,
-        "count": 692
+        "count": 575
       },
       {
         "from": 55,
-        "count": 725
+        "count": 536
       },
       {
         "from": 60,
-        "count": 667
+        "count": 567
       },
       {
         "from": 65,
-        "count": 630
+        "count": 583
       },
       {
         "from": 70,
-        "count": 460
+        "count": 493
       },
       {
         "from": 75,
-        "count": 304
+        "count": 362
       },
       {
         "from": 80,
-        "count": 198
+        "count": 307
       },
       {
         "from": 85,
-        "count": 87
+        "count": 197
       },
       {
         "from": 90,
-        "count": 39
+        "count": 119
       },
       {
         "from": 95,
-        "count": 3
+        "count": 63
       },
       {
         "from": 100,
-        "count": 3
+        "count": 31
       },
       {
         "from": 105,
-        "count": 1
+        "count": 7
       },
       {
         "from": 110,
-        "count": 1
+        "count": 5
       }
     ],
-    "closeShare": 0.24466666666666667,
-    "tieShare": 0.004
+    "closeShare": 0.18633333333333332,
+    "tieShare": 0.0013333333333333333
   },
   "variants": [
     {
       "opponent": "noDeliveries",
       "games": 600,
-      "standardShare": 0.6575
+      "standardShare": 0.6916666666666667
     },
     {
       "opponent": "oneColour",
       "games": 600,
-      "standardShare": 0.6191666666666666
+      "standardShare": 0.6358333333333334
     },
     {
       "opponent": "noOrders",
       "games": 600,
-      "standardShare": 0.6366666666666667
+      "standardShare": 0.5833333333333334
     },
     {
       "opponent": "tidyOnly",
       "games": 600,
-      "standardShare": 0.5366666666666666
+      "standardShare": 0.4725
     },
     {
       "opponent": "haltLover",
       "games": 600,
-      "standardShare": 0.5541666666666667
+      "standardShare": 0.49916666666666665
     }
   ]
 }

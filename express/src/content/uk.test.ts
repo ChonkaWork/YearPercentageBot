@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TUNING } from '../engine/tuning';
-import { howToCards, orderRewardText, plural } from './uk';
+import { GRID, ROUNDS } from '../shared/constants';
+import { fmt, howToCards, orderRewardText, plural, UK } from './uk';
 
 describe('scoring texts follow the tuned numbers', () => {
   it('the passenger, order and final cards quote TUNING', () => {
@@ -17,6 +18,14 @@ describe('scoring texts follow the tuned numbers', () => {
     const cards = howToCards();
     expect(cards[3].body).toContain(`${TUNING.DELIVERY} `);
     expect(cards[5].body).toContain(`${TUNING.ORDER_FIRST}`);
+  });
+
+  it('the round label and the first how-to card follow GRID and ROUNDS (8x8, eight rounds)', () => {
+    expect(fmt(UK.roundLabel, { n: 3 })).toBe('Раунд 3 / 8');
+    expect(fmt(UK.roundOf, { n: 3, total: 7 })).toBe('Раунд 3 / 7');
+    expect(GRID).toBe(8);
+    expect(howToCards()[0].body).toContain('Мапа 8×8 і вісім раундів');
+    expect(ROUNDS).toBe(8);
   });
 
   it('plural forms', () => {

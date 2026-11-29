@@ -1,6 +1,6 @@
 # Чух-Чух Експрес
 
-Гра для двох на телефонах: «намалюй і поїдь». Ви - двоє машиністів чарівної залізниці. Мапа 7×7 і сім раундів, щоб прокласти колію й розвезти чарівників. Щораунду падають чотири кубики (три колійні й один чарівний), однакові для обох. За замовчуванням мапа однакова для обох; при створенні гри можна обрати «Різні мапи (перевірені на рівність)». Можна грати вдвох через домашній Wi-Fi або наодинці проти бота Добрика.
+Гра для двох на телефонах: «намалюй і поїдь». Ви - двоє машиністів чарівної залізниці. Мапа 8×8 і вісім раундів, щоб прокласти колію й розвезти чарівників. Щораунду падають чотири кубики (три колійні й один чарівний), однакові для обох. За замовчуванням мапа однакова для обох; при створенні гри можна обрати «Різні мапи (перевірені на рівність)». Можна грати вдвох через домашній Wi-Fi або наодинці проти бота Добрика.
 
 ## Два режими
 
@@ -83,7 +83,7 @@ npm run build
 npm run lan          # build, then serve dist and the hub on port 5191
 npm run sim          # balance simulation of "Пасажири", writes docs/BALANCE.md and docs/balance.json (slow)
 npm run sim2         # balance simulation of "Нічний рейс" (3000 strong-vs-strong games plus variants), writes docs/BALANCE-V2.md and docs/balance-v2.json (several minutes)
-npm run maps         # curate map pairs, writes src/content/mapPairs.json (slow)
+npm run maps         # curate map pairs, writes src/content/mapPairs.json (slow; 8x8 maps, `mapPairs7.json` is the old 7x7 set kept for history, not loaded)
 npx playwright test --trace off   # e2e: solo, completion moment, two-browser hub game, reconnect, phone layouts
 ```
 

@@ -4,114 +4,122 @@
     "a": {
       "id": "p01a",
       "rows": [
-        "b..~...g",
-        ".r.~..y.",
-        "..~~....",
+        ".r^^^...",
+        "b..^.D..",
         "........",
-        "....D...",
+        "y.......",
+        ".......g",
         "........",
-        ".y....^g",
-        "r.b.^^^."
+        "..r~y...",
+        ".g~~~.b."
       ],
       "stations": [
         {
-          "cell": 0,
-          "color": "b",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 7,
-          "color": "g",
-          "place": "privet"
-        },
-        {
-          "cell": 9,
+          "cell": 1,
           "color": "r",
-          "place": "shack"
+          "place": "hogsmeade"
         },
         {
-          "cell": 14,
+          "cell": 8,
+          "color": "b",
+          "place": "gringotts"
+        },
+        {
+          "cell": 24,
           "color": "y",
           "place": "hagrid"
         },
         {
-          "cell": 49,
-          "color": "y",
+          "cell": 39,
+          "color": "g",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 50,
+          "color": "r",
           "place": "cauldron"
         },
         {
-          "cell": 55,
+          "cell": 52,
+          "color": "y",
+          "place": "privet"
+        },
+        {
+          "cell": 57,
           "color": "g",
-          "place": "diagon"
+          "place": "hogwarts"
         },
         {
-          "cell": 56,
-          "color": "r",
-          "place": "gringotts"
-        },
-        {
-          "cell": 58,
+          "cell": 62,
           "color": "b",
-          "place": "burrow"
+          "place": "diagon"
         }
       ],
-      "depot": 36
+      "depot": 13
     },
     "b": {
       "id": "p01b",
       "rows": [
-        "g.......",
-        ".....^^^",
-        "...D...^",
-        ".......r",
-        "b.....g.",
-        ".~......",
-        "y~~~.b..",
-        "..r....y"
+        "g.r.~.b.",
+        "....~~..",
+        ".b..~g..",
+        "y.......",
+        ".......^",
+        "...D.^^^",
+        ".......y",
+        "r......."
       ],
       "stations": [
         {
           "cell": 0,
           "color": "g",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 2,
+          "color": "r",
           "place": "godric"
         },
         {
-          "cell": 31,
-          "color": "r",
+          "cell": 6,
+          "color": "b",
+          "place": "diagon"
+        },
+        {
+          "cell": 17,
+          "color": "b",
           "place": "burrow"
         },
         {
-          "cell": 32,
-          "color": "b",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 38,
+          "cell": 21,
           "color": "g",
-          "place": "hagrid"
+          "place": "hogsmeade"
         },
         {
-          "cell": 48,
+          "cell": 24,
+          "color": "y",
+          "place": "quidditch"
+        },
+        {
+          "cell": 55,
           "color": "y",
           "place": "gringotts"
         },
         {
-          "cell": 53,
-          "color": "b",
-          "place": "shack"
-        },
-        {
-          "cell": 58,
+          "cell": 56,
           "color": "r",
-          "place": "cauldron"
-        },
-        {
-          "cell": 63,
-          "color": "y",
-          "place": "hogwarts"
+          "place": "privet"
         }
       ],
-      "depot": 19
+      "depot": 43
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.506,
+      "meanA": 51.495,
+      "meanB": 51.583,
+      "sdA": 19.045,
+      "sdB": 17.895
     }
   },
   {
@@ -119,114 +127,122 @@
     "a": {
       "id": "p02a",
       "rows": [
-        "...y....",
-        ".b......",
-        "g~~~....",
-        ".~....D.",
-        "........",
-        "r.......",
-        ".^^g....",
-        "y.^^b..r"
+        ".g......",
+        "y.....D.",
+        "^.b.....",
+        "^^.~....",
+        "^..~....",
+        ".r.~....",
+        "b..~..y.",
+        ".g...r.."
       ],
       "stations": [
         {
-          "cell": 3,
-          "color": "y",
-          "place": "shack"
-        },
-        {
-          "cell": 9,
-          "color": "b",
-          "place": "hogsmeade"
-        },
-        {
-          "cell": 16,
+          "cell": 1,
           "color": "g",
-          "place": "cauldron"
-        },
-        {
-          "cell": 40,
-          "color": "r",
-          "place": "hagrid"
-        },
-        {
-          "cell": 51,
-          "color": "g",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 56,
-          "color": "y",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 60,
-          "color": "b",
           "place": "burrow"
         },
         {
-          "cell": 63,
-          "color": "r",
-          "place": "quidditch"
-        }
-      ],
-      "depot": 30
-    },
-    "b": {
-      "id": "p02b",
-      "rows": [
-        "g.^^....",
-        "...^^...",
-        "b....D..",
-        "........",
-        ".r..~~~~",
-        ".......y",
-        ".y.g....",
-        "..b....r"
-      ],
-      "stations": [
-        {
-          "cell": 0,
-          "color": "g",
-          "place": "gringotts"
-        },
-        {
-          "cell": 16,
-          "color": "b",
+          "cell": 8,
+          "color": "y",
           "place": "privet"
         },
         {
-          "cell": 33,
-          "color": "r",
-          "place": "shack"
-        },
-        {
-          "cell": 47,
-          "color": "y",
-          "place": "cauldron"
-        },
-        {
-          "cell": 49,
-          "color": "y",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 51,
-          "color": "g",
-          "place": "hagrid"
-        },
-        {
-          "cell": 58,
+          "cell": 18,
           "color": "b",
           "place": "diagon"
         },
         {
-          "cell": 63,
+          "cell": 41,
           "color": "r",
-          "place": "burrow"
+          "place": "quidditch"
+        },
+        {
+          "cell": 48,
+          "color": "b",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 54,
+          "color": "y",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 57,
+          "color": "g",
+          "place": "gringotts"
+        },
+        {
+          "cell": 61,
+          "color": "r",
+          "place": "hagrid"
         }
       ],
-      "depot": 21
+      "depot": 14
+    },
+    "b": {
+      "id": "p02b",
+      "rows": [
+        ".....b.y",
+        "...~~~..",
+        "g..y~.g.",
+        ".b...^..",
+        "r....^^r",
+        ".....^..",
+        "....D...",
+        "........"
+      ],
+      "stations": [
+        {
+          "cell": 5,
+          "color": "b",
+          "place": "gringotts"
+        },
+        {
+          "cell": 7,
+          "color": "y",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 16,
+          "color": "g",
+          "place": "burrow"
+        },
+        {
+          "cell": 19,
+          "color": "y",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 22,
+          "color": "g",
+          "place": "hagrid"
+        },
+        {
+          "cell": 25,
+          "color": "b",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 32,
+          "color": "r",
+          "place": "diagon"
+        },
+        {
+          "cell": 39,
+          "color": "r",
+          "place": "godric"
+        }
+      ],
+      "depot": 52
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.501,
+      "meanA": 57.896,
+      "meanB": 58.138,
+      "sdA": 20.565,
+      "sdB": 20.698
     }
   },
   {
@@ -234,114 +250,122 @@
     "a": {
       "id": "p03a",
       "rows": [
-        "y....b..",
-        ".g....y.",
-        ".......r",
-        "..~.....",
-        "..~~g..b",
-        "..~.....",
-        ".D.^^^..",
-        "....^.r."
+        ".....r.y",
+        ".....^^.",
+        ".D..^^b.",
+        ".....g..",
+        "....y...",
+        "....~.r.",
+        "b..~~...",
+        "....~..g"
       ],
       "stations": [
         {
-          "cell": 0,
-          "color": "y",
+          "cell": 5,
+          "color": "r",
           "place": "cauldron"
         },
         {
-          "cell": 5,
-          "color": "b",
-          "place": "hogwarts"
+          "cell": 7,
+          "color": "y",
+          "place": "quidditch"
         },
         {
-          "cell": 9,
-          "color": "g",
+          "cell": 22,
+          "color": "b",
           "place": "diagon"
         },
         {
-          "cell": 14,
-          "color": "y",
-          "place": "hogsmeade"
+          "cell": 29,
+          "color": "g",
+          "place": "godric"
         },
         {
-          "cell": 23,
+          "cell": 36,
+          "color": "y",
+          "place": "burrow"
+        },
+        {
+          "cell": 46,
           "color": "r",
           "place": "privet"
         },
         {
-          "cell": 36,
-          "color": "g",
-          "place": "burrow"
-        },
-        {
-          "cell": 39,
+          "cell": 48,
           "color": "b",
-          "place": "quidditch"
+          "place": "gringotts"
         },
         {
-          "cell": 62,
-          "color": "r",
-          "place": "honeydukes"
+          "cell": 63,
+          "color": "g",
+          "place": "hogwarts"
         }
       ],
-      "depot": 49
+      "depot": 17
     },
     "b": {
       "id": "p03b",
       "rows": [
-        "........",
-        "..y.....",
-        "......D.",
-        "b....~..",
-        "..g.~~..",
-        "y....~..",
-        "..^..r.g",
-        "r.^^^.b."
+        "....~.y.",
+        "...~~...",
+        "..D.~...",
+        "...^^..g",
+        "....^.r.",
+        "....^..y",
+        ".r......",
+        "b..g...b"
       ],
       "stations": [
         {
-          "cell": 10,
+          "cell": 6,
           "color": "y",
-          "place": "cauldron"
+          "place": "hogsmeade"
         },
         {
-          "cell": 24,
-          "color": "b",
+          "cell": 31,
+          "color": "g",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 38,
+          "color": "r",
           "place": "diagon"
         },
         {
-          "cell": 34,
+          "cell": 47,
+          "color": "y",
+          "place": "hagrid"
+        },
+        {
+          "cell": 49,
+          "color": "r",
+          "place": "shack"
+        },
+        {
+          "cell": 56,
+          "color": "b",
+          "place": "godric"
+        },
+        {
+          "cell": 59,
           "color": "g",
           "place": "quidditch"
         },
         {
-          "cell": 40,
-          "color": "y",
-          "place": "privet"
-        },
-        {
-          "cell": 53,
-          "color": "r",
-          "place": "godric"
-        },
-        {
-          "cell": 55,
-          "color": "g",
-          "place": "burrow"
-        },
-        {
-          "cell": 56,
-          "color": "r",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 62,
+          "cell": 63,
           "color": "b",
-          "place": "gringotts"
+          "place": "hogwarts"
         }
       ],
-      "depot": 22
+      "depot": 18
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.509,
+      "meanA": 59.533,
+      "meanB": 58.904,
+      "sdA": 18.943,
+      "sdB": 20.155
     }
   },
   {
@@ -349,114 +373,122 @@
     "a": {
       "id": "p04a",
       "rows": [
-        ".~~g.b..",
-        ".~r....y",
-        ".~......",
-        "......^.",
-        "....D.^.",
-        ".....^^.",
-        "r......g",
-        ".b....y."
+        ".....y.b",
+        "....r...",
+        ".......g",
+        ".D..^...",
+        "....^^.y",
+        ".....^..",
+        ".~~~..b.",
+        "r..~.g.."
       ],
       "stations": [
         {
-          "cell": 3,
-          "color": "g",
-          "place": "gringotts"
-        },
-        {
           "cell": 5,
-          "color": "b",
-          "place": "privet"
+          "color": "y",
+          "place": "quidditch"
         },
         {
-          "cell": 10,
+          "cell": 7,
+          "color": "b",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 12,
           "color": "r",
           "place": "honeydukes"
         },
         {
-          "cell": 15,
-          "color": "y",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 48,
-          "color": "r",
-          "place": "hogsmeade"
-        },
-        {
-          "cell": 55,
+          "cell": 23,
           "color": "g",
+          "place": "hagrid"
+        },
+        {
+          "cell": 39,
+          "color": "y",
+          "place": "privet"
+        },
+        {
+          "cell": 54,
+          "color": "b",
+          "place": "cauldron"
+        },
+        {
+          "cell": 56,
+          "color": "r",
           "place": "shack"
         },
         {
-          "cell": 57,
-          "color": "b",
-          "place": "godric"
-        },
-        {
-          "cell": 62,
-          "color": "y",
-          "place": "hagrid"
+          "cell": 61,
+          "color": "g",
+          "place": "burrow"
         }
       ],
-      "depot": 36
+      "depot": 25
     },
     "b": {
       "id": "p04b",
       "rows": [
-        "r..~~~.r",
-        "...~g.b.",
-        "y......y",
-        "........",
-        ".g......",
-        ".....D.^",
-        "b.....^^",
-        ".......^"
+        ".g.b.r..",
+        "...^^...",
+        "..y.^^.g",
+        "...~....",
+        "...~....",
+        "...~~..y",
+        ".D....r.",
+        ".....b.."
       ],
       "stations": [
         {
-          "cell": 0,
+          "cell": 1,
+          "color": "g",
+          "place": "gringotts"
+        },
+        {
+          "cell": 3,
+          "color": "b",
+          "place": "privet"
+        },
+        {
+          "cell": 5,
           "color": "r",
           "place": "hogwarts"
         },
         {
-          "cell": 7,
-          "color": "r",
-          "place": "burrow"
-        },
-        {
-          "cell": 12,
-          "color": "g",
-          "place": "privet"
-        },
-        {
-          "cell": 14,
-          "color": "b",
-          "place": "quidditch"
-        },
-        {
-          "cell": 16,
+          "cell": 18,
           "color": "y",
-          "place": "diagon"
-        },
-        {
-          "cell": 23,
-          "color": "y",
-          "place": "godric"
-        },
-        {
-          "cell": 33,
-          "color": "g",
           "place": "hagrid"
         },
         {
-          "cell": 48,
+          "cell": 23,
+          "color": "g",
+          "place": "burrow"
+        },
+        {
+          "cell": 47,
+          "color": "y",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 54,
+          "color": "r",
+          "place": "diagon"
+        },
+        {
+          "cell": 61,
           "color": "b",
-          "place": "gringotts"
+          "place": "cauldron"
         }
       ],
-      "depot": 45
+      "depot": 49
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.488,
+      "meanA": 59.512,
+      "meanB": 60.275,
+      "sdA": 19.071,
+      "sdB": 19.408
     }
   },
   {
@@ -464,30 +496,91 @@
     "a": {
       "id": "p05a",
       "rows": [
-        ".......y",
-        "...D....",
+        "g.......",
+        ".....D..",
         "........",
-        "b~.....g",
-        ".~~^^...",
-        "g.~.^y.b",
-        "....^...",
-        ".r.....r"
+        "..y.....",
+        "b..^^..g",
+        ".r~~^^..",
+        "...~~...",
+        "y....b.r"
       ],
       "stations": [
         {
-          "cell": 7,
-          "color": "y",
-          "place": "privet"
-        },
-        {
-          "cell": 24,
-          "color": "b",
+          "cell": 0,
+          "color": "g",
           "place": "honeydukes"
         },
         {
-          "cell": 31,
+          "cell": 26,
+          "color": "y",
+          "place": "hagrid"
+        },
+        {
+          "cell": 32,
+          "color": "b",
+          "place": "quidditch"
+        },
+        {
+          "cell": 39,
           "color": "g",
+          "place": "burrow"
+        },
+        {
+          "cell": 41,
+          "color": "r",
+          "place": "cauldron"
+        },
+        {
+          "cell": 56,
+          "color": "y",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 61,
+          "color": "b",
+          "place": "shack"
+        },
+        {
+          "cell": 63,
+          "color": "r",
           "place": "diagon"
+        }
+      ],
+      "depot": 13
+    },
+    "b": {
+      "id": "p05b",
+      "rows": [
+        "y.....g.",
+        ".b......",
+        "^......b",
+        "^^......",
+        "^...D.~.",
+        "g....~~.",
+        ".r....~r",
+        "y......."
+      ],
+      "stations": [
+        {
+          "cell": 0,
+          "color": "y",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 6,
+          "color": "g",
+          "place": "burrow"
+        },
+        {
+          "cell": 9,
+          "color": "b",
+          "place": "shack"
+        },
+        {
+          "cell": 23,
+          "color": "b",
+          "place": "gringotts"
         },
         {
           "cell": 40,
@@ -495,83 +588,30 @@
           "place": "quidditch"
         },
         {
-          "cell": 45,
-          "color": "y",
-          "place": "gringotts"
-        },
-        {
-          "cell": 47,
-          "color": "b",
-          "place": "burrow"
-        },
-        {
-          "cell": 57,
+          "cell": 49,
           "color": "r",
-          "place": "cauldron"
-        },
-        {
-          "cell": 63,
-          "color": "r",
-          "place": "hogwarts"
-        }
-      ],
-      "depot": 11
-    },
-    "b": {
-      "id": "p05b",
-      "rows": [
-        "...~..g.",
-        "..~~.r..",
-        "...~^^.y",
-        "..D..^^.",
-        "........",
-        ".....g.r",
-        "........",
-        "b...y.b."
-      ],
-      "stations": [
-        {
-          "cell": 6,
-          "color": "g",
-          "place": "shack"
-        },
-        {
-          "cell": 13,
-          "color": "r",
-          "place": "burrow"
-        },
-        {
-          "cell": 23,
-          "color": "y",
-          "place": "hagrid"
-        },
-        {
-          "cell": 45,
-          "color": "g",
-          "place": "diagon"
-        },
-        {
-          "cell": 47,
-          "color": "r",
-          "place": "godric"
-        },
-        {
-          "cell": 56,
-          "color": "b",
-          "place": "cauldron"
-        },
-        {
-          "cell": 60,
-          "color": "y",
           "place": "privet"
         },
         {
-          "cell": 62,
-          "color": "b",
-          "place": "hogwarts"
+          "cell": 55,
+          "color": "r",
+          "place": "hagrid"
+        },
+        {
+          "cell": 56,
+          "color": "y",
+          "place": "diagon"
         }
       ],
-      "depot": 26
+      "depot": 36
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.512,
+      "meanA": 49.098,
+      "meanB": 48.232,
+      "sdA": 20.62,
+      "sdB": 19.978
     }
   },
   {
@@ -579,490 +619,30 @@
     "a": {
       "id": "p06a",
       "rows": [
-        "r.y....r",
+        "..r.....",
+        ".y....D.",
         "........",
-        "..~~....",
-        "^b.~....",
-        "^^.~.D..",
-        ".^......",
-        "g.y.....",
-        "...b...g"
-      ],
-      "stations": [
-        {
-          "cell": 0,
-          "color": "r",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 2,
-          "color": "y",
-          "place": "hagrid"
-        },
-        {
-          "cell": 7,
-          "color": "r",
-          "place": "hogsmeade"
-        },
-        {
-          "cell": 25,
-          "color": "b",
-          "place": "quidditch"
-        },
-        {
-          "cell": 48,
-          "color": "g",
-          "place": "diagon"
-        },
-        {
-          "cell": 50,
-          "color": "y",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 59,
-          "color": "b",
-          "place": "shack"
-        },
-        {
-          "cell": 63,
-          "color": "g",
-          "place": "privet"
-        }
-      ],
-      "depot": 37
-    },
-    "b": {
-      "id": "p06b",
-      "rows": [
-        "y......r",
-        "........",
-        "....D...",
-        ".....~~~",
-        "g.^....~",
-        ".y^^...b",
-        "b..^.g..",
-        "......r."
-      ],
-      "stations": [
-        {
-          "cell": 0,
-          "color": "y",
-          "place": "shack"
-        },
-        {
-          "cell": 7,
-          "color": "r",
-          "place": "cauldron"
-        },
-        {
-          "cell": 32,
-          "color": "g",
-          "place": "godric"
-        },
-        {
-          "cell": 41,
-          "color": "y",
-          "place": "hogsmeade"
-        },
-        {
-          "cell": 47,
-          "color": "b",
-          "place": "diagon"
-        },
-        {
-          "cell": 48,
-          "color": "b",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 53,
-          "color": "g",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 62,
-          "color": "r",
-          "place": "gringotts"
-        }
-      ],
-      "depot": 20
-    }
-  },
-  {
-    "id": "p07",
-    "a": {
-      "id": "p07a",
-      "rows": [
-        ".r...b..",
-        "g..~..r.",
-        "...~~y..",
-        "...~....",
-        "..D.....",
-        "^^......",
-        ".^^..b..",
-        "g...y..."
-      ],
-      "stations": [
-        {
-          "cell": 1,
-          "color": "r",
-          "place": "gringotts"
-        },
-        {
-          "cell": 5,
-          "color": "b",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 8,
-          "color": "g",
-          "place": "quidditch"
-        },
-        {
-          "cell": 14,
-          "color": "r",
-          "place": "godric"
-        },
-        {
-          "cell": 21,
-          "color": "y",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 53,
-          "color": "b",
-          "place": "shack"
-        },
-        {
-          "cell": 56,
-          "color": "g",
-          "place": "privet"
-        },
-        {
-          "cell": 60,
-          "color": "y",
-          "place": "hagrid"
-        }
-      ],
-      "depot": 34
-    },
-    "b": {
-      "id": "p07b",
-      "rows": [
-        "........",
-        "....D...",
-        "y.......",
-        ".g.....g",
-        "b..~~~.^",
-        "...~.b.^",
-        ".r.y..^^",
-        "......r."
-      ],
-      "stations": [
-        {
-          "cell": 16,
-          "color": "y",
-          "place": "diagon"
-        },
-        {
-          "cell": 25,
-          "color": "g",
-          "place": "gringotts"
-        },
-        {
-          "cell": 31,
-          "color": "g",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 32,
-          "color": "b",
-          "place": "privet"
-        },
-        {
-          "cell": 45,
-          "color": "b",
-          "place": "burrow"
-        },
-        {
-          "cell": 49,
-          "color": "r",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 51,
-          "color": "y",
-          "place": "shack"
-        },
-        {
-          "cell": 62,
-          "color": "r",
-          "place": "hagrid"
-        }
-      ],
-      "depot": 12
-    }
-  },
-  {
-    "id": "p08",
-    "a": {
-      "id": "p08a",
-      "rows": [
-        ".....g..",
-        "g......y",
-        "..r.b...",
-        "...~...r",
-        "y..~~^^.",
-        "....~.^^",
-        ".....D..",
-        "b......."
-      ],
-      "stations": [
-        {
-          "cell": 5,
-          "color": "g",
-          "place": "burrow"
-        },
-        {
-          "cell": 8,
-          "color": "g",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 15,
-          "color": "y",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 18,
-          "color": "r",
-          "place": "godric"
-        },
-        {
-          "cell": 20,
-          "color": "b",
-          "place": "shack"
-        },
-        {
-          "cell": 31,
-          "color": "r",
-          "place": "diagon"
-        },
-        {
-          "cell": 32,
-          "color": "y",
-          "place": "privet"
-        },
-        {
-          "cell": 56,
-          "color": "b",
-          "place": "cauldron"
-        }
-      ],
-      "depot": 53
-    },
-    "b": {
-      "id": "p08b",
-      "rows": [
-        ".......g",
-        ".~~~..r.",
-        "g~..b...",
-        ".....y..",
-        "........",
-        "..D.^^.b",
         "....^...",
-        "....^r.y"
-      ],
-      "stations": [
-        {
-          "cell": 7,
-          "color": "g",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 14,
-          "color": "r",
-          "place": "hagrid"
-        },
-        {
-          "cell": 16,
-          "color": "g",
-          "place": "cauldron"
-        },
-        {
-          "cell": 20,
-          "color": "b",
-          "place": "privet"
-        },
-        {
-          "cell": 29,
-          "color": "y",
-          "place": "diagon"
-        },
-        {
-          "cell": 47,
-          "color": "b",
-          "place": "godric"
-        },
-        {
-          "cell": 61,
-          "color": "r",
-          "place": "burrow"
-        },
-        {
-          "cell": 63,
-          "color": "y",
-          "place": "quidditch"
-        }
-      ],
-      "depot": 42
-    }
-  },
-  {
-    "id": "p09",
-    "a": {
-      "id": "p09a",
-      "rows": [
-        "...b..y.",
-        "........",
-        "...~..g.",
-        ".D.~....",
-        "...~~^r.",
-        "....^^^b",
-        ".....y..",
-        "r...g..."
-      ],
-      "stations": [
-        {
-          "cell": 3,
-          "color": "b",
-          "place": "hogsmeade"
-        },
-        {
-          "cell": 6,
-          "color": "y",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 22,
-          "color": "g",
-          "place": "godric"
-        },
-        {
-          "cell": 38,
-          "color": "r",
-          "place": "privet"
-        },
-        {
-          "cell": 47,
-          "color": "b",
-          "place": "hagrid"
-        },
-        {
-          "cell": 53,
-          "color": "y",
-          "place": "gringotts"
-        },
-        {
-          "cell": 56,
-          "color": "r",
-          "place": "burrow"
-        },
-        {
-          "cell": 60,
-          "color": "g",
-          "place": "quidditch"
-        }
-      ],
-      "depot": 25
-    },
-    "b": {
-      "id": "p09b",
-      "rows": [
-        "g.r.....",
-        "......D.",
-        "........",
-        "........",
-        ".b.~~...",
-        "..y.~~.g",
-        "...^^^^.",
-        ".r...b.y"
-      ],
-      "stations": [
-        {
-          "cell": 0,
-          "color": "g",
-          "place": "diagon"
-        },
-        {
-          "cell": 2,
-          "color": "r",
-          "place": "privet"
-        },
-        {
-          "cell": 33,
-          "color": "b",
-          "place": "gringotts"
-        },
-        {
-          "cell": 42,
-          "color": "y",
-          "place": "quidditch"
-        },
-        {
-          "cell": 47,
-          "color": "g",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 57,
-          "color": "r",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 61,
-          "color": "b",
-          "place": "godric"
-        },
-        {
-          "cell": 63,
-          "color": "y",
-          "place": "hagrid"
-        }
-      ],
-      "depot": 14
-    }
-  },
-  {
-    "id": "p10",
-    "a": {
-      "id": "p10a",
-      "rows": [
-        "..y.....",
-        "r.....D.",
-        ".....~..",
-        "b....~~.",
-        "......~.",
-        "g...^r..",
-        "..y^^..b",
-        "....^.g."
+        "..b.^^^.",
+        "g~.r...b",
+        ".~~..y..",
+        ".~....g."
       ],
       "stations": [
         {
           "cell": 2,
-          "color": "y",
-          "place": "cauldron"
+          "color": "r",
+          "place": "godric"
         },
         {
-          "cell": 8,
-          "color": "r",
+          "cell": 9,
+          "color": "y",
           "place": "hogsmeade"
         },
         {
-          "cell": 24,
+          "cell": 34,
           "color": "b",
-          "place": "hagrid"
+          "place": "burrow"
         },
         {
           "cell": 40,
@@ -1070,83 +650,583 @@
           "place": "hogwarts"
         },
         {
-          "cell": 45,
+          "cell": 43,
           "color": "r",
-          "place": "quidditch"
+          "place": "gringotts"
         },
         {
-          "cell": 50,
-          "color": "y",
-          "place": "privet"
-        },
-        {
-          "cell": 55,
+          "cell": 47,
           "color": "b",
-          "place": "shack"
+          "place": "diagon"
+        },
+        {
+          "cell": 53,
+          "color": "y",
+          "place": "quidditch"
         },
         {
           "cell": 62,
           "color": "g",
-          "place": "honeydukes"
+          "place": "privet"
         }
       ],
       "depot": 14
     },
     "b": {
-      "id": "p10b",
+      "id": "p06b",
       "rows": [
-        "...r.g..",
-        ".b....y.",
-        ".......r",
-        "g.y....~",
-        "......~~",
-        "...^.D.~",
-        "..^^....",
-        ".b.^...."
+        "g.....b.",
+        ".b...y..",
+        "...^....",
+        "r..^....",
+        "..^^...g",
+        "......r.",
+        "..D.~~..",
+        "...~~..y"
       ],
       "stations": [
         {
-          "cell": 3,
-          "color": "r",
-          "place": "diagon"
-        },
-        {
-          "cell": 5,
+          "cell": 0,
           "color": "g",
-          "place": "privet"
+          "place": "gringotts"
         },
         {
-          "cell": 9,
+          "cell": 6,
           "color": "b",
           "place": "hogwarts"
         },
         {
+          "cell": 9,
+          "color": "b",
+          "place": "hagrid"
+        },
+        {
+          "cell": 13,
+          "color": "y",
+          "place": "shack"
+        },
+        {
+          "cell": 24,
+          "color": "r",
+          "place": "quidditch"
+        },
+        {
+          "cell": 39,
+          "color": "g",
+          "place": "burrow"
+        },
+        {
+          "cell": 46,
+          "color": "r",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 63,
+          "color": "y",
+          "place": "godric"
+        }
+      ],
+      "depot": 50
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.508,
+      "meanA": 58.092,
+      "meanB": 57.518,
+      "sdA": 19.739,
+      "sdB": 19.947
+    }
+  },
+  {
+    "id": "p07",
+    "a": {
+      "id": "p07a",
+      "rows": [
+        ".^^....y",
+        "g.^^..r.",
+        ".y...b..",
+        "r.....g.",
+        "......~~",
+        ".......~",
+        "....D..~",
+        "b......."
+      ],
+      "stations": [
+        {
+          "cell": 7,
+          "color": "y",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 8,
+          "color": "g",
+          "place": "hogsmeade"
+        },
+        {
           "cell": 14,
+          "color": "r",
+          "place": "privet"
+        },
+        {
+          "cell": 17,
+          "color": "y",
+          "place": "gringotts"
+        },
+        {
+          "cell": 21,
+          "color": "b",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 24,
+          "color": "r",
+          "place": "hagrid"
+        },
+        {
+          "cell": 30,
+          "color": "g",
+          "place": "godric"
+        },
+        {
+          "cell": 56,
+          "color": "b",
+          "place": "burrow"
+        }
+      ],
+      "depot": 52
+    },
+    "b": {
+      "id": "p07b",
+      "rows": [
+        "........",
+        ".~.D....",
+        ".~~.....",
+        "b.~^^..g",
+        ".y.^....",
+        "...^..r.",
+        ".r.....b",
+        "...g..y."
+      ],
+      "stations": [
+        {
+          "cell": 24,
+          "color": "b",
+          "place": "hagrid"
+        },
+        {
+          "cell": 31,
+          "color": "g",
+          "place": "diagon"
+        },
+        {
+          "cell": 33,
+          "color": "y",
+          "place": "shack"
+        },
+        {
+          "cell": 46,
+          "color": "r",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 49,
+          "color": "r",
+          "place": "privet"
+        },
+        {
+          "cell": 55,
+          "color": "b",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 59,
+          "color": "g",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 62,
+          "color": "y",
+          "place": "quidditch"
+        }
+      ],
+      "depot": 11
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.516,
+      "meanA": 61.865,
+      "meanB": 62.737,
+      "sdA": 21.1,
+      "sdB": 18.02
+    }
+  },
+  {
+    "id": "p08",
+    "a": {
+      "id": "p08a",
+      "rows": [
+        ".r.g....",
+        "....b.~.",
+        "..y..~~r",
+        "......~.",
+        "g^......",
+        ".^^.....",
+        "b^...D..",
+        ".y......"
+      ],
+      "stations": [
+        {
+          "cell": 1,
+          "color": "r",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 3,
+          "color": "g",
+          "place": "shack"
+        },
+        {
+          "cell": 12,
+          "color": "b",
+          "place": "hagrid"
+        },
+        {
+          "cell": 18,
           "color": "y",
           "place": "burrow"
         },
         {
           "cell": 23,
           "color": "r",
+          "place": "privet"
+        },
+        {
+          "cell": 32,
+          "color": "g",
           "place": "gringotts"
         },
         {
-          "cell": 24,
-          "color": "g",
-          "place": "hogsmeade"
+          "cell": 48,
+          "color": "b",
+          "place": "diagon"
         },
         {
-          "cell": 26,
+          "cell": 57,
           "color": "y",
+          "place": "quidditch"
+        }
+      ],
+      "depot": 53
+    },
+    "b": {
+      "id": "p08b",
+      "rows": [
+        "..r...y.",
+        ".......b",
+        "......g^",
+        ".~~...^^",
+        "y.~~...^",
+        "....D...",
+        "g.......",
+        ".b.....r"
+      ],
+      "stations": [
+        {
+          "cell": 2,
+          "color": "r",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 6,
+          "color": "y",
+          "place": "gringotts"
+        },
+        {
+          "cell": 15,
+          "color": "b",
+          "place": "burrow"
+        },
+        {
+          "cell": 22,
+          "color": "g",
+          "place": "hagrid"
+        },
+        {
+          "cell": 32,
+          "color": "y",
+          "place": "privet"
+        },
+        {
+          "cell": 48,
+          "color": "g",
           "place": "cauldron"
         },
         {
           "cell": 57,
           "color": "b",
           "place": "godric"
+        },
+        {
+          "cell": 63,
+          "color": "r",
+          "place": "diagon"
         }
       ],
-      "depot": 45
+      "depot": 44
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.482,
+      "meanA": 51.175,
+      "meanB": 52.405,
+      "sdA": 21.195,
+      "sdB": 21.902
+    }
+  },
+  {
+    "id": "p09",
+    "a": {
+      "id": "p09a",
+      "rows": [
+        ".b......",
+        "........",
+        "y....D..",
+        ".g.~..^^",
+        "r~~~...^",
+        ".......^",
+        ".......g",
+        ".b.y..r."
+      ],
+      "stations": [
+        {
+          "cell": 1,
+          "color": "b",
+          "place": "cauldron"
+        },
+        {
+          "cell": 16,
+          "color": "y",
+          "place": "godric"
+        },
+        {
+          "cell": 25,
+          "color": "g",
+          "place": "privet"
+        },
+        {
+          "cell": 32,
+          "color": "r",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 55,
+          "color": "g",
+          "place": "shack"
+        },
+        {
+          "cell": 57,
+          "color": "b",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 59,
+          "color": "y",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 62,
+          "color": "r",
+          "place": "quidditch"
+        }
+      ],
+      "depot": 21
+    },
+    "b": {
+      "id": "p09b",
+      "rows": [
+        ".r.~~~..",
+        "y...~...",
+        ".....D..",
+        "b.^.....",
+        ".^^^....",
+        "g......g",
+        "....b...",
+        ".y....r."
+      ],
+      "stations": [
+        {
+          "cell": 1,
+          "color": "r",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 8,
+          "color": "y",
+          "place": "shack"
+        },
+        {
+          "cell": 24,
+          "color": "b",
+          "place": "quidditch"
+        },
+        {
+          "cell": 40,
+          "color": "g",
+          "place": "gringotts"
+        },
+        {
+          "cell": 47,
+          "color": "g",
+          "place": "privet"
+        },
+        {
+          "cell": 52,
+          "color": "b",
+          "place": "hagrid"
+        },
+        {
+          "cell": 57,
+          "color": "y",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 62,
+          "color": "r",
+          "place": "burrow"
+        }
+      ],
+      "depot": 21
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.523,
+      "meanA": 60.288,
+      "meanB": 59.642,
+      "sdA": 19.866,
+      "sdB": 18.668
+    }
+  },
+  {
+    "id": "p10",
+    "a": {
+      "id": "p10a",
+      "rows": [
+        ".r......",
+        "y..~~..g",
+        "....~~..",
+        "...D....",
+        ".......b",
+        "r.......",
+        ".....^.y",
+        ".b..g^^^"
+      ],
+      "stations": [
+        {
+          "cell": 1,
+          "color": "r",
+          "place": "burrow"
+        },
+        {
+          "cell": 8,
+          "color": "y",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 15,
+          "color": "g",
+          "place": "shack"
+        },
+        {
+          "cell": 39,
+          "color": "b",
+          "place": "hagrid"
+        },
+        {
+          "cell": 40,
+          "color": "r",
+          "place": "gringotts"
+        },
+        {
+          "cell": 55,
+          "color": "y",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 57,
+          "color": "b",
+          "place": "privet"
+        },
+        {
+          "cell": 60,
+          "color": "g",
+          "place": "godric"
+        }
+      ],
+      "depot": 27
+    },
+    "b": {
+      "id": "p10b",
+      "rows": [
+        "g....r..",
+        ".......g",
+        "....~~y.",
+        "..D.~...",
+        "...^~.b.",
+        "...^...r",
+        "..^^....",
+        ".b..y..."
+      ],
+      "stations": [
+        {
+          "cell": 0,
+          "color": "g",
+          "place": "quidditch"
+        },
+        {
+          "cell": 5,
+          "color": "r",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 15,
+          "color": "g",
+          "place": "hogwarts"
+        },
+        {
+          "cell": 22,
+          "color": "y",
+          "place": "diagon"
+        },
+        {
+          "cell": 38,
+          "color": "b",
+          "place": "privet"
+        },
+        {
+          "cell": 47,
+          "color": "r",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 57,
+          "color": "b",
+          "place": "burrow"
+        },
+        {
+          "cell": 60,
+          "color": "y",
+          "place": "gringotts"
+        }
+      ],
+      "depot": 26
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.526,
+      "meanA": 53.079,
+      "meanB": 51.749,
+      "sdA": 19.114,
+      "sdB": 20.075
     }
   },
   {
@@ -1154,114 +1234,122 @@
     "a": {
       "id": "p11a",
       "rows": [
-        "~~~.....",
-        "..~.....",
-        "y.^.r...",
-        ".b^^^g.b",
-        "r.....y.",
-        "........",
-        "...D....",
-        ".......g"
+        "r.b.g...",
+        ".......r",
+        ".^^.y..~",
+        "^^....~~",
+        "......~.",
+        ".D.....g",
+        ".....b..",
+        "......y."
       ],
       "stations": [
         {
-          "cell": 16,
-          "color": "y",
+          "cell": 0,
+          "color": "r",
+          "place": "cauldron"
+        },
+        {
+          "cell": 2,
+          "color": "b",
+          "place": "diagon"
+        },
+        {
+          "cell": 4,
+          "color": "g",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 15,
+          "color": "r",
           "place": "hogwarts"
         },
         {
           "cell": 20,
-          "color": "r",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 25,
-          "color": "b",
-          "place": "shack"
-        },
-        {
-          "cell": 29,
-          "color": "g",
-          "place": "privet"
-        },
-        {
-          "cell": 31,
-          "color": "b",
-          "place": "diagon"
-        },
-        {
-          "cell": 32,
-          "color": "r",
-          "place": "quidditch"
-        },
-        {
-          "cell": 38,
           "color": "y",
-          "place": "cauldron"
-        },
-        {
-          "cell": 63,
-          "color": "g",
-          "place": "burrow"
-        }
-      ],
-      "depot": 51
-    },
-    "b": {
-      "id": "p11b",
-      "rows": [
-        "^......y",
-        "^^^.....",
-        "....D...",
-        "b.......",
-        ".......r",
-        ".r~...y.",
-        ".~~~.b.g",
-        "g......."
-      ],
-      "stations": [
-        {
-          "cell": 7,
-          "color": "y",
-          "place": "honeydukes"
-        },
-        {
-          "cell": 24,
-          "color": "b",
           "place": "hagrid"
         },
         {
-          "cell": 39,
-          "color": "r",
-          "place": "cauldron"
-        },
-        {
-          "cell": 41,
-          "color": "r",
-          "place": "gringotts"
-        },
-        {
-          "cell": 46,
-          "color": "y",
-          "place": "shack"
+          "cell": 47,
+          "color": "g",
+          "place": "honeydukes"
         },
         {
           "cell": 53,
           "color": "b",
-          "place": "hogsmeade"
+          "place": "quidditch"
+        },
+        {
+          "cell": 62,
+          "color": "y",
+          "place": "gringotts"
+        }
+      ],
+      "depot": 41
+    },
+    "b": {
+      "id": "p11b",
+      "rows": [
+        ".....b.y",
+        ".D..~.^.",
+        "....~~^^",
+        ".....~.^",
+        ".....r..",
+        "..y.....",
+        "...b...g",
+        "g.r....."
+      ],
+      "stations": [
+        {
+          "cell": 5,
+          "color": "b",
+          "place": "godric"
+        },
+        {
+          "cell": 7,
+          "color": "y",
+          "place": "diagon"
+        },
+        {
+          "cell": 37,
+          "color": "r",
+          "place": "privet"
+        },
+        {
+          "cell": 42,
+          "color": "y",
+          "place": "burrow"
+        },
+        {
+          "cell": 51,
+          "color": "b",
+          "place": "shack"
         },
         {
           "cell": 55,
           "color": "g",
-          "place": "diagon"
+          "place": "hogwarts"
         },
         {
           "cell": 56,
           "color": "g",
-          "place": "hogwarts"
+          "place": "gringotts"
+        },
+        {
+          "cell": 58,
+          "color": "r",
+          "place": "honeydukes"
         }
       ],
-      "depot": 20
+      "depot": 9
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.474,
+      "meanA": 56.242,
+      "meanB": 57.761,
+      "sdA": 20.606,
+      "sdB": 19.582
     }
   },
   {
@@ -1269,114 +1357,122 @@
     "a": {
       "id": "p12a",
       "rows": [
-        "^^...y.g",
-        ".^^.r...",
+        ".......r",
+        "..b..g~.",
+        ".....~~~",
+        "r..y...b",
         "........",
-        "g.b~~~..",
-        ".r..~...",
-        "......D.",
-        "..y.....",
-        "b......."
+        ".g^.....",
+        "y.^^.D..",
+        "..^....."
       ],
       "stations": [
         {
-          "cell": 5,
-          "color": "y",
-          "place": "quidditch"
+          "cell": 7,
+          "color": "r",
+          "place": "hogwarts"
         },
         {
-          "cell": 7,
-          "color": "g",
+          "cell": 10,
+          "color": "b",
           "place": "hogsmeade"
         },
         {
-          "cell": 12,
-          "color": "r",
-          "place": "shack"
+          "cell": 13,
+          "color": "g",
+          "place": "godric"
         },
         {
           "cell": 24,
-          "color": "g",
-          "place": "hogwarts"
-        },
-        {
-          "cell": 26,
-          "color": "b",
-          "place": "cauldron"
-        },
-        {
-          "cell": 33,
           "color": "r",
-          "place": "diagon"
-        },
-        {
-          "cell": 50,
-          "color": "y",
-          "place": "privet"
-        },
-        {
-          "cell": 56,
-          "color": "b",
-          "place": "honeydukes"
-        }
-      ],
-      "depot": 46
-    },
-    "b": {
-      "id": "p12b",
-      "rows": [
-        "...^.y..",
-        "..^^..r.",
-        "g..^....",
-        "...b.~.g",
-        "r...~~..",
-        "....~...",
-        "y....D..",
-        ".b......"
-      ],
-      "stations": [
-        {
-          "cell": 5,
-          "color": "y",
-          "place": "diagon"
-        },
-        {
-          "cell": 14,
-          "color": "r",
-          "place": "quidditch"
-        },
-        {
-          "cell": 16,
-          "color": "g",
-          "place": "hogwarts"
+          "place": "burrow"
         },
         {
           "cell": 27,
-          "color": "b",
-          "place": "shack"
+          "color": "y",
+          "place": "gringotts"
         },
         {
           "cell": 31,
-          "color": "g",
+          "color": "b",
           "place": "cauldron"
         },
         {
-          "cell": 32,
-          "color": "r",
-          "place": "hagrid"
+          "cell": 41,
+          "color": "g",
+          "place": "shack"
         },
         {
           "cell": 48,
           "color": "y",
-          "place": "hogsmeade"
+          "place": "honeydukes"
+        }
+      ],
+      "depot": 53
+    },
+    "b": {
+      "id": "p12b",
+      "rows": [
+        "b.......",
+        ".y....D.",
+        "..g.....",
+        "r.....~.",
+        "......~~",
+        "^^^...~.",
+        ".^......",
+        ".b.g.y.r"
+      ],
+      "stations": [
+        {
+          "cell": 0,
+          "color": "b",
+          "place": "gringotts"
+        },
+        {
+          "cell": 9,
+          "color": "y",
+          "place": "shack"
+        },
+        {
+          "cell": 18,
+          "color": "g",
+          "place": "honeydukes"
+        },
+        {
+          "cell": 24,
+          "color": "r",
+          "place": "cauldron"
         },
         {
           "cell": 57,
           "color": "b",
-          "place": "burrow"
+          "place": "hogwarts"
+        },
+        {
+          "cell": 59,
+          "color": "g",
+          "place": "godric"
+        },
+        {
+          "cell": 61,
+          "color": "y",
+          "place": "hogsmeade"
+        },
+        {
+          "cell": 63,
+          "color": "r",
+          "place": "diagon"
         }
       ],
-      "depot": 53
+      "depot": 14
+    },
+    "stats": {
+      "games": 2400,
+      "winShareA": 0.529,
+      "meanA": 56.457,
+      "meanB": 53.481,
+      "sdA": 18.992,
+      "sdB": 22.258
     }
   }
 ]
