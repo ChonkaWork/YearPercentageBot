@@ -1,0 +1,36 @@
+/* ---- cell and board motion ---- */
+.glowcell { fill-opacity: .16; stroke-opacity: .85; animation: glowpulse 1.6s ease-in-out infinite; }
+@keyframes glowpulse { 0%, 100% { fill-opacity: .1; stroke-opacity: .55; } 50% { fill-opacity: .26; stroke-opacity: 1; } }
+.wisp { animation: wispbob 3.2s ease-in-out infinite, wispflick 2.3s ease-in-out infinite; }
+@keyframes wispbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes wispflick { 0%, 100% { opacity: 1; } 45% { opacity: .78; } 60% { opacity: .95; } }
+.wisp.pulse { animation: wispbob 3.2s ease-in-out infinite, wisppulse .55s ease-in-out 2; }
+@keyframes wisppulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 1; transform: scale(1.6); } }
+.settle { animation: settle .22s var(--ease); }
+.settle .wisp { animation: wispbob 3.2s ease-in-out infinite, flare .9s ease-out 1; }
+@keyframes settle { from { transform: scale(.9); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+@keyframes flare { 0% { opacity: 1; transform: scale(1); } 30% { opacity: 1; transform: scale(2); } 100% { opacity: 1; transform: scale(1); } }
+.glyph-bubble .bubble { animation: bubbling 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bubbling { 0%, 100% { transform: scale(.85); opacity: .7; } 50% { transform: scale(1.12); opacity: 1; } }
+.ripple { animation: breathe 4.5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.smoke { stroke-dasharray: 40 10; animation: smoke 6s linear infinite; }
+@keyframes smoke { to { stroke-dashoffset: -100; } }
+.hut-glow .windowglow, .windowglow { transform-box: fill-box; transform-origin: center; animation: flickerwin 4s ease-in-out infinite; }
+.hut-glow { animation: hutflare .6s ease-in-out 2; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 10px #e3ef6b); }
+@keyframes flickerwin { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+@keyframes hutflare { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+.ghost-rot { transition: transform .15s var(--ease); }
+.ghost-rot .counter { transition: transform .15s var(--ease); }
+.ghost-outline { filter: drop-shadow(0 0 6px #e3ef6b); animation: ghostglow 1.4s ease-in-out infinite; }
+@keyframes ghostglow { 0%, 100% { stroke-opacity: .7; } 50% { stroke-opacity: 1; } }
+.shakecell { animation: shake .35s ease-in-out 1 both; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+@keyframes shake { 0% { opacity: .55; transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } 100% { opacity: 0; transform: none; } }
+.dim { transition: opacity .25s; }
+.landglow { filter: drop-shadow(0 0 8px currentColor); animation: ghostglow 1s ease-in-out infinite; }
+.outline path { animation: outlinein .3s ease-out 1; }
+@keyframes outlinein { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,15 @@
+:root {
+  --night-0: #0b100f; --night-1: #121a18; --night-2: #1b2723;
+  --peat: #33261c; --peat-light: #58422f; --peat-edge: #7a5d42;
+  --moss: #6d8f3c; --moss-dark: #3f5524;
+  --fog: #c8d5cd; --fog-dim: rgba(200, 213, 205, .14);
+  --bone: #ece6d2; --bone-soft: #a9b5aa;
+  --lantern: #e3ef6b; --lantern-glow: rgba(227, 239, 107, .55);
+  --seat-0: #f2a24a; --seat-1: #b295ff;
+  --danger: #e0705a; --ok: #8fd07a;
+  --t-bog: #47552a; --t-wood: #1d3b2a; --t-moor: #65465a; --t-lake: #1f4654; --t-grave: #3d424a; --t-garden: #6a4526;
+  --font-display: 'Amatic SC', cursive; --font-body: 'Alegreya Sans', sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}

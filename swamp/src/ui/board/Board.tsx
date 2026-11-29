@@ -79,7 +79,7 @@ function GhostShape({ g }: { g: Ghost }): ReactElement {
   const ax = anchor.x * 100 + 50, cy = anchor.y * 100 + 50;      // rotate around the anchor cell's centre
   const deg = angle.current;
   return (
-    <g className="ghost-rot" style={{ transform: `rotate(${deg}deg)`, transformOrigin: `${ax}px ${cy}px` }} opacity={0.88}>
+    <g className="ghost-rot" data-testid="ghost" data-dir={od} data-cells={`${p.x},${p.y},${p.dir}`} style={{ transform: `rotate(${deg}deg)`, transformOrigin: `${ax}px ${cy}px` }} opacity={0.88}>
       <CellView tileId={tile.id} half={ownHalf} terrain={own.t} wisps={own.w} x={anchor.x} y={anchor.y} counter={deg} />
       <CellView tileId={tile.id} half={otherHalf} terrain={other.t} wisps={other.w} x={anchor.x + 1} y={anchor.y} counter={deg} />
       <rect x={anchor.x * 100 + 2} y={anchor.y * 100 + 2} width="196" height="96" rx="10" fill="none" stroke="#e3ef6b" strokeWidth="4.5" className="ghost-outline" />
@@ -124,8 +124,8 @@ export function Board(p: BoardProps): ReactElement {
           return (
             <g key={`${x},${y}`} transform={`translate(${x * 100} ${y * 100})`}>
               {fog
-                ? <><rect width="100" height="100" fill="#1b2723" opacity=".55" /><ellipse cx="34" cy="38" rx="42" ry="22" fill="url(#sw-fog)" /><ellipse cx="70" cy="68" rx="44" ry="24" fill="url(#sw-fog)" /></>
-                : <rect x="2" y="2" width="96" height="96" rx="8" fill="#58422f" fillOpacity={glowing ? 0.2 : 0.1} stroke="#7a5d42" strokeOpacity=".28" strokeWidth="1.5" />}
+                ? <><rect width="100" height="100" fill="#0b100f" opacity=".8" /><ellipse cx="30" cy="34" rx="48" ry="26" fill="url(#sw-fog)" /><ellipse cx="72" cy="66" rx="50" ry="28" fill="url(#sw-fog)" /><ellipse cx="50" cy="50" rx="40" ry="16" fill="url(#sw-fog)" /></>
+                : <rect x="2" y="2" width="96" height="96" rx="8" fill="#58422f" fillOpacity={glowing ? 0.24 : 0.16} stroke="#7a5d42" strokeOpacity=".4" strokeWidth="1.5" />}
               {glowing ? <rect x="5" y="5" width="90" height="90" rx="10" className="glowcell" fill="#e3ef6b" stroke="#e3ef6b" strokeWidth="3" /> : null}
             </g>
           );
