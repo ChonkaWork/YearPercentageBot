@@ -57,7 +57,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--moon); outl
 .seat.on { border-style: solid; color: var(--text); background: var(--bg-2); }
 
 /* toasts, banner */
-.toasts { position: fixed; left: 0; right: 0; top: calc(var(--safe-t) + 48px); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; padding: 0 12px; }
+.toasts { position: fixed; left: 0; right: 0; top: calc(var(--safe-t) + 4px); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; padding: 0 12px; }
 .toast { background: rgba(38, 27, 54, .96); border: 1px solid var(--witch); border-radius: 12px; padding: 4px 10px; font-size: 13.5px; line-height: 1.25; max-width: 340px; text-align: center; animation: toast-in .2s var(--ease); box-shadow: 0 4px 14px rgba(0,0,0,.5); }
 .toast.error { border-color: var(--bad); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }

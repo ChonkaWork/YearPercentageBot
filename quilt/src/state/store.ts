@@ -49,7 +49,8 @@ export const useApp = create<AppState>((set) => ({
   debug: false,
   setSnap: (snap) => set({ snap }),
   openSheet: (sheet) => set({ sheet }),
-  pushToast: (text, kind = 'info') => set((s) => ({ toasts: [...s.toasts.slice(-2), { id: ++toastSeq, text, kind }] })),
+  // one toast at a time: a newer one replaces the older, so they never stack over the quilt
+  pushToast: (text, kind = 'info') => set(() => ({ toasts: [{ id: ++toastSeq, text, kind }] })),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   reset: () => set({ sheet: null, toasts: [], placing: null, sewn: null, passArmed: false, shake: null, giveUpResume: false }),
 }));
