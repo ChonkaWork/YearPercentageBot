@@ -3,9 +3,7 @@ import type { Game2State } from '../shared/types2';
 import { applyIntent2, newGame2, redactFor2 } from './game';
 import { legalActions2, legalSpecials2 } from './legal';
 import { decodeGame2, encodeGame2 } from './serialize';
-import { randomRound2, usePlanDefaults2 } from './testkit';
-
-usePlanDefaults2();
+import { randomRound2 } from './testkit';
 
 function finished(seed: number): Game2State {
   let g = newGame2({ seed });
@@ -74,23 +72,25 @@ describe('encodeGame2 and decodeGame2', () => {
     ['round 0', (o) => { o.round = 0; }],
     ['round 8', (o) => { o.round = 8; }],
     ['unknown phase', (o) => { o.phase = 'x'; }],
-    ['nine exits', (o) => { o.layout.exits.pop(); }],
-    ['exit on the wrong cell', (o) => { o.layout.exits[3].cell = 5; }],
+    ['eleven exits', (o) => { o.layout.exits.pop(); }],
+    ['an old ten-exit layout', (o) => { o.layout.exits.splice(10, 2); }],
+    ['exit on the wrong cell', (o) => { o.layout.exits[3].cell = 6; }],
     ['exit on the wrong side', (o) => { o.layout.exits[3].side = 0; }],
     ['place repeated', (o) => { o.layout.exits[1].place = o.layout.exits[2].place; }],
     ['place with the wrong net', (o) => { const e = o.layout.exits[0]; e.net = e.net === 'rail' ? 'road' : 'rail'; }],
     ['unknown place', (o) => { o.layout.exits[0].place = 'mordor'; }],
-    ['duplicate quest', (o) => { o.quests[1] = o.quests[0]; }],
-    ['unknown quest', (o) => { o.quests[0] = 'nope'; }],
-    ['bad die', (o) => { o.dice.rail = 'roadS'; }],
+    ['an old game with quests and the four-dice roll', (o) => { o.quests = ['express', 'fiveStops', 'heart']; o.dice = { rail: 'railS', road: 'roadS', free: 'S', magic: 'owl' }; }],
+    ['bad route die', (o) => { o.dice.routes[0] = 'stS'; }],
+    ['three dice only', (o) => { o.dice.routes.pop(); }],
+    ['bad special die', (o) => { o.dice.special = 'owl'; }],
     ['one player', (o) => { o.players.pop(); }],
     ['two pieces on one cell', (o) => { o.players[0].pieces.push({ ...o.players[0].pieces[0] }); }, g],
     ['piece off the board', (o) => { o.players[0].pieces[0].cell = 49; }, g],
     ['non-canonical piece', (o) => { const p = o.players[0].pieces.find((x: any) => x.kind === 'railS' || x.kind === 'roadS'); if (p) { p.rot = (p.rot + 2) % 4; } else throw new Error('no straight'); }, g],
     ['unknown kind', (o) => { o.players[0].pieces[0].kind = 'tunnel'; }, g],
-    ['specialsUsed not matching the board', (o) => { o.players[0].specialsUsed = ['kingsX', 'kingsX']; }, g],
+    ['specialsUsed not matching the board', (o) => { o.players[0].specialsUsed = ['roadFork', 'roadFork']; }, g],
     ['specialsUsed missing a board special', (o) => { o.players[0].specialsUsed = []; o.players[1].specialsUsed = []; }, g],
-    ['a fourth special', (o) => { o.players[0].specialsUsed = ['kingsX', 'kazan', 'weave', 'duo']; }, g],
+    ['a fourth special', (o) => { o.players[0].specialsUsed = ['roadFork', 'railFork', 'roadCross', 'railCross']; }, g],
     ['phase over without final', (o) => { o.final = null; }, g],
     ['final while placing', (o) => { o.phase = 'sealed'; }, g],
     ['winner missing', (o) => { o.winner = null; }, g],
@@ -99,8 +99,6 @@ describe('encodeGame2 and decodeGame2', () => {
     ['ready while placing', (o) => { o.players[0].ready = true; }],
     ['pending not on the board', (o) => { o.players[0].pending[0].cell = (o.players[0].pending[0].cell + 1) % 49; }, mid],
     ['pending count mismatch', (o) => { o.players[0].pendingCount = 3; }, mid],
-    ['questsDone with a bad round', (o) => { o.players[0].questsDone = { ring: 9 }; }],
-    ['questsDone with an unknown quest', (o) => { o.players[0].questsDone = { zzz: 2 }; }],
     ['piece from a future round', (o) => { o.players[0].pieces = [{ cell: 0, kind: 'railS', rot: 0, flip: false, round: 5 }]; }],
     ['skipped negative', (o) => { o.players[0].skipped = -1; }],
   ];

@@ -1,14 +1,18 @@
-// Placing rule and legal actions (PLAN-V2 2.3, 2.5). Pure.
+// Placing rule and legal actions (classic rules). Pure.
 import type { Dir, Rot, Seat } from '../shared/types';
 import type { Action2, Dice2, DieKind, Game2State, Kind2, Layout2, Placed2, Player2, SpecialKind } from '../shared/types2';
 import { grid2, neighbour2, opposite, shapeOf } from './board';
 import { exitAt } from './layout';
-import { DIE_KINDS, orientsOf, SPECIAL_KINDS } from './pieces';
-import { TUNING2 } from './tuning';
+import { SPECIALS_PER_GAME, SPECIALS_PER_ROUND } from '../shared/constants2';
+import { orientsOf, SPECIAL_KINDS } from './pieces';
 
-export type PlaceCheck = 'ok' | 'occupied' | 'mismatch' | 'no_link';
+export type PlaceCheck = 'ok' | 'occupied' | 'no_link';
 
-/** `occupied`, then `mismatch`, then `no_link` (PLAN-V2 2.5). Nothing else is checked. */
+/**
+ * `occupied`, then `no_link`. A route needs at least one end that joins a board exit of its own net or an end of the same net on an
+ * already drawn route. Ends that face anything else (the other net, a blank side, an empty cell) do not stop a placement; they are
+ * simply not joined, and cost an error at the end of the game (`routeErrors`).
+ */
 export function canPlace2(layout: Layout2, pieces: Placed2[], kind: Kind2, cell: number, rot: Rot, flip: boolean): PlaceCheck {
   return checkIn(layout, grid2(pieces), kind, cell, rot, flip);
 }
@@ -16,40 +20,22 @@ export function canPlace2(layout: Layout2, pieces: Placed2[], kind: Kind2, cell:
 function checkIn(layout: Layout2, at: (Placed2 | null)[], kind: Kind2, cell: number, rot: Rot, flip: boolean): PlaceCheck {
   if (at[cell]) return 'occupied';
   const facing = shapeOf(kind, rot, flip).facing;
-  let linked = false;
   for (let d = 0; d < 4; d++) {
     const net = facing[d];
     if (net === null) continue;
     const be = exitAt(layout, cell, d as Dir);
-    if (be) {
-      if (be.net !== net) return 'mismatch';
-      linked = true;
-    }
+    if (be && be.net === net) return 'ok';
     const n = neighbour2(cell, d as Dir);
     if (n === null) continue;
     const np = at[n];
-    if (!np) continue;
-    const back = shapeOf(np.kind, np.rot, np.flip).facing[opposite(d)];
-    if (back === null) continue;
-    if (back !== net) return 'mismatch';
-    linked = true;
+    if (np && shapeOf(np.kind, np.rot, np.flip).facing[opposite(d)] === net) return 'ok';
   }
-  return linked ? 'ok' : 'no_link';
+  return 'no_link';
 }
 
-const uniq = (a: DieKind[]): DieKind[] => a.filter((k, i) => a.indexOf(k) === i);
-
+/** The kinds a die can be drawn as: a route die has exactly its face, the special die its transfer. */
 export function kindsForDie2(dice: Dice2, die: 0 | 1 | 2 | 3): DieKind[] {
-  const free = (): DieKind[] => [`rail${dice.free}` as DieKind, `road${dice.free}` as DieKind];
-  switch (die) {
-    case 0: return [dice.rail];
-    case 1: return [dice.road];
-    case 2: return free();
-    default:
-      if (dice.magic === 'owl') return uniq([dice.rail, dice.road, ...free()]);
-      if (dice.magic === 'wand') return DIE_KINDS.slice();
-      return [dice.magic];
-  }
+  return die === 3 ? [dice.special] : [dice.routes[die]];
 }
 
 /** Length 4: which dice this player has used this round. */
@@ -93,9 +79,9 @@ export function hasLegalAction2(g: Game2State, seat: Seat, die: 0 | 1 | 2 | 3): 
 
 /** `thisRound`: one special may still be placed this round. */
 export function specialsLeft(p: Player2): { kinds: SpecialKind[]; thisRound: boolean } {
-  const kinds = p.specialsUsed.length >= TUNING2.SPECIALS_PER_GAME ? [] : SPECIAL_KINDS.filter((k) => !p.specialsUsed.includes(k));
+  const kinds = p.specialsUsed.length >= SPECIALS_PER_GAME ? [] : SPECIAL_KINDS.filter((k) => !p.specialsUsed.includes(k));
   const placedNow = p.pending.filter((a) => a.t === 'special').length;
-  return { kinds, thisRound: kinds.length > 0 && placedNow < TUNING2.SPECIALS_PER_ROUND };
+  return { kinds, thisRound: kinds.length > 0 && placedNow < SPECIALS_PER_ROUND };
 }
 
 export function legalSpecials2(g: Game2State, seat: Seat): Action2[] {

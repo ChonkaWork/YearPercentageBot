@@ -1,13 +1,13 @@
-// Piece shapes of «Нічний рейс» (PLAN-V2 2.2): exits per group, orientations, canonical form. Pure; imports only `shared`.
+// Piece shapes of «Нічний рейс» (classic rules): exits per group, orientations, canonical form. Pure; imports only `shared`.
 import type { Dir, Rot } from '../shared/types';
 import type { DieKind, Exit2, Kind2, Net, SpecialKind } from '../shared/types2';
 
-/** All 15 kinds in the order of the table in PLAN-V2 2.2. */
+/** All 15 kinds: six basic routes, the three transfers and the six specials. */
 export const KINDS2: Kind2[] = ['railS', 'railC', 'railT', 'roadS', 'roadC', 'roadT', 'stS', 'stC', 'via',
-  'kingsX', 'kazan', 'weave', 'twinRail', 'twinRoad', 'duo'];
+  'roadFork', 'railFork', 'roadCross', 'railCross', 'stCorner', 'stThrough'];
 /** The 9 kinds a die (or a wand) can give. */
 export const DIE_KINDS: DieKind[] = ['railS', 'railC', 'railT', 'roadS', 'roadC', 'roadT', 'stS', 'stC', 'via'];
-export const SPECIAL_KINDS: SpecialKind[] = ['kingsX', 'kazan', 'weave', 'twinRail', 'twinRoad', 'duo'];
+export const SPECIAL_KINDS: SpecialKind[] = ['roadFork', 'railFork', 'roadCross', 'railCross', 'stCorner', 'stThrough'];
 
 export interface Orient { rot: Rot; flip: boolean }
 
@@ -27,15 +27,15 @@ const BASE: Record<Kind2, Exit2[][]> = {
   stS: [[x(N, R), x(S, D)]],
   stC: [[x(N, R), x(E, D)]],
   via: [[x(N, R), x(S, R)], [x(E, D), x(W, D)]],
-  kingsX: [[x(W, R), x(E, R), x(N, D)]],
-  kazan: [[x(W, D), x(E, D), x(N, R)]],
-  weave: [[x(N, R), x(E, R)], [x(S, D), x(W, D)]],
-  twinRail: [[x(N, R), x(E, R)], [x(S, R), x(W, R)]],
-  twinRoad: [[x(N, D), x(E, D)], [x(S, D), x(W, D)]],
-  duo: [[x(N, R), x(E, D)], [x(S, R), x(W, D)]],
+  roadFork: [[x(N, D), x(E, D), x(S, D), x(W, R)]],
+  railFork: [[x(N, R), x(E, R), x(S, R), x(W, D)]],
+  roadCross: [[x(N, D), x(E, D), x(S, D), x(W, D)]],
+  railCross: [[x(N, R), x(E, R), x(S, R), x(W, R)]],
+  stCorner: [[x(N, D), x(E, D), x(S, R), x(W, R)]],
+  stThrough: [[x(N, D), x(S, D), x(E, R), x(W, R)]],
 };
 
-const STATION_KINDS = new Set<Kind2>(['stS', 'stC', 'kingsX', 'kazan', 'duo']);
+const STATION_KINDS = new Set<Kind2>(['stS', 'stC', 'roadFork', 'railFork', 'stCorner', 'stThrough']);
 const SPECIAL_SET = new Set<Kind2>(SPECIAL_KINDS);
 
 function build(kind: Kind2, rot: Rot, flip: boolean): Exit2[][] {

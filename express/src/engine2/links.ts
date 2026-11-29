@@ -1,11 +1,10 @@
-// Link events between two boards of one player (PLAN-V2 6.1 `diffLinks`). Pure.
-import { CASTLE_CELLS } from '../shared/constants2';
+// Link events between two boards of one player (`diffLinks`). Pure.
 import type { Layout2, Placed2 } from '../shared/types2';
 import { analyze2 } from './graph';
 import { routeBetween2 } from './routes';
 
 export interface Link { slots: [number, number]; via: 'rail' | 'road' | 'mixed' }   // [newly joined exit, nearest exit of the network it joined]
-export interface BoardEvents { links: Link[]; castleFull: boolean }
+export interface BoardEvents { links: Link[] }
 
 /**
  * Compares `analyze2` before and after. Each new component with at least two exits is split into the parts that were
@@ -44,6 +43,5 @@ export function diffLinks(layout: Layout2, before: Placed2[], after: Placed2[]):
     });
   });
   links.sort((x, y) => x.slots[0] - y.slots[0]);
-  const full = (lit: number[]): boolean => lit.length === CASTLE_CELLS.length;
-  return { links: links.slice(0, 2), castleFull: full(a1.lit) && !full(a0.lit) };
+  return { links: links.slice(0, 2) };
 }

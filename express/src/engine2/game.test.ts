@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ROUNDS2 } from '../shared/constants2';
-import { hash32, mulberry32 } from '../shared/rng';
+import { ROUNDS2, ROUTE_FACES, SPECIAL_DIE_FACES } from '../shared/constants2';
 import type { Seat } from '../shared/types';
 import type { Action2, Dice2, Game2State, Intent2, Player2, SpecialKind } from '../shared/types2';
 import { applyIntent2, newGame2, redactFor2, rollRound2 } from './game';
-import { drawLayout, fixtureLayout } from './layout';
+import { fixedLayout } from './layout';
 import { hasLegalAction2, legalActions2, legalSpecials2, specialsLeft } from './legal';
 import { decodeGame2, encodeGame2 } from './serialize';
-import { deepFreeze, gameWith, piecesOf, randomRound2, ringPieces, squareLoop, usePlanDefaults2 } from './testkit';
+import { deepFreeze, gameWith, piecesOf, randomRound2, ringPieces } from './testkit';
 
-usePlanDefaults2();
-const L = fixtureLayout();
+const L = fixedLayout();
 
 function ok(g: Game2State, seat: Seat, i: Intent2): Game2State {
   const r = applyIntent2(g, seat, i);
@@ -23,7 +21,7 @@ const err = (g: Game2State, seat: Seat, i: Intent2): string => {
 };
 const act = (a: Action2): Intent2 => ({ t: 'act', action: a });
 const start = (dice?: Partial<Dice2>): Game2State => {
-  const g = newGame2({ seed: 5, layout: L, quests: ['express', 'fiveStops', 'heart'] });
+  const g = newGame2({ seed: 5, layout: L });
   return { ...g, dice: { ...g.dice, ...dice } };
 };
 /** Plays every legal intent of `randomRound2` for one seat. */
@@ -37,6 +35,7 @@ const player = (g: Game2State, seat: Seat, patch: Partial<Player2>): Game2State 
   players[seat] = { ...players[seat], ...patch };
   return { ...g, players };
 };
+const g0 = (): Game2State => start({ routes: ['railS', 'roadS', 'railC'] });
 const firstDie = (g: Game2State, seat: Seat, die: 0 | 1 | 2 | 3): Action2 => legalActions2(g, seat, die)[0];
 
 describe('rollRound2 and newGame2', () => {
@@ -44,47 +43,40 @@ describe('rollRound2 and newGame2', () => {
     expect(rollRound2(9, 3)).toEqual(rollRound2(9, 3));
     expect(rollRound2(9, 3)).not.toEqual(rollRound2(10, 3));
   });
-  it('follows the weights of the dice', () => {
-    const n = 20000;
-    const c = { railS: 0, railC: 0, railT: 0, owl: 0, wand: 0, via: 0, S: 0 };
+  it('rolls three identical route dice with one of each face, and a special die of three kinds', () => {
+    expect([...ROUTE_FACES].sort()).toEqual(['railC', 'railS', 'railT', 'roadC', 'roadS', 'roadT']);
+    const n = 30000;
+    const route: Record<string, number> = {};
+    const special: Record<string, number> = {};
     for (let r = 0; r < n; r++) {
       const d = rollRound2(r, 1 + (r % 7));
-      if (d.rail === 'railS') c.railS++;
-      if (d.rail === 'railC') c.railC++;
-      if (d.rail === 'railT') c.railT++;
-      if (d.magic === 'owl') c.owl++;
-      if (d.magic === 'wand') c.wand++;
-      if (d.magic === 'via') c.via++;
-      if (d.free === 'S') c.S++;
+      expect(d.routes).toHaveLength(3);
+      for (const k of d.routes) route[k] = (route[k] ?? 0) + 1;
+      special[d.special] = (special[d.special] ?? 0) + 1;
     }
-    expect(c.railS / n).toBeCloseTo(3 / 8, 1);
-    expect(c.railT / n).toBeCloseTo(2 / 8, 1);
-    expect(c.owl / n).toBeCloseTo(1 / 10, 1);
-    expect(c.via / n).toBeCloseTo(2 / 10, 1);
-    expect(c.S / n).toBeCloseTo(3 / 8, 1);
+    for (const k of ROUTE_FACES) expect(route[k] / (3 * n)).toBeCloseTo(1 / 6, 1);
+    expect(Object.keys(special).sort()).toEqual(['stC', 'stS', 'via']);
+    // the face counts of the special die are assumed (two of each kind): equal odds
+    expect(SPECIAL_DIE_FACES).toEqual({ via: 2, stS: 2, stC: 2 });
+    for (const k of ['stS', 'stC', 'via']) expect(special[k] / n).toBeCloseTo(1 / 3, 1);
   });
-  it('starts in round 1 with empty boards and the drawn layout and quests', () => {
+  it('rolls the same dice for both players of a round', () => {
+    const g = newGame2({ seed: 12 });
+    expect(g.dice).toEqual(rollRound2(12, 1));
+  });
+  it('starts in round 1 with empty boards and the fixed layout', () => {
     const g = newGame2({ seed: 12 });
     expect(g).toMatchObject({ v: 2, rules: 'night', seed: 12, round: 1, phase: 'place', final: null, winner: null });
-    expect(g.layout).toEqual(drawLayout(mulberry32(hash32(12, 2, 0))));
-    expect(g.dice).toEqual(rollRound2(12, 1));
-    expect(g.quests).toHaveLength(3);
-    for (const p of g.players) expect(p).toEqual({ pieces: [], pending: [], pendingCount: 0, done: false, specialsUsed: [], questsDone: {}, skipped: 0, ready: false });
+    expect(g.layout).toEqual(fixedLayout());
+    for (const p of g.players) expect(p).toEqual({ pieces: [], pending: [], pendingCount: 0, done: false, specialsUsed: [], skipped: 0, ready: false });
     expect(newGame2({ seed: 12 })).toEqual(g);
-    expect(newGame2({ seed: 13 }).layout).not.toEqual(g.layout);
-  });
-  it('lets tests override layout and quests without changing the rest', () => {
-    const a = newGame2({ seed: 12 });
-    const b = newGame2({ seed: 12, layout: L, quests: ['ring', 'fourSides', 'heart'] });
-    expect(b.layout).toEqual(L);
-    expect(b.quests).toEqual(['ring', 'fourSides', 'heart']);
-    expect(b.dice).toEqual(a.dice);
+    expect(newGame2({ seed: 13 }).layout).toEqual(g.layout);
   });
 });
 
 describe('act with a die', () => {
   it('stores the piece in canonical orientation with the round and records the action', () => {
-    const g = start({ rail: 'railS' });
+    const g = start({ routes: ['railS', 'roadS', 'railC'] });
     const s = ok(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 35, rot: 3, flip: true }));   // rot 3 + flip equals rot 1 for a straight
     expect(s.players[0].pieces).toEqual([{ cell: 35, kind: 'railS', rot: 1, flip: false, round: 1 }]);
     expect(s.players[0].pending).toHaveLength(1);
@@ -92,31 +84,34 @@ describe('act with a die', () => {
     expect(s.players[1].pieces).toEqual([]);
   });
   it('rejects a die twice with die_used', () => {
-    const g = start({ rail: 'railS' });
+    const g = start({ routes: ['railS', 'roadS', 'railC'] });
     const s = ok(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 35, rot: 1, flip: false }));
     expect(err(s, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 36, rot: 1, flip: false }))).toBe('die_used');
   });
   it('rejects a kind the die does not offer with bad_kind', () => {
-    const g = start({ rail: 'railS', road: 'roadS', free: 'S', magic: 'stS' });
+    const g = start({ routes: ['railS', 'roadS', 'railC'], special: 'stS' });
     expect(err(g, 0, act({ t: 'die', die: 0, kind: 'railC', cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
     expect(err(g, 0, act({ t: 'die', die: 3, kind: 'via', cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
-    expect(err(g, 0, act({ t: 'die', die: 2, kind: 'railC', cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
-    expect(err(g, 0, act({ t: 'die', die: 0, kind: 'kingsX' as never, cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
+    expect(err(g, 0, act({ t: 'die', die: 2, kind: 'railS', cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
+    expect(err(g, 0, act({ t: 'die', die: 0, kind: 'roadFork' as never, cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
   });
-  it('lets the free die, owl and wand choose among their kinds', () => {
-    const g = start({ rail: 'railS', road: 'roadC', free: 'T', magic: 'owl' });
-    expect(err(g, 0, act({ t: 'die', die: 2, kind: 'roadT', cell: 2, rot: 3, flip: false }))).toBe('ok');
-    expect(err(g, 0, act({ t: 'die', die: 3, kind: 'roadC', cell: 2, rot: 3, flip: false }))).toBe('ok');
-    expect(err(g, 0, act({ t: 'die', die: 3, kind: 'railC', cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
-    const w = start({ magic: 'wand' });
-    expect(err(w, 0, act({ t: 'die', die: 3, kind: 'roadS', cell: 2, rot: 0, flip: false }))).toBe('ok');
+  it('draws each die only as its own face', () => {
+    const g = start({ routes: ['railS', 'roadC', 'railT'], special: 'stC' });
+    expect(err(g, 0, act({ t: 'die', die: 1, kind: 'roadC', cell: 1, rot: 3, flip: false }))).toBe('ok');
+    expect(err(g, 0, act({ t: 'die', die: 3, kind: 'stC', cell: 35, rot: 3, flip: false }))).toBe('ok');
   });
   it('reports the placing errors', () => {
-    const g = start({ rail: 'railS', road: 'roadS' });
+    const g = start({ routes: ['railS', 'roadS', 'railC'] });
     expect(err(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 24, rot: 0, flip: false }))).toBe('no_link');
-    expect(err(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 2, rot: 0, flip: false }))).toBe('mismatch');
+    expect(err(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 1, rot: 0, flip: false }))).toBe('no_link');   // a rail piece at a road exit
     const s = ok(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 35, rot: 1, flip: false }));
     expect(err(s, 0, act({ t: 'die', die: 1, kind: 'roadS', cell: 35, rot: 1, flip: false }))).toBe('occupied');
+  });
+  it('lets a route sit next to a route or an exit of the other type when it is joined through another end', () => {
+    let s = ok(g0(), 0, act({ t: 'die', die: 0, kind: 'railS', cell: 35, rot: 1, flip: false }));
+    // railS on 36 joins 35; its sides touch nothing else. A road piece beside it is allowed when it joins a road exit elsewhere
+    s = ok(s, 0, act({ t: 'die', die: 1, kind: 'roadS', cell: 21, rot: 1, flip: false }));
+    expect(s.players[0].pieces).toHaveLength(2);
   });
   it('rejects malformed intents with bad_intent and never throws', () => {
     const g = start();
@@ -132,7 +127,7 @@ describe('act with a die', () => {
     expect(applyIntent2(g, 2 as Seat, { t: 'done' })).toEqual({ ok: false, error: 'bad_intent' });
   });
   it('never mutates its input', () => {
-    const g = deepFreeze(start({ rail: 'railS' }));
+    const g = deepFreeze(start({ routes: ['railS', 'roadS', 'railC'] }));
     expect(() => applyIntent2(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 35, rot: 1, flip: false }))).not.toThrow();
     expect(() => applyIntent2(g, 0, { t: 'done' })).not.toThrow();
     expect(() => applyIntent2(g, 0, { t: 'undo' })).not.toThrow();
@@ -140,7 +135,7 @@ describe('act with a die', () => {
 });
 
 describe('specials', () => {
-  const kx = (g: Game2State, kind: SpecialKind = 'kingsX'): Action2 => {
+  const kx = (g: Game2State, kind: SpecialKind = 'roadFork'): Action2 => {
     const a = legalSpecials2(g, 0).find((x) => x.t === 'special' && x.kind === kind);
     if (!a) throw new Error('no legal special');
     return a;
@@ -148,19 +143,25 @@ describe('specials', () => {
   it('allows one per round (special_round)', () => {
     const g = start();
     const s = ok(g, 0, act(kx(g)));
-    expect(s.players[0].specialsUsed).toEqual(['kingsX']);
-    const other = legalSpecials2(g, 0).find((x) => x.t === 'special' && x.kind === 'kazan');
+    expect(s.players[0].specialsUsed).toEqual(['roadFork']);
+    const other = legalSpecials2(g, 0).find((x) => x.t === 'special' && x.kind === 'railFork');
     expect(other).toBeDefined();
     expect(err(s, 0, act(other as Action2))).toBe('special_round');
   });
   it('allows three per game (special_limit) and each kind once (special_used)', () => {
     const g = start();
-    const three = player(g, 0, { specialsUsed: ['kingsX', 'kazan', 'weave'] });
-    expect(err(three, 0, act({ t: 'special', kind: 'duo', cell: 35, rot: 0, flip: false }))).toBe('special_limit');
-    expect(err(three, 0, act({ t: 'special', kind: 'kingsX', cell: 35, rot: 0, flip: false }))).toBe('special_limit');
-    const two = player(g, 0, { specialsUsed: ['kingsX', 'kazan'] });
-    expect(err(two, 0, act({ t: 'special', kind: 'kingsX', cell: 35, rot: 0, flip: false }))).toBe('special_used');
-    expect(err(two, 0, act(kx(player(two, 0, {}), 'weave')))).toBe('ok');
+    const three = player(g, 0, { specialsUsed: ['roadFork', 'railFork', 'roadCross'] });
+    expect(err(three, 0, act({ t: 'special', kind: 'stCorner', cell: 35, rot: 0, flip: false }))).toBe('special_limit');
+    expect(err(three, 0, act({ t: 'special', kind: 'roadFork', cell: 35, rot: 0, flip: false }))).toBe('special_limit');
+    const two = player(g, 0, { specialsUsed: ['roadFork', 'railFork'] });
+    expect(err(two, 0, act({ t: 'special', kind: 'roadFork', cell: 35, rot: 0, flip: false }))).toBe('special_used');
+    expect(err(two, 0, act(kx(player(two, 0, {}), 'railCross')))).toBe('ok');
+  });
+  it('can be used in any round, also the first and the last', () => {
+    for (const round of [1, 4, 7]) {
+      const g: Game2State = { ...start(), round };
+      expect(err(g, 0, act(kx(g)))).toBe('ok');
+    }
   });
   it('rejects a die kind in a special action with bad_kind', () => {
     expect(err(start(), 0, act({ t: 'special', kind: 'railS' as never, cell: 35, rot: 1, flip: false }))).toBe('bad_kind');
@@ -171,8 +172,8 @@ describe('specials', () => {
     const u = ok(s, 0, { t: 'undo' });
     expect(u.players[0].specialsUsed).toEqual([]);
     expect(u.players[0].pieces).toEqual([]);
-    expect(specialsLeft(u.players[0])).toEqual({ kinds: ['kingsX', 'kazan', 'weave', 'twinRail', 'twinRoad', 'duo'], thisRound: true });
-    expect(err(u, 0, act(kx(g, 'kazan')))).toBe('ok');
+    expect(specialsLeft(u.players[0])).toEqual({ kinds: ['roadFork', 'railFork', 'roadCross', 'railCross', 'stCorner', 'stThrough'], thisRound: true });
+    expect(err(u, 0, act(kx(g, 'railFork')))).toBe('ok');
   });
   it('is never required by done', () => {
     let g = start();
@@ -186,19 +187,20 @@ describe('specials', () => {
     expect(g.round).toBe(2);
     expect(g.players[0].specialsUsed).toEqual([]);
   });
-  it('shows a special on the board with its round', () => {
-    const g = start();
-    const s = ok(g, 0, act(kx(g)));
-    expect(s.players[0].pieces).toHaveLength(1);
-    expect(s.players[0].pieces[0].round).toBe(1);
+  it('shows a special on the board with its round, on top of the four dice', () => {
+    let g = start();
+    for (const die of [0, 1, 2, 3] as const) { const a = legalActions2(g, 0, die)[0]; if (a) g = ok(g, 0, act(a)); }
+    g = ok(g, 0, act(kx(g)));
+    expect(g.players[0].pieces.length).toBeGreaterThanOrEqual(2);
+    expect(g.players[0].pieces.at(-1)).toMatchObject({ kind: 'roadFork', round: 1 });
   });
 });
 
 describe('undo, reset and done', () => {
   const place3 = (): Game2State => {
-    let g = start({ rail: 'railS', road: 'roadS', free: 'S', magic: 'stS' });
+    let g = start({ routes: ['railS', 'roadS', 'railC'], special: 'stS' });
     g = ok(g, 0, act({ t: 'die', die: 0, kind: 'railS', cell: 35, rot: 1, flip: false }));
-    g = ok(g, 0, act({ t: 'die', die: 1, kind: 'roadS', cell: 2, rot: 0, flip: false }));
+    g = ok(g, 0, act({ t: 'die', die: 1, kind: 'roadS', cell: 1, rot: 0, flip: false }));
     const sp = legalSpecials2(g, 0).find((x) => x.t === 'special');
     return ok(g, 0, act(sp as Action2));
   };
@@ -209,11 +211,11 @@ describe('undo, reset and done', () => {
     expect(u1.players[0].pending).toHaveLength(2);
     expect(u1.players[0].pendingCount).toBe(2);
     expect(u1.players[0].specialsUsed).toEqual([]);
-    expect(u1.players[0].pieces.map((p) => p.cell).sort((a, b) => a - b)).toEqual([2, 35]);
+    expect(u1.players[0].pieces.map((p) => p.cell).sort((a, b) => a - b)).toEqual([1, 35]);
     const u2 = ok(u1, 0, { t: 'undo' });
     expect(u2.players[0].pieces.map((p) => p.cell)).toEqual([35]);
     // the die is free again
-    expect(err(u2, 0, act({ t: 'die', die: 1, kind: 'roadS', cell: 2, rot: 0, flip: false }))).toBe('ok');
+    expect(err(u2, 0, act({ t: 'die', die: 1, kind: 'roadS', cell: 1, rot: 0, flip: false }))).toBe('ok');
   });
   it('resets everything of the round', () => {
     const g = place3();
@@ -266,8 +268,8 @@ describe('undo, reset and done', () => {
     }
     expect(err(g, 1, { t: 'undo' })).toBe('nothing_to_undo');
   });
-  it('ends the round when both are done: fresh dice, cleared pending, quests recorded', () => {
-    const g0 = gameWith([squareLoop(), []], { quests: ['ring', 'heart', 'express'] });
+  it('ends the round when both are done: fresh dice, cleared pending', () => {
+    const g0 = gameWith([[], []]);
     let g = playRandom(g0, 0);
     expect(g.round).toBe(1);
     expect(g.players[0].done).toBe(true);
@@ -275,13 +277,6 @@ describe('undo, reset and done', () => {
     expect(g.round).toBe(2);
     expect(g.dice).toEqual(rollRound2(g0.seed, 2));
     expect(g.players.map((p) => [p.done, p.pending.length, p.pendingCount])).toEqual([[false, 0, 0], [false, 0, 0]]);
-    expect(g.players[0].questsDone).toEqual({ ring: 1 });
-    expect(g.players[1].questsDone).toEqual({});
-  });
-  it('keeps a quest round once recorded', () => {
-    const g = gameWith([squareLoop(), []], { quests: ['ring', 'heart', 'express'], questsDone: [{ ring: 1 }, {}] });
-    const s = playRandom(playRandom(g, 0), 1);
-    expect(s.players[0].questsDone.ring).toBe(1);
   });
 });
 
@@ -343,8 +338,8 @@ describe('redactFor2', () => {
     let g = start();
     g = playRandom(g, 0); g = playRandom(g, 1);
     expect(g.round).toBe(2);
-    const sp = legalSpecials2(g, 1)[0];
     g = ok(g, 1, act(firstDie(g, 1, 0)));
+    const sp = legalSpecials2(g, 1)[0];
     g = ok(g, 1, act(sp));
     const old = g.players[1].pieces.filter((p) => p.round === 1);
     const r = redactFor2(g, 0);
@@ -354,7 +349,6 @@ describe('redactFor2', () => {
     expect(r.players[1].done).toBe(false);
     expect(r.players[1].specialsUsed).toEqual(g.players[1].specialsUsed.filter((k) => k !== sp.kind));
     expect(r.players[0]).toEqual(g.players[0]);
-    expect(r.players[1].questsDone).toEqual(g.players[1].questsDone);
     // own view: nothing hidden
     expect(redactFor2(g, 1)).toEqual(g);
   });
@@ -423,16 +417,16 @@ describe('full random games', () => {
 function finalTotal(g: Game2State, seat: Seat): number {
   const f = g.final?.[seat];
   if (!f) return NaN;
-  return f.netPoints + f.rail.points + f.road.points + f.railRibbon + f.roadRibbon + f.castle.points + f.questPoints - f.loose.length;
+  return f.netPoints + f.rail.points + f.road.points + f.centre.points - f.errors.length;
 }
 
 describe('a ring board for the whole engine', () => {
   it('scores the full ring in a finished game', () => {
-    const g0 = gameWith([ringPieces(), []], { quests: ['ring', 'fourSides', 'longBoth'] });
+    const g0 = gameWith([ringPieces(), []]);
     let g: Game2State = { ...g0, round: 7 };
     g = playRandom(playRandom(g, 0), 1);
     expect(g.phase).toBe('sealed');
     g = ok(ok(g, 0, { t: 'ready' }), 1, { t: 'ready' });
-    expect(g.final?.[0].networks[0].exits).toHaveLength(10);
+    expect(g.final?.[0].networks[0].exits).toHaveLength(12);
   });
 });

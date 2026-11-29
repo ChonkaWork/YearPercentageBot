@@ -14,12 +14,12 @@ const TABLE: Record<Kind2, string> = {
   stS: 'N:R S:D',
   stC: 'N:R E:D',
   via: 'N:R S:R|E:D W:D',
-  kingsX: 'W:R E:R N:D',
-  kazan: 'W:D E:D N:R',
-  weave: 'N:R E:R|S:D W:D',
-  twinRail: 'N:R E:R|S:R W:R',
-  twinRoad: 'N:D E:D|S:D W:D',
-  duo: 'N:R E:D|S:R W:D',
+  roadFork: 'N:D E:D S:D W:R',
+  railFork: 'N:R E:R S:R W:D',
+  roadCross: 'N:D E:D S:D W:D',
+  railCross: 'N:R E:R S:R W:R',
+  stCorner: 'N:D E:D S:R W:R',
+  stThrough: 'N:D S:D E:R W:R',
 };
 const DIR: Record<string, Dir> = { N: 0, E: 1, S: 2, W: 3 };
 const parse = (s: string): Exit2[][] =>
@@ -28,12 +28,12 @@ const norm = (gs: Exit2[][]): string[][] => gs.map((g) => g.map((e) => `${e.dir}
 
 const SIZES: Record<Kind2, number> = {
   railS: 2, railC: 4, railT: 4, roadS: 2, roadC: 4, roadT: 4, stS: 4, stC: 8, via: 2,
-  kingsX: 4, kazan: 4, weave: 4, twinRail: 2, twinRoad: 2, duo: 4,
+  roadFork: 4, railFork: 4, roadCross: 1, railCross: 1, stCorner: 4, stThrough: 2,
 };
 const ROTS: Rot[] = [0, 1, 2, 3];
 
 describe('piece sets', () => {
-  it('has 15 kinds: 9 die kinds and 6 specials', () => {
+  it('has 15 kinds: 9 die kinds (six routes, three special-die kinds) and 6 specials', () => {
     expect(KINDS2).toHaveLength(15);
     expect(new Set(KINDS2).size).toBe(15);
     expect(DIE_KINDS).toHaveLength(9);
@@ -42,8 +42,27 @@ describe('piece sets', () => {
     for (const k of SPECIAL_KINDS) expect(isSpecial(k)).toBe(true);
     for (const k of DIE_KINDS) expect(isSpecial(k)).toBe(false);
   });
-  it('station kinds are exactly stS, stC, kingsX, kazan, duo', () => {
-    expect(KINDS2.filter(isStationKind).sort()).toEqual(['duo', 'kazan', 'kingsX', 'stC', 'stS']);
+  it('station kinds are the two die stations and four of the specials (not the crossroads)', () => {
+    expect(KINDS2.filter(isStationKind).sort()).toEqual(['railFork', 'roadFork', 'stC', 'stCorner', 'stS', 'stThrough']);
+  });
+  it('the six specials are the shapes of the rules: every end joined inside the tile', () => {
+    const nets = (k: Kind2): string => exitsOf2(k, 0, false)[0].map((e) => e.net).sort().join('');
+    for (const k of SPECIAL_KINDS) expect(exitsOf2(k, 0, false)).toHaveLength(1);
+    expect(nets('roadFork')).toBe('railroadroadroad');
+    expect(nets('railFork')).toBe('railrailrailroad');
+    expect(nets('roadCross')).toBe('roadroadroadroad');
+    expect(nets('railCross')).toBe('railrailrailrail');
+    expect(nets('stCorner')).toBe('railrailroadroad');
+    expect(nets('stThrough')).toBe('railrailroadroad');
+    // corner: the two roads are adjacent, through: they are opposite
+    const roads = (k: Kind2): number[] => exitsOf2(k, 0, false)[0].filter((e) => e.net === 'road').map((e) => e.dir);
+    expect((roads('stCorner')[0] + 2) % 4).not.toBe(roads('stCorner')[1]);
+    expect((roads('stThrough')[0] + 2) % 4).toBe(roads('stThrough')[1]);
+  });
+  it('the overpass keeps rail and road apart, the stations join them', () => {
+    expect(stationGroups('via', 0, false)).toEqual([false, false]);
+    expect(exitsOf2('stS', 0, false)).toEqual(parse('N:R S:D'));            // opposite sides
+    expect((exitsOf2('stC', 0, false)[0][0].dir + 2) % 4).not.toBe(exitsOf2('stC', 0, false)[0][1].dir);   // adjacent sides
   });
 });
 
@@ -91,8 +110,8 @@ describe('rotation and flip laws', () => {
     // stC rot 0 flip: [N:R, W:D]; rot 1 rotates that to [E:R, N:D].
     expect(exitsOf2('stC', 1, true)).toEqual([[{ dir: 1, net: 'rail' }, { dir: 0, net: 'road' }]]);
   });
-  it('mirror forms of stC and duo are not reachable by rotation', () => {
-    for (const k of ['stC', 'duo'] as Kind2[]) {
+  it('the mirror form of stC is not reachable by rotation', () => {
+    for (const k of ['stC'] as Kind2[]) {
       const rotated = new Set(ROTS.map((r) => JSON.stringify(norm(exitsOf2(k, r, false)))));
       expect(rotated.has(JSON.stringify(norm(exitsOf2(k, 0, true))))).toBe(false);
     }
@@ -143,10 +162,10 @@ describe('canonOrient', () => {
 describe('stationGroups', () => {
   it('flags the groups that hold both nets', () => {
     expect(stationGroups('stS', 0, false)).toEqual([true]);
-    expect(stationGroups('kingsX', 2, true)).toEqual([true]);
-    expect(stationGroups('duo', 0, false)).toEqual([true, true]);
+    expect(stationGroups('roadFork', 2, true)).toEqual([true]);
+    expect(stationGroups('stThrough', 0, false)).toEqual([true]);
     expect(stationGroups('via', 0, false)).toEqual([false, false]);
-    expect(stationGroups('weave', 1, false)).toEqual([false, false]);
+    expect(stationGroups('roadCross', 1, false)).toEqual([false]);
     expect(stationGroups('railT', 0, false)).toEqual([false]);
   });
   it('a kind is a station kind iff some group is a station group', () => {

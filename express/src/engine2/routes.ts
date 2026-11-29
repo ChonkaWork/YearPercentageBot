@@ -30,7 +30,7 @@ function bfs(gr: Graph, starts: number[]): Bfs {
 
 function nodesOfEndpoint(gr: Graph, ep: Endpoint): number[] {
   if ('slot' in ep) {
-    const n = ep.slot >= 0 && ep.slot < 10 ? gr.slotNode[ep.slot] : -1;
+    const n = ep.slot >= 0 && ep.slot < 12 ? gr.slotNode[ep.slot] : -1;
     return n >= 0 ? [n] : [];
   }
   return [gr.nodeAt[ep.cell * 2], gr.nodeAt[ep.cell * 2 + 1]].filter((x) => x >= 0);

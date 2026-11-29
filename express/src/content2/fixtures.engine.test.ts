@@ -1,18 +1,16 @@
-// The V0 fixtures checked against the real engine (PLAN-V2 8.1: "V1 asserts it is legal").
+// The fixtures checked against the real engine: the board is legal round by round and has the advertised shape.
 import { describe, expect, it } from 'vitest';
-import { analyze2 } from '../engine2/graph';
-import { fixtureLayout, netPatternOk } from '../engine2/layout';
+import { analyze2, routeErrors } from '../engine2/graph';
+import { fixedLayout } from '../engine2/layout';
 import { canPlace2 } from '../engine2/legal';
 import { isSpecial } from '../engine2/pieces';
-import { questFulfilled } from '../engine2/quests';
 import { scoreBoard } from '../engine2/scoring';
 import type { Placed2 } from '../shared/types2';
-import { FIXTURE_BOARD, FIXTURE_LAYOUT, FIXTURE_LOOSE } from './fixtures';
+import { FIXTURE_BOARD, FIXTURE_ERRORS, FIXTURE_LAYOUT } from './fixtures';
 
 describe('fixtures against engine2', () => {
-  it('FIXTURE_LAYOUT equals the engine fixture layout and satisfies the layout rules', () => {
-    expect(FIXTURE_LAYOUT).toEqual(fixtureLayout());
-    expect(netPatternOk(FIXTURE_LAYOUT.exits.map((e) => e.net))).toBe(true);
+  it('FIXTURE_LAYOUT is the fixed layout', () => {
+    expect(FIXTURE_LAYOUT).toEqual(fixedLayout());
   });
   it('FIXTURE_BOARD is legal under canPlace2, round by round', () => {
     const placed: Placed2[] = [];
@@ -29,14 +27,14 @@ describe('fixtures against engine2', () => {
     }
     expect(placed).toHaveLength(FIXTURE_BOARD.length);
   });
-  it('has the advertised shape: networks, one loose end, lit windows, a station', () => {
+  it('has the advertised shape: four networks, the errors, a crossroads passed twice, a station and a special', () => {
     const a = analyze2(FIXTURE_LAYOUT, FIXTURE_BOARD);
-    expect(a.networks.map((n) => n.exits)).toEqual([[3, 4, 5], [1, 2], [8, 9]]);
-    expect(a.loose).toEqual([FIXTURE_LOOSE]);
-    expect(a.lit).toEqual([16, 23]);
+    expect(a.networks.map((n) => n.exits)).toEqual([[0, 1], [3, 4], [7, 9], [10, 11]]);
+    expect(routeErrors(FIXTURE_LAYOUT, FIXTURE_BOARD)).toEqual(FIXTURE_ERRORS);
     const s = scoreBoard(FIXTURE_LAYOUT, FIXTURE_BOARD);
-    expect(s.netPoints).toBe(5 + 2 + 2);
+    expect(s.netPoints).toBe(16);
+    expect(s.road.cells.filter((c) => c === 25)).toHaveLength(2);
+    expect(s.errors).toHaveLength(3);
     expect(FIXTURE_BOARD.some((p) => isSpecial(p.kind))).toBe(true);
-    expect(questFulfilled('express', FIXTURE_LAYOUT, FIXTURE_BOARD)).toBe(false);
   });
 });

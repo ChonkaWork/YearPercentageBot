@@ -114,23 +114,19 @@ describe('evaluate2 and variants', () => {
     let g = g0;
     for (let round = 0; round < 3; round++) for (const seat of [0, 1] as Seat[]) for (const i of botRound2(g, seat, 'strong')) g = must(g, seat, i);
     expect(evaluate2(g, 0)).toBeGreaterThan(evaluate2(g0, 0));
-    expect(VARIANT_NAMES2.slice().sort()).toEqual(['castleOnly', 'earlySpecials', 'longOnly', 'netOnly', 'noQuests', 'noSpecials', 'railOnly', 'tidyOnly']);
-    expect(VARIANTS2.noQuests.quest).toBe(0);
+    expect(VARIANT_NAMES2.slice().sort()).toEqual(['centreOnly', 'earlySpecials', 'longOnly', 'netOnly', 'noSpecials', 'tidyOnly']);
     expect(VARIANTS2.earlySpecials.specialHold).toBe(0);
     expect(VARIANTS2.noSpecials.noSpecials).toBe(true);
-    expect(VARIANTS2.railOnly.railOnly).toBe(true);
     expect(VARIANTS2.netOnly.line).toBe(0);
     expect(VARIANTS2.longOnly.net).toBe(0);
-    expect(VARIANTS2.castleOnly.future).toBe(0);
+    expect(VARIANTS2.centreOnly.future).toBe(0);
     expect(VARIANTS2.tidyOnly.loose.slice(1).every((x) => x === 1.5)).toBe(true);
   });
 
-  it('noSpecials never places a special and railOnly prefers rail on the free die', () => {
+  it('noSpecials never places a special', () => {
     for (let seed = 1; seed <= 6; seed++) {
       const g = newGame2({ seed });
       for (const i of botRound2(g, 0, 'strong', VARIANTS2.noSpecials)) expect(i.t === 'act' && i.action.t === 'special').toBe(false);
-      const free = botRound2(g, 0, 'strong', VARIANTS2.railOnly).find((i) => i.t === 'act' && i.action.t === 'die' && i.action.die === 2);
-      if (free && free.t === 'act') expect(free.action.t === 'die' && free.action.kind.startsWith('rail')).toBe(true);
     }
   });
 });

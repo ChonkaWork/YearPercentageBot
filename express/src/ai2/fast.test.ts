@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  analyze2, applyIntent2, legalActions2, legalSpecials2, longestLine, newGame2, questProgress, QUEST_IDS, randomRound2,
+  analyze2, applyIntent2, legalActions2, legalSpecials2, longestLine, newGame2, randomRound2, routeErrors,
 } from '../engine2';
 import type { Seat } from '../shared/types';
 import type { Action2, Game2State } from '../shared/types2';
 import { fastLegalActions } from './bot';
-import { Work, analyzeFast, fastLayout, longestFast, newAnalysis, progressFast, QuestScratch } from './fast';
+import { CENTRE_CELLS } from '../shared/constants2';
+import { Work, analyzeFast, fastLayout, longestFast, newAnalysis } from './fast';
 
 const key = (a: Action2): string => JSON.stringify(a);
 
@@ -28,10 +29,9 @@ function positions(seeds: number[], every: number, fn: (g: Game2State) => void):
 }
 
 describe('fast analysis agrees with the engine', () => {
-  it('networks, lit cells, loose ends, cycles, lines and all ten quest progress values match on 300 positions', () => {
+  it('networks, centre, errors and both longest lines match on 300 positions', () => {
     let checked = 0;
     const an = newAnalysis();
-    const qs = new QuestScratch();
     positions([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 5, (g) => {
       for (const seat of [0, 1] as Seat[]) {
         const pieces = g.players[seat].pieces;
@@ -45,17 +45,14 @@ describe('fast analysis agrees with the engine', () => {
         const refAll = ref.comps.filter((c) => c.exits.length > 0).map((c) => mask(c.exits)).sort((a, b) => a - b);
         expect(mine.sort((a, b) => a - b)).toEqual(refAll);
         expect(mine.filter((m) => m.toString(2).replace(/0/g, '').length >= 2).sort((a, b) => a - b)).toEqual(nets);
-        expect(Array.from({ length: 49 }, (_, c) => (an.litCell[c] === 1 ? c : -1)).filter((c) => c >= 0)).toEqual(ref.lit);
-        expect(an.loose).toBe(ref.loose.length);
-        expect(an.cycles).toBe(ref.cycles);
-        qs.reset();
-        for (const id of QUEST_IDS) expect(progressFast(id, w, an, qs), id).toBeCloseTo(questProgress(id, g.layout, pieces), 9);
-        const out = new Int8Array(64);
+        expect(an.centreCount).toBe(pieces.filter((p) => (CENTRE_CELLS as readonly number[]).includes(p.cell)).length);
+        // every error of the engine is either an end facing an empty cell (`loose - loosePerm`) or one that can never be closed
+        expect(an.loose).toBe(routeErrors(g.layout, pieces).length);
+        const out = new Int8Array(128);
         for (const [net, name] of [[1, 'rail'], [2, 'road']] as const) {
           const len = longestFast(w, net, 200000, out);
           expect(len).toBe(longestLine(pieces, name).length);
-          const cells = Array.from(out.subarray(0, len));
-          expect(new Set(cells).size).toBe(len);
+          expect(Array.from(out.subarray(0, len))).toEqual(longestLine(pieces, name));
         }
         checked++;
       }
