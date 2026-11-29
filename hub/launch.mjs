@@ -18,6 +18,7 @@ const GAMES = [
   { id: 'express', dir: 'express', name: 'Чух-Чух Експрес', port: 5191, kind: 'hub' },
   { id: 'detective', dir: 'detective', name: 'Опівнічний гарбуз', port: 5195, kind: 'hub' },
   { id: 'swamp', dir: 'swamp', name: 'Відьмині мочарі', port: 5201, kind: 'hub' },
+  { id: 'quilt', dir: 'quilt', name: 'Шито-крито', port: 5211, kind: 'hub' },
   { id: 'racer', dir: 'racer', name: 'Afterglow Rally', port: 5180, kind: 'hub' },
   { id: 'ashen', dir: 'ashen-veil', name: 'Ashen Veil', port: null, kind: 'static', path: '/ashen-veil/' },
 ];
