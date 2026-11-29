@@ -1,0 +1,13 @@
+:root {
+  --bg-0: #0f0b16; --bg-1: #191225; --bg-2: #261b36;
+  --cloth: #1f1a2b; --cloth-line: #342b47;
+  --text: #efe6d4; --text-soft: #b7a9c9;
+  --moon: #f3d27a; --witch: #b18cf0;
+  --ok: #7fd1a3; --bad: #ff6b57;
+  --fab-0: #6b4a8c; --fab-1: #a8433f; --fab-2: #3f7a5a;
+  --fab-3: #c08a2e; --fab-4: #37688f; --fab-5: #7d7387;
+  --stitch: #efe6d4;
+  --font-display: 'Amatic SC', cursive; --font-body: 'Alegreya', serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
