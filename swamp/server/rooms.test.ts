@@ -283,7 +283,7 @@ describe('intents', () => {
       expect(json).not.toContain('"deck"');
       expect(json).not.toContain('"seed"');
     }
-    expect(va.deckLeft).toBe(8);
+    expect(va.deckLeft).toBe(24);
   });
 
   it('both seats get a state after every accepted intent, with a rising rev', () => {

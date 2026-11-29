@@ -63,8 +63,8 @@ describe('onlineSession over a real hub', () => {
       other.send(intent);
       await until(other, (x) => x.lastError === 'not_your_turn');
       who.send(intent);
-      await until(who, (x) => x.view!.last?.seq === n + 1 && x.lastError === null);
-      await until(other, (x) => x.view!.last?.seq === n + 1 && x.lastError === null);
+      await until(who, (x) => x.view!.last?.seq === n + 3 && x.lastError === null);
+      await until(other, (x) => x.view!.last?.seq === n + 3 && x.lastError === null);
       if (n === 15 && !cut) {
         cut = true;
         A.debugCut(300);
@@ -72,7 +72,7 @@ describe('onlineSession over a real hub', () => {
         await until(B, (x) => x.connected[0] === false);
         await until(A, (x) => x.link === 'online' && x.connected[0], 3000);
         await until(B, (x) => x.connected[0] === true);
-        expect(A.get().view!.last!.seq).toBe(16);
+        expect(A.get().view!.last!.seq).toBe(18);
       }
     }
     const done = await until(A, (x) => x.view?.phase === 'done');

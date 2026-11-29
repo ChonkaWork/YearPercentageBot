@@ -45,7 +45,7 @@ describe('a scripted two-socket game over a real hub', () => {
     const wantA = a.view()!;
     const wantB = b.view()!;
     expect(wantA.game!.phase).toBe('play');
-    expect(wantA.game!.last!.seq).toBe(13);
+    expect(wantA.game!.last!.seq).toBe(15)   // two ready intents and 13 picks;
     expect(wantA.game!.lands[0].length + wantA.game!.lands[1].length).toBeGreaterThan(8);
     expect(wantA.game!.round).toBeGreaterThan(1);
     const tokens = { a: a.token, b: b.token };
