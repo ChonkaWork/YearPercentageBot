@@ -50,3 +50,33 @@ export function bothReady(s: GameState): void {
   ok(s, 1, { t: 'ready', on: true });
 }
 export const count = (a: string[], id: string): number => a.filter((x) => x === id).length;
+
+// ---------- bot helpers ----------
+import { botStep, type BotLevel } from '../ai/bots';
+import { viewFor } from './view';
+
+export interface BotGame { winner: Seat | 'draw'; rounds: number; maxTurn: number; state: GameState }
+/** Plays a whole game bot against bot through the real engine and the real views; throws on a refused intent. */
+export function playBots(seed: number, levels: [BotLevel, BotLevel]): BotGame {
+  const s = newGame(seed);
+  applyIntentMut(s, 0, { t: 'start', on: true });
+  applyIntentMut(s, 1, { t: 'start', on: true });
+  let maxTurn = 0;
+  while (s.phase === 'recruit') {
+    const round = s.round;
+    for (const seat of [0, 1] as Seat[]) {
+      for (let n = 0; ; n++) {
+        if (s.round !== round || s.phase !== 'recruit') break;
+        if (n > 150) throw new Error(`bot ${levels[seat]} took more than 150 intents in round ${round}`);
+        const v = viewFor(s, seat);
+        if (v.battle) { applyIntentMut(s, seat, { t: 'seen' }); continue; }
+        const it = botStep(v, levels[seat]);
+        const e = applyIntentMut(s, seat, it);
+        if (e) throw new Error(`bot ${levels[seat]} sent ${JSON.stringify(it)} -> ${e}`);
+        maxTurn = Math.max(maxTurn, n + 1);
+        if (it.t === 'ready') break;
+      }
+    }
+  }
+  return { winner: s.winner ?? 'draw', rounds: s.round, maxTurn, state: s };
+}
