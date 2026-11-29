@@ -25,3 +25,14 @@
 - `?bot=` and `?hotseat` start at once; in those modes the Title never opens a hub socket.
 - The how-to legend shows wisps on every other terrain sample (a legend of what a wisp looks like); terrain notes are the given copy.
 - No `@fontsource` latin-ext, only `cyrillic` and `latin` files, as planned. No external requests: the build loads nothing except `/ws`.
+
+# Відхилення від плану
+
+## WS1
+
+Правил, чисел, текстів, набору плиток і ваг ботів не змінено. Жоден із наданих файлів (`src/shared/*`, `src/content/*`, `src/engine/land.ts`, `src/ai/bots.ts`, `scripts/*`) не змінювався.
+
+- `newGame` у фазі `setup` уже виставляє `order = [first, other, other, first]` (план каже лише про `round = 0`), щоб екран налаштувань міг показати чергу першого кола з вигляду.
+- Після останнього ходу гри (`phase: 'done'`) `pick` скидається на 0, `round` лишається 8, `row` лишається з усіма власниками, `order` не змінюється.
+- Допоміжний файл `src/engine/testutil.ts` (спільні помічники для тестів рушія, ботів і локальної сесії) не згаданий у плані.
+- Вікно `desktop` у `playwright.config.ts` виключає і `@small`, і `@portrait` (у плані так і сказано, у express було лише `@portrait`).
