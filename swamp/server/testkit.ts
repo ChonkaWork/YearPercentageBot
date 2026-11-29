@@ -1,0 +1,162 @@
+// Helpers shared by the hub tests (not imported by production code).
+import WebSocket from 'ws';
+import { chooseMove } from '../src/ai/bots.ts';
+import { sightOf } from '../src/engine/sight.ts';
+import { rng } from '../src/shared/rng.ts';
+import type { BotKind, GameView, Intent, Seat } from '../src/shared/types.ts';
+import type { RoomView, S2C } from '../src/shared/wire.ts';
+import type { Conn, Rooms } from './rooms.ts';
+
+/** A fake socket attached to a `Rooms` instance. */
+export class FakeClient {
+  frames: S2C[] = [];
+  killed = false;
+  conn: Conn;
+  seat: Seat | null = null;
+  token = '';
+  code = '';
+  constructor(readonly rooms: Rooms) {
+    this.conn = rooms.connect((f) => this.frames.push(JSON.parse(f) as S2C), () => { this.killed = true; });
+  }
+  send(frame: unknown): void {
+    this.conn.receive(typeof frame === 'string' ? frame : JSON.stringify(frame));
+  }
+  close(): void {
+    this.conn.close();
+  }
+  last<T extends S2C['t']>(t: T): Extract<S2C, { t: T }> | undefined {
+    for (let i = this.frames.length - 1; i >= 0; i--) if (this.frames[i].t === t) return this.frames[i] as Extract<S2C, { t: T }>;
+    return undefined;
+  }
+  count(t: S2C['t']): number {
+    return this.frames.filter((f) => f.t === t).length;
+  }
+  /** Latest room view; also records seat, token and code from `seated`. */
+  view(): RoomView | null {
+    const seated = this.last('seated');
+    if (seated) {
+      this.seat = seated.seat;
+      this.token = seated.token;
+      this.code = seated.code;
+    }
+    return this.last('state')?.room ?? null;
+  }
+  lastRejected(): string | undefined {
+    return this.last('rejected')?.error;
+  }
+  clear(): void {
+    this.frames = [];
+  }
+}
+
+// ---- real sockets ----
+
+export const sleep = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
+
+/** A real `ws` client of a running hub. */
+export class WsClient {
+  frames: S2C[] = [];
+  closed: { code: number } | null = null;
+  seat: Seat | null = null;
+  token = '';
+  code = '';
+  private constructor(readonly ws: WebSocket) {
+    ws.on('message', (d) => {
+      const f = JSON.parse(d.toString()) as S2C;
+      this.frames.push(f);
+      if (f.t === 'seated') {
+        this.seat = f.seat;
+        this.token = f.token;
+        this.code = f.code;
+      }
+    });
+    ws.on('close', (code) => {
+      this.closed = { code };
+    });
+    ws.on('error', () => {});
+  }
+  static connect(url: string): Promise<WsClient> {
+    return new Promise((ok, fail) => {
+      const ws = new WebSocket(url);
+      const c = new WsClient(ws);
+      ws.once('open', () => ok(c));
+      ws.once('error', fail);
+    });
+  }
+  send(frame: unknown): void {
+    this.ws.send(typeof frame === 'string' ? frame : JSON.stringify(frame));
+  }
+  async waitFor(pred: (f: S2C) => boolean, ms = 3000, fromIndex = 0): Promise<S2C> {
+    const end = Date.now() + ms;
+    let from = fromIndex;
+    while (Date.now() < end) {
+      for (; from < this.frames.length; from++) if (pred(this.frames[from])) return this.frames[from];
+      await sleep(4);
+    }
+    throw new Error('timeout waiting for a frame');
+  }
+  view(): RoomView | null {
+    for (let i = this.frames.length - 1; i >= 0; i--) {
+      const f = this.frames[i];
+      if (f.t === 'state') return f.room;
+    }
+    return null;
+  }
+  close(): void {
+    this.ws.close();
+  }
+}
+
+
+/** One bot move for the seat of `view` when its pick is due, else null. `salt` varies the generator between moves. */
+export function botIntent(view: GameView, kind: BotKind, salt: number): Intent | null {
+  if (view.phase !== 'play' || view.turn !== view.seat) return null;
+  return chooseMove(kind, sightOf(view, view.seat), rng(salt));
+}
+
+type Pair<T> = [T, T];
+
+/** Plays the pick phase of a game to `done` through two fake clients: whoever is on turn takes one bot move. Returns the number of moves. */
+export function driveFake(clients: Pair<FakeClient>, kind: BotKind = 'toad'): number {
+  let n = 0;
+  for (let guard = 0; guard < 200; guard++) {
+    const v = clients[0].view()!.game!;
+    if (v.phase !== 'play') break;
+    const seat = v.turn as Seat;
+    const mine = clients[seat].view()!.game!;
+    const intent = botIntent(mine, kind, 1000 + n);
+    if (!intent) throw new Error('no move for the seat on turn');
+    clients[seat].send({ t: 'intent', intent });
+    if (clients[seat].lastRejected()) throw new Error(`rejected: ${clients[seat].lastRejected()}`);
+    n += 1;
+  }
+  return n;
+}
+
+/** Sends one intent through a real client and waits for the hub's answer (a state or a rejection). */
+export async function sendAndWait(c: WsClient, intent: Intent): Promise<S2C> {
+  const before = c.frames.length;
+  c.send({ t: 'intent', intent });
+  return c.waitFor((f) => f.t === 'state' || f.t === 'rejected', 3000, before);
+}
+
+/** Plays `moves` bot moves (all of them when omitted) over real sockets. The latest state of both clients is awaited after each one. */
+export async function playReal(clients: Pair<WsClient>, kind: BotKind = 'toad', moves = Infinity, from = 0): Promise<number> {
+  let n = 0;
+  while (n < moves) {
+    const v = clients[0].view()!.game!;
+    if (v.phase !== 'play') break;
+    const seat = v.turn as Seat;
+    const c = clients[seat];
+    const intent = botIntent(c.view()!.game!, kind, 1000 + from + n);
+    if (!intent) throw new Error('no move for the seat on turn');
+    const otherBefore = clients[seat === 0 ? 1 : 0].frames.length;
+    const r = await sendAndWait(c, intent);
+    if (r.t === 'rejected') throw new Error(`rejected: ${r.error}`);
+    await clients[seat === 0 ? 1 : 0].waitFor((f) => f.t === 'state', 3000, otherBefore);
+    n += 1;
+  }
+  return n;
+}
+
+export type { Intent };
