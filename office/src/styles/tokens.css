@@ -1,0 +1,29 @@
+:root {
+  --paper: #f3ecdd;
+  --paper-2: #e7dcc5;
+  --paper-3: #fbf6ea;
+  --ink: #22303c;
+  --ink-2: #5a6672;
+  --line: #c9bba0;
+  --coin: #e2a400;
+  --budget: #c8433a;
+  --good: #2e8b57;
+  --gold: #d9a514;
+  --slip: #f2a7b5;
+  --frost: #8fc7e8;
+  --atk: #3b6fb0;
+  --blue-pen: #2f5fa8;
+
+  --d-sales: #2f6fb5;
+  --d-acc: #2e8b6a;
+  --d-mgmt: #7a4fb0;
+  --d-wh: #b5762f;
+  --d-hr: #7d8792;
+  --d-rec: #d4578a;
+  --d-misc: #b89b1e;
+
+  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hand: 'Caveat', 'Segoe Print', cursive;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
