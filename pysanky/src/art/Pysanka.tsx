@@ -1,8 +1,8 @@
 // The procedural pysanka (docs/PLAN.md 10.2): a pure function of the card. Same card, same egg.
 import { memo, useId, type ReactNode } from 'react';
-import type { CardDef } from '../shared/types.ts';
+import type { CardDef, Color } from '../shared/types.ts';
 import { drawMotif, TIER1_FAMILIES } from './motifs.tsx';
-import { fnv1a, INK, LINEN, LINEN_LINE, THREAD_RED, paletteOf, type Palette } from './palette.ts';
+import { DYE, fnv1a, INK, LINEN, LINEN_LINE, THREAD_RED, paletteOf, type Palette } from './palette.ts';
 
 export const EGG_PATH = 'M50 4 C77 4 96 46 96 80 C96 108 76 126 50 126 C24 126 4 108 4 80 C4 46 23 4 50 4 Z';
 export const EGG_W = 100;
@@ -212,3 +212,21 @@ function PysankaView({ card, size, faceDown, title, className }: PysankaProps): 
 }
 
 export const Pysanka = memo(PysankaView);
+
+/** A plain egg in one dye with a cream band (the discount cells of «my table»): reads at 24-30 px. */
+export function DyeEgg({ color, size = 30, className }: { color: Color; size?: number; className?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '_');
+  const dye = DYE[color];
+  return (
+    <svg width={(size * EGG_W) / EGG_H} height={size} viewBox={`0 0 ${EGG_W} ${EGG_H}`} className={className} aria-hidden="true">
+      <clipPath id={`d${uid}`}><path d={EGG_PATH} /></clipPath>
+      <path d={EGG_PATH} fill={dye} />
+      <g clipPath={`url(#d${uid})`}>
+        <path d={bandPath(40, 94)} fill="rgba(255,255,255,.12)" />
+        <path d={curve(40)} stroke={color === 'yellow' ? '#483316' : LINEN} strokeWidth={5} fill="none" /><path d={curve(94)} stroke={color === 'yellow' ? '#483316' : LINEN} strokeWidth={5} fill="none" />
+        <ellipse cx={36} cy={34} rx={20} ry={26} fill="#fff" fillOpacity={0.14} />
+      </g>
+      <path d={EGG_PATH} fill="none" stroke={color === 'black' ? LINEN : INK} strokeOpacity={color === 'black' ? 0.9 : 0.6} strokeWidth={color === 'black' ? 5 : 4} />
+    </svg>
+  );
+}

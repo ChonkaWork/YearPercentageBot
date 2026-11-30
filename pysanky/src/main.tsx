@@ -9,6 +9,7 @@ import '@fontsource/nunito/cyrillic-ext-800.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/game.css';
 import './styles/shell.css';
 import './styles/reveal.css';
 import { createRoot } from 'react-dom/client';
@@ -32,4 +33,9 @@ if (bot === 'greedy' || bot === 'strong') { setHoldOnline(true); void startLocal
 else if (params.has('hotseat')) { setHoldOnline(true); void startLocal('hotseat'); }
 else if (hasSavedSession()) void openOnline();
 
-createRoot(document.getElementById('root') as HTMLElement).render(<App />);
+// ?debug&gallery: every pysanka, jar and visitor on one page (WS-A); not part of the app
+if (debug && params.has('gallery')) {
+  void import('./art/Gallery').then(({ Gallery }) => createRoot(document.getElementById('root') as HTMLElement).render(<Gallery />));
+} else {
+  createRoot(document.getElementById('root') as HTMLElement).render(<App />);
+}
