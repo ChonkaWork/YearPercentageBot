@@ -1,0 +1,12 @@
+{
+  "name": "Яйце-райце",
+  "short_name": "Яйце-райце",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2a1a12",
+  "theme_color": "#2a1a12",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
