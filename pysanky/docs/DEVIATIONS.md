@@ -26,3 +26,15 @@
 - **Motion:** the jar lift, the sheets, the «what changed» ring (2 x 600 ms), the bank badges and the opponent strip flash are in. The flying jar and card animations of 10.5 (a taken jar flies to my table, a painted card flies to my table, a refill deals in) are not built: the state frame is shown at once. `prefers-reduced-motion` is honoured by base.css and by the ring rule.
 - **Hold-to-peek:** a tap on a face-down basket card opens its sheet from the `click` event (opening it on `pointerup` let the synthesised click hit the new sheet's backdrop and close it); a press held 250 ms or more only peeks.
 - **Gallery:** `?debug&gallery` (it needs `?debug`, as planned). The screenshot is `docs/screens/gallery.png`. Besides the 65 eggs it shows jars, wax, pips, signs, card backs, icons and the eight visitors.
+
+## WS-B
+
+- **Toast queue.** `pushToast` in `store.ts` now queues (at most 3, a repeat of a waiting text is dropped, an error replaces the queue) and `ui/common/Toasts.tsx` shows one at a time, 3 s each, as 9.3 asks (Step 0 replaced instead). The queue is cleared when a game ends so a stale backlog never covers the reveal.
+- **Toast rules** are in `src/game/toasts.ts`, installed from `main.tsx` through `snapshotHooks`. In hot seat there is no «your turn» toast (the banner says it), a deck draw says `hotseatDrawn`, and a visitor goes by the voice of `view.you`, so it reads «theirs». The plain `toastYourTurn` is only shown when no richer toast fires for the same snapshot.
+- **Top bar (WS-A file, one line).** `lastRoundYou` replaces the last-round chip text on my final turn (last round, my turn, I am the second mover, not hot seat).
+- **Result screen.** `btn-again`/`btn-title` are sticky at the bottom so they stay reachable when two masters have 20 pysanky each (the table above scrolls at 360x640). The result stats line breaks only at the dots. Tests of the reveal and toasts live in one file, `src/game/shell.test.ts`.
+- **How-to** pictures are built from `Jar`, `Pip`, `Pysanka`, `PatronFace`, `Star`; the sheet gets a «Вийти з гри» footer button (`btn-howto-leave`) while in a lobby or game.
+- **Reveal** hooks: `revealControl.ts` assigns `debugHooks.revealSkip`. Test ids: `reveal`, `reveal-close`, `reveal-title`, `reveal-col-<seat>`, `reveal-total-<seat>`, `final-table`, `winner-banner`, `total-0/1`, `again-partner`.
+- **e2e.** `step0.spec.ts` was folded into `bot.spec.ts` and `reconnect.spec.ts` and removed. The hub-restart test asserts the home code `1111` on its own fresh hub. `helpers.ts` gained `skipReveal`, `rematch`, `tapTake`, `tapCardAction`, `tappables`, `noSideScroll`, `bigEnough`; the 44 px check ignores `.card` and `.deck`. The hot-seat peek test holds for 400 ms because a release under 250 ms is a tap that opens the card sheet.
+- `src/ui/common/GamePlaceholder.tsx` (Step 0's stand-in) was deleted after WS-A landed. `main.tsx` imports `shell.css` and `reveal.css` after `game.css`.
+- No bug found in the engine, bots or hub; nothing changed there.
