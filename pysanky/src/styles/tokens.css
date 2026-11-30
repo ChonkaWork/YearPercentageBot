@@ -1,0 +1,15 @@
+:root {
+  --wood-0: #1d120c; --wood-1: #2a1a12; --wood-2: #3a2619;      /* table: deep, base, raised */
+  --linen: #efe4cf; --linen-2: #e2d3b6; --linen-line: #cbb892;  /* card face, its shade, its weave line */
+  --ink: #2a1a12; --ink-soft: #6b5544;                           /* text on linen: 13.6:1 and 5.6:1 */
+  --text: #f6ead0; --text-soft: #c9b596;                         /* text on wood: 13.9:1 and 8.2:1 on --wood-1 */
+  --gold: #e8b23a;                                               /* confirm, affordable ring, renown star */
+  --thread-red: #c8382a; --thread-black: #1a1512;                /* embroidery border */
+  --dye-yellow: #f2c230; --dye-red: #d9412c; --dye-green: #2f9460;
+  --dye-blue: #2f7fd0; --dye-black: #1c1714; --wax: #f4dfa0;
+  --dye-yellow-ink: #3a2a00; --dye-black-ink: #f6ead0;           /* sign colour on yellow and on black; cream on the rest */
+  --ok: #7fd1a3; --bad: #ff7a61;
+  --font-display: 'Yeseva One', serif; --font-body: 'Nunito', sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
