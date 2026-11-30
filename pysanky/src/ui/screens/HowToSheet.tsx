@@ -21,12 +21,12 @@ const PICTURES: (() => ReactNode)[] = [
   () => <>{egg('t-blue', 56)}{egg('g-red', 72)}{egg('n-yellow', 56)}<Star n={20} size={40} /></>,
   // one of four actions: take three, a pair, put aside (+ wax), paint
   () => (
-    <>
+    <span className="how-acts">
       <span className="how-act"><span className="how-row"><Jar kind="yellow" size={26} /><Jar kind="red" size={26} /><Jar kind="green" size={26} /></span></span>
       <span className="how-act"><span className="how-row"><Jar kind="blue" size={26} /><Jar kind="blue" size={26} /></span></span>
       <span className="how-act"><span className="how-row"><BasketIcon size={26} /><Jar kind="wax" size={22} /></span></span>
       <span className="how-act">{egg('s-green', 52)}</span>
-    </>
+    </span>
   ),
   // a painted pysanka is a permanent discount: «Драбинка · червона» costs 2 yellow and 1 blue; with a yellow one the bill shrinks
   () => <>{egg('d-red', 62)}<span className="how-col"><span className="how-row"><Pip token="yellow" n={2} /><Pip token="blue" n={1} /></span><span className="how-row"><Pip token="yellow" n={2} hollow /><Pip token="blue" n={1} /></span></span>{egg('k-yellow', 40)}</>,

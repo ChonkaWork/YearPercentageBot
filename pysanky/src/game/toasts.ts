@@ -56,6 +56,8 @@ export function installToasts(): void {
   if (installed) return;
   installed = true;
   snapshotHooks.push((prev, next) => {
+    // the game just ended: whatever is still queued is stale, the reveal speaks now
+    if (next.view?.phase === 'done' && prev.view?.phase !== 'done') useApp.setState({ toasts: [] });
     for (const t of toastsFor(prev, next)) useApp.getState().pushToast(t.text, t.kind);
   });
 }

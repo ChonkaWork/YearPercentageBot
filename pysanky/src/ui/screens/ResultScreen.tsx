@@ -21,6 +21,12 @@ function due(code: string | null, game: number): boolean {
   } catch { return true; }
 }
 
+/** «12 писанок · гостей: 2 · 25 ходів»: it breaks only at the dots */
+function statsOf(line: string): ReactElement {
+  const parts = line.split(' · ');
+  return <>{parts.map((p, i) => <span key={i}><span className="nobr">{p}</span>{i < parts.length - 1 ? ' · ' : ''}</span>)}</>;
+}
+
 export function ResultScreen({ v }: { v: GameView }): ReactElement {
   const snap = useApp((s) => s.snap);
   const hot = snap.mode === 'hotseat';
@@ -52,7 +58,7 @@ export function ResultScreen({ v }: { v: GameView }): ReactElement {
               <p className="rc-title">{UK.masterTitles[r.titles[s]]}</p>
               <EggGrid cards={[...v.players[s].cards]} size={22} />
               <div className="rc-visitors">{sc.patrons > 0 ? <Visitors ids={v.players[s].patrons} size={34} /> : <p className="rc-none">{UK.revealNoPatrons}</p>}</div>
-              <p className="rc-stats">{fmt(UK.resultStats, { cards: plural(sc.cards, NOUNS.card), patrons: sc.patrons, turns: plural(sc.turns, NOUNS.turn) })}</p>
+              <p className="rc-stats">{statsOf(fmt(UK.resultStats, { cards: plural(sc.cards, NOUNS.card), patrons: sc.patrons, turns: plural(sc.turns, NOUNS.turn) }))}</p>
             </section>
           );
         })}

@@ -55,7 +55,7 @@ export function Reveal({ v, names, hotseat, onDone }: { v: GameView; names: read
                 <section key={s} className={'reveal-col' + (won ? ' win' : '')} data-testid={`reveal-col-${s}`}>
                   <h3 className="rc-name">{names[s]}</h3>
                   <p className="rc-title">{f.totals ? UK.masterTitles[result.titles[s]] : ' '}</p>
-                  <EggGrid cards={f.dropped[s].map((d) => d.card)} size={26} />
+                  <EggGrid cards={f.dropped[s].map((d) => d.card)} size={30} />
                   <div className="rc-visitors">
                     {f.arrived[s].length ? <Visitors ids={f.arrived[s].map((w) => w.patron)} size={36} className="pop" /> : none || (f.totals && v.players[s].patrons.length === 0) ? <p className="rc-none">{UK.revealNoPatrons}</p> : null}
                   </div>
