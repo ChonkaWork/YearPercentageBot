@@ -8,8 +8,7 @@ import { Confirm } from './ui/common/Confirm';
 import { ConnectionBanner } from './ui/common/ConnectionBanner';
 import { Frame } from './ui/common/Frame';
 import { Toasts } from './ui/common/Toasts';
-// The table: the integrator swaps this one line for `import { GameScreen } from './ui/game/GameScreen';` once WS-A has landed.
-import { GameScreen } from './ui/common/GamePlaceholder';
+import { GameScreen } from './ui/game/GameScreen';
 import { HowToSheet } from './ui/screens/HowToSheet';
 import { LobbyScreen } from './ui/screens/LobbyScreen';
 import { ResultScreen } from './ui/screens/ResultScreen';

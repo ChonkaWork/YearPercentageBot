@@ -34,11 +34,11 @@ export function Jar({ kind, size = 44, empty = false, className }: { kind: Token
 }
 
 /** A cost pip: 20x18 rounded rectangle in the dye colour with its sign and the number. `wish` draws an egg outline (it counts pysanky). */
-export function Pip({ token, n, hollow = false, wish = false, tick = false, className }: { token: Token; n?: number; hollow?: boolean; wish?: boolean; tick?: boolean; className?: string }) {
+export function Pip({ token, n, hollow = false, wish = false, tick = false, slim = false, className }: { token: Token; n?: number; hollow?: boolean; wish?: boolean; tick?: boolean; slim?: boolean; className?: string }) {
   const dye = DYE[token];
-  const ink = hollow ? '#f6ead0' : SIGN_INK[token];
+  const ink = hollow ? (wish ? '#f6ead0' : INK) : SIGN_INK[token];
   const showN = n !== undefined;
-  const w = wish ? (showN ? 28 : 14) : showN ? 30 : 20;
+  const w = wish ? (showN ? (slim ? 20 : 28) : 14) : showN ? (slim ? 21 : 30) : 20;
   const rim = token === 'black' || hollow ? LINEN : INK;
   return (
     <svg width={w} height={18} viewBox={`0 0 ${w} 18`} className={className} aria-hidden="true">
@@ -46,13 +46,13 @@ export function Pip({ token, n, hollow = false, wish = false, tick = false, clas
         <>
           <g transform="translate(0.4 0.4) scale(.1323)"><path d={EGG_PATH} fill={hollow ? 'none' : dye} stroke={rim} strokeWidth={9} strokeOpacity={0.85} /></g>
           <g transform="translate(2.1 5.2) scale(.4)"><SignShape token={token} ink={hollow ? '#f6ead0' : SIGN_INK[token]} /></g>
-          {showN ? <text x={21.5} y={9.6} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={800} fill="#f6ead0" fontFamily="Nunito, sans-serif">{n}</text> : null}
+          {showN ? <text x={w - 6} y={9.6} textAnchor="middle" dominantBaseline="central" fontSize={slim ? 12 : 13} fontWeight={800} fill="#f6ead0" fontFamily="Nunito, sans-serif">{n}</text> : null}
         </>
       ) : (
         <>
           <rect x={0.6} y={0.6} width={w - 1.2} height={16.8} rx={5} fill={hollow ? 'none' : dye} stroke={hollow ? dye : rim} strokeOpacity={hollow ? 1 : 0.55} strokeWidth={hollow ? 1.6 : 1} />
-          <g transform="translate(3 3.5) scale(.46)"><SignShape token={token} ink={ink} /></g>
-          {showN ? <text x={w - 7} y={9.6} textAnchor="middle" dominantBaseline="central" fontSize={12.5} fontWeight={800} fill={ink} fontFamily="Nunito, sans-serif" textDecoration={hollow ? 'line-through' : undefined}>{n}</text> : null}
+          <g transform={`translate(${slim ? 1.8 : 3} 3.5) scale(${slim ? .42 : .46})`}><SignShape token={token} ink={ink} /></g>
+          {showN ? <text x={w - (slim ? 5.4 : 7)} y={9.6} textAnchor="middle" dominantBaseline="central" fontSize={12.5} fontWeight={800} fill={ink} fontFamily="Nunito, sans-serif" textDecoration={hollow ? 'line-through' : undefined}>{n}</text> : null}
         </>
       )}
       {tick ? <><circle cx={w - 3} cy={3.2} r={3.4} fill="#7fd1a3" stroke={INK} strokeWidth={0.8} /><path d={`M${w - 4.6} 3.2 L${w - 3.2} 4.6 L${w - 1.2} 2`} stroke={INK} strokeWidth={1.1} fill="none" strokeLinecap="round" /></> : null}
