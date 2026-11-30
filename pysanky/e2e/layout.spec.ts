@@ -1,6 +1,6 @@
 // Layout on a small phone (360x640) and on a Pixel 7: no sideways scroll anywhere, every tappable thing at least 44x44.
 import { expect, test, type Page } from '@playwright/test';
-import { bigEnough, dbg, ID, noSideScroll, openPhone, seatTwo, skipReveal } from './helpers';
+import { bigEnough, dbg, ID, noSideScroll, openPhone, skipReveal } from './helpers';
 
 const checkAll = async (page: Page): Promise<void> => { await noSideScroll(page); await bigEnough(page); };
 
@@ -17,7 +17,7 @@ for (const tag of ['@small', '@portrait']) {
     await page.getByTestId('btn-howto').click();
     await expect(page.getByTestId('howto-sheet')).toBeVisible();
     await checkAll(page);
-    const widest = await page.evaluate(() => Math.max(...[...document.querySelectorAll('[data-testid=howto-sheet] *')].map((e) => e.getBoundingClientRect().right)));
+    const widest = await page.evaluate(() => Math.max(...Array.from(document.querySelectorAll('[data-testid=howto-sheet] *')).map((e) => e.getBoundingClientRect().right)));
     expect(widest).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
     await page.getByTestId('howto-sheet-close').click();
     await page.getByTestId(ID.create).click();
@@ -39,12 +39,12 @@ for (const tag of ['@small', '@portrait']) {
       await expect(page.locator(`.reveal.${step}`)).toBeVisible({ timeout: 12_000 });
       await checkAll(page);
       // nothing sticks out of its column
-      const out = await page.evaluate(() => [...document.querySelectorAll('.reveal-col')].some((c) => c.scrollWidth > c.clientWidth + 1));
+      const out = await page.evaluate(() => Array.from(document.querySelectorAll('.reveal-col')).some((c) => c.scrollWidth > c.clientWidth + 1));
       expect(out).toBe(false);
     }
     await skipReveal(page);
     await checkAll(page);
-    const clipped = await page.evaluate(() => [...document.querySelectorAll('.result-col, .rt-row')].some((c) => c.scrollWidth > c.clientWidth + 1));
+    const clipped = await page.evaluate(() => Array.from(document.querySelectorAll('.result-col, .rt-row')).some((c) => c.scrollWidth > c.clientWidth + 1));
     expect(clipped).toBe(false);
     await s.close();
   });
@@ -64,10 +64,46 @@ for (const tag of ['@small', '@portrait']) {
     await s.close();
   });
 
-  test(`${tag} Game: idle, picking and every sheet fit; the action bar is visible`, async ({ browser }) => {
-    const s = await seatTwo(browser);
+  test(`${tag} Game: idle, picking and every sheet fit; the action bar is visible; no card text is clipped`, async ({ browser }) => {
+    const s = await openFresh(browser, 'Оля', 'debug&bot=greedy&botdelay=0&seed=4');
+    const { page } = s;
+    await expect(page.getByTestId(ID.game)).toBeVisible();
+    const sizes = tag === '@small' ? [[360, 560], [360, 640]] : [[412, 915]];
+    for (const [w, h] of sizes) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(150);
+      await checkAll(page);
+      // the game screen never scrolls and the action bar is fully on the screen
+      const noScroll = await page.evaluate(() => { const g = document.querySelector('[data-testid=game-screen]')!; return [g.scrollHeight <= g.clientHeight + 1, document.documentElement.scrollHeight <= innerHeight + 1]; });
+      expect(noScroll, `${w}x${h}`).toEqual([true, true]);
+      const bar = (await page.getByTestId('action-bar').boundingBox())!;
+      expect(bar.y + bar.height, `${w}x${h} action bar`).toBeLessThanOrEqual(h + 0.5);
+      const clipped = await page.evaluate(() => Array.from(document.querySelectorAll('.card')).filter((c) => c.scrollWidth > c.clientWidth + 1).length);
+      expect(clipped, 'cards with clipped content').toBe(0);
+    }
+    // picking
+    await page.getByTestId(ID.bank('yellow')).click();
+    await page.getByTestId(ID.bank('red')).click();
+    await expect(page.getByTestId(ID.take)).toBeVisible();
+    await checkAll(page);
+    await page.getByTestId(ID.clear).click();
+    // every sheet
+    const v = await dbg(page, (api) => api.view()!);
+    const card = v.rows[0].find((c) => c)!;
+    const sheets: [string, unknown, string][] = [
+      ['card', { card }, 'card-sheet'], ['deck', { deck: 2 }, 'deck-sheet'], ['patron', { patron: v.patrons[0] }, 'patron-sheet'],
+      ['basket', 'basket', 'basket-sheet'], ['opp', 'opp', 'opp-sheet'], ['log', 'log', 'log-sheet'], ['howto', 'howto', 'howto-sheet'],
+    ];
+    for (const [name, what, id] of sheets) {
+      await dbg(page, (api, w) => api.ui.open(w as never), what);
+      await expect(page.getByTestId(id), name).toBeVisible();
+      await page.waitForTimeout(350);
+      await noSideScroll(page);
+      await bigEnough(page);
+      if (name === 'howto') await page.getByTestId('howto-sheet-close').click(); else await dbg(page, (api) => api.ui.open(null));
+      await expect(page.getByTestId(id)).toBeHidden();
+    }
     await s.close();
-    void s;
   });
 }
 

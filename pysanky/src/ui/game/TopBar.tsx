@@ -12,7 +12,7 @@ export function TopBar(): ReactElement {
   return (
     <div className="top-bar" data-testid="top-bar">
       <span className={'chip' + (v.yourTurn ? ' mine' : '')} data-testid="turn-chip">{chip}</span>
-      {v.lastRound ? <span className="chip last" data-testid="last-chip">{UK.lastRoundChip}</span> : null}
+      {v.lastRound ? <span className="chip last" data-testid="last-chip">{v.yourTurn && v.first !== v.you && mode !== 'hotseat' ? UK.lastRoundYou : UK.lastRoundChip}</span> : null}
       <span className="scores" aria-label={fmt(UK.pointsAria, { n: me.points, target: v.target })}>
         <span className={'score' + (lead === 'me' ? ' lead' : '')}><span className="nm">{myName}</span> <b data-testid="score-me">{me.points}</b></span>
         <span className="sep">:</span>

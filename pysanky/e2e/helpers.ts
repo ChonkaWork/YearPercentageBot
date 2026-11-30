@@ -124,6 +124,7 @@ export async function tappables(page: Page): Promise<{ name: string; w: number; 
   return page.evaluate(() => {
     const out: { name: string; w: number; h: number }[] = [];
     document.querySelectorAll<HTMLElement>('button, [role=button], input, a[href]').forEach((el) => {
+      if (el.closest('.card, .deck')) return; // cards and stacks are sized by the table's grid, not by the 44 px rule (docs/PLAN.md 3.3)
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return;
       const r = el.getBoundingClientRect();
