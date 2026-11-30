@@ -38,8 +38,13 @@ export const useApp = create<AppState>((set) => ({
   debug: false,
   setSnap: (snap) => set({ snap }),
   openShellSheet: (shellSheet) => set({ shellSheet }),
-  // one toast at a time: a newer one replaces the older, so they never stack over the table
-  pushToast: (text, kind = 'info') => set(() => ({ toasts: [{ id: ++toastSeq, text, kind }] })),
+  // a queue, shown one at a time (ui/common/Toasts.tsx): a repeat of one that is waiting is dropped, the queue is short,
+  // and an error jumps the queue (WS-B, docs/DEVIATIONS.md)
+  pushToast: (text, kind = 'info') => set((s) => {
+    if (s.toasts.some((t) => t.text === text)) return s;
+    const t = { id: ++toastSeq, text, kind };
+    return { toasts: kind === 'error' ? [t] : [...s.toasts, t].slice(-3) };
+  }),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   // >>> WS-A initial values <<<
   // >>> end WS-A initial values <<<
