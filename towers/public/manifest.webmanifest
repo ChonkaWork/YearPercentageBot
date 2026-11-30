@@ -1,0 +1,10 @@
+{
+  "name": "Лиса гора",
+  "short_name": "Лиса гора",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f1c",
+  "theme_color": "#0d0f1c",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
