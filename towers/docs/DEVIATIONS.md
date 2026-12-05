@@ -31,3 +31,28 @@ Rules, numbers and copy are as given: `powers.ts`, `uk.ts`, `types.ts`, `core.ts
   (it matches the data in `UK.how`, it is not copy), the middle dot in the open-room line and in the bot buttons' split (`' · '`), and the cell ids.
 
 - WS2 (3D board): light intensities are the plan's numbers times pi (three.js r155+ lights are physical, the plan's values were written for the legacy scale); one-finger inertia speed is capped at 0.08 rad/frame; measured in headless Chromium with SwiftShader (no phone at hand): full board 20 draw calls and 3,770 triangles (shadow pass included), JS frame cost 0.5 ms (2.9 ms at 4x CPU throttle), 22-25 fps while orbiting at 4x throttle (software rasteriser bound), 0 frames when idle; Board3D chunk 137 kB gzip.
+
+## WS3 (screens, sheets, e2e, launcher, README)
+
+- **Chips in the header.** The header stays 56 px: each side is a column with the name over the charm chip. The chip is a button whose box is 44 px high, with
+  a 22 px visible pill; the box overlaps the name row and 4 px of the board area (negative margins). Below 400 px width the chip drops its icon.
+- **Ticker.** A plain `div` with `onClick`, not a button: a 44 px button over the bottom of the board would steal taps from the bottom row. The log button next
+  to the board is the keyboard and screen-reader route to the same sheet. It floats over the bottom 24 px of the board area (it does not shrink the board).
+- **Menu and `btn-leave`.** `btn-leave` of the game screen moved into the menu sheet (`btn-menu` → `btn-leave`); the Lobby keeps its own. The menu has `btn-menu-howto`
+  and `btn-resign` (play phase only). `SheetState` got `{ k: 'resign' }` (store.ts, WS1's file) for the resign confirmation (`resign-sheet-yes` / `-no`).
+- **Pick.** A card has to be opened (one tap) before `btn-pick-<id>` exists, as the plan says; WS1's minimal screen showed the button at once, so `modes-flat.spec.ts`
+  now uses `takeCharm` from `e2e/flows.ts`.
+- **Result sheet.** «Глянути на гору» folds it into a 56 px strip (`data-folded`, button `btn-show-result` unfolds it). It is capped at 68% of the screen height
+  (the plan says 60%; with the stats, the switch and three buttons at 360x640 it needs a little more) and scrolls if it must.
+- **Toasts.** `lastTurnToasts` / `presenceToast` (`src/game/lastTurn.ts`) are registered in `main.tsx` through `snapshotHooks`. None of them fire in hot seat. The vibration
+  for my turn stays where WS1 put it (`sessionHost.ts`), so `lastTurn.ts` is pure. `partnerAway` / `partnerBack` come from the `connected` flags of the other seat
+  while my own link is `online`.
+- **Title art** is one inline SVG (`TitleArt.tsx`) plus two CSS fog bands; the moon, witch and stars move slowly and stop under `prefers-reduced-motion`.
+- **e2e.** `e2e/flows.ts` holds the WS3 helpers (`takeCharm`, `bothPick`, `setupByTaps`, `turnByTaps`, `waitIdle`, `openSized`, `ownHub`); `helpers.ts` is untouched.
+  `waitIdle` also waits until the lazy 3D board has mounted (a tap before that finds no `cellPoint`). `layout.spec.ts` skips the 25 `cell-<c>` buttons of the 3D board in the
+  44 px check: they are WS2's screen-reader overlay, clipped to a few pixels. The hub-restart test starts its own hub on 4446 (data dir `.rooms-e2e-restart`) and stops it itself.
+- **`.gitignore`.** `.rooms-e2e-restart` is covered by adding it to `towers/.gitignore`.
+- **Screenshots** of every screen at 360x640 (device scale 1) are in `docs/screens/` (`title`, `lobby`, `pick`, `pick-open`, `game-idle`, `game-composing`, `game-top-view`,
+  `sheet-log`, `sheet-charm`, `sheet-howto`, `sheet-menu`, `result-a`, `result-folded`).
+- **Launcher.** One line in `hub/launch.mjs`, one card in `hub/index.html`, one row in `hub/README.md`. `node hub/launch.mjs --only towers --skip-build` was started and
+  the picker's `/status` listed «Лиса гора» as `up`.

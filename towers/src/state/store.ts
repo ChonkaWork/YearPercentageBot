@@ -14,7 +14,7 @@ export const IDLE_SNAPSHOT: Snapshot = {
 };
 
 /** The open bottom sheet. WS1 uses `howto` and `leave`; the rest is for the later streams. */
-export type SheetState = null | { k: 'howto' } | { k: 'leave' } | { k: 'menu' } | { k: 'log' } | { k: 'charm'; seat: Seat };
+export type SheetState = null | { k: 'howto' } | { k: 'leave' } | { k: 'menu' } | { k: 'log' } | { k: 'charm'; seat: Seat } | { k: 'resign' };
 
 export const EXPLAIN_GAP_MS = 1000;
 
