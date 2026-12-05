@@ -43,6 +43,7 @@ export class SceneEngine {
   private sig = '';
   private reduced = false;
   private cancelCam: (() => void) | null = null;
+  private camGoal: { az: number; pol: number } | null = null;
   private ro: ResizeObserver;
   private disposed = false;
   private lostTimer = 0;
@@ -85,7 +86,14 @@ export class SceneEngine {
     this.gestures = new Gestures(this.canvas, this.rig, {
       invalidate: () => this.loop.invalidate(),
       onTap: (x, y) => this.tap(x, y),
-      grab: () => { this.cancelCam?.(); this.cancelCam = null; this.gestures.stop(); },
+      grab: () => {
+        if (this.cancelCam) {
+          this.cancelCam(); this.cancelCam = null;
+          // grabbing the camera on its way to the top view must not leave it tilted: the top view has no free orbit
+          if (this.rig.mode === 'top' && this.camGoal) { this.rig.az = this.camGoal.az; this.rig.pol = this.camGoal.pol; this.rig.apply(); this.loop.invalidate(); }
+        }
+        this.gestures.stop();
+      },
     });
     this.loop.step = this.gestures.step;
 
@@ -216,6 +224,7 @@ export class SceneEngine {
   private tweenCamera(az: number, pol: number, zoom: number, animate: boolean): void {
     const r = this.rig;
     const a0 = r.az, p0 = r.pol, z0 = r.zoom;
+    this.camGoal = { az, pol };
     const da = angleDelta(a0, az);
     const ms = animate ? (this.reduced ? 150 : 350) : 0;
     this.cancelCam = this.loop.tweens.add(ms, easeInOut, (k) => {

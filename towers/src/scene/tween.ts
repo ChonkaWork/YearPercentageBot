@@ -22,8 +22,9 @@ interface Tw { t0: number; ms: number; ease: Ease; up: (k: number) => void; done
 export class Tweens {
   private list: Tw[] = [];
   private now = 0;
+  private stepping = false;
   /** Starts a tween. `onUpdate` gets the eased progress 0..1 and always gets a final 1 before `onDone`. Returns a cancel function. */
-  add(ms: number, ease: Ease, up: (k: number) => void, done?: () => void, now = this.now): () => void {
+  add(ms: number, ease: Ease, up: (k: number) => void, done?: () => void, now = this.stepping ? this.now : performance.now()): () => void {
     if (ms <= 0) {
       up(1);
       done?.();
@@ -38,6 +39,7 @@ export class Tweens {
   /** Advance to time `now` (ms). Tweens added from callbacks start at `now`. */
   step(now: number): void {
     this.now = now;
+    this.stepping = true;
     const cur = this.list;
     this.list = [];
     const keep: Tw[] = [];
@@ -52,6 +54,7 @@ export class Tweens {
     }
     // callbacks may have pushed new tweens into this.list
     this.list = keep.concat(this.list);
+    this.stepping = false;
   }
   clear(): void { for (const t of this.list) t.dead = true; this.list = []; }
 }
