@@ -1,12 +1,12 @@
 // Static sessions over real engine states, for layout work and the layout spec: `?fixture=roll|decide|buy|market|rich|lastchance|done` with ?debug.
 import { chooseIntent } from '../ai/bots';
 import { UK } from '../content/uk';
-import { applyIntent, CONTENT, newGame } from '../engine/engine';
+import { applyIntent, CONTENT, newGame, throwDice } from '../engine/engine';
 import { viewFor } from '../engine/view';
 import type { Session, Snapshot } from '../shared/session';
 import type { GameState, Intent, LandmarkId, Seat } from '../shared/types';
 
-export const FIXTURES = ['roll', 'decide', 'buy', 'market', 'rich', 'lastchance', 'done'] as const;
+export const FIXTURES = ['roll', 'decide', 'buy', 'market', 'rich', 'lastchance', 'extra', 'done'] as const;
 export type FixtureName = typeof FIXTURES[number];
 
 const NOW = 1_700_000_000_000;
@@ -39,9 +39,14 @@ export function fixtureState(name: FixtureName): GameState {
     }
     case 'buy':
     case 'market': {
-      let n: GameState = { ...s, coins: [11, s.coins[1]] };
-      n = step(n, { t: 'roll', dice: 1 }, 0);
-      return n;
+      const n = step(s, { t: 'roll', dice: 1 }, 0);
+      return { ...n, coins: [name === 'buy' ? 4 : 14, n.coins[1]] };
+    }
+    case 'extra': {
+      // the stove and the chef's table; the next two-dice throw is a double
+      let seed = 1;
+      while (throwDice(seed, s.throws + 1, 2)[0] !== throwDice(seed, s.throws + 1, 2)[1]) seed++;
+      return { ...s, seed, marks: [['stove', 'table'], s.marks[1]], coins: [8, s.coins[1]] };
     }
     case 'rich': {
       const cards = { ...s.cards[0] };

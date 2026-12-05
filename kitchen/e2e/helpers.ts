@@ -54,6 +54,8 @@ export async function seatTwo(browser: Browser, names: [string, string] = ['Ол
   return { a, b, code, close: async () => { await pa.close(); await pb.close(); } };
 }
 
+export const FIXTURES = ['roll', 'decide', 'buy', 'market', 'rich', 'lastchance', 'extra', 'done'] as const;
+
 export const phase = (p: Page): Promise<string | undefined> => dbg(p, (api) => api.view()?.phase);
 export const myTurn = (p: Page): Promise<boolean> => dbg(p, (api) => !!api.view()?.yourTurn);
 export const seqOf = (p: Page): Promise<number | undefined> => dbg(p, (api) => api.view()?.last?.seq);
@@ -61,12 +63,13 @@ export const purses = (p: Page): Promise<[number, number]> => dbg(p, (api) => ap
 
 /** The purses as drawn on screen, by seat. */
 export async function shownPurses(p: Page): Promise<[number, number]> {
-  const t = async (s: number): Promise<number> => Number(((await p.getByTestId(`purse-${s}`).textContent()) ?? '').replace(/\D/g, ''));
+  const t = async (s: number): Promise<number> => Number(((await p.getByTestId(`purse-${s}`).locator('b').textContent()) ?? '').replace(/\D/g, ''));
   return [await t(0), await t(1)];
 }
 
 /** One whole turn by real taps for whoever's turn it is on `page`: throw, wait for the payout, open the market, buy the first card that can be bought (else pass). */
 export async function tapTurn(page: Page, opts: { pass?: boolean } = {}): Promise<'buy' | 'pass'> {
+  await dbg(page, (api) => api.anim.idle());      // a tap during a running timeline only skips it
   const v = await dbg(page, (api) => api.view()!);
   expect(v.yourTurn).toBe(true);
   if (v.step === 'roll') {

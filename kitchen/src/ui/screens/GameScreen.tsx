@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement } from 'react';
+import { useEffect, useRef, type ReactElement } from 'react';
 import { fmt, UK } from '../../content/uk';
 import { canAffordAny } from '../../game/helpers';
 import { howToSeen, markHowToSeen } from '../../state/profile';
@@ -18,9 +18,12 @@ export function GameScreen(): ReactElement | null {
   useEffect(() => {
     if (!howToSeen()) { markHowToSeen(); openSheet({ k: 'howto' }); }
   }, [openSheet]);
+  const shown = useRef('');
   if (!c) return null;
   const { v, me, them, t, hot } = c;
-  const text = turnLine(v, c.name, v.yourTurn && canAffordAny(v, v.you));
+  // while a throw plays, the line keeps the state before it; it changes when the action bar does
+  if (!c.busy || shown.current === '') shown.current = turnLine(v, c.name, v.yourTurn && canAffordAny(v, v.you));
+  const text = shown.current;
   return (
     <main className="game" data-testid="game-screen" data-play-area="1">
       <Header v={v} text={text} name={c.name} />

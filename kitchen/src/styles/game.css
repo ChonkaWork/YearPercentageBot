@@ -99,7 +99,7 @@ button.rail { cursor: pointer; }
 .result { gap: 6px; }
 .res-seat { display: flex; flex-direction: column; gap: 3px; flex: none; }
 .res-head { display: flex; align-items: center; gap: 8px; font-size: 17px; min-height: 34px; }
-.rosette { margin-left: auto; animation: stamp .5s var(--ease); }
+.rosette { margin-left: auto; transform-origin: right center; animation: stamp .5s var(--ease); }
 .rosette.win { filter: drop-shadow(0 0 6px var(--butter-dark)); }
 .result-body { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .result-title { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--copper); text-align: center; }
@@ -116,4 +116,4 @@ button.rail { cursor: pointer; }
 .cloche-wrap.lifted { transform: translateY(-50px) rotate(-8deg); opacity: .25; }
 .cloche { width: 100%; height: auto; }
 @keyframes cloche-in { from { transform: translateX(-120%); } to { transform: none; } }
-@keyframes stamp { from { transform: scale(2.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes stamp { from { transform: scale(1.5) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
