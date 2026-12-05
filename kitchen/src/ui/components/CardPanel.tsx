@@ -34,7 +34,7 @@ export function CardPanel({ d, v, me, buy }: { d: CardDef; v: GameView; me: Seat
         </div>
         <p className="panel-eff">{effectText(d)}</p>
         <p className="panel-rule">{UK.kinds[d.kind].rule}</p>
-        <p className="panel-odds">{oneDie ? `${fmt(UK.chanceOne, { p: pct(chanceOf(d.nums, 1)) })} · ` : ''}{fmt(UK.chanceTwo, { p: pct(chanceOf(d.nums, 2)) })}</p>
+        <p className="panel-odds">{[oneDie ? fmt(UK.chanceOne, { p: pct(chanceOf(d.nums, 1)) }) : null, pct(chanceOf(d.nums, 2)) > 0 ? fmt(UK.chanceTwo, { p: pct(chanceOf(d.nums, 2)) }) : null].filter(Boolean).join(' · ')}</p>
         <p className="panel-flavor">«{CARD_TEXT[d.id]?.flavor}»</p>
         {their > 0 ? <p className="panel-their">{fmt(UK.ownedCountTheirs, { n: their })}</p> : null}
       </div>

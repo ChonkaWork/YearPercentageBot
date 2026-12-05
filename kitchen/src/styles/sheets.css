@@ -42,11 +42,11 @@
 .tile.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
 
 .panel-dock { position: sticky; bottom: -8px; margin: 0 -12px -8px; z-index: 5; }
-.panel { background: var(--tile-0); border: 3px solid var(--k-supplier); border-bottom: 0; border-radius: 14px 14px 0 0; max-height: 46dvh; display: flex; flex-direction: column; box-shadow: 0 -6px 14px rgba(43, 26, 14, .2); }
+.panel { background: var(--tile-0); border: 3px solid var(--k-supplier); border-bottom: 0; border-radius: 14px 14px 0 0; max-height: 40dvh; display: flex; flex-direction: column; box-shadow: 0 -6px 14px rgba(43, 26, 14, .2); }
 .panel.k-station { border-color: var(--k-station); }
 .panel.k-lure { border-color: var(--k-lure); }
 .panel.k-special { border-color: var(--k-special); }
-.panel-body { overflow-y: auto; padding: 6px 12px; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+.panel-body { overflow-y: auto; padding: 4px 12px; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
 .panel-head { display: flex; align-items: center; gap: 10px; }
 .panel-art { position: relative; flex: none; display: block; width: 44px; height: 44px; }
 .panel-title { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
@@ -57,7 +57,7 @@
 .panel-rule, .panel-odds, .panel-flavor, .panel-their { font-size: 15px; line-height: 1.25; color: var(--ink-soft); }
 .panel-flavor { font-style: italic; }
 .panel-their { font-weight: 800; color: var(--ink); }
-.panel-buy { padding: 6px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
+.panel-buy { padding: 4px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
 .panel-why { color: var(--bad); font-weight: 800; font-size: 15px; text-align: center; }
 .steam { position: absolute; top: -8px; width: 5px; height: 14px; border-radius: 50%; background: rgba(160, 150, 135, .55); animation: steam 4s ease-in infinite; z-index: 2; }
 .steam.a { left: 12px; }

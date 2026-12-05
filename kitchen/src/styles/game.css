@@ -20,6 +20,7 @@
 .purse b { font-weight: 400; }
 .purse.pulse b { animation: pop .5s var(--ease); }
 .floater { position: absolute; left: 50%; bottom: 100%; font: 800 15px var(--font-body); white-space: nowrap; pointer-events: none; animation: float 1.2s ease-out forwards; text-shadow: 0 0 3px var(--tile-0), 0 0 3px var(--tile-0); z-index: 20; }
+.theirs .floater { bottom: auto; top: 100%; }
 .floater.gain { color: var(--ok); }
 .floater.loss { color: var(--bad); }
 .marks { display: flex; gap: 2px; flex: none; }
@@ -73,6 +74,7 @@ button.rail { cursor: pointer; }
 .log-line.age1 { opacity: .8; }
 .log-line.age2 { opacity: .55; }
 @container (max-height: 150px) { .die { width: 40px; height: 40px; } .dice { min-height: 40px; gap: 10px; } .sum, .double { font-size: 19px; } }
+@container (min-height: 340px) { .die { width: 76px; height: 76px; } .dice { min-height: 76px; gap: 22px; } .sum, .double { font-size: 30px; } }
 @container (max-height: 120px) { .street-log { display: none; } }
 
 /* action bar */
