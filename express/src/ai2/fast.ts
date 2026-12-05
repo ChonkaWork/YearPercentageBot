@@ -4,7 +4,7 @@
 import { CENTRE_CELLS } from '../shared/constants2';
 import { mulberry32 } from '../shared/rng';
 import type { Layout2, Placed2 } from '../shared/types2';
-import { KINDS2, orientsOf, shapeOf, netPoints } from '../engine2';
+import { isFreeKind, KINDS2, orientsOf, shapeOf, netPoints } from '../engine2';
 
 export const NK = KINDS2.length;
 export const KIDX: Record<string, number> = {};
@@ -17,10 +17,17 @@ export const kindOfSi = (si: number): number => si >> 3;
 export const rotOfSi = (si: number): number => (si >> 1) & 3;
 export const flipOfSi = (si: number): number => si & 1;
 
-/** FACING[si*4+d]: 0 none, 1 rail, 2 road. GOF: group holding the exit on side d or -1. */
+/** FACING[si*4+d]: 0 none, 1 rail, 2 road, 3 river, 4 lake. GOF: group holding the exit on side d or -1. */
 export const FACING = new Int8Array(NSI * 4);
 export const GOF = new Int8Array(NSI * 4).fill(-1);
 export const NGRP = new Uint8Array(NSI);
+const NET_CODE = { rail: 1, road: 2, river: 3, lake: 4 } as const;
+/** Per shape: bitmask of the river sides, of the water sides; 1 when the kind needs no joined end to be placed. */
+export const RIVERM = new Uint8Array(NSI);
+export const LAKEM = new Uint8Array(NSI);
+export const FREEK = new Uint8Array(NSI);
+/** The auto-filled water cell. */
+export const LAKEF_SI = KINDS2.indexOf('lakeF') * 8;
 const GALL = new Uint8Array(NSI * 2);
 const GRAIL = new Uint8Array(NSI * 2);
 const GROAD = new Uint8Array(NSI * 2);
@@ -32,13 +39,17 @@ KINDS2.forEach((k, ki) => {
       NGRP[si] = sh.groups.length;
       sh.groups.forEach((grp, g) => {
         for (const e of grp) {
-          const code = e.net === 'rail' ? 1 : 2;
+          const code = NET_CODE[e.net];
           FACING[si * 4 + e.dir] = code;
           GOF[si * 4 + e.dir] = g;
           GALL[si * 2 + g] |= 1 << e.dir;
-          (code === 1 ? GRAIL : GROAD)[si * 2 + g] |= 1 << e.dir;
+          if (code === 1) GRAIL[si * 2 + g] |= 1 << e.dir;
+          else if (code === 2) GROAD[si * 2 + g] |= 1 << e.dir;
+          else if (code === 3) RIVERM[si] |= 1 << e.dir;
+          else LAKEM[si] |= 1 << e.dir;
         }
       });
+      FREEK[si] = isFreeKind(k) ? 1 : 0;
     }
   }
 });
@@ -89,42 +100,75 @@ export function fastLayout(layout: Layout2): FastLayout {
   return fl;
 }
 
-/** Mutable board. Pieces are removed in LIFO order only (`pop`). */
+/**
+ * Mutable board. Pieces are removed in LIFO order only (`pop`). Placing a piece with water also places the cells the lake auto-fill
+ * rule fills (the engine's `withAutoFill`); `pop` removes them with the piece.
+ */
 export class Work {
   shp = new Int16Array(49).fill(-1);
   cells = new Uint8Array(49);
   n = 0;
   h1 = 0;
   h2 = 0;
+  /** `n` before each placement, for `pop`. */
+  marks = new Uint8Array(64);
+  nm = 0;
   constructor(public fl: FastLayout) {}
   static from(fl: FastLayout, pieces: readonly Placed2[]): Work {
     const w = new Work(fl);
-    for (const p of pieces) w.push(p.cell, siOf(KIDX[p.kind], p.rot, p.flip ? 1 : 0));
+    for (const p of pieces) if (p.kind !== 'lakeF') w.push(p.cell, siOf(KIDX[p.kind], p.rot, p.flip ? 1 : 0));   // fills come back by themselves
     return w;
   }
   clone(): Work {
     const o = new Work(this.fl);
     o.shp.set(this.shp); o.cells.set(this.cells); o.n = this.n; o.h1 = this.h1; o.h2 = this.h2;
+    o.marks.set(this.marks); o.nm = this.nm;
     return o;
   }
-  push(cell: number, si: number): void {
+  private put(cell: number, si: number): void {
     this.shp[cell] = si; this.cells[this.n++] = cell;
     this.h1 ^= Z1[cell * NSI + si]; this.h2 ^= Z2[cell * NSI + si];
   }
+  push(cell: number, si: number): void {
+    this.marks[this.nm++] = this.n;
+    this.put(cell, si);
+    if (LAKEM[si] !== 0) this.autoFill();
+  }
+  private autoFill(): void {
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let c = 0; c < 49; c++) {
+        if (this.shp[c] >= 0) continue;
+        let k = 0;
+        for (let d = 0; d < 4; d++) {
+          const nb = NB[c * 4 + d];
+          if (nb >= 0 && this.shp[nb] >= 0 && ((LAKEM[this.shp[nb]] >> ((d + 2) & 3)) & 1)) k++;
+        }
+        if (k >= 3) { this.put(c, LAKEF_SI); changed = true; }
+      }
+    }
+  }
   pop(): void {
-    const c = this.cells[--this.n];
-    const si = this.shp[c];
-    this.h1 ^= Z1[c * NSI + si]; this.h2 ^= Z2[c * NSI + si];
-    this.shp[c] = -1;
+    const to = this.marks[--this.nm];
+    while (this.n > to) {
+      const c = this.cells[--this.n];
+      const si = this.shp[c];
+      this.h1 ^= Z1[c * NSI + si]; this.h2 ^= Z2[c * NSI + si];
+      this.shp[c] = -1;
+    }
   }
 }
 export const zobrist = (cell: number, si: number): [number, number] => [Z1[cell * NSI + si], Z2[cell * NSI + si]];
 export const zobristAt = (cell: number, si: number): number => cell * NSI + si;
 export const Z1ARR = Z1, Z2ARR = Z2;
 
-/** The placing rule on a working board: free cell, and one end joins an exit or a neighbour end of its own net. */
+/**
+ * The placing rule on a working board: free cell, and one end joins an exit or a neighbour end of its own net (a river joins rivers, a
+ * water side joins water). River and lake shapes need no joined end.
+ */
 export function okAt(w: Work, si: number, cell: number): boolean {
   if (w.shp[cell] >= 0) return false;
+  if (FREEK[si]) return true;
   const bnet = w.fl.bnet;
   for (let d = 0; d < 4; d++) {
     const net = FACING[si * 4 + d];
@@ -136,6 +180,13 @@ export function okAt(w: Work, si: number, cell: number): boolean {
     if (s2 >= 0 && FACING[s2 * 4 + ((d + 2) & 3)] === net) return true;
   }
   return false;
+}
+
+/** Every empty cell (where a river or lake shape can go). Returns the count. */
+export function emptyCells(w: Work, out: Uint8Array): number {
+  let k = 0;
+  for (let c = 0; c < 49; c++) if (w.shp[c] < 0) out[k++] = c;
+  return k;
 }
 
 /** Empty cells that touch a piece or carry a board exit (the only cells a legal piece can go to). Returns the count. */
@@ -207,6 +258,13 @@ export function analyzeFast(w: Work, an: FastAnalysis, only = 0): void {
       const g = GOF[si * 4 + d];
       if (g < 0) continue;
       const own = FACING[si * 4 + d];
+      if (own === 4) {                                   // water: joins water, never an error
+        const wn = NB[c * 4 + d];
+        if (only !== 0 || wn < 0 || shp[wn] < 0 || FACING[shp[wn] * 4 + ((d + 2) & 3)] !== 4) continue;
+        const wa = find(c * 2 + g), wb = find(wn * 2 + GOF[shp[wn] * 4 + ((d + 2) & 3)]);
+        if (wa !== wb) { if (wa < wb) parent[wb] = wa; else parent[wa] = wb; }
+        continue;
+      }
       const inKm = ((km[si * 2 + g] >> d) & 1) === 1;
       const n = NB[c * 4 + d];
       if (n < 0) {
@@ -216,7 +274,7 @@ export function analyzeFast(w: Work, an: FastAnalysis, only = 0): void {
       }
       if (!inKm) continue;
       const s2 = shp[n];
-      if (s2 < 0) { loose++; open++; continue; }
+      if (s2 < 0) { loose++; if (own <= 2) open++; continue; }
       const back = (d + 2) & 3;
       const f2 = FACING[s2 * 4 + back];
       if (f2 !== own) { loose++; perm++; continue; }
@@ -370,4 +428,78 @@ export class LineScratch {
 export function lens(w: Work, qs: LineScratch): void {
   if (qs.railLen < 0) qs.railLen = longestFast(w, 1, qs.cap, qs.rail);
   if (qs.roadLen < 0) qs.roadLen = longestFast(w, 2, qs.cap, qs.road);
+}
+
+// ---------------------------------------------------------------- expansions: rivers and lakes
+
+const R_SEEN = new Uint8Array(49);
+const edgeEnd = (w: Work, c: number, d: number): boolean => NB[c * 4 + d] < 0 && w.fl.bnet[c * 4 + d] === 0;
+
+/**
+ * Value of the best river as the engine scores it (cells, +3 for both ends at the plain edge); `oneEdge` is the extra credit the bots
+ * give a path with exactly one end at the edge (it may still reach the other one). 0 without a river.
+ */
+export function riverValue(w: Work, oneEdge: number): number {
+  R_SEEN.fill(0);
+  let best = 0;
+  const joined = (c: number, d: number): number => {
+    const n = NB[c * 4 + d];
+    return n >= 0 && w.shp[n] >= 0 && ((RIVERM[w.shp[n]] >> ((d + 2) & 3)) & 1) ? n : -1;
+  };
+  for (let i = 0; i < w.n; i++) {
+    const c0 = w.cells[i], m0 = RIVERM[w.shp[c0]];
+    if (m0 === 0 || R_SEEN[c0]) continue;
+    let f = -1;
+    for (let d = 0; d < 4; d++) if (((m0 >> d) & 1) && joined(c0, d) < 0) { f = d; break; }
+    if (f < 0) continue;                       // inside a path or a loop
+    let edges = edgeEnd(w, c0, f) ? 1 : 0, cells = 0, c = c0, out = (m0 & ~(1 << f)) === 0 ? -1 : 0;
+    for (let d = 0; d < 4; d++) if (d !== f && ((m0 >> d) & 1)) out = d;
+    for (;;) {
+      cells++; R_SEEN[c] = 1;
+      const n = joined(c, out);
+      if (n < 0) { if (edgeEnd(w, c, out)) edges++; break; }
+      const back = (out + 2) & 3, mn = RIVERM[w.shp[n]];
+      for (let d = 0; d < 4; d++) if (d !== back && ((mn >> d) & 1)) out = d;
+      c = n;
+    }
+    const v = cells + (edges === 2 ? 3 : edges === 1 ? oneEdge : 0);
+    if (v > best) best = v;
+  }
+  for (let i = 0; i < w.n; i++) {                // loops: what is still unseen
+    const c0 = w.cells[i];
+    if (RIVERM[w.shp[c0]] === 0 || R_SEEN[c0]) continue;
+    let cells = 0, c = c0, back = -1;
+    for (let guard = 0; guard < 60; guard++) {
+      cells++; R_SEEN[c] = 1;
+      let nx = -1, nd = -1;
+      for (let d = 0; d < 4; d++) if (d !== back && ((RIVERM[w.shp[c]] >> d) & 1)) { nx = joined(c, d); nd = d; break; }
+      if (nx < 0 || nx === c0) break;
+      back = (nd + 2) & 3; c = nx;
+    }
+    if (cells > best) best = cells;
+  }
+  return best;
+}
+
+const L_PAR = new Int8Array(49), L_SIZE = new Int8Array(49);
+/** Cells of the smallest lake (0 without one). */
+export function lakeMin(w: Work): number {
+  let any = false;
+  for (let i = 0; i < w.n; i++) { const c = w.cells[i]; if (LAKEM[w.shp[c]] !== 0) { L_PAR[c] = c; L_SIZE[c] = 1; any = true; } }
+  if (!any) return 0;
+  const find = (a: number): number => { while (L_PAR[a] !== a) { L_PAR[a] = L_PAR[L_PAR[a]]; a = L_PAR[a]; } return a; };
+  for (let i = 0; i < w.n; i++) {
+    const c = w.cells[i], m = LAKEM[w.shp[c]];
+    if (m === 0) continue;
+    for (let d = 1; d <= 2; d++) {
+      if (!((m >> d) & 1)) continue;
+      const n = NB[c * 4 + d];
+      if (n < 0 || w.shp[n] < 0 || !((LAKEM[w.shp[n]] >> ((d + 2) & 3)) & 1)) continue;
+      const a = find(c), b = find(n);
+      if (a !== b) { L_PAR[b] = a; L_SIZE[a] += L_SIZE[b]; }
+    }
+  }
+  let min = 99;
+  for (let i = 0; i < w.n; i++) { const c = w.cells[i]; if (LAKEM[w.shp[c]] !== 0 && L_PAR[c] === c && L_SIZE[c] < min) min = L_SIZE[c]; }
+  return min;
 }

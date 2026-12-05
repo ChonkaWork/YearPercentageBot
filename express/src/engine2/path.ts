@@ -67,7 +67,7 @@ export function buildPath2(_layout: Layout2, _pieces: Placed2[], steps: EdgeStep
     if (stopAt !== null) {
       stops.push({ at: stopAt, cell: st.cell });
       if (st.netIn !== null && st.netOut !== null && st.netIn !== st.netOut) {
-        switches.push({ at: stopAt, cell: st.cell, from: st.netIn, to: st.netOut });
+        switches.push({ at: stopAt, cell: st.cell, from: st.netIn as Net, to: st.netOut as Net });
       }
     }
     if (st.edge === 'out' && st.exit !== null) {
@@ -76,5 +76,5 @@ export function buildPath2(_layout: Layout2, _pieces: Placed2[], steps: EdgeStep
     }
   }
   const first = steps[0];
-  return { path: { segs, length: dist, stops }, switches, startNet: first ? (first.netIn ?? first.netOut ?? 'rail') : 'rail', cellAt };
+  return { path: { segs, length: dist, stops }, switches, startNet: first ? ((first.netIn ?? first.netOut ?? 'rail') as Net) : 'rail', cellAt };
 }

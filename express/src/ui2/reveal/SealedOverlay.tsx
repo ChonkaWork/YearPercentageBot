@@ -43,7 +43,7 @@ export function SealedOverlay() {
   return (
     <div className="rv-sealed" data-testid="sealed-overlay" role="dialog" aria-modal="true">
       <div className="rv-sealed-card">
-        <h2 className="display rv-sealed-title">{UK2.sealedTitle}</h2>
+        <h2 className="display rv-sealed-title">{g.expansions.rivers || g.expansions.lakes ? UK2.sealedTitle6 : UK2.sealedTitle}</h2>
         <div className="rv-envs">
           <Envelope name={snap.names[seat]} ready={mine} mine />
           <Envelope name={oppName} ready={theirs} mine={false} />

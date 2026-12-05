@@ -162,3 +162,26 @@ describe('local session 2', () => {
     expect(newGame2({ seed: 8 }).seed).toBe(8);
   });
 });
+
+describe('local session 2 with expansions', () => {
+  it('starts the game with the chosen expansions, keeps them on a rematch and in the saved game', () => {
+    const exp = { rivers: true, lakes: true };
+    const { s, timers, storage } = mk({ fast: true, expansions: exp });
+    expect(s.get().game?.expansions).toEqual(exp);
+    expect(s.get().game?.dice.rivers).toBeDefined();
+    playToEnd(s, timers);
+    expect(s.get().status).toBe('over');
+    expect(s.get().game?.round).toBe(6);
+    s.rematch();
+    expect(s.get().game?.expansions).toEqual(exp);
+    expect(JSON.parse(JSON.parse(storage.getItem('chuh.solo2') as string).data.game).expansions).toEqual(exp);
+    // a resumed game keeps its own expansions, whatever the new options say
+    const again = createLocalSession2({ seed: 99, name: 'Оля', botLevel: 'greedy', storage, timers: new FakeTimers(), resume: true, expansions: { rivers: false, lakes: false } });
+    expect(again.get().game?.expansions).toEqual(exp);
+  });
+  it('defaults to both off', () => {
+    const { s } = mk();
+    expect(s.get().game?.expansions).toEqual({ rivers: false, lakes: false });
+    expect(s.get().game?.dice.rivers).toBeUndefined();
+  });
+});

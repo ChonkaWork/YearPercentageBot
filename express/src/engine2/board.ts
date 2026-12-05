@@ -1,6 +1,6 @@
 // Board geometry and per-orientation shape tables (PLAN-V2 2.1, 4.3). Pure.
 import type { Dir, Rot } from '../shared/types';
-import type { Exit2, Kind2, Net, Placed2 } from '../shared/types2';
+import type { Exit2, Kind2, Placed2, Wire } from '../shared/types2';
 import { exitsOf2, KINDS2 } from './pieces';
 
 const DX = [0, 1, 0, -1];
@@ -36,7 +36,7 @@ export function grid2(pieces: Placed2[]): (Placed2 | null)[] {
 /** Exit facts of one orientation, indexed by direction. */
 export interface Shape {
   /** Net of the exit on each side, or null for a blank side. */
-  facing: readonly (Net | null)[];
+  facing: readonly (Wire | null)[];
   /** Group index of the exit on each side, or -1. */
   groupAt: readonly number[];
   groups: readonly (readonly Exit2[])[];
@@ -49,7 +49,7 @@ KINDS2.forEach((kind, ki) => {
   for (let rot = 0; rot < 4; rot++) {
     for (let f = 0; f < 2; f++) {
       const groups = exitsOf2(kind, rot as Rot, f === 1);
-      const facing: (Net | null)[] = [null, null, null, null];
+      const facing: (Wire | null)[] = [null, null, null, null];
       const groupAt = [-1, -1, -1, -1];
       groups.forEach((g, gi) => g.forEach((e) => { facing[e.dir] = e.net; groupAt[e.dir] = gi; }));
       SHAPES[ki * 8 + rot * 2 + f] = {

@@ -3,7 +3,7 @@
 // longest line or network; sounds and ledger landings come from a per-step timeline. No DOM, no timers.
 import type { SfxName } from '../audio';
 import { advanceVehicleRun, cancelVehicleRun, createVehicleRun, type VehicleAudio, type VehicleRun } from '../ui2/vehicles/vehicleRun';
-import { MS, REVEAL_CATS, type RevealCat, type RevealStep } from './revealScript';
+import { MS, type RevealCat, type RevealStep } from './revealScript';
 
 export type RevealAudio = VehicleAudio & { playSfx(name: SfxName, o?: { far?: boolean }): void };
 export type LedgerRow = { cat: RevealCat; value: [number | null, number | null] };
@@ -55,7 +55,7 @@ export function timelineOf(step: RevealStep, reduced: boolean): Timeline {
   const base = { ms: reduced ? MS.reduced : step.ms, rideAt: null as number | null, rideMs: 0, waveMs: 0 };
   const done = (landAt: number, events: Ev[]): Timeline => ({ ...base, events: events.sort((a, b) => a.at - b.at), landAt });
   switch (v.t) {
-    case 'centre': {
+    case 'centre': case 'river': case 'lake': {
       if (reduced) return done(300, [{ at: 300, sfx: 'stamp' }]);
       v.cells.forEach((_, i) => ev.push({ at: CENTRE_START + CELL_TICK_MS * i, sfx: 'tick' }));
       const land = CENTRE_START + CELL_TICK_MS * v.cells.length + 300;
@@ -151,7 +151,7 @@ export function stageView(step: RevealStep, tl: Timeline, t: number, o: { reduce
   sv.running = [lerp(o.prevRunning[0], step.running[0], p), lerp(o.prevRunning[1], step.running[1], p)];
   if (reduced && landed) sv.running = [step.running[0], step.running[1]];
   switch (v.t) {
-    case 'centre': {
+    case 'centre': case 'river': case 'lake': {
       const n = v.cells.length;
       sv.centreLit = reduced || landed ? n : Math.min(n, Math.max(0, Math.floor((t - CENTRE_START) / CELL_TICK_MS) + 1));
       break;
@@ -301,7 +301,7 @@ export function createRevealPlayer(
 
   const player: RevealPlayer = {
     state() {
-      const ledger: LedgerRow[] = REVEAL_CATS.map((cat) => {
+      const ledger: LedgerRow[] = [...new Set(script.map((st) => st.cat))].map((cat) => {
         if (cat === 'total') return { cat, value: anyLanded ? ([running[0], running[1]] as [number, number]) : ([null, null] as [number | null, number | null]) };
         return { cat, value: rows.get(cat) ?? ([null, null] as [number | null, number | null]) };
       });

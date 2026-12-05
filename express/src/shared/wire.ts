@@ -1,5 +1,5 @@
 import type { GameState, Intent, IntentError, MapMode, Seat } from './types';
-import type { Game2State, Intent2, IntentError2 } from './types2';
+import type { Expansions, Game2State, Intent2, IntentError2 } from './types2';
 
 export const WIRE_VERSION = 1;
 export const WIRE_LIMITS = { frameBytes: 16384, nameChars: 16, rooms: 20, msgsPerSec: 20, burst: 40,
@@ -26,7 +26,7 @@ export function nightRoomOf(room: RoomView): RoomView2 | null {
 }
 export type C2S =
   | { t: 'hello'; v: 1 }
-  | { t: 'create'; name: string; mapMode?: MapMode; rules?: 'night' }
+  | { t: 'create'; name: string; mapMode?: MapMode; rules?: 'night'; exp?: Expansions }
   | { t: 'join'; code: string; name: string }
   | { t: 'rejoin'; code: string; token: string }
   | { t: 'intent'; intent: Intent }
@@ -36,7 +36,7 @@ export type C2S =
   | { t: 'pong' };
 export type S2C =
   | { t: 'welcome'; app: 'chuh-hub'; v: 1 }
-  | { t: 'rooms'; open: { code: string; name: string; mapMode?: MapMode; rules?: 'night' }[] }      // sent to sockets that are not in a room, on every change
+  | { t: 'rooms'; open: { code: string; name: string; mapMode?: MapMode; rules?: 'night'; exp?: Expansions }[] }      // sent to sockets that are not in a room, on every change
   | { t: 'seated'; code: string; seat: Seat; token: string }
   | { t: 'state'; room: RoomView }                              // full state after every accepted change
   | { t: 'rejected'; error: IntentError | IntentError2 | RoomError }

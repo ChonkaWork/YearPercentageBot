@@ -4,12 +4,17 @@ import { buildPath2, diameterRoute, finalScores, decideWinner2, lineSteps, waveO
 import type { Dir, Seat } from '../shared/types';
 import type { Final2, Game2State, Net } from '../shared/types2';
 
-export type RevealCat = 'networks' | 'road' | 'rail' | 'centre' | 'errors' | 'total';
-/** The ledger rows in screen order (the order of the stages, with the total last). */
+export type RevealCat = 'networks' | 'road' | 'rail' | 'centre' | 'river' | 'lake' | 'errors' | 'total';
+/** The ledger rows of a game without expansions, in screen order (the order of the stages, with the total last). */
 export const REVEAL_CATS: RevealCat[] = ['networks', 'road', 'rail', 'centre', 'errors', 'total'];
+/** The ledger rows of a game: the river and lake rows (after the centre, before the errors) only for the expansions that are on. */
+export const revealCatsOf = (e: { rivers: boolean; lakes: boolean }): RevealCat[] =>
+  ['networks', 'road', 'rail', 'centre', ...(e.rivers ? ['river' as const] : []), ...(e.lakes ? ['lake' as const] : []), 'errors', 'total'];
 
 export type RevealVisual =
   | { t: 'centre'; cells: number[] }
+  | { t: 'river'; cells: number[]; bonus: number }                       // the scoring river in travel order; `bonus` 3 for both ends at the edge
+  | { t: 'lake'; cells: number[] }                                      // the smallest lake
   | { t: 'network'; exits: number[]; wave: { cell: number; d: number }[]; ride: VehiclePath | null; points: number;
       /** Wave distance of the cell of each exit (aligned with `exits`), so the exit signs light when the wave reaches them. */
       exitAt: number[] }
@@ -50,7 +55,8 @@ export function buildRevealScript(g: Game2State, viewer: Seat, o: { reduced?: bo
   const winner = g.winner ?? decideWinner2(fin);
   const order: Seat[] = viewer === 0 ? [0, 1] : [1, 0];
   const ledgerVals: Record<RevealCat, [number | null, number | null]> = {
-    networks: [null, null], road: [null, null], rail: [null, null], centre: [null, null], errors: [null, null], total: [null, null],
+    networks: [null, null], road: [null, null], rail: [null, null], centre: [null, null], river: [null, null], lake: [null, null],
+    errors: [null, null], total: [null, null],
   };
   const running: [number, number] = [0, 0];
   const steps: RevealStep[] = [];
@@ -104,6 +110,20 @@ export function buildRevealScript(g: Game2State, viewer: Seat, o: { reduced?: bo
     const c = fin[s].centre;
     const cells = c.cells.slice().sort((a, b) => centreDist(a) - centreDist(b) || a - b);
     push('centre', s, { t: 'centre', cells }, only(s, c.points), MS.centre, [[s, c.points]]);
+  }
+
+  // 4b. expansions: the best river, the smallest lake
+  if (g.expansions.rivers) {
+    for (const s of order) {
+      const r = fin[s].river;
+      push('river', s, { t: 'river', cells: r ? r.cells.slice() : [], bonus: r?.bonus ?? 0 }, only(s, r?.points ?? 0), MS.centre, [[s, r?.points ?? 0]]);
+    }
+  }
+  if (g.expansions.lakes) {
+    for (const s of order) {
+      const l = fin[s].lake;
+      push('lake', s, { t: 'lake', cells: l ? l.cells.slice() : [] }, only(s, l?.points ?? 0), MS.centre, [[s, l?.points ?? 0]]);
+    }
   }
 
   // 5. errors (the sting comes last on purpose)

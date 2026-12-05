@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_BOARD, FIXTURE_LAYOUT } from '../../content2/fixtures';
-import { canPlace2, canonOrient, exitsOf2, KINDS2, orientsOf, type PlaceCheck } from '../../engine2';
+import { canPlace2, canonOrient, exitsOf2, isFreeKind, KINDS2, orientsOf, type PlaceCheck } from '../../engine2';
 import type { Dir } from '../../shared/types';
-import type { Kind2, Layout2, Placed2 } from '../../shared/types2';
+import type { Kind2, Layout2, Placed2, Wire } from '../../shared/types2';
 import { canFlip2, flipGhost2, legalCells2, moveGhost2, placeGhost2, rotateGhost2, type CanPlace2Fn, type GhostCtx } from './ghost2';
 
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
@@ -10,10 +10,11 @@ const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 /** A small local fake of the placing rule (`canPlace2` is the real one): occupied, and at least one end joined to a matching end or exit. */
 const fakeCanPlace: CanPlace2Fn = (layout: Layout2, pieces: Placed2[], kind: Kind2, cell: number, rot, flip): PlaceCheck => {
   if (pieces.some((p) => p.cell === cell)) return 'occupied';
+  if (isFreeKind(kind)) return 'ok';
   const groups = exitsOf2(kind, rot, flip);
   for (const e of groups.flat()) {
     const nx = (cell % 7) + DX[e.dir], ny = Math.floor(cell / 7) + DY[e.dir];
-    let far: 'rail' | 'road' | null = null;   // the net the other side offers, if any
+    let far: Wire | null = null;   // the net the other side offers, if any
     if (nx < 0 || ny < 0 || nx > 6 || ny > 6) {
       const bx = layout.exits.find((x) => x.cell === cell && x.side === e.dir);
       far = bx ? bx.net : null;

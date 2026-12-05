@@ -38,11 +38,15 @@ export interface Settings {
   ruleset?: RulesetId;       // absent = 'pax'
   hints?: boolean;           // absent = true (notebook shows numbers)
   seenHowTo2?: boolean;      // absent = false
+  /** Expansions «Річки» and «Озера» of the games this player creates (title, lobby, solo). Absent = off. */
+  expRivers?: boolean;
+  expLakes?: boolean;
 }
 
 export const rulesetOf = (s: Settings): RulesetId => s.ruleset ?? 'pax';
 export const hintsOn = (s: Settings): boolean => s.hints ?? true;
 export const seenHowTo2Of = (s: Settings): boolean => s.seenHowTo2 ?? false;
+export const expansionsOf = (s: Settings): { rivers: boolean; lakes: boolean } => ({ rivers: s.expRivers ?? false, lakes: s.expLakes ?? false });
 
 export function defaultSettings(): Settings {
   return {
@@ -95,5 +99,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   if (ruleset !== 'pax') out.ruleset = ruleset;
   if (raw.hints === false) out.hints = false;
   if (raw.seenHowTo2 === true) out.seenHowTo2 = true;
+  if (raw.expRivers === true) out.expRivers = true;
+  if (raw.expLakes === true) out.expLakes = true;
   return out;
 }

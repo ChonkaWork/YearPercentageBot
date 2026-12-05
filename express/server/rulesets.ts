@@ -2,15 +2,15 @@
 import { GRID } from '../src/shared/constants.ts';
 import { applyIntent, decodeGame, encodeGame, newGame, redactFor } from '../src/engine/index.ts';
 import { applyIntent2, decodeGame2, encodeGame2, newGame2, redactFor2 } from '../src/engine2/index.ts';
-import { DIE_KINDS, SPECIAL_KINDS } from '../src/engine2/pieces.ts';
+import { ALL_DIE_KINDS, SPECIAL_KINDS } from '../src/engine2/pieces.ts';
 import type { RulesetId } from '../src/shared/ruleset.ts';
 import { hash32 } from '../src/shared/rng.ts';
 import type { Action, GameState, Intent, IntentError, MapMode, MapPair, PieceKind, Seat } from '../src/shared/types.ts';
-import type { Action2, DieKind, Game2State, Intent2, IntentError2, SpecialKind } from '../src/shared/types2.ts';
+import type { Action2, DieIndex, DieKind, Expansions, Game2State, Intent2, IntentError2, SpecialKind } from '../src/shared/types2.ts';
 
 export interface ServerRuleset<G, I> {
   id: RulesetId;
-  newGame(o: { seed: number; firstSeed: number; gameIndex: number; mapMode?: MapMode; pairs: MapPair[] }): G;
+  newGame(o: { seed: number; firstSeed: number; gameIndex: number; mapMode?: MapMode; pairs: MapPair[]; expansions?: Expansions }): G;
   apply(g: G, seat: Seat, intent: I): { ok: true; state: G } | { ok: false; error: IntentError | IntentError2 };
   redact(g: G, seat: Seat): G;
   encode(g: G): string;
@@ -56,8 +56,8 @@ function parseAction2(x: unknown): Action2 | null {
   if (!isInt(x.cell, 0, 48) || !isInt(x.rot, 0, 3) || typeof x.flip !== 'boolean') return null;
   const rot = x.rot as 0 | 1 | 2 | 3;
   if (x.t === 'die') {
-    if (!isInt(x.die, 0, 3) || typeof x.kind !== 'string' || !(DIE_KINDS as string[]).includes(x.kind)) return null;
-    return { t: 'die', die: x.die as 0 | 1 | 2 | 3, kind: x.kind as DieKind, cell: x.cell, rot, flip: x.flip };
+    if (!isInt(x.die, 0, 7) || typeof x.kind !== 'string' || !(ALL_DIE_KINDS as string[]).includes(x.kind)) return null;
+    return { t: 'die', die: x.die as DieIndex, kind: x.kind as DieKind, cell: x.cell, rot, flip: x.flip };
   }
   if (x.t === 'special') {
     if (typeof x.kind !== 'string' || !(SPECIAL_KINDS as string[]).includes(x.kind)) return null;
@@ -94,7 +94,7 @@ const pax: ServerRuleset<GameState, Intent> = {
 
 const night: ServerRuleset<Game2State, Intent2> = {
   id: 'night',
-  newGame: (o) => newGame2({ seed: o.seed }),
+  newGame: (o) => newGame2({ seed: o.seed, expansions: o.expansions }),
   apply: applyIntent2,
   redact: redactFor2,
   encode: encodeGame2,

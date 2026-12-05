@@ -3,7 +3,7 @@ import { botRound2, DEFAULT_WEIGHTS2, SIM_NOISE } from '../ai2';
 import type { BotLevel2, Weights2 } from '../ai2';
 import { applyIntent2, newGame2, usedDice2 } from '../engine2';
 import type { Seat } from '../shared/types';
-import type { Game2State, Intent2, SpecialKind } from '../shared/types2';
+import type { Expansions, Game2State, Intent2, SpecialKind } from '../shared/types2';
 
 /** `noise` defaults to the sim noise; `w` overrides the standard weights (variants). */
 export interface BotSpec2 { level: BotLevel2; w?: Weights2; beam?: number; noise?: number }
@@ -27,6 +27,8 @@ export interface SeatRec {
   largestExits: number;
   scoringNets: number;
   railLen: number; roadLen: number;
+  /** Expansions: points of the river and lake scores, and how many of the expansion dice this seat drew (of those rolled). */
+  river: number; lake: number; expDrawn: number; expRolled: number;
 }
 
 export interface GameResult2 {
@@ -55,13 +57,14 @@ function must(g: Game2State, seat: Seat, i: Intent2): Game2State {
 const weightsOf = (b: BotSpec2): Weights2 => ({ ...(b.w ?? DEFAULT_WEIGHTS2), loose: (b.w ?? DEFAULT_WEIGHTS2).loose.slice(), noise: b.noise ?? SIM_NOISE });
 
 /** botA plays seat 0, botB seat 1. */
-export function playGame2(seed: number, botA: BotSpec2, botB: BotSpec2): GameResult2 {
-  let g = newGame2({ seed });
+export function playGame2(seed: number, botA: BotSpec2, botB: BotSpec2, expansions?: Expansions): GameResult2 {
+  let g = newGame2({ seed, expansions });
   const bots = [botA, botB];
   const ws = [weightsOf(botA), weightsOf(botB)];
   const faceRolled = new Array(FACE_KEYS.length).fill(0), faceSkipped = new Array(FACE_KEYS.length).fill(0);
   const specials: { kind: SpecialKind; round: number }[][] = [[], []];
   const skipped: [number, number] = [0, 0], botMs: [number, number] = [0, 0];
+  const expDrawn: [number, number] = [0, 0], expRolled: [number, number] = [0, 0];
   for (let guard = 0; guard < 100 && g.phase !== 'over'; guard++) {
     if (g.phase === 'sealed') {
       for (const seat of [0, 1] as Seat[]) for (const i of botRound2(g, seat, bots[seat].level, ws[seat], bots[seat].beam)) g = must(g, seat, i);
@@ -71,6 +74,7 @@ export function playGame2(seed: number, botA: BotSpec2, botB: BotSpec2): GameRes
     for (let d = 0; d < 4; d++) faceRolled[faceIndex(g, d)] += 2;
     for (const seat of [0, 1] as Seat[]) {
       const b = bots[seat];
+      expRolled[seat] += (g.dice.rivers ? 2 : 0) + (g.dice.lakes ? 2 : 0);
       const t0 = clock ? clock() : 0;
       const plan = botRound2(g, seat, b.level, ws[seat], b.beam);
       if (clock) botMs[seat] += clock() - t0;
@@ -79,6 +83,7 @@ export function playGame2(seed: number, botA: BotSpec2, botB: BotSpec2): GameRes
           const used = usedDice2(g.players[seat]);
           for (let d = 0; d < 4; d++) if (!used[d]) { faceSkipped[faceIndex(g, d)]++; skipped[seat]++; }
         } else if (i.t === 'act' && i.action.t === 'special') specials[seat].push({ kind: i.action.kind, round });
+        else if (i.t === 'act' && i.action.t === 'die' && i.action.die >= 4) expDrawn[seat]++;
         g = must(g, seat, i);
       }
     }
@@ -97,22 +102,23 @@ export function playGame2(seed: number, botA: BotSpec2, botB: BotSpec2): GameRes
       stages, specials: specials[s], skipped: skipped[s], pieces: p.pieces.length, empty: 49 - p.pieces.length,
       largestExits: x.networks[0]?.exits.length ?? 0, scoringNets: x.networks.length,
       railLen: x.rail.cells.length, roadLen: x.road.cells.length,
+      river: x.river?.points ?? 0, lake: x.lake?.points ?? 0, expDrawn: expDrawn[s], expRolled: expRolled[s],
     };
   };
   return { seed, winner: g.winner as Seat | 'tie', seats: [rec(0), rec(1)], faceRolled, faceSkipped, botMs };
 }
 
 /** Game i of a match: seed `seedBase + floor(i / 2)`, the subject sits in seat `i % 2` (the same seed with the seats swapped). */
-export function matchGame2(i: number, seedBase: number, subject: BotSpec2, other: BotSpec2): { res: GameResult2; subject: Seat } {
+export function matchGame2(i: number, seedBase: number, subject: BotSpec2, other: BotSpec2, expansions?: Expansions): { res: GameResult2; subject: Seat } {
   const subjectSeat = (i % 2) as Seat;
   const seed = seedBase + Math.floor(i / 2);
-  return { res: subjectSeat === 0 ? playGame2(seed, subject, other) : playGame2(seed, other, subject), subject: subjectSeat };
+  return { res: subjectSeat === 0 ? playGame2(seed, subject, other, expansions) : playGame2(seed, other, subject, expansions), subject: subjectSeat };
 }
 
 export interface MatchResult2 { res: GameResult2; subject: Seat }
 
-export function runBatch2(from: number, to: number, seedBase: number, a: BotSpec2, b: BotSpec2): GameResult2[] {
+export function runBatch2(from: number, to: number, seedBase: number, a: BotSpec2, b: BotSpec2, expansions?: Expansions): GameResult2[] {
   const out: GameResult2[] = [];
-  for (let i = from; i < to; i++) out.push(playGame2(seedBase + i, a, b));
+  for (let i = from; i < to; i++) out.push(playGame2(seedBase + i, a, b, expansions));
   return out;
 }

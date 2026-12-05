@@ -21,7 +21,7 @@ export interface Board2Props {
   ghost?: { cell: number; kind: Kind2; rot: Rot; flip: boolean; legal: boolean } | null;
   /** Legal-cell dots. */
   dots?: ReadonlySet<number>;
-  highlight?: { cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' } | null;
+  highlight?: { cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' | 'water' } | null;
   /** Castle windows drawn glowing (default: the filled centre cells of the pieces). */
   litWindows?: number[];
   /** Route ends that count as errors (little buffer stops). */
@@ -96,7 +96,7 @@ function Board2Impl(p: Board2Props) {
     for (const pc of pieces) {
       const seen = new Set<number>();
       for (const e of exitsOf2(pc.kind, pc.rot, pc.flip).flat()) {
-        if (seen.has(e.dir)) continue;
+        if (e.net === 'lake' || seen.has(e.dir)) continue;
         seen.add(e.dir);
         const x = (pc.cell % 7) + vec(e.dir)[0], y = Math.floor(pc.cell / 7) + vec(e.dir)[1];
         if (x >= 0 && y >= 0 && x <= 6 && y <= 6) continue;

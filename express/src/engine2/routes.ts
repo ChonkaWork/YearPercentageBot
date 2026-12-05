@@ -1,18 +1,19 @@
 // Routes of vehicles over a board (PLAN-V2 6.1). Pure; BFS over piece groups.
 import type { Dir } from '../shared/types';
-import type { Layout2, Net, Placed2 } from '../shared/types2';
+import type { Layout2, Net, Placed2, Wire } from '../shared/types2';
 import { dirBetween, opposite, shapeOf } from './board';
 import type { Comp, Graph } from './graph';
 import { buildGraph } from './graph';
 
 export type Endpoint = { slot: number } | { cell: number };
 /** enter null on the first step when it starts inside a cell; exit null on the last step when it ends inside a cell. */
-export interface Step2 { cell: number; enter: Dir | null; exit: Dir | null; netIn: Net | null; netOut: Net | null; station: boolean }
+export interface Step2 { cell: number; enter: Dir | null; exit: Dir | null; netIn: Wire | null; netOut: Wire | null; station: boolean }
 export type EdgeStep2 = Step2 & { edge?: 'in' | 'out' };
 
 interface Bfs { dist: Int32Array; parent: Int32Array; via: Int8Array }
 
-function bfs(gr: Graph, starts: number[]): Bfs {
+/** `water`: also cross lakes (the reveal wave); vehicles only ever run on rail and road. */
+function bfs(gr: Graph, starts: number[], water = false): Bfs {
   const n = gr.nodes.length;
   const dist = new Int32Array(n).fill(-1), parent = new Int32Array(n).fill(-1), via = new Int8Array(n).fill(-1);
   const queue: number[] = [];
@@ -20,7 +21,7 @@ function bfs(gr: Graph, starts: number[]): Bfs {
   for (let qi = 0; qi < queue.length; qi++) {
     const u = queue[qi];
     for (const e of gr.adj[u]) {
-      if (dist[e.to] >= 0) continue;
+      if (dist[e.to] >= 0 || (!water && (e.net === 'lake' || e.net === 'river'))) continue;
       dist[e.to] = dist[u] + 1; parent[e.to] = u; via[e.to] = e.dir;
       queue.push(e.to);
     }
@@ -119,7 +120,7 @@ export function waveOrder(layout: Layout2, pieces: Placed2[], net: Comp): { cell
   const gr = buildGraph(layout, pieces);
   const start = gr.slotNode[net.exits[0]];
   if (start < 0) return [];
-  const b = bfs(gr, [start]);
+  const b = bfs(gr, [start], true);
   const best = new Map<number, number>();
   gr.nodes.forEach((nd, i) => {
     if (b.dist[i] < 0) return;

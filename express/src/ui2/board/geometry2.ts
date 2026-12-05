@@ -2,7 +2,7 @@
 // plates. The board, the mini board, the dice, the specials row and the how-to demos all draw from it. No DOM, no engine calls.
 import { exitsOf2 } from '../../engine2/pieces';
 import type { Dir, Rot } from '../../shared/types';
-import type { Exit2, Kind2, Net } from '../../shared/types2';
+import type { Exit2, Kind2, Wire } from '../../shared/types2';
 import { CELL, MID, traversal, vec } from '../../ui/board/geometry';
 
 export { CELL, MID, vec };
@@ -24,7 +24,7 @@ export const VIEW_MARGIN = 50;
 export const VIEW_BOX = `${-VIEW_MARGIN} ${-VIEW_MARGIN} ${700 + 2 * VIEW_MARGIN} ${700 + 2 * VIEW_MARGIN}`;
 
 export interface GlyphStroke {
-  net: Net;
+  net: Wire;
   /** SVG path data in cell units (0..100). */
   d: string;
   /** Edge the stroke starts on (its start point is exactly `MID[from]`). */
@@ -34,7 +34,7 @@ export interface GlyphStroke {
   /** Index of the group of `exitsOf2` the stroke belongs to. */
   group: number;
   role: 'through' | 'curve' | 'stem' | 'half';
-  /** True for the rail of a `via`: it runs on the bridge over the road. */
+  /** True for the rail of a `via` and for the road or rail of a river bridge: it runs on the bridge over the other group. */
   over: boolean;
 }
 
@@ -54,8 +54,45 @@ export interface GlyphStation {
 export interface GlyphPaths {
   strokes: GlyphStroke[];
   stations: GlyphStation[];
-  /** Set for `via`: heading in degrees of the rail on the bridge (90 = north-south, 0 = east-west). */
-  bridge: { angle: number } | null;
+  /** Set for `via` and the river bridges: heading in degrees of the route on the bridge (90 = north-south, 0 = east-west). */
+  bridge: { angle: number; water: boolean } | null;
+  /** Expansion lakes: the sides of the cell that are water (a lake shape, a pier or a filled cell), or null. */
+  water: Dir[] | null;
+}
+
+const DEPTH = 30;
+const ROUND = 26;
+const CORNERS: [number, number][] = [[0, 0], [100, 0], [100, 100], [0, 100]];
+const INWARD: [number, number][] = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+const ALONG: [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+/**
+ * The water of one cell as a rounded square: a water side is a straight edge of the cell (so two water sides that face each other
+ * meet without a seam), a side without water is a shore curving into the cell, and two shores that meet round their corner. `shore`
+ * holds just the shore curves, for the coastline.
+ */
+export function waterPath(sides: readonly Dir[]): { fill: string; shore: string } {
+  const wet = [0, 1, 2, 3].map((d) => sides.includes(d as Dir));
+  const pt = (c: [number, number], v: [number, number], k: number): [number, number] => [c[0] + v[0] * k, c[1] + v[1] * k];
+  const a0 = (d: number): [number, number] => (wet[d] || wet[(d + 3) % 4] ? CORNERS[d] : pt(CORNERS[d], ALONG[d], ROUND));
+  const a1 = (d: number): [number, number] => (wet[d] || wet[(d + 1) % 4] ? CORNERS[(d + 1) % 4] : pt(CORNERS[(d + 1) % 4], ALONG[d], -ROUND));
+  const same = (p: [number, number], q: [number, number]): boolean => p[0] === q[0] && p[1] === q[1];
+  const n = (p: [number, number]): string => `${p[0]} ${p[1]}`;
+  let fill = `M${n(a0(0))}`, shore = '';
+  let at = a0(0);
+  for (let d = 0; d < 4; d++) {
+    const start = a0(d), end = a1(d);
+    if (!same(at, start)) { fill += `Q${n(CORNERS[d])} ${n(start)}`; shore += `M${n(at)}Q${n(CORNERS[d])} ${n(start)}`; }
+    if (wet[d]) fill += `L${n(end)}`;
+    else {
+      const mid = pt([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2], INWARD[d], 2 * DEPTH);
+      fill += `Q${n(mid)} ${n(end)}`;
+      shore += `M${n(start)}Q${n(mid)} ${n(end)}`;
+    }
+    at = end;
+  }
+  if (!same(at, a0(0))) { fill += `Q${n(CORNERS[0])} ${n(a0(0))}`; shore += `M${n(at)}Q${n(CORNERS[0])} ${n(a0(0))}`; }
+  return { fill: `${fill}Z`, shore };
 }
 
 const centre: readonly [number, number] = [50, 50];
@@ -106,10 +143,21 @@ export function glyphPaths(kind: Kind2, rot: Rot, flip: boolean): GlyphPaths {
   const strokes: GlyphStroke[] = [];
   const stations: GlyphStation[] = [];
   const isVia = kind === 'via';
+  const isWaterBridge = kind === 'bridgeRoad' || kind === 'bridgeRail';
+  let water: Dir[] | null = null;
   groups.forEach((g, gi) => {
+    const wet = g.filter((e) => e.net === 'lake');
+    if (wet.length > 0) {
+      // a lake cell has no strokes; a pier draws its stems into a station plate in the middle, on the water
+      water = [...(water ?? []), ...wet.map((e) => e.dir)];
+      const stems = g.filter((e) => e.net !== 'lake');
+      for (const e of stems) strokes.push({ net: e.net, d: stemD(e.dir), from: e.dir, to: null, group: gi, role: 'stem', over: false });
+      if (stems.length > 0) stations.push({ x: 50, y: 50, angle: 0, px: 50, py: 50, group: gi });
+      return;
+    }
     const nets = new Set(g.map((e) => e.net));
     const mixed = nets.size > 1;
-    const over = isVia && g[0].net === 'rail';
+    const over = (isVia && g[0].net === 'rail') || (isWaterBridge && g[0].net !== 'river');
     if (g.length === 2 && !mixed) {
       const [a, b] = g;
       strokes.push({ net: a.net, d: traversal(a.dir, b.dir).d, from: a.dir, to: b.dir, group: gi, role: (a.dir + 2) % 4 === b.dir ? 'through' : 'curve', over });
@@ -153,13 +201,13 @@ export function glyphPaths(kind: Kind2, rot: Rot, flip: boolean): GlyphPaths {
       stations.push({ x: 50, y: 50, angle: 0, px: 50, py: 50, group: gi });
     }
   });
-  const bridgeRail = isVia ? strokes.find((s) => s.over) : undefined;
-  const bridge = bridgeRail ? { angle: bridgeRail.from === 0 || bridgeRail.from === 2 ? 90 : 0 } : null;
-  return { strokes, stations, bridge };
+  const bridgeRail = isVia || isWaterBridge ? strokes.find((s) => s.over) : undefined;
+  const bridge = bridgeRail ? { angle: bridgeRail.from === 0 || bridgeRail.from === 2 ? 90 : 0, water: isWaterBridge } : null;
+  return { strokes, stations, bridge, water };
 }
 
 /** Edge midpoints of the exits of one net, as `x,y` keys; what the strokes of that net must reach (tests, ghost plates). */
-export function edgeEnds(p: GlyphPaths, net: Net): Set<string> {
+export function edgeEnds(p: GlyphPaths, net: Wire): Set<string> {
   const out = new Set<string>();
   for (const s of p.strokes) {
     if (s.net !== net) continue;

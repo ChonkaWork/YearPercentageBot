@@ -39,3 +39,18 @@ export const FIXTURE_BOARD: Placed2[] = [
 
 /** The route ends of `FIXTURE_BOARD` that join nothing and do not face the edge: the crossroads' south end and the overpass' rail ends. */
 export const FIXTURE_ERRORS = [{ cell: 25, dir: 2 }, { cell: 26, dir: 0 }, { cell: 26, dir: 2 }] as const;
+
+/**
+ * Expansion fixtures (how-to pictures). `RIVER_BOARD`: a river that runs from the top edge to the bottom edge (column 2) under a road
+ * bridge (cell 16, road 15 and 17) and a rail bridge (cell 37, rail 36 and 38). `LAKE_BOARD`: a lake with two piers that join two rail
+ * networks into one (rail exits 3 and 13 above, 45 and 35 below, the lake in the middle). Not engine output.
+ */
+export const RIVER_BOARD: Placed2[] = [
+  P(1, 2, 'riverS', 0), P(1, 9, 'riverS', 0), P(2, 16, 'bridgeRoad', 0), P(2, 15, 'roadS', 1), P(2, 17, 'roadS', 1),
+  P(2, 23, 'riverS', 0), P(2, 30, 'riverS', 0), P(3, 37, 'bridgeRail', 0), P(3, 36, 'railS', 1), P(3, 38, 'railS', 1), P(3, 44, 'riverS', 0),
+];
+export const LAKE_BOARD: Placed2[] = [
+  P(1, 3, 'railS', 0), P(1, 10, 'railT', 0), P(1, 11, 'railS', 1), P(1, 12, 'railS', 1), P(1, 13, 'railS', 1),
+  P(2, 45, 'railS', 0), P(2, 38, 'railT', 2), P(2, 37, 'railS', 1), P(2, 36, 'railS', 1), P(2, 35, 'railS', 1),
+  P(3, 17, 'pierRail', 0), P(3, 31, 'pierRail', 2), P(3, 24, 'lakeT', 1),
+];

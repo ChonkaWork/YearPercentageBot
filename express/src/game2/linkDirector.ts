@@ -1,7 +1,7 @@
 // The link director of «Нічний рейс» (PLAN-V2 6.3): pure and time-free. It is fed session snapshots of the night game and answers
 // with events for the link runtime and the screen: one run per link at the moment my own action appears, at most 3 waiting,
 // cancel on undo, the ambient train and bus (my longest lines), and the round end (the opponent's new pieces draw in). No DOM, no timers, no audio. The "no leaks" rule: nothing the director emits during `place` carries a score.
-import { diffLinks, longestLine, type Link } from '../engine2';
+import { diffLinks, longestLine, roundsOf, withAutoFill, type Link } from '../engine2';
 import type { Seat } from '../shared/types';
 import type { Action2, Game2State, Layout2, Net, Placed2 } from '../shared/types2';
 
@@ -60,10 +60,10 @@ export const AMBIENT_MIN = 3;
 
 const actionKey = (a: Action2): string => JSON.stringify(a);
 
-/** Pieces as they were before the given actions were taken. */
-const piecesWithout = (pieces: Placed2[], actions: Action2[]): Placed2[] => {
+/** Pieces as they were before the given actions were taken (the water the actions auto-filled goes with them). */
+const piecesWithout = (pieces: Placed2[], actions: Action2[], round: number): Placed2[] => {
   const cells = new Set(actions.map((a) => a.cell));
-  return pieces.filter((p) => !cells.has(p.cell));
+  return withAutoFill(pieces.filter((p) => !cells.has(p.cell)), round);
 };
 
 const pieceSig = (pieces: Placed2[]): string => pieces.map((p) => `${p.cell}.${p.kind}.${p.rot}.${p.flip ? 1 : 0}`).sort().join(',');
@@ -154,7 +154,7 @@ export function createLinkDirector(o: { reduced: () => boolean }): LinkDirector 
     }
     return {
       round: p.round, last: final,
-      toast: final ? null : g.round === 7 ? 'lastRound' : 'roundEnd',
+      toast: final ? null : g.round === roundsOf(g) ? 'lastRound' : 'roundEnd',
       drawIn: fresh.map((pc) => pc.cell),
       oppLinks, oppBoard: { layout: g.layout, pieces: g.players[opp].pieces },
     };
@@ -201,7 +201,7 @@ export function createLinkDirector(o: { reduced: () => boolean }): LinkDirector 
         const found: { i: number; links: Link[]; pieces: Placed2[] }[] = [];
         let b1 = after.pieces;
         for (let i = added.length - 1; i >= 0; i--) {
-          const b0 = piecesWithout(b1, [added[i]]);
+          const b0 = piecesWithout(b1, [added[i]], g.round);
           const d = diffLinks(g.layout, b0, b1);
           found.push({ i, links: d.links, pieces: b1 });
           b1 = b0;

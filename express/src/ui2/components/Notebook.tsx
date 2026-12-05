@@ -13,11 +13,11 @@ export interface NotebookProps {
   hints: boolean;
   onClose(): void;
   /** A row was tapped: close and light these cells for 3 s. */
-  onPick(cells: number[], tone: 'rail' | 'road' | 'gold' | 'castle'): void;
+  onPick(cells: number[], tone: 'rail' | 'road' | 'gold' | 'castle' | 'water'): void;
 }
 
 const TITLE: Record<NbCategory, string> = {
-  networks: UK2.nbNetworks, road: UK2.nbRoad, rail: UK2.nbRail, centre: UK2.nbCentre, errors: UK2.nbErrors,
+  networks: UK2.nbNetworks, road: UK2.nbRoad, rail: UK2.nbRail, centre: UK2.nbCentre, errors: UK2.nbErrors, river: UK2.nbRiver, lake: UK2.nbLake,
 };
 const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
@@ -36,6 +36,13 @@ function RowBody({ row }: { row: NbRow }) {
       return <span className="nbsub">{fmt2(UK2.nbCentreRow, { n: row.count ?? 0 })}</span>;
     case 'errors':
       return <span className="nbsub">{fmt2(UK2.nbErrorsRow, { n: row.count ?? 0 })}</span>;
+    case 'river':
+      return (row.count ?? 0) === 0
+        ? <span className="nbsub">{UK2.nbNoRiver}</span>
+        : <span className="nbsub"><span className="nbline">{fmt2(UK2.nbCells, { n: row.count ?? 0 })}</span>
+          {(row.bonus ?? 0) > 0 && <span className="nbline">{fmt2(UK2.nbRiverBonus, { n: row.bonus ?? 0 })}</span>}</span>;
+    case 'lake':
+      return <span className="nbsub">{(row.count ?? 0) === 0 ? UK2.nbNoLake : fmt2(UK2.nbLakeRow, { n: row.count ?? 0 })}</span>;
   }
 }
 

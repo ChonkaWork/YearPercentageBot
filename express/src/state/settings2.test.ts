@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, hintsOn, rulesetOf, sanitizeSettings, seenHowTo2Of } from './settings';
+import { defaultSettings, expansionsOf, hintsOn, rulesetOf, sanitizeSettings, seenHowTo2Of } from './settings';
 import { useGame } from './store';
 
 describe('night settings (PLAN-V2 3.4)', () => {
@@ -40,6 +40,30 @@ describe('night settings (PLAN-V2 3.4)', () => {
     expect(useGame.getState().settings).toEqual(defaultSettings());
     useGame.getState().updateSettings({ ruleset: 'bogus' as never });
     expect(rulesetOf(useGame.getState().settings)).toBe('pax');
+  });
+});
+
+describe('expansion settings', () => {
+  it('are off and absent by default, and an old settings object loads unchanged', () => {
+    const d = defaultSettings();
+    expect(expansionsOf(d)).toEqual({ rivers: false, lakes: false });
+    expect('expRivers' in d || 'expLakes' in d).toBe(false);
+    const old = { ...defaultSettings(), ruleset: 'night' as const };
+    expect(sanitizeSettings(JSON.parse(JSON.stringify(old)))).toEqual(old);
+  });
+  it('keep a true toggle, drop anything else, and round trip', () => {
+    const s = sanitizeSettings({ ...defaultSettings(), ruleset: 'night', expRivers: true, expLakes: 'yes' });
+    expect(expansionsOf(s)).toEqual({ rivers: true, lakes: false });
+    expect(sanitizeSettings(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(expansionsOf(sanitizeSettings({ expRivers: false, expLakes: true }))).toEqual({ rivers: false, lakes: true });
+  });
+  it('updateSettings toggles them one at a time', () => {
+    useGame.getState().updateSettings({ expLakes: true });
+    expect(expansionsOf(useGame.getState().settings)).toEqual({ rivers: false, lakes: true });
+    useGame.getState().updateSettings({ expRivers: true });
+    expect(expansionsOf(useGame.getState().settings)).toEqual({ rivers: true, lakes: true });
+    useGame.getState().updateSettings({ expLakes: undefined, expRivers: undefined });
+    expect(useGame.getState().settings).toEqual(defaultSettings());
   });
 });
 

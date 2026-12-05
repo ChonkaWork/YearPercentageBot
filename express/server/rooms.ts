@@ -5,6 +5,7 @@ import type { AnyGame, AnyIntent, AnyIntentError, RulesetId } from '../src/share
 import { GRID } from '../src/shared/constants.ts';
 import { NIGHT_RULES_REV } from '../src/shared/constants2.ts';
 import type { Intent, MapMode, MapPair, Seat } from '../src/shared/types.ts';
+import type { Expansions } from '../src/shared/types2.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS, WIRE_VERSION, type C2S, type RoomError, type RoomView, type S2C } from '../src/shared/wire.ts';
 import { parseIntent, parseIntent2, RULESETS, type ServerRuleset } from './rulesets.ts';
 import type { RoomStore, SavedRoom } from './store.ts';
@@ -38,7 +39,12 @@ export function parseFrame(data: unknown): C2S | { t: 'bad_version' } | null {
   const str = (x: unknown, max: number): x is string => typeof x === 'string' && x.length <= max;
   switch (v.t) {
     case 'hello': return v.v === WIRE_VERSION ? { t: 'hello', v: 1 } : { t: 'bad_version' };
-    case 'create': return str(v.name, 256) ? { t: 'create', name: v.name, ...(v.mapMode === 'same' || v.mapMode === 'different' ? { mapMode: v.mapMode } : {}), ...(v.rules === 'night' ? { rules: 'night' as const } : {}) } : null;
+    case 'create': return str(v.name, 256) ? {
+      t: 'create', name: v.name, ...(v.mapMode === 'same' || v.mapMode === 'different' ? { mapMode: v.mapMode } : {}),
+      ...(v.rules === 'night' ? { rules: 'night' as const } : {}),
+      ...(isObj(v.exp) && typeof v.exp.rivers === 'boolean' && typeof v.exp.lakes === 'boolean' && (v.exp.rivers || v.exp.lakes)
+        ? { exp: { rivers: v.exp.rivers, lakes: v.exp.lakes } } : {}),
+    } : null;
     case 'join': return str(v.code, 32) && str(v.name, 256) ? { t: 'join', code: v.code, name: v.name } : null;
     case 'rejoin': return str(v.code, 32) && str(v.token, 128) ? { t: 'rejoin', code: v.code, token: v.token } : null;
     case 'intent': {
@@ -78,6 +84,8 @@ interface Room {
   gamesPlayed: number;
   firstSeed: number;
   mapMode: MapMode;
+  /** Night rooms: the expansions every game of the room is played with (chosen by the creator). */
+  exp: Expansions;
   rev: number;
   lastActive: number;
   awaySince: number | null;       // both seats disconnected since
@@ -258,7 +266,7 @@ export class Rooms {
         return this.terminate(s);
       case 'hello': case 'pong':
         return;
-      case 'create': return this.create(s, f.name, f.mapMode ?? 'same', f.rules ?? 'pax');
+      case 'create': return this.create(s, f.name, f.mapMode ?? 'same', f.rules ?? 'pax', f.exp);
       case 'join': return this.join(s, f.code, f.name);
       case 'rejoin': return this.rejoin(s, f.code, f.token);
       case 'intent': return this.intent(s, f.intent, 'pax');
@@ -299,7 +307,7 @@ export class Rooms {
 
   private startGame(room: Room): void {
     const seed = room.gamesPlayed === 0 ? room.firstSeed : this.seed();
-    room.game = this.sets[room.rules].newGame({ seed, firstSeed: room.firstSeed, gameIndex: room.gamesPlayed, mapMode: room.mapMode, pairs: this.pairs });
+    room.game = this.sets[room.rules].newGame({ seed, firstSeed: room.firstSeed, gameIndex: room.gamesPlayed, mapMode: room.mapMode, pairs: this.pairs, expansions: room.exp });
   }
 
   private seat(room: Room, s: Sock, idx: Seat, name: string, token: string): void {
@@ -317,13 +325,14 @@ export class Rooms {
     this.emit(s, { t: 'seated', code: room.code, seat: idx, token: token });
   }
 
-  private create(s: Sock, rawName: string, mapMode: MapMode, rules: RulesetId): void {
+  private create(s: Sock, rawName: string, mapMode: MapMode, rules: RulesetId, exp?: Expansions): void {
     if (s.room) this.detach(s);
     if (this.rooms.size >= WIRE_LIMITS.rooms) return this.reject(s, 'limit_reached');
     const t = this.now();
     const room: Room = {
       code: this.newCode(), rules, seats: [null, null], game: null, rematch: [false, false], gamesPlayed: 0,
-      firstSeed: this.seed(), mapMode, rev: 0, lastActive: t, awaySince: null,
+      firstSeed: this.seed(), mapMode, exp: rules === 'night' && exp ? { rivers: exp.rivers, lakes: exp.lakes } : { rivers: false, lakes: false },
+      rev: 0, lastActive: t, awaySince: null,
     };
     this.rooms.set(room.code, room);
     this.seat(room, s, 0, cleanName(rawName), randomBytes(12).toString('hex'));
@@ -415,11 +424,16 @@ export class Rooms {
     this.store?.save(this.toSaved(room));
   }
 
-  private openRooms(): { code: string; name: string; mapMode: MapMode; rules?: 'night' }[] {
-    const out: { code: string; name: string; mapMode: MapMode; rules?: 'night' }[] = [];
+  private openRooms(): { code: string; name: string; mapMode: MapMode; rules?: 'night'; exp?: Expansions }[] {
+    const out: { code: string; name: string; mapMode: MapMode; rules?: 'night'; exp?: Expansions }[] = [];
     for (const r of this.rooms.values()) {
       const host = r.seats[0];
-      if (host && host.sock && !r.seats[1]) out.push({ code: r.code, name: host.name, mapMode: r.mapMode, ...(r.rules === 'night' ? { rules: 'night' as const } : {}) });
+      if (host && host.sock && !r.seats[1]) {
+        out.push({
+          code: r.code, name: host.name, mapMode: r.mapMode, ...(r.rules === 'night' ? { rules: 'night' as const } : {}),
+          ...(r.exp.rivers || r.exp.lakes ? { exp: { rivers: r.exp.rivers, lakes: r.exp.lakes } } : {}),
+        });
+      }
     }
     return out;
   }
@@ -438,6 +452,7 @@ export class Rooms {
       game: room.game ? this.sets[room.rules].encode(room.game) : null, rematch: [room.rematch[0], room.rematch[1]],
       gamesPlayed: room.gamesPlayed, firstSeed: room.firstSeed, mapMode: room.mapMode, savedAt: this.now(),
       ...(room.rules === 'night' ? { rules: 'night' as const, nightRev: NIGHT_RULES_REV } : { grid: GRID }),
+      ...(room.exp.rivers || room.exp.lakes ? { exp: { rivers: room.exp.rivers, lakes: room.exp.lakes } } : {}),
     };
   }
 
@@ -464,6 +479,7 @@ export class Rooms {
         code: saved.code, rules, seats: [rec(saved.seats[0]), rec(saved.seats[1])], game, rematch: saved.rematch,
         gamesPlayed: saved.gamesPlayed, firstSeed: saved.firstSeed,
         mapMode: saved.mapMode ?? 'different',      // rooms saved before the map mode existed kept two maps
+        exp: rules === 'night' ? (saved.exp ?? (game as { expansions?: Expansions } | null)?.expansions ?? { rivers: false, lakes: false }) : { rivers: false, lakes: false },
         rev: 0,
         lastActive: Math.min(saved.savedAt, this.now()), awaySince: this.now(),
       });

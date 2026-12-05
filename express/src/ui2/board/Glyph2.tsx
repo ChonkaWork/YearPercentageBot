@@ -4,7 +4,8 @@
 import { memo } from 'react';
 import type { Rot } from '../../shared/types';
 import type { Kind2 } from '../../shared/types2';
-import { glyphPaths, type GlyphStroke, type GlyphStation } from './geometry2';
+import type { Dir } from '../../shared/types';
+import { glyphPaths, waterPath, type GlyphStroke, type GlyphStation } from './geometry2';
 
 export type Tone2 = 'old' | 'cur' | 'ghost' | 'bad' | 'die';
 
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const BRIDGE_STONE = '#3b4678';
+const BRIDGE_PLANK = '#6b5a3c';
 
 function Road({ s, pl }: { s: GlyphStroke; pl: object }) {
   return (
@@ -41,6 +43,39 @@ function Rail({ s, bg, pl, sleepers = true }: { s: GlyphStroke; bg: string; pl: 
   );
 }
 
+function River({ s, pl }: { s: GlyphStroke; pl: object }) {
+  return (
+    <>
+      <path d={s.d} className="river-edge" {...pl} />
+      <path d={s.d} className="river-band" {...pl} />
+      <path d={s.d} className="river-wave" />
+    </>
+  );
+}
+
+const RIPPLES = ['M16 26q5-5 10 0t10 0', 'M56 20q5-5 10 0t10 0', 'M24 66q5-5 10 0t10 0', 'M58 74q5-5 10 0t10 0', 'M40 48q5-5 10 0t10 0'];
+/** The water of a lake cell: a scalloped square (straight where the water goes on, a curved shore elsewhere) with ripples and a foam coast. */
+function Water({ sides }: { sides: Dir[] }) {
+  const { fill, shore } = waterPath(sides);
+  const id = `wclip${sides.slice().sort().join('')}`;
+  return (
+    <g className="water2" data-water={sides.join('')}>
+      <clipPath id={id}><path d={fill} /></clipPath>
+      <path d={fill} className="water-fill" />
+      <g clipPath={`url(#${id})`}>{RIPPLES.map((d, i) => <path key={i} d={d} className="water-ripple" />)}</g>
+      {shore && <path d={shore} className="water-shore" />}
+    </g>
+  );
+}
+
+const WATER_STEM: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+/** A short plank from the station plate of a pier toward the water. */
+function Plank({ dir }: { dir: Dir }) {
+  const [vx, vy] = WATER_STEM[dir];
+  const x1 = 50 + vx * 30, y1 = 50 + vy * 30;
+  return <path d={`M50 50L${x1} ${y1}`} className="pier-plank" />;
+}
+
 function Station({ st }: { st: GlyphStation }) {
   return (
     <g className="station2">
@@ -60,12 +95,22 @@ function GlyphImpl({ kind, rot, flip, tone = 'cur', bg = 'var(--sheet)', draw = 
   const pl = draw ? { pathLength: 100 } : {};
   const roads = p.strokes.filter((s) => s.net === 'road' && !s.over);
   const rails = p.strokes.filter((s) => s.net === 'rail' && !s.over);
+  const rivers = p.strokes.filter((s) => s.net === 'river');
   const over = p.strokes.filter((s) => s.over);
   return (
     <g className={`g2 tone-${tone}${draw ? ' drawing' : ''}`}>
+      {p.water && <Water sides={p.water} />}
+      {p.water && p.stations.length > 0 && <Plank dir={p.water[0]} />}
+      {rivers.map((s, i) => <River key={`v${i}`} s={s} pl={pl} />)}
       {roads.map((s, i) => <Road key={`r${i}`} s={s} pl={pl} />)}
       {rails.map((s, i) => <Rail key={`l${i}`} s={s} bg={bg} pl={pl} />)}
-      {p.bridge && (
+      {p.bridge && p.bridge.water && (
+        <g transform={`rotate(${p.bridge.angle - 90} 50 50)`} className="bridge2 bridge-w">
+          <rect x={26} y={25} width={48} height={50} rx={3} className="bridge-deck-w" />
+          <path d="M26 25V75M74 25V75" className="bridge-rail-w" />
+        </g>
+      )}
+      {p.bridge && !p.bridge.water && (
         <g transform={`rotate(${p.bridge.angle - 90} 50 50)`} className="bridge2">
           <rect x={31} y={20} width={38} height={60} rx={3} fill={BRIDGE_STONE} className="bridge-deck2" />
           <path d="M31 20 V80 M69 20 V80" className="bridge-edge2" />
@@ -74,7 +119,9 @@ function GlyphImpl({ kind, rot, flip, tone = 'cur', bg = 'var(--sheet)', draw = 
           <path d="M31 26 H69 M31 74 H69" className="bridge-lip2" />
         </g>
       )}
-      {over.map((s, i) => <Rail key={`o${i}`} s={s} bg={BRIDGE_STONE} pl={pl} sleepers={false} />)}
+      {over.map((s, i) => (s.net === 'road'
+        ? <Road key={`o${i}`} s={s} pl={pl} />
+        : <Rail key={`o${i}`} s={s} bg={p.bridge?.water ? BRIDGE_PLANK : BRIDGE_STONE} pl={pl} sleepers={false} />))}
       {p.stations.map((st, i) => <Station key={`s${i}`} st={st} />)}
     </g>
   );

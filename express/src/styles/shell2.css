@@ -10,3 +10,19 @@
   .title-screen .screen-inner { gap: 8px; }
   .title-screen .menu-col { gap: 8px; margin-top: 0; }
 }
+
+/* Expansion toggles «Річки» and «Озера» (night only): one compact row, so the Title still fits 360x640 */
+.exp-switch { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 6px; }
+.exp-title { flex: none; font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1; }
+.title-screen .exp-title { color: #f3e7c9; }
+.exp-seg { flex: 1; min-width: 0; }
+.exp-seg button { flex: 1; min-height: 34px; padding: 2px 8px; font-size: 18px; }
+.exp-switch .exp-hint { flex-basis: 100%; font-size: 14px; line-height: 1.25; margin: 2px 0 0; }
+.title-screen .exp-switch .exp-hint { color: #e9dcc0; opacity: .9; }
+@media (max-height: 760px) {
+  .title-screen .exp-switch .exp-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-height: 700px) {
+  /* the night Title carries one more row (the expansions): the two-line tagline gives way */
+  .title-screen.is-night .tagline { display: none; }
+}
