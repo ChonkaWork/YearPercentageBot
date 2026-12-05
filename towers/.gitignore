@@ -3,3 +3,4 @@ dist
 .rooms
 .rooms-e2e
 test-results
+.rooms-e2e-restart

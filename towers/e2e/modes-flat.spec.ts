@@ -1,6 +1,7 @@
 // WS1: the three ways to play on the flat board: two phones over the hub (with and without charms), one phone against the bot
 // (worker), and the rematch. WS3 adds the 3D versions (happy, bot, reconnect, layout).
 import { expect, test } from '@playwright/test';
+import { takeCharm } from './flows';
 import { dbg, ID, playBoth, prime, seatTwo, tapCell } from './helpers';
 
 test('two phones over the hub, base game: lobby, setup by taps, play to the result, rematch with the loser first', async ({ browser }) => {
@@ -44,8 +45,7 @@ test('two phones over the hub with charms: the room list shows them, both pick b
     const pickers = (await dbg(a, (api) => api.view()!.yourTurn)) ? [a, b] : [b, a];
     for (const p of pickers) {
       const id = await dbg(p, (api) => api.view()!.offer[0]);
-      await expect(p.getByTestId(ID.pick1(id))).toBeVisible();
-      await p.getByTestId(ID.pick1(id)).click();
+      await takeCharm(p, id);
     }
     await expect(a.getByTestId(ID.game)).toBeVisible();
     await expect(b.getByTestId(ID.game)).toBeVisible();

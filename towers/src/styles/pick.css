@@ -1,0 +1,45 @@
+/* WS3: the pick screen, the title art, the lobby */
+.pick { gap: 8px; }
+.pick-head { text-align: center; }
+.pick-head h1 { font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1; color: var(--gold); letter-spacing: .02em; }
+.pick-sub { margin-top: 4px; font-size: 18px; color: var(--text-soft); }
+.pick-sub.mine { color: var(--text); font-weight: 700; }
+.pick-list { display: flex; flex-direction: column; gap: 8px; }
+.charm-card { background: var(--bg-1); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.charm-card.open { border-color: var(--lilac); background: linear-gradient(180deg, #1c2040, var(--bg-1)); }
+.charm-card.taken { opacity: .55; }
+.charm-card-head { width: 100%; min-height: 72px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; text-align: left; }
+.charm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.charm-card .charm-name { font-size: 32px; }
+.charm-short { font-size: 15px; color: var(--text-soft); line-height: 1.2; }
+.charm-by { flex: none; font-size: 14px; color: var(--gold); border: 1px solid var(--gold); border-radius: 12px; padding: 2px 8px; }
+.charm-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.35; }
+.charm-body .soft { font-style: italic; }
+.charm-body .btn { min-height: 52px; }
+.pick-foot { text-align: center; margin-top: auto; padding-bottom: 4px; }
+
+/* the title */
+.title { padding-top: 0; }
+.title-head { position: relative; margin: 0 -12px; }
+.title-art { position: relative; height: calc(190px + var(--safe-t)); overflow: hidden; }
+.title-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.title-head h1 { position: relative; margin-top: -54px; text-shadow: 0 2px 14px #000, 0 0 24px rgba(243, 210, 122, .35); }
+.title-head .subtitle { position: relative; }
+.fog { position: absolute; left: -25%; width: 150%; height: 70px; pointer-events: none; background: radial-gradient(ellipse at center, rgba(190, 198, 235, .22), transparent 68%); animation: fog-drift 22s ease-in-out infinite alternate; }
+.fog.f1 { bottom: 34px; } .fog.f2 { bottom: -8px; opacity: .8; animation-duration: 29s; animation-direction: alternate-reverse; }
+@keyframes fog-drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.witch-fly { animation: fly-bob 6s ease-in-out infinite alternate; }
+@keyframes fly-bob { from { transform: translate(222px, 72px) rotate(-10deg) scale(1.25); } to { transform: translate(228px, 65px) rotate(-7deg) scale(1.25); } }
+.star { animation: twinkle 4s ease-in-out infinite alternate; } .star:nth-child(odd) { animation-delay: 1.3s; }
+@keyframes twinkle { from { opacity: .35; } to { opacity: .9; } }
+.title .panel { background: linear-gradient(180deg, #181d35, var(--bg-1)); }
+
+/* the lobby */
+.lobby { background: radial-gradient(ellipse at 50% 30%, rgba(255, 138, 58, .08), transparent 60%); }
+.room-code { color: var(--gold); text-shadow: 0 0 22px rgba(255, 138, 58, .45); animation: flicker 3.4s ease-in-out infinite alternate; }
+@keyframes flicker { from { text-shadow: 0 0 14px rgba(255, 138, 58, .3); } to { text-shadow: 0 0 28px rgba(255, 138, 58, .6); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fog, .witch-fly, .star, .room-code, .ticker { animation: none !important; }
+  .sheet, .sheet-backdrop, .result-sheet { animation: none !important; }
+}

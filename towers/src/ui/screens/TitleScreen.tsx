@@ -5,6 +5,7 @@ import { currentSession, openOnline, startLocal, urlParams } from '../../game/se
 import { NAME_MAX } from '../../shared/constants.ts';
 import { cleanName, howToSeen, loadCharms, loadName, saveCharms, saveName, savedLocal } from '../../state/profile.ts';
 import { useApp } from '../../state/store.ts';
+import { TitleArt } from '../components/TitleArt.tsx';
 
 /** «Кума Химка · мурує, як бачить» -> the bot's name and what it is like. */
 function botParts(line: string): [string, string] {
@@ -30,7 +31,8 @@ export function TitleScreen(): ReactElement {
 
   return (
     <main className="screen title" data-testid="title-screen">
-      <header>
+      <header className="title-head">
+        <TitleArt />
         <h1>{UK.appTitle}</h1>
         <p className="subtitle">{UK.appSubtitle}</p>
       </header>

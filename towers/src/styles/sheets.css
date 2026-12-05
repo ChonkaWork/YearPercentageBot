@@ -1,0 +1,54 @@
+/* WS3: charm chips, ticker, log, charm sheet, menu, result sheet */
+
+/* charm chips in the header: the visible pill is 22 px, the button box is 44 px and overlaps its neighbours */
+.chip-charm { height: 44px; margin: -11px 0; padding: 0; border: 0; background: transparent; display: flex; align-items: center; max-width: 100%; min-width: 44px; }
+.chip-charm.s1 { justify-content: flex-end; }
+.chip-charm .pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; max-width: 100%; border-radius: 11px; border: 1px solid var(--line); background: var(--bg-2); font-size: 13px; line-height: 1; font-weight: 700; }
+.chip-charm.s0 .pill { color: var(--gold); } .chip-charm.s1 .pill { color: var(--lilac); }
+.chip-charm.ready .pill { border-color: currentColor; }
+.chip-charm.spent .pill { opacity: .55; }
+.chip-charm.spent .cname { text-decoration: line-through; text-decoration-thickness: 1px; }
+.chip-charm .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.chip-charm .cdot { flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.chip-charm .cdot.on { background: currentColor; box-shadow: 0 0 6px currentColor; }
+@media (max-width: 400px) { .chip-charm svg { display: none; } }
+
+/* the ticker over the bottom of the board */
+.ticker { position: absolute; left: 8px; bottom: 6px; max-width: calc(100% - 16px); height: 24px; line-height: 22px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(21, 26, 46, .84); color: var(--text-soft); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 4; animation: ticker-flash .9s var(--ease); }
+@keyframes ticker-flash { 0% { border-color: var(--gold); color: var(--gold); background: rgba(60, 50, 20, .9); } 100% { border-color: var(--line); color: var(--text-soft); } }
+
+/* the log */
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.log li { padding: 8px 12px; border-radius: 10px; background: var(--bg-2); border-left: 4px solid var(--line); font-size: 16px; line-height: 1.25; }
+.log li.s0 { border-left-color: var(--gold); } .log li.s1 { border-left-color: var(--lilac); }
+.log li.latest.s0 { background: rgba(243, 210, 122, .14); } .log li.latest.s1 { background: rgba(183, 156, 245, .16); }
+.soft { color: var(--text-soft); font-size: 15px; }
+
+/* the charm sheet */
+.charm-sheet-head { display: flex; align-items: center; gap: 12px; }
+.charm-sheet-head > div { flex: 1; min-width: 0; }
+.charm-name { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1; color: var(--lilac); }
+.charm-icon { flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--bg-2); border: 1px solid var(--line); color: var(--lilac); }
+.charm-icon.big { width: 60px; height: 60px; }
+.state-pill { flex: none; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--line); font-size: 14px; color: var(--text-soft); }
+.state-pill.ready { color: var(--ok); border-color: var(--ok); }
+.charm-rule, .charm-hint { font-size: 17px; line-height: 1.35; }
+.charm-hint { color: var(--lilac); font-style: italic; }
+
+/* the menu */
+.menu-sheet .btn, .sheet-body > .btn { width: 100%; }
+
+/* the result sheet over the lower part of the game screen */
+.result-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 68%; overflow-y: auto; background: var(--bg-1); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 16px calc(var(--safe-b) + 14px); display: flex; flex-direction: column; gap: 8px; text-align: center; box-shadow: 0 -8px 24px rgba(0, 0, 0, .5); animation: sheet-up .2s var(--ease); }
+.result-sheet h1 { font-family: var(--font-display); font-weight: 700; font-size: 46px; color: var(--gold); line-height: 1; }
+.result-sheet::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 18px 18px 0 0; background: linear-gradient(90deg, transparent, var(--lilac), transparent); }
+.result-sheet.win::before { background: linear-gradient(90deg, transparent, var(--gold), var(--fire), var(--gold), transparent); }
+.result-sheet.win h1 { text-shadow: 0 0 18px rgba(255, 138, 58, .55); }
+.result-sheet:not(.win) h1 { color: var(--lilac); }
+.result-line { font-size: 17px; color: var(--text); }
+.again-partner { color: var(--gold); font-weight: 700; }
+.result-row { display: flex; gap: 8px; } .result-row .btn { flex: 1; font-size: 17px; padding: 6px 8px; }
+.result-sheet.folded { padding: 0; max-height: none; overflow: hidden; }
+.result-strip { width: 100%; height: 56px; padding: 0 18px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-display); font-weight: 700; font-size: 30px; color: var(--gold); }
+.result-sheet.folded:not(.win) .result-strip { color: var(--lilac); }
+.strip-go { font-size: 16px; font-family: var(--font-body); }

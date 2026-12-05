@@ -1,11 +1,14 @@
 import { useEffect, type ReactElement } from 'react';
-import { UK } from './content/uk.ts';
-import { leaveGame } from './game/sessionHost.ts';
+import { fmt, UK } from './content/uk.ts';
+import { leaveGame, send } from './game/sessionHost.ts';
 import { releaseWakeLock, requestWakeLock } from './platform';
 import { clearSavedSession, hasSavedSession } from './state/profile.ts';
 import { useApp } from './state/store.ts';
 import { ConnectionBanner } from './ui/components/ConnectionBanner.tsx';
+import { CharmSheet } from './ui/components/CharmSheet.tsx';
 import { HowToSheet } from './ui/components/HowToSheet.tsx';
+import { LogSheet } from './ui/components/LogSheet.tsx';
+import { MenuSheet } from './ui/components/MenuSheet.tsx';
 import { Confirm } from './ui/components/Sheet.tsx';
 import { Toasts } from './ui/components/Toasts.tsx';
 import { GameScreen } from './ui/screens/GameScreen.tsx';
@@ -41,7 +44,17 @@ function Sheets(): ReactElement | null {
   const sheet = useApp((s) => s.sheet);
   const mode = useApp((s) => s.snap.mode);
   const open = useApp((s) => s.openSheet);
+  const snap = useApp((s) => s.snap);
   if (sheet?.k === 'howto') return <HowToSheet />;
+  if (sheet?.k === 'menu') return <MenuSheet />;
+  if (sheet?.k === 'log') return <LogSheet />;
+  if (sheet?.k === 'charm') return <CharmSheet seat={sheet.seat} />;
+  if (sheet?.k === 'resign') {
+    const v = snap.view;
+    const winner = v ? (snap.mode === 'hotseat' ? (v.turn === 0 ? 1 : 0) : v.you === 0 ? 1 : 0) : 0;
+    return <Confirm testId="resign-sheet" title={UK.btnResign} text={fmt(UK.resignConfirm, { name: snap.names[winner] ?? '' })}
+      onYes={() => { open(null); send({ t: 'resign' }); }} onNo={() => open(null)} />;
+  }
   if (sheet?.k === 'leave') {
     return <Confirm testId="leave-sheet" title={UK.btnLeave} text={mode === 'online' ? UK.leaveConfirm : UK.leaveConfirmLocal}
       onYes={() => { open(null); leaveGame(); }} onNo={() => open(null)} />;
