@@ -1,0 +1,13 @@
+:root {
+  --bg-0: #0d0f1c; --bg-1: #151a2e; --bg-2: #20263f;      /* night, panels, raised */
+  --line: #333b5c;
+  --text: #ece7d8; --text-soft: #aab0cc;                  /* 14.6:1 and 8.1:1 on --bg-1 */
+  --gold: #f3d27a;                                        /* seat 0, confirm, build marks */
+  --lilac: #b79cf5;                                       /* seat 1, charms */
+  --ok: #7fd1a3; --bad: #ff6b57;                          /* move marks, errors */
+  --pumpkin: #e07b1a; --fire: #ff8a3a;
+  --stone-1: #3f4358; --stone-2: #666c88; --stone-3: #9da3c2;
+  --font-display: 'Amatic SC', cursive; --font-body: 'Alegreya', serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}

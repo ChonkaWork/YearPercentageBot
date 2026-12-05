@@ -1,0 +1,57 @@
+/* the game screen (docs/PLAN.md 4.4): header 56, the board takes the rest, the bottom block is hint 28 + buttons 56 + padding */
+.game { padding: 0; gap: 0; max-width: 560px; overflow: hidden; }
+.game-header { flex: none; height: 56px; padding-top: var(--safe-t); box-sizing: content-box; display: grid; grid-template-columns: minmax(34px, 1fr) auto minmax(34px, 1fr); align-items: center; gap: 6px; padding-left: 10px; padding-right: 10px; background: var(--bg-1); border-bottom: 1px solid var(--line); }
+.who { display: flex; align-items: center; gap: 5px; min-width: 0; font-weight: 700; font-size: 17px; }
+.who.right { justify-content: flex-end; }
+.who .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); }
+.dot.s0 { background: var(--gold); } .dot.s1 { background: var(--lilac); }
+.turn-chip { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1; padding: 4px 12px; border-radius: 16px; background: var(--bg-2); border: 1px solid var(--line); white-space: nowrap; max-width: 66vw; overflow: hidden; text-overflow: ellipsis; }
+.turn-chip.mine { border-color: var(--gold); color: var(--gold); }
+
+.board-area { flex: 1 1 auto; min-height: 0; position: relative; container-type: size; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.float-col { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+.float-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: rgba(32, 38, 63, .8); display: grid; place-items: center; }
+.float-btn svg { width: 24px; height: 24px; }
+
+.bottom { flex: none; background: var(--bg-1); border-top: 1px solid var(--line); padding: 6px 10px calc(var(--safe-b) + 10px); display: flex; flex-direction: column; gap: 8px; }
+.hint-line { min-height: 28px; font-size: 16px; line-height: 1.2; color: var(--text-soft); display: flex; align-items: center; justify-content: center; text-align: center; }
+.actionbar { display: flex; gap: 8px; }
+.actionbar .btn { flex: 1; min-height: 56px; padding: 6px 8px; font-size: 19px; }
+.actionbar .btn.primary { flex: 1.4; }
+.actionbar .btn.charm-on { background: #3a3160; border-color: var(--lilac); color: var(--lilac); }
+
+/* the flat board (Board2D) */
+.board2d { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px; padding: 6px; }
+.cell { position: relative; padding: 0; border: 1px solid #2b3150; border-radius: 8px; background: linear-gradient(160deg, #23263a, #1a1d30); overflow: hidden; min-width: 0; min-height: 0; }
+.cell .coord { position: absolute; left: 4px; bottom: 2px; font-size: 11px; color: #5d6585; pointer-events: none; }
+.cell .tower { position: absolute; left: 14%; right: 14%; bottom: 14%; display: flex; flex-direction: column-reverse; gap: 2px; pointer-events: none; }
+.cell .floor { height: 4cqmin; min-height: 6px; border-radius: 3px; }
+.cell .floor.f1 { background: var(--stone-1); } .cell .floor.f2 { background: var(--stone-2); width: 88%; margin: 0 auto; } .cell .floor.f3 { background: var(--stone-3); width: 76%; margin: 0 auto; }
+.cell .floor.ghost { opacity: .5; background: var(--gold); outline: 1px dashed var(--gold); }
+.cell .floor.raze { opacity: .6; background: var(--bad); }
+.cell .digit { position: absolute; top: 3px; left: 6px; font-size: 18px; font-weight: 700; color: var(--text); pointer-events: none; text-shadow: 0 1px 2px #000; }
+.cell .pumpkin { position: absolute; top: 8%; left: 50%; width: 46%; height: 36%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f59a3c, var(--pumpkin)); box-shadow: 0 0 10px rgba(255, 138, 58, .6); pointer-events: none; }
+.cell .pumpkin::before { content: ''; position: absolute; left: 44%; top: -14%; width: 12%; height: 22%; background: #5c7a3a; border-radius: 2px; }
+.cell .witch { position: absolute; left: 50%; bottom: 20%; width: 34%; height: 56%; transform: translateX(-50%); pointer-events: none; transition: transform .2s var(--ease), opacity .6s; }
+.cell .witch svg { width: 100%; height: 100%; }
+.cell .witch.s0 { color: var(--gold); } .cell .witch.s1 { color: var(--lilac); }
+.cell .witch.ghost { opacity: .55; }
+.cell .witch.selected { transform: translateX(-50%) translateY(-8%); filter: drop-shadow(0 0 4px currentColor); }
+.cell .witch.flown { opacity: 0; transform: translateX(-50%) translateY(-120%) rotate(40deg); }
+.cell .web { position: absolute; inset: 14%; border-radius: 50%; opacity: .6; background: repeating-radial-gradient(circle, transparent 0 4px, rgba(236, 231, 216, .5) 4px 5px), repeating-conic-gradient(rgba(236, 231, 216, .5) 0 2deg, transparent 2deg 45deg); pointer-events: none; }
+.cell .mark { position: absolute; inset: 3px; border-radius: 8px; border: 3px solid transparent; pointer-events: none; }
+.cell.m-move .mark { border-color: var(--ok); } .cell.m-place .mark { border-color: var(--ok); border-style: dashed; }
+.cell.m-build .mark { border-color: var(--gold); background: rgba(243, 210, 122, .12); } .cell.m-charm .mark { border-color: var(--lilac); background: rgba(183, 156, 245, .14); }
+.cell.m-witch .mark { border-color: #fff; border-radius: 50%; inset: 14%; border-width: 2px; }
+.cell.m-last .mark { border-color: rgba(255, 255, 255, .35); border-width: 2px; }
+.cell:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+/* the minimal result panel and the pick list (WS3 replaces them) */
+.result-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--bg-1); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 16px calc(var(--safe-b) + 14px); display: flex; flex-direction: column; gap: 10px; text-align: center; box-shadow: 0 -8px 24px rgba(0,0,0,.5); animation: sheet-up .2s var(--ease); }
+.result-sheet h1 { font-family: var(--font-display); font-weight: 700; font-size: 44px; color: var(--gold); line-height: 1; }
+.pick { align-items: stretch; }
+.pick h1 { font-family: var(--font-display); font-weight: 700; font-size: 44px; color: var(--gold); text-align: center; }
+.pick-card { text-align: left; display: flex; flex-direction: column; gap: 4px; min-height: 64px; }
+.pick-card b { font-family: var(--font-display); font-size: 28px; letter-spacing: .02em; }
+.pick-card small { font-weight: 400; font-size: 15px; color: var(--text-soft); }
