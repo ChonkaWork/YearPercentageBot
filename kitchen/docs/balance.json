@@ -1,0 +1,317 @@
+{
+ "games": 2000,
+ "content": "kitchen-1",
+ "smart mirror": {
+  "firstWins": 50.7,
+  "draws": 0.4,
+  "turns": {
+   "p10": 37,
+   "p50": 43,
+   "p90": 50,
+   "mean": 43.37
+  },
+  "minutes": {
+   "p10": 12.33,
+   "p50": 14.33,
+   "p90": 16.67
+  },
+  "firstStarFirst": 56.9,
+  "lastChanceAnswered": 24.4,
+  "lastChanceWon": 10.9,
+  "twoDiceShare": 0.42,
+  "perPlayer": {
+   "tips": 9.73,
+   "taken": 8.32,
+   "earned": 102.95,
+   "passes": 4.13,
+   "extraTurns": 0.26,
+   "rethrows": 2.68,
+   "cards": 13.33
+  },
+  "loserUpgrades": [
+   0.6,
+   4.4,
+   13.2,
+   27.7,
+   40.3,
+   13.9
+  ],
+  "loserUpgradesMean": 3.44,
+  "loserCoinsShort": {
+   "p10": 0,
+   "p50": 24,
+   "p90": 57
+  },
+  "leadChanges": 3.26,
+  "leaderAt20Wins": 68.2
+ },
+ "greedy mirror": {
+  "firstWins": 47.6,
+  "draws": 0.3,
+  "turns": {
+   "p10": 35,
+   "p50": 41,
+   "p90": 49,
+   "mean": 41.54
+  },
+  "minutes": {
+   "p10": 11.67,
+   "p50": 13.67,
+   "p90": 16.33
+  },
+  "firstStarFirst": 53.3,
+  "lastChanceAnswered": 23.9,
+  "lastChanceWon": 10.7,
+  "twoDiceShare": 0.39,
+  "perPlayer": {
+   "tips": 11.26,
+   "taken": 5.09,
+   "earned": 103.38,
+   "passes": 3.2,
+   "extraTurns": 0.44,
+   "rethrows": 2.99,
+   "cards": 13.25
+  },
+  "loserUpgrades": [
+   0,
+   1.6,
+   9.5,
+   26.1,
+   50.1,
+   12.7
+  ],
+  "loserUpgradesMean": 3.63,
+  "loserCoinsShort": {
+   "p10": 0,
+   "p50": 23,
+   "p90": 52
+  },
+  "leadChanges": 4.1,
+  "leaderAt20Wins": 62.4
+ },
+ "duels": {
+  "smartVsGreedy": 60.6,
+  "smartVsGreedyFirstWins": 50.4,
+  "greedyVsRandom": 98.6,
+  "smartVsRandom": 99.7
+ },
+ "cards": {
+  "herbs": {
+   "boughtPerPlayer": 1.98,
+   "greedyPerPlayer": 2,
+   "inGames": 100,
+   "winnerMinusLoser": -0.03,
+   "winShareWithoutIt": 41.1
+  },
+  "hens": {
+   "boughtPerPlayer": 0.43,
+   "greedyPerPlayer": 0.79,
+   "inGames": 43.9,
+   "winnerMinusLoser": -0.05,
+   "winShareWithoutIt": 50.8
+  },
+  "cheese": {
+   "boughtPerPlayer": 0.72,
+   "greedyPerPlayer": 1.4,
+   "inGames": 69.9,
+   "winnerMinusLoser": -0.07,
+   "winShareWithoutIt": 49.4
+  },
+  "apiary": {
+   "boughtPerPlayer": 1.03,
+   "greedyPerPlayer": 0.86,
+   "inGames": 83.7,
+   "winnerMinusLoser": -0.6,
+   "winShareWithoutIt": 49.2
+  },
+  "bakery": {
+   "boughtPerPlayer": 1.96,
+   "greedyPerPlayer": 2,
+   "inGames": 100,
+   "winnerMinusLoser": -0.17,
+   "winShareWithoutIt": 50.2
+  },
+  "coffee": {
+   "boughtPerPlayer": 1.82,
+   "greedyPerPlayer": 1,
+   "inGames": 95.2,
+   "winnerMinusLoser": 0.35,
+   "winShareWithoutIt": 49.9
+  },
+  "varenyky": {
+   "boughtPerPlayer": 1.28,
+   "greedyPerPlayer": 1.62,
+   "inGames": 91.4,
+   "winnerMinusLoser": 0.27,
+   "winShareWithoutIt": 42.2
+  },
+  "borshch": {
+   "boughtPerPlayer": 0.47,
+   "greedyPerPlayer": 0.32,
+   "inGames": 41.2,
+   "winnerMinusLoser": 0.29,
+   "winShareWithoutIt": 50.4
+  },
+  "kiosk": {
+   "boughtPerPlayer": 1.75,
+   "greedyPerPlayer": 1.75,
+   "inGames": 100,
+   "winnerMinusLoser": -0.38,
+   "winShareWithoutIt": 48.4
+  },
+  "truck": {
+   "boughtPerPlayer": 0.52,
+   "greedyPerPlayer": 0.17,
+   "inGames": 71.5,
+   "winnerMinusLoser": 0.01,
+   "winShareWithoutIt": 50.5
+  },
+  "sweets": {
+   "boughtPerPlayer": 0.29,
+   "greedyPerPlayer": 0.18,
+   "inGames": 49.1,
+   "winnerMinusLoser": -0.2,
+   "winShareWithoutIt": 50.2
+  },
+  "blogger": {
+   "boughtPerPlayer": 0.32,
+   "greedyPerPlayer": 0.72,
+   "inGames": 53.6,
+   "winnerMinusLoser": 0.13,
+   "winShareWithoutIt": 49
+  },
+  "inspector": {
+   "boughtPerPlayer": 0.33,
+   "greedyPerPlayer": 0.15,
+   "inGames": 58.1,
+   "winnerMinusLoser": 0.25,
+   "winShareWithoutIt": 49.5
+  },
+  "banquet": {
+   "boughtPerPlayer": 0.44,
+   "greedyPerPlayer": 0.28,
+   "inGames": 79.9,
+   "winnerMinusLoser": 0.23,
+   "winShareWithoutIt": 49.5
+  }
+ },
+ "plans": {
+  "oneDieCardsOnlyVsSmart": 10.2,
+  "twoDiceCardsOnlyVsSmart": 6.1
+ },
+ "upgradeOrders": [
+  [
+   "stove > terrace > recipe > table",
+   31.6
+  ],
+  [
+   "stove > recipe > terrace > table",
+   24.2
+  ],
+  [
+   "terrace > stove > recipe > table",
+   23.3
+  ],
+  [
+   "terrace > recipe > stove > table",
+   8.1
+  ],
+  [
+   "stove > recipe > table > terrace",
+   4.7
+  ],
+  [
+   "terrace > recipe > table > stove",
+   1.6
+  ],
+  [
+   "recipe > terrace > stove > table",
+   1.6
+  ],
+  [
+   "stove > terrace > table > recipe",
+   1.3
+  ]
+ ],
+ "variants": {
+  "as shipped": {
+   "smartFirst": 50.1,
+   "greedyFirst": 48.9,
+   "turns": 43,
+   "loserShort": 23,
+   "loserUpgrades": 3.48,
+   "leaderAt20Wins": 66.9
+  },
+  "no last chance": {
+   "smartFirst": 56.8,
+   "greedyFirst": 54.3,
+   "turns": 43,
+   "loserShort": 28,
+   "loserUpgrades": 3.16,
+   "leaderAt20Wins": 69.8
+  },
+  "no follower prices": {
+   "smartFirst": 54.4,
+   "greedyFirst": 50.6,
+   "turns": 44,
+   "loserShort": 38,
+   "loserUpgrades": 2.86,
+   "leaderAt20Wins": 69.7
+  },
+  "no follower prices, no last chance": {
+   "smartFirst": 58,
+   "greedyFirst": 54,
+   "turns": 43,
+   "loserShort": 42,
+   "loserUpgrades": 2.62,
+   "leaderAt20Wins": 71.2
+  },
+  "purses 3/3": {
+   "smartFirst": 51.6,
+   "greedyFirst": 46.5,
+   "turns": 42,
+   "loserShort": 22,
+   "loserUpgrades": 3.44,
+   "leaderAt20Wins": 67.1
+  },
+  "purses 2/3": {
+   "smartFirst": 47.9,
+   "greedyFirst": 46.1,
+   "turns": 42,
+   "loserShort": 22,
+   "loserUpgrades": 3.46,
+   "leaderAt20Wins": 68.6
+  },
+  "no tips": {
+   "smartFirst": 49.9,
+   "greedyFirst": 48.1,
+   "turns": 50,
+   "loserShort": 35,
+   "loserUpgrades": 3.06,
+   "leaderAt20Wins": 73.6
+  }
+ },
+ "odds": {
+  "one": [
+   0.17,
+   0.17,
+   0.17,
+   0.17,
+   0.17,
+   0.17
+  ],
+  "two": [
+   0.03,
+   0.06,
+   0.08,
+   0.11,
+   0.14,
+   0.17,
+   0.14,
+   0.11,
+   0.08,
+   0.06,
+   0.03
+  ]
+ }
+}
