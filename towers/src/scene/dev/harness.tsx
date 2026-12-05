@@ -82,7 +82,7 @@ function App() {
   useEffect(() => { setHooks = (p) => { Object.assign(cur, p); setH({ ...cur }); }; return () => { setHooks = null; }; }, []);
   return (
     <>
-      <div id="frame" data-testid="board" data-play-area style={{ width: W, height: H }}>
+      <div id="frame" data-play-area style={{ width: W, height: H }}>
         {h.mounted && <Board3D model={h.model} cue={h.cue} camera={h.camera} reducedMotion={h.reduced}
           onTap={(c, exact) => taps.push({ cell: c, exact })}
           onHandle={(x) => { handle = x; }}

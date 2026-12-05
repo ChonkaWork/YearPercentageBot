@@ -55,7 +55,7 @@ export function Board3D(props: BoardProps) {
   if (failure) throw new WebglFailure(failure);
 
   return (
-    <div ref={host} data-testid="board-3d" style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
+    <div ref={host} data-testid="board" data-board-kind="3d" style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
       <ul style={{ ...HIDDEN, listStyle: 'none' }}>
         {Array.from({ length: 25 }, (_, c) => (
           <li key={c}>
