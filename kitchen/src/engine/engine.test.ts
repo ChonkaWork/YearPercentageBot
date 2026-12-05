@@ -259,3 +259,224 @@ describe('view', () => {
     expect(v.last).toEqual(s.last);
   });
 });
+
+// ---------- WS1 additions ----------
+import { rng } from '../shared/rng.ts';
+import type { IntentError } from '../shared/types.ts';
+import { chooseIntent } from '../ai/bots.ts';
+
+describe('error codes in the stated order', () => {
+  const err = (s: GameState, seat: Seat, i: Intent): IntentError | 'ok' => {
+    const r = applyIntent(C, s, seat, i, 0);
+    return r.ok ? 'ok' : r.error;
+  };
+  const done = (): GameState => ({ ...game(), phase: 'done', winner: 0 });
+  it('roll: turn, step, dice, second die', () => {
+    expect(err(game(), 1, { t: 'roll', dice: 1 })).toBe('not_your_turn');
+    expect(err({ ...game(), step: 'buy' }, 1, { t: 'roll', dice: 3 as 1 })).toBe('not_your_turn');
+    expect(err({ ...game(), step: 'buy' }, 0, { t: 'roll', dice: 3 as 1 })).toBe('bad_step');
+    expect(err(game(), 0, { t: 'roll', dice: 3 as 1 })).toBe('unknown');
+    expect(err(game(), 0, { t: 'roll', dice: 2 })).toBe('no_second_die');
+    expect(err({ ...game(), step: 'decide', rethrown: true }, 0, { t: 'roll', dice: 1 })).toBe('bad_step');
+    expect(err({ ...game(), step: 'decide', rethrown: false }, 0, { t: 'roll', dice: 1 })).toBe('ok');
+  });
+  it('keep, buy, build, pass: turn then step then the specific problem', () => {
+    for (const i of [{ t: 'keep' }, { t: 'buy', card: 'herbs' }, { t: 'build', mark: 'stove' }, { t: 'pass' }] as Intent[]) {
+      expect(err(game(), 1, i)).toBe('not_your_turn');
+      expect(err(game(), 0, i)).toBe('bad_step');
+    }
+    const buy = { ...game([0, 0]), step: 'buy' as const };
+    expect(err(buy, 0, { t: 'buy', card: 'nope' })).toBe('no_card');
+    expect(err(buy, 0, { t: 'buy', card: 'herbs' })).toBe('no_coins');
+    expect(err({ ...buy, supply: { ...buy.supply, herbs: 0 } }, 0, { t: 'buy', card: 'herbs' })).toBe('sold_out');
+    expect(err({ ...buy, coins: [50, 50], cards: [{ blogger: 1 }, {}] }, 0, { t: 'buy', card: 'blogger' })).toBe('one_only');
+    expect(err(buy, 0, { t: 'build', mark: 'stove' })).toBe('no_coins');
+    expect(err({ ...buy, coins: [50, 50], marks: [['stove'], []] }, 0, { t: 'build', mark: 'stove' })).toBe('built');
+    expect(err({ ...buy, coins: [99, 99] }, 0, { t: 'build', mark: 'star' })).toBe('star_last');
+  });
+  it('play intents in done and again in play are bad_phase', () => {
+    for (const i of [{ t: 'roll', dice: 1 }, { t: 'keep' }, { t: 'buy', card: 'herbs' }, { t: 'build', mark: 'stove' }, { t: 'pass' }] as Intent[]) {
+      expect(err(done(), 0, i)).toBe('bad_phase');
+      expect(err(done(), 1, i)).toBe('bad_phase');
+    }
+    expect(err(game(), 0, { t: 'again', on: true })).toBe('bad_phase');
+  });
+});
+
+describe('prices', () => {
+  it('markPrice: full price, follower price, in both orders', () => {
+    for (const d of C.landmarks) {
+      expect(markPrice(C, { marks: [[], []] }, 0, d.id)).toBe(d.cost);
+      expect(markPrice(C, { marks: [[], [d.id]] }, 0, d.id)).toBe(d.follow);
+      expect(markPrice(C, { marks: [[d.id], []] }, 1, d.id)).toBe(d.follow);
+      expect(markPrice(C, { marks: [[d.id], []] }, 0, d.id)).toBe(d.cost);
+      expect(markPrice(C, { marks: [[], [d.id]] }, 1, d.id)).toBe(d.cost);
+    }
+  });
+  it('the follower price of the star holds in the last-chance turn', () => {
+    const four: GameState['marks'][0] = ['stove', 'terrace', 'recipe', 'table'];
+    const star = C.landmarks.find((d) => d.id === 'star')!;
+    let s: GameState = { ...game([99, 99]), marks: [four.slice(), four.slice()], turn: 0, step: 'buy', dice: [1] };
+    s = must(s, 0, { t: 'build', mark: 'star' });
+    expect(s.lastChance).toBe(true);
+    expect(s.coins[0]).toBe(99 - star.cost);
+    s = must(s, 1, { t: 'roll', dice: 1 });
+    s = must(s, 1, { t: 'keep' });   // seat 1 has the recipe: the throw waits
+    const before = s.coins[1];
+    s = must(s, 1, { t: 'build', mark: 'star' });
+    expect(before - s.coins[1]).toBe(star.follow);
+    expect(s.phase).toBe('done');
+  });
+  it('the star is refused with 27 coins and allowed with 28, and 22 as a follower', () => {
+    const four: GameState['marks'][0] = ['stove', 'terrace', 'recipe', 'table'];
+    const at = (coins: [number, number], marks: GameState['marks']): GameState => ({ ...game(coins), marks, step: 'buy', dice: [1] });
+    expect(buildProblem(C, at([27, 0], [four, []]), 0, 'star')).toBe('no_coins');
+    expect(buildProblem(C, at([28, 0], [four, []]), 0, 'star')).toBeNull();
+    expect(buildProblem(C, at([0, 21], [[...four, 'star'], four]), 1, 'star')).toBe('no_coins');
+    expect(buildProblem(C, at([0, 22], [[...four, 'star'], four]), 1, 'star')).toBeNull();
+  });
+});
+
+describe('payout order and edges', () => {
+  const t = (cards: [Record<string, number>, Record<string, number>], coins: [number, number], marks: GameState['marks'] = [[], []]) => ({ coins, cards, marks });
+  it('all five steps fire in the order of 2.4', () => {
+    // sum 8: seat 1 owns a lure on... use a custom content so every step hits one sum
+    const c: Content = {
+      ...C,
+      cards: [
+        { id: 'lureA', kind: 'lure', nums: [8], cost: 1, effect: { k: 'take', n: 2 }, copies: 2, art: 'x' },
+        { id: 'supA', kind: 'supplier', nums: [8], cost: 1, effect: { k: 'bank', n: 1 }, copies: 2, art: 'x' },
+        { id: 'stA', kind: 'station', nums: [8], cost: 1, effect: { k: 'bank', n: 1 }, copies: 2, art: 'x' },
+        { id: 'spA', kind: 'special', nums: [8], cost: 1, effect: { k: 'fine', n: 1, perLure: 1 }, copies: 2, art: 'x' },
+        { id: 'spB', kind: 'special', nums: [8], cost: 1, effect: { k: 'bankPerMark', n: 1 }, copies: 2, art: 'x' },
+      ],
+    };
+    const tb = t([{ stA: 1, supA: 1, spA: 1, spB: 1 }, { lureA: 1, supA: 1 }], [5, 5], [['terrace'], []]);
+    const r = payout(c, tb, 0, 8);
+    expect(r.events.map((e) => `${e.k}:${e.card ?? '-'}:${e.to}`)).toEqual([
+      'take:lureA:1', 'bank:supA:0', 'bank:stA:0', 'bank:supA:1', 'fine:spA:0', 'bank:spB:0', 'terrace:-:0',
+    ]);
+    expect(r.coins).toEqual([9, 6]);   // 5 -2 +1 +1 +2 (fine 1+1 lure) +1 (mark) +1 (terrace); 5 +2 +1 -2
+  });
+  it('short is reported for lures and fines when the purse runs dry', () => {
+    const lure = payout(C, t([{}, { truck: 3 }], [2, 0]), 0, 6);
+    expect(lure.events[0]).toMatchObject({ k: 'take', amount: 2, short: 4 });
+    expect(lure.coins).toEqual([0 + C.rules.tip, 2]);
+    const fine = payout(C, t([{ inspector: 1 }, { sweets: 2 }], [0, 1]), 0, 8);
+    expect(fine.events.find((e) => e.k === 'fine')).toMatchObject({ amount: 1, short: 4 + 2 - 1 });
+  });
+  it('the fine counts the opponent\'s lures', () => {
+    const none = payout(C, t([{ inspector: 1 }, {}], [0, 50]), 0, 8).events.find((e) => e.k === 'fine')!;
+    const two = payout(C, t([{ inspector: 1 }, { kiosk: 1, truck: 1 }], [0, 50]), 0, 8).events.find((e) => e.k === 'fine')!;
+    expect(two.amount - none.amount).toBe(2);
+  });
+  it('bankPerMark with no upgrades pays nothing and the tip comes', () => {
+    const r = payout(C, t([{ blogger: 1 }, {}], [0, 0]), 0, 7);
+    expect(r.events.map((e) => e.k)).toEqual(['tip']);
+    const withMark = payout(C, t([{ blogger: 1 }, {}], [0, 0], [['stove', 'recipe'], []]), 0, 7);
+    expect(withMark.coins[0]).toBe(6);
+    expect(withMark.events.some((e) => e.k === 'tip')).toBe(false);
+  });
+});
+
+describe('re-throw and extra turns, more', () => {
+  const seeded = (s: GameState, dice: number[]): GameState => ({ ...s, seed: seedFor(s, dice) });
+  it('a re-throw happens once, needs the recipe, and may change the dice count', () => {
+    const base = { ...game([5, 5]), marks: [['stove', 'recipe'], []] as GameState['marks'] };
+    let s = must(base, 0, { t: 'roll', dice: 1 });
+    expect(s.dice).toHaveLength(1);
+    s = must(s, 0, { t: 'roll', dice: 2 });
+    expect(s.dice).toHaveLength(2);
+    expect(s.step).toBe('buy');
+    expect(applyIntent(C, s, 0, { t: 'roll', dice: 1 }, 0)).toEqual({ ok: false, error: 'bad_step' });
+    const plain = must(game(), 0, { t: 'roll', dice: 1 });
+    expect(plain.step).toBe('buy');
+    expect(applyIntent(C, plain, 0, { t: 'roll', dice: 1 }, 0)).toEqual({ ok: false, error: 'bad_step' });
+  });
+  it('no extra turn on one die, after an extra turn, or after the last-chance turn', () => {
+    const marks: GameState['marks'] = [['stove', 'table'], ['stove', 'table']];
+    // one die can not be a double
+    let s: GameState = { ...game([0, 0]), marks };
+    s = must(s, 0, { t: 'roll', dice: 1 });
+    s = must(s, 0, { t: 'pass' });
+    expect(s.turn).toBe(1);
+    // a double after an extra turn does not give another
+    s = { ...game([0, 0]), marks, extra: true };
+    s = must(seeded(s, [4, 4]), 0, { t: 'roll', dice: 2 });
+    s = must(s, 0, { t: 'pass' });
+    expect(s.turn).toBe(1);
+    // the last-chance turn ends the game even on a double
+    const four: GameState['marks'][0] = ['stove', 'terrace', 'recipe', 'table'];
+    let l: GameState = { ...game([99, 99]), marks: [four.slice(), four.slice()], step: 'buy', dice: [1] };
+    l = must(l, 0, { t: 'build', mark: 'star' });
+    l = must(seeded(l, [2, 2]), 1, { t: 'roll', dice: 2 });
+    expect(l.dice).toEqual([2, 2]);
+    l = must(l, 1, { t: 'keep' });
+    l = must(l, 1, { t: 'pass' });
+    expect(l.phase).toBe('done');
+  });
+  it('the last-chance turn with a re-throw', () => {
+    const four: GameState['marks'][0] = ['stove', 'terrace', 'recipe', 'table'];
+    let l: GameState = { ...game([99, 0]), marks: [four.slice(), four.slice()], step: 'buy', dice: [1] };
+    l = must(l, 0, { t: 'build', mark: 'star' });
+    expect(l.lastChance).toBe(true);
+    l = must(l, 1, { t: 'roll', dice: 1 });
+    expect(l.step).toBe('decide');
+    l = must(l, 1, { t: 'roll', dice: 1 });
+    expect(l.rethrown).toBe(true);
+    l = must(l, 1, { t: 'pass' });
+    expect(l.phase).toBe('done');
+    expect(l.winner).toBe(0);
+  });
+});
+
+describe('log, stats and random games', () => {
+  const START = (s: GameState): [number, number] => [
+    s.first === 0 ? C.rules.startCoins[0] : C.rules.startCoins[1],
+    s.first === 1 ? C.rules.startCoins[0] : C.rules.startCoins[1],
+  ];
+  it('the log never exceeds logMax and `last` is its tail; stats add up', () => {
+    const level = ['greedy', 'smart'] as const;
+    for (let seed = 1; seed <= 6; seed++) {
+      let s = newGame(C, seed, { now: 0 });
+      const start = START(s);
+      let guard = 0;
+      while (s.phase === 'play' && guard++ < 5000) {
+        s = must(s, s.turn, chooseIntent(C, s, s.turn, level[(seed + s.turn) % 2]));
+        expect(s.log.length).toBeLessThanOrEqual(C.rules.logMax);
+        expect(s.last).toEqual(s.log.at(-1));
+        for (const p of [0, 1] as Seat[]) {
+          const me = s.stats[p], opp = s.stats[p === 0 ? 1 : 0];
+          expect(me.fromBank + me.fromThem - opp.fromThem - me.spent + start[p]).toBe(s.coins[p]);
+        }
+      }
+      expect(s.phase).toBe('done');
+    }
+  });
+  it('300 random-intent games never throw and never go negative; the input is never mutated', () => {
+    const pickFrom = <T,>(r: () => number, xs: T[]): T => xs[Math.floor(r() * xs.length)];
+    for (let g = 0; g < 300; g++) {
+      const r = rng(g + 1000);
+      let s = newGame(C, g, { now: 0 });
+      for (let i = 0; i < 400 && s.phase === 'play'; i++) {
+        // steer sometimes with the bot so games progress, else a random intent
+        let intent: Intent;
+        if (r() < 0.5) intent = chooseIntent(C, s, s.turn, 'greedy');
+        else {
+          const k = Math.floor(r() * 6);
+          intent = k === 0 ? { t: 'roll', dice: r() < 0.5 ? 1 : 2 } : k === 1 ? { t: 'keep' } : k === 2 ? { t: 'buy', card: pickFrom(r, C.cards).id }
+            : k === 3 ? { t: 'build', mark: pickFrom(r, C.landmarks).id } : k === 4 ? { t: 'pass' } : { t: 'again', on: true };
+        }
+        const seat: Seat = r() < 0.85 ? s.turn : s.turn === 0 ? 1 : 0;
+        const frozen = JSON.stringify(s);
+        const out = applyIntent(C, s, seat, intent, 0);
+        expect(JSON.stringify(s)).toBe(frozen);
+        if (out.ok) {
+          s = out.state;
+          for (const p of [0, 1]) expect(s.coins[p]).toBeGreaterThanOrEqual(0);
+          for (const v of Object.values(s.supply)) expect(v).toBeGreaterThanOrEqual(0);
+        }
+      }
+    }
+  });
+});

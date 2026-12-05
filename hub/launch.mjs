@@ -21,6 +21,7 @@ const GAMES = [
   { id: 'swamp', dir: 'swamp', name: 'Відьмині мочарі', port: 5201, kind: 'hub' },
   { id: 'quilt', dir: 'quilt', name: 'Шито-крито', port: 5211, kind: 'hub' },
   { id: 'office', dir: 'office', name: 'Велика планірка', port: 5221, kind: 'hub' },
+  { id: 'kitchen', dir: 'kitchen', name: 'Кубик масла', port: 5251, kind: 'hub' },
   { id: 'pysanky', dir: 'pysanky', name: 'Яйце-райце', port: 5261, kind: 'hub' },
   { id: 'racer', dir: 'racer', name: 'Afterglow Rally', port: 5180, kind: 'hub' },
   { id: 'ashen', dir: 'ashen-veil', name: 'Ashen Veil', port: null, kind: 'static', path: '/ashen-veil/' },
