@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { errorText, fmt, UK } from '../../content/uk';
 import { errorText2, fmt2, UK2 } from '../../content2/uk2';
 import {
-  analyze2, hasLegalAction2, kindsForDie2, orientsOf, routeErrors, specialsLeft, usedDice2,
+  analyze2, hasLegalAction2, kindsForDie2, orientsOf, roundsOf, routeErrors, specialsLeft, usedDice2,
 } from '../../engine2';
 import { gameAudio } from '../../game/audioHost';
 import { reducedMotion } from '../../game/sessionHost';
@@ -15,10 +15,9 @@ import { linkRuntime, onLinkEvents } from '../../game2/host2';
 import { leave2, send2 } from '../../game2/host2';
 import { SealedSlot } from '../reveal';
 import { HAPTICS, vibrate } from '../../platform';
-import { ROUNDS2 } from '../../shared/constants2';
 import type { Session2Snapshot } from '../../shared/session';
 import type { Rot, Seat } from '../../shared/types';
-import type { DieKind, Game2State, Kind2, SpecialKind } from '../../shared/types2';
+import type { DieIndex, DieKind, Game2State, Kind2, SpecialKind } from '../../shared/types2';
 import { hintsOn } from '../../state/settings';
 import { useGame } from '../../state';
 import { Sheet } from '../../ui/components/Sheet';
@@ -27,15 +26,17 @@ import { Board2 } from '../board/Board2';
 import { PieceIcon2 } from '../board/Glyph2';
 import { cellAtPoint } from '../board/geometry2';
 import { canFlip2, flipGhost2, legalCells2, moveGhost2, placeGhost2, rotateGhost2, type Ghost2, type GhostCtx } from '../board/ghost2';
-import { DiceRow2 } from '../components/Dice2';
+import { DiceRow2, ExpDice2 } from '../components/Dice2';
 import { Notebook } from '../components/Notebook';
 import { SpecialsRow } from '../components/SpecialsRow';
 import { VehicleLayer } from '../vehicles/VehicleLayer';
 
-type Die = 0 | 1 | 2 | 3;
+type Die = DieIndex;
 type Sel = { src: 'die'; die: Die } | { src: 'special'; kind: SpecialKind } | null;
 const EMPTY: ReadonlySet<number> = new Set<number>();
+/** The route dice (must be drawn when they can be) and every die; 4..7 are the optional expansion dice. */
 const DICE: Die[] = [0, 1, 2, 3];
+const ALL_DICE: Die[] = [0, 1, 2, 3, 4, 5, 6, 7];
 
 const buzz = (name: keyof typeof HAPTICS): void => { if (useGame.getState().settings.haptics) vibrate(HAPTICS[name]); };
 const sfx = (name: Parameters<typeof gameAudio.playSfx>[0]): void => gameAudio.playSfx(name);
@@ -76,12 +77,13 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   const used = useMemo(() => usedDice2(me), [me]);
   const canAct = g.phase === 'place' && !me.done;
   const hasMove = useMemo(
-    () => DICE.map((d) => canAct && !used[d] && hasLegalAction2(g, seat, d)),
+    () => ALL_DICE.map((d) => canAct && !used[d] && hasLegalAction2(g, seat, d)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [g, seat, canAct, used],
   );
-  const dead = DICE.map((d) => canAct && !used[d] && !hasMove[d]);
-  const canDone = canAct && DICE.every((d) => used[d] || !hasMove[d]);
+  const dead = ALL_DICE.map((d) => canAct && !used[d] && !hasMove[d]);
+  const canDone = canAct && DICE.every((d) => used[d] || !hasMove[d]);      // the expansion dice may be left
+  const expOn = g.expansions.rivers || g.expansions.lakes;
   const sl = useMemo(() => specialsLeft(me), [me]);
 
   // ------------------------------------------------------------- selection
@@ -189,7 +191,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
 
   const [drawCells, setDrawCells] = useState<number[]>([]);
   const [labelSlot, setLabelSlot] = useState<number | null>(null);
-  const [pick, setPick] = useState<{ cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' } | null>(null);
+  const [pick, setPick] = useState<{ cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' | 'water' } | null>(null);
   const pickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (pickTimer.current) clearTimeout(pickTimer.current); }, []);
   const highlight = pick;
@@ -367,7 +369,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
   const oppTitle = fmt2(UK2.oppFullTitle, { name: oppName, n: g.phase === 'place' ? Math.max(0, g.round - 1) : g.round });
 
   return (
-    <div className="game2" data-testid="game2-screen" onPointerDownCapture={skip}>
+    <div className={`game2${expOn ? ' exp' : ''}`} data-testid="game2-screen" data-expansions={`${g.expansions.rivers ? 'r' : ''}${g.expansions.lakes ? 'l' : ''}`} onPointerDownCapture={skip}>
       {banner && <div className="net-banner" data-testid="net-banner">{banner}</div>}
 
       <div className="g2-right">
@@ -382,7 +384,7 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
           <div className="who2-row"><span className="who2-name">{oppName}</span>{doneLabel(opp, them)}</div>
         </div>
         <div className="roundbox2">
-          <div className="round2-label" data-testid="round2-label">{fmt(UK.roundOf, { n: g.round, total: ROUNDS2 })}</div>
+          <div className="round2-label" data-testid="round2-label">{fmt(UK.roundOf, { n: g.round, total: roundsOf(g) })}</div>
           <div className="top-btns">
             <button type="button" className="nbbtn" data-testid="btn-notebook" onClick={() => setNbOpen(true)} aria-label={UK2.notebookBtn}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z" /><path d="M6 3v18M9 8h6M9 12h6M9 16h4" /></svg>
@@ -398,6 +400,13 @@ function GameInner({ snap, g }: { snap: Session2Snapshot; g: Game2State }) {
           tumbleKey={diceStamp} tumble={!instant} hidden={!diceReady && g.phase === 'place'}
           onSelect={selectDie} onDown={onDieDown}
         />
+        {expOn && (
+          <ExpDice2
+            dice={g.dice} used={used} dead={dead} selected={canAct && sel?.src === 'die' ? sel.die : null}
+            tumbleKey={diceStamp} tumble={!instant} hidden={!diceReady && g.phase === 'place'}
+            onSelect={(d) => selectDie(d)} onDown={onDieDown}
+          />
+        )}
         <SpecialsRow used={me.specialsUsed} thisRound={canAct && sl.thisRound} selected={canAct && sel?.src === 'special' ? sel.kind : null} onSelect={selectSpecial} onDown={(k, e) => onSpecialDown(k, e)} />
         <div className={`hintline2${warn ? ' warn' : ''}`} data-testid="hint2">{hint}</div>
         <div className="acts2">

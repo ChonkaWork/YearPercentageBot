@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NETWORK_POINTS, SPECIALS_PER_GAME } from '../shared/constants2';
 import { KINDS2, SPECIAL_KINDS } from '../engine2/pieces';
-import { errorText2, fmt2, howTo2Cards, specialsCountText, UK2 } from './uk2';
+import { errorText2, fmt2, howTo2Cards, howTo2ExpansionCards, specialsCountText, UK2 } from './uk2';
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 function strings(x: unknown, out: string[] = []): string[] {
@@ -12,7 +12,7 @@ function strings(x: unknown, out: string[] = []): string[] {
 
 describe('UK2', () => {
   it('has no empty strings and no emoji', () => {
-    const all = [...strings(UK2), ...howTo2Cards().flatMap((c) => [c.title, c.body])];
+    const all = [...strings(UK2), ...howTo2Cards().flatMap((c) => [c.title, c.body]), ...howTo2ExpansionCards().flatMap((c) => [c.title, c.body])];
     expect(all.length).toBeGreaterThan(80);
     for (const s of all) {
       expect(s.trim().length).toBeGreaterThan(0);
@@ -31,6 +31,16 @@ describe('UK2', () => {
     expect(fmt2('{a} - {b}', { a: 1 })).toBe('1 - {b}');
     expect(UK2.popLink).toContain('{a}');
     expect(specialsCountText(1)).toBe(`1 з ${SPECIALS_PER_GAME}`);
+  });
+  it('has a how-to card for each expansion, after the six base cards', () => {
+    const cards = howTo2ExpansionCards();
+    expect(cards).toHaveLength(2);
+    expect(cards[0].title).toContain('річки');
+    expect(cards[0].body).toContain('6 раундів');
+    expect(cards[0].body).toContain('3');
+    expect(cards[1].title).toContain('озера');
+    expect(cards[1].body).toContain('найменшого озера');
+    expect(howTo2Cards()).toHaveLength(6);
   });
   it('renders numbers from the constants', () => {
     const cards = howTo2Cards();

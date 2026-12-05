@@ -5,7 +5,7 @@ import { decodeGame2 } from '../engine2/serialize';
 import type { RulesetId } from '../shared/ruleset';
 import type { Session, SessionSnapshot, StorageLike, TimerLike } from '../shared/session';
 import type { Intent, MapMode, Seat } from '../shared/types';
-import type { Intent2 } from '../shared/types2';
+import type { Expansions, Intent2 } from '../shared/types2';
 import { WIRE_VERSION, type C2S, type RoomView } from '../shared/wire';
 import { createSocket, type EventTargetLike, type WebSocketCtor } from './socket';
 
@@ -28,7 +28,7 @@ export interface OnlineOptions {
   target?: EventTargetLike | null;
 }
 
-export interface CreateOptions { rules?: RulesetId; mapMode?: MapMode }
+export interface CreateOptions { rules?: RulesetId; mapMode?: MapMode; expansions?: Expansions }
 export type OnlineSession = Session & {
   /** `o` may also be a bare `MapMode` (the v1 signature). A night room ignores the map mode. */
   create(name?: string, o?: CreateOptions | MapMode): void;
@@ -84,7 +84,7 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
   let seatRec: SeatRecord | null = readSeat(o.storage, key);
   let view: RoomView | null = null;
   let seat: Seat = 0;
-  let open: { code: string; name: string; mapMode?: MapMode; rules?: 'night' }[] = [];
+  let open: { code: string; name: string; mapMode?: MapMode; rules?: 'night'; exp?: Expansions }[] = [];
   let lastError: SessionSnapshot['lastError'] = null;
   let link: SessionSnapshot['link'] = 'offline';
   let up = false;
@@ -185,8 +185,12 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       switch (f.t) {
         case 'rooms': {
           if (!Array.isArray(f.open)) return;
-          open = f.open.filter((r): r is { code: string; name: string; mapMode?: MapMode; rules?: 'night' } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
-            .map((r) => ({ code: r.code, name: r.name, ...(r.mapMode === 'same' || r.mapMode === 'different' ? { mapMode: r.mapMode } : {}), ...(r.rules === 'night' ? { rules: 'night' as const } : {}) }));
+          open = f.open.filter((r): r is { code: string; name: string; mapMode?: MapMode; rules?: 'night'; exp?: Expansions } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
+            .map((r) => ({
+              code: r.code, name: r.name, ...(r.mapMode === 'same' || r.mapMode === 'different' ? { mapMode: r.mapMode } : {}),
+              ...(r.rules === 'night' ? { rules: 'night' as const } : {}),
+              ...(isObj(r.exp) && typeof r.exp.rivers === 'boolean' && typeof r.exp.lakes === 'boolean' && (r.exp.rivers || r.exp.lakes) ? { exp: { rivers: r.exp.rivers, lakes: r.exp.lakes } } : {}),
+            }));
           return publish();
         }
         case 'seated': {
@@ -284,7 +288,7 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
     create(name?: string, opt?: CreateOptions | MapMode) {
       const co: CreateOptions = typeof opt === 'string' ? { mapMode: opt } : opt ?? {};
       request(co.rules === 'night'
-        ? { t: 'create', name: name || o.name, rules: 'night' }
+        ? { t: 'create', name: name || o.name, rules: 'night', ...(co.expansions && (co.expansions.rivers || co.expansions.lakes) ? { exp: { rivers: co.expansions.rivers, lakes: co.expansions.lakes } } : {}) }
         : { t: 'create', name: name || o.name, ...(co.mapMode ? { mapMode: co.mapMode } : {}) });
     },
     join(code: string, name?: string) {

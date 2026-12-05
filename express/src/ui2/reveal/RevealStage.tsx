@@ -78,6 +78,10 @@ function counterText(step: RevealStep, view: StageView): string {
       const n = view.exitsLit.length;
       return n < 2 ? '…' : fmt2(UK2.revStops, { n, p: netPoints(n) });
     }
+    case 'river':
+      if (v.cells.length === 0) return UK2.revNoRiver;
+      return view.landed && v.bonus > 0 ? fmt2(UK2.revRiverBonus, { n: v.cells.length, b: v.bonus }) : fmt2(UK2.revRiverCells, { n: view.centreLit });
+    case 'lake': return v.cells.length === 0 ? UK2.revNoLake : fmt2(UK2.revLakeCells, { n: view.centreLit });
     case 'networksRest': return v.count === 0 ? UK2.revNoNetworks : fmt2(UK2.revNetworksRest, { n: v.count, p: v.points });
     case 'line': return v.cells.length === 0 ? UK2.revNoLine : fmt2(UK2.revCells, { n: view.counted });
     case 'errors': return v.ends.length === 0 ? (view.landed ? UK2.revErrorsNone : '…') : fmt2(UK2.revErrorsCount, { n: view.errors, p: view.errors });
@@ -98,13 +102,15 @@ export function RevealStage({ g, fin, seat, names, player, onSkip }: RevealStage
   const pieces = g.players[stageSeat].pieces;
   const centreCells = fin[stageSeat].centre.cells;
   const single_props = useMemo(() => {
-    const p: { litWindows: number[]; highlight: { cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' } | null; litExits: number[]; looseMarks: { cell: number; dir: 0 | 1 | 2 | 3 }[] } = {
+    const p: { litWindows: number[]; highlight: { cells: number[]; tone: 'rail' | 'road' | 'gold' | 'castle' | 'water' } | null; litExits: number[]; looseMarks: { cell: number; dir: 0 | 1 | 2 | 3 }[] } = {
       litWindows: centreCells, highlight: null, litExits: [], looseMarks: [],
     };
     if (v.t === 'centre') {
       const lit = v.cells.slice(0, view.centreLit);
       p.litWindows = lit;
       p.highlight = { cells: lit, tone: 'castle' };
+    } else if (v.t === 'river' || v.t === 'lake') {
+      p.highlight = { cells: v.cells.slice(0, view.centreLit), tone: 'water' };
     } else if (v.t === 'network') {
       p.highlight = { cells: v.wave.slice(0, view.flood).map((w) => w.cell), tone: 'gold' };
       p.litExits = view.exitsLit;

@@ -4,7 +4,7 @@ import { clearHost2, handleSnapshot2, startSolo2 as startSoloNight } from '../ga
 
 // night shell bits for the v1 screens (`ui` reaches `game2` only through `game`)
 export { activeRuleset, hasResumable2 } from '../game2/host2';
-export { HintsRow, nightName, roomBadgeText, RulesSwitch } from '../game2/shellBits';
+export { ExpansionsSwitch, HintsRow, nightName, roomBadgeText, RulesSwitch } from '../game2/shellBits';
 import { createLocalSession, hasResumableSolo } from '../session/localSession';
 import { createOnlineSession } from '../session/onlineSession';
 import type { CreateOptions } from '../session/onlineSession';

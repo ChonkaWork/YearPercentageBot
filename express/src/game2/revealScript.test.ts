@@ -3,13 +3,13 @@ import { FIXTURE_BOARD, FIXTURE_LAYOUT } from '../content2/fixtures';
 import { applyIntent2, finalScores, newGame2, randomRound2, type VehiclePath } from '../engine2';
 import { gameWith, lineOf, piecesOf, railTwo, ringArc, ringPieces, serpentine, squareLoop, transferTwo } from '../engine2/testkit';
 import type { Seat } from '../shared/types';
-import type { Final2, Game2State, Placed2 } from '../shared/types2';
-import { buildRevealScript, REVEAL_CATS, scriptMs, type RevealCat, type RevealStep } from './revealScript';
+import type { Expansions, Final2, Game2State, Placed2 } from '../shared/types2';
+import { buildRevealScript, REVEAL_CATS, revealCatsOf, scriptMs, type RevealCat, type RevealStep } from './revealScript';
 
 
 /** Random legal play of both seats to the end, `ready` included (phase `over`). */
-export function playOut(seed: number): Game2State {
-  let g = newGame2({ seed });
+export function playOut(seed: number, expansions?: Expansions): Game2State {
+  let g = newGame2({ seed, expansions });
   for (let guard = 0; guard < 400 && g.phase !== 'over'; guard++) {
     for (const seat of [0, 1] as Seat[]) {
       for (const intent of randomRound2(g, seat)) {
@@ -288,3 +288,40 @@ describe('timing and reduced motion', () => {
 function full2(): Game2State {
   return full([FIXTURE_BOARD.filter((p) => ![7, 14, 21, 1, 2, 3].includes(p.cell)), [...railTwo(), ...transferTwo().filter((p) => p.cell !== 35)]]);
 }
+
+describe('buildRevealScript with the expansions', () => {
+  it('adds a river and a lake step per seat between the centre and the errors, only for the expansions that are on', () => {
+    for (const [exp, cats] of [
+      [{ rivers: true, lakes: true }, ['networks', 'road', 'rail', 'centre', 'river', 'lake', 'errors', 'total']],
+      [{ rivers: true, lakes: false }, ['networks', 'road', 'rail', 'centre', 'river', 'errors', 'total']],
+      [{ rivers: false, lakes: true }, ['networks', 'road', 'rail', 'centre', 'lake', 'errors', 'total']],
+      [{ rivers: false, lakes: false }, ['networks', 'road', 'rail', 'centre', 'errors', 'total']],
+    ] as const) {
+      const g = playOut(5, exp);
+      expect(revealCatsOf(exp)).toEqual(cats);
+      const steps = buildRevealScript(g, 0);
+      expect([...new Set(steps.map((s) => s.cat))]).toEqual(cats);
+      const fin = finalOf(g);
+      for (const s of [0, 1] as const) {
+        expect(steps.reduce((t, x) => t + x.delta[s], 0)).toBe(fin[s].total);
+        expect(steps[steps.length - 1].running[s]).toBe(fin[s].total);
+        const r = steps.find((x) => x.cat === 'river' && x.seat === s);
+        if (exp.rivers) expect(r?.ledger.value[s]).toBe(fin[s].river?.points);
+        const l = steps.find((x) => x.cat === 'lake' && x.seat === s);
+        if (exp.lakes) expect(l?.ledger.value[s]).toBe(fin[s].lake?.points);
+      }
+    }
+    expect(REVEAL_CATS).toEqual(revealCatsOf({ rivers: false, lakes: false }));
+  });
+  it('shows the cells of the scoring river and the smallest lake on stage', () => {
+    const g = gameWith([piecesOf([['riverS', 2, 0], ['riverS', 9, 0], ['lakeB', 30, 0]]), []], { expansions: { rivers: true, lakes: true } });
+    const steps = buildRevealScript({ ...g, final: null, winner: null }, 0);
+    const river = steps.find((s) => s.cat === 'river' && s.seat === 0)!;
+    expect(river.visual).toEqual({ t: 'river', cells: [2, 9], bonus: 0 });
+    expect(river.delta[0]).toBe(2);
+    const lake = steps.find((s) => s.cat === 'lake' && s.seat === 0)!;
+    expect(lake.visual).toEqual({ t: 'lake', cells: [30] });
+    expect(lake.delta[0]).toBe(1);
+    expect(steps.find((s) => s.cat === 'river' && s.seat === 1)?.delta[1]).toBe(0);
+  });
+});

@@ -13,6 +13,9 @@
 .board2-wrap .board2 { width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); touch-action: none; }
 .tray2 { order: 4; flex: none; width: 100%; max-width: 560px; height: var(--tray); padding: 3px 10px 5px; display: flex; flex-direction: column; gap: 3px; position: relative; }
 
+/* expansion dice take one more row in the tray (the board keeps its size at 360x640: it is width-bound) */
+.game2.exp { --tray: 244px; }
+
 /* ---- top bar ---- */
 .mini2 { flex: none; width: 48px; height: 48px; border-radius: 10px; position: relative; padding: 0; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
 .mini2 .board2 { width: 100%; height: 100%; display: block; }
@@ -77,6 +80,8 @@ button.nbrow:not(:disabled):active { background: #ffe7a5; }
 .demo2 { align-self: center; width: min(100%, 33dvh); aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #171d38; position: relative; flex: none; }
 .demo2 .board2 { width: 100%; height: 100%; display: block; }
 .demo2.wide { aspect-ratio: auto; width: 100%; height: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.demo2 .demo-board { width: min(100%, 30dvh); aspect-ratio: 1; }
+.demo2 .demo-board .board2 { width: 100%; height: 100%; display: block; }
 .demo2 .demo-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .demo2 .demo-cap { font-size: 14px; color: #c9d0f0; text-align: center; line-height: 1.15; }
 .demo2 .envelopes { display: flex; gap: 14px; justify-content: center; }
@@ -97,4 +102,4 @@ button.nbrow:not(:disabled):active { background: #ffe7a5; }
   .tray2 { max-width: none; padding: 4px 0 0; height: auto; gap: 8px; }
   .game2 .toast { top: 16px; }
 }
-@media (max-height: 560px) and (max-aspect-ratio: 1/1) { .game2 { --tray: 168px; } }
+@media (max-height: 560px) and (max-aspect-ratio: 1/1) { .game2 { --tray: 168px; } .game2.exp { --tray: 234px; } }

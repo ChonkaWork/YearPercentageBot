@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { exitsOf2, KINDS2, stationGroups } from '../../engine2/pieces';
+import { exitsOf2, isPier, KINDS2, stationGroups } from '../../engine2/pieces';
 import type { Rot } from '../../shared/types';
 import { MID } from '../../ui/board/geometry';
-import { edgeEnds, glyphPaths, splitTraversal } from './geometry2';
+import { edgeEnds, glyphPaths, splitTraversal, waterPath } from './geometry2';
 
 const nums = (d: string): number[] => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 const near = (a: number[], b: readonly number[]): boolean => Math.abs(a[0] - b[0]) < 0.011 && Math.abs(a[1] - b[1]) < 0.011;
@@ -40,8 +40,8 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
       for (const flip of [false, true]) {
         for (const rot of ROTS) {
           const p = glyphPaths(kind, rot, flip);
-          expect(p.stations.length, kind).toBe(stationGroups(kind, rot, flip).filter(Boolean).length);
-          for (const st of p.stations) expect(stationGroups(kind, rot, flip)[st.group]).toBe(true);
+          expect(p.stations.length, kind).toBe(isPier(kind) ? 1 : stationGroups(kind, rot, flip).filter(Boolean).length);   // a pier is a station on the water
+          for (const st of p.stations) expect(isPier(kind) || stationGroups(kind, rot, flip)[st.group]).toBe(true);
         }
       }
     }
@@ -49,6 +49,30 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
     expect(glyphPaths('roadT', 1, false).strokes.every((s) => s.net === 'road')).toBe(true);
     const nets = new Set(glyphPaths('stThrough', 0, false).strokes.map((s) => s.net));
     expect([...nets].sort()).toEqual(['rail', 'road']);
+  });
+
+  it('the river bridges carry the road or the rail over the river on a deck', () => {
+    for (const [kind, net] of [['bridgeRoad', 'road'], ['bridgeRail', 'rail']] as const) {
+      for (const rot of ROTS) {
+        const p = glyphPaths(kind, rot, false);
+        expect(p.bridge?.water, kind).toBe(true);
+        expect(p.strokes.filter((s) => s.over).map((s) => s.net), kind).toEqual([net]);
+        expect(p.strokes.filter((s) => !s.over).map((s) => s.net), kind).toEqual(['river']);
+        expect(p.bridge?.angle).toBe(rot % 2 === 0 ? 0 : 90);
+      }
+    }
+  });
+
+  it('lake cells draw water on exactly their water sides and piers add stems and a plate', () => {
+    expect(glyphPaths('riverS', 0, false).water).toBeNull();
+    expect(glyphPaths('lakeB', 0, false).water).toEqual([2]);
+    expect(glyphPaths('lakeF', 0, false).water?.slice().sort()).toEqual([0, 1, 2, 3]);
+    const pier = glyphPaths('pierBoth', 0, false);
+    expect(pier.water).toEqual([2]);
+    expect(pier.strokes.map((s) => s.net).sort()).toEqual(['rail', 'road']);
+    expect(pier.strokes.every((s) => s.role === 'stem')).toBe(true);
+    expect(waterPath([0, 1, 2, 3]).fill).toBe('M0 0L100 0L100 100L0 100L0 0Z');       // a full cell is a plain square
+    expect(waterPath([2]).shore).not.toBe('');
   });
 
   it('via carries the rail over the road; no other kind has a bridge', () => {
@@ -61,7 +85,7 @@ describe('glyphPaths (PLAN-V2 7.3, 8.4)', () => {
     }
     expect(glyphPaths('via', 0, false).bridge?.angle).toBe(90);
     expect(glyphPaths('via', 1, false).bridge?.angle).toBe(0);
-    for (const k of KINDS2.filter((x) => x !== 'via')) expect(glyphPaths(k, 0, false).bridge, k).toBeNull();
+    for (const k of KINDS2.filter((x) => x !== 'via' && x !== 'bridgeRoad' && x !== 'bridgeRail')) expect(glyphPaths(k, 0, false).bridge, k).toBeNull();
   });
 
   it('a three-exit group is a through line plus a stem that ends in the middle', () => {

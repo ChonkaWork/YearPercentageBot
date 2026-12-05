@@ -3,18 +3,19 @@
 // come from `howTo2Cards()`; nothing here shows a score of anybody.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { UK } from '../../content/uk';
-import { FIXTURE_BOARD, FIXTURE_ERRORS, FIXTURE_LAYOUT } from '../../content2/fixtures';
-import { howTo2Cards, UK2 } from '../../content2/uk2';
+import { FIXTURE_BOARD, FIXTURE_ERRORS, FIXTURE_LAYOUT, LAKE_BOARD, RIVER_BOARD } from '../../content2/fixtures';
+import { howTo2Cards, howTo2ExpansionCards, UK2 } from '../../content2/uk2';
 import { longestLine } from '../../engine2';
 import { gameAudio } from '../../game/audioHost';
 import type { Dice2, Placed2 } from '../../shared/types2';
 import { useGame } from '../../state';
 import { Board2 } from '../board/Board2';
 import { placeGhost2, legalCells2, type GhostCtx } from '../board/ghost2';
-import { DiceRow2 } from '../components/Dice2';
+import { DiceRow2, ExpDice2 } from '../components/Dice2';
 import { SpecialsRow } from '../components/SpecialsRow';
 
 const NO = [false, false, false, false];
+const NO8 = [false, false, false, false, false, false, false, false];
 const SAMPLE: Dice2 = { routes: ['railC', 'roadT', 'railS'], special: 'stC' };
 const noop = (): void => undefined;
 const at = (cells: number[]): Placed2[] => FIXTURE_BOARD.filter((p) => cells.includes(p.cell));
@@ -101,12 +102,34 @@ function DemoEnvelopes() {
   );
 }
 
-const DEMOS = [DemoMap, DemoDice, DemoWhere, DemoSpecials, DemoScore, DemoEnvelopes];
+/** Expansion card 1: a river from edge to edge under two bridges, and the dice that carry it. */
+function DemoRivers() {
+  const dice: Dice2 = { ...SAMPLE, rivers: ['riverC', 'bridgeRoad'] };
+  return (
+    <Demo wide>
+      <div className="demo-board"><Board2 layout={FIXTURE_LAYOUT} pieces={RIVER_BOARD} round={3} variant="full" highlight={{ cells: RIVER_BOARD.filter((p) => p.cell % 7 === 2).map((p) => p.cell), tone: 'water' }} /></div>
+      <ExpDice2 dice={dice} used={NO8} dead={NO8} selected={null} tumbleKey="howto-r" tumble={false} onSelect={noop} />
+    </Demo>
+  );
+}
+
+/** Expansion card 2: a lake whose two piers join two rail networks into one. */
+function DemoLakes() {
+  const dice: Dice2 = { ...SAMPLE, lakes: ['pierRail', 'lakeT'] };
+  return (
+    <Demo wide>
+      <div className="demo-board"><Board2 layout={FIXTURE_LAYOUT} pieces={LAKE_BOARD} round={3} variant="full" litExits={[1, 3, 7, 9]} highlight={{ cells: [17, 24, 31], tone: 'water' }} /></div>
+      <ExpDice2 dice={dice} used={NO8} dead={NO8} selected={null} tumbleKey="howto-l" tumble={false} onSelect={noop} />
+    </Demo>
+  );
+}
+
+const DEMOS = [DemoMap, DemoDice, DemoWhere, DemoSpecials, DemoScore, DemoEnvelopes, DemoRivers, DemoLakes];
 
 export function HowTo2Screen() {
   const nav = useGame((s) => s.nav);
   const s2 = useGame((s) => s.session2);
-  const cards = useMemo(() => howTo2Cards(), []);
+  const cards = useMemo(() => [...howTo2Cards(), ...howTo2ExpansionCards()], []);
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
   const last = i === cards.length - 1;

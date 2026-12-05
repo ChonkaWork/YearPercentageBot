@@ -3,13 +3,13 @@
 import { createLocalSession2 } from '../session/localSession2';
 import type { RulesetId } from '../shared/ruleset';
 import type { Session2, Session2Snapshot } from '../shared/session';
-import type { Intent2 } from '../shared/types2';
+import type { Expansions, Intent2 } from '../shared/types2';
 import { gameAudio } from '../game/audioHost';
 import { attachSession, currentSession, leave, reducedMotion, slotParam, urlParams } from '../game/sessionHost';
 import { useUi } from '../game/uiStore';
 import { HAPTICS, vibrate } from '../platform';
 import { browserStorage, useGame } from '../state';
-import { rulesetOf, seenHowTo2Of } from '../state/settings';
+import { expansionsOf, rulesetOf, seenHowTo2Of } from '../state/settings';
 import { createLinkDirector, type LinkDirector, type LinkEvent } from './linkDirector';
 import { createLinkRuntime } from './linkRuntime';
 
@@ -90,7 +90,7 @@ export function handleSnapshot2(snap: Session2Snapshot): void {
 }
 
 /** Starts a solo game of the night ruleset (reads `settings.botLevel`). */
-export function startSolo2(o: { seed?: number; bot?: 'greedy' | 'strong'; resume?: boolean } = {}): void {
+export function startSolo2(o: { seed?: number; bot?: 'greedy' | 'strong'; resume?: boolean; expansions?: Expansions } = {}): void {
   const p = urlParams();
   const seedParam = p.get('seed');
   const seed = o.seed ?? (seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : Math.floor(Math.random() * 2 ** 31));
@@ -98,7 +98,7 @@ export function startSolo2(o: { seed?: number; bot?: 'greedy' | 'strong'; resume
   const fast = useUi.getState().fast;
   const s: Session2 & { setFast(on: boolean): void } = createLocalSession2({
     seed, name: settings.name, botLevel: o.bot ?? settings.botLevel, storage: browserStorage(),
-    resume: o.resume, fast, slot: slotParam(),
+    resume: o.resume, fast, slot: slotParam(), expansions: o.expansions ?? expansionsOf(settings),
   });
   useUi.getState().setHubError(false);
   attachSession(s as unknown as Parameters<typeof attachSession>[0]);

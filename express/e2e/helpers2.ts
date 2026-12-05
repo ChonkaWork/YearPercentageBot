@@ -9,11 +9,13 @@ export interface Chuh2 {
     game: null | {
       round: number; phase: 'place' | 'sealed' | 'over'; seed: number; winner: number | 'tie' | null;
       layout: { exits: { slot: number; cell: number; net: string; place: string }[] };
-      players: { done: boolean; ready: boolean; pendingCount: number; pending: unknown[]; pieces: { cell: number; round: number }[]; specialsUsed: string[] }[];
-      final: null | { total: number; netPoints: number; errors: unknown[] }[];
+      expansions: { rivers: boolean; lakes: boolean };
+      dice: { routes: string[]; special: string; rivers?: string[]; lakes?: string[] };
+      players: { done: boolean; ready: boolean; pendingCount: number; pending: unknown[]; pieces: { cell: number; round: number; kind: string }[]; specialsUsed: string[] }[];
+      final: null | { total: number; netPoints: number; errors: unknown[]; river?: { points: number; cells: number[] }; lake?: { points: number; cells: number[] } }[];
     };
   };
-  startSolo(o?: { seed?: number; bot?: 'greedy' | 'strong' }): void;
+  startSolo(o?: { seed?: number; bot?: 'greedy' | 'strong'; expansions?: { rivers: boolean; lakes: boolean } }): void;
   fast(on: boolean): void;
   legal(die: number): { t: 'die'; die: number; kind: string; cell: number; rot: number; flip: boolean }[];
   legalSpecials(): { t: 'special'; kind: string; cell: number; rot: number; flip: boolean }[];

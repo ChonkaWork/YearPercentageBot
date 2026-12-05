@@ -9,7 +9,7 @@
 - **«Пасажири»** - гра, описана вище й нижче в розділі «Правила коротко»: потяг, пасажири, замовлення, чари.
 - **«Нічний рейс»** - друга гра на тій самій мапі 7×7: дві мережі (колії для Гоґвортс-експреса й дороги для Лицарського автобуса), дванадцять названих зупинок на краях, бали лише наприкінці та вистава «Відкрити конверти». Правила - в розділі «Нічний рейс: правила коротко».
 
-Запуск той самий: `npm run lan`, одна адреса, один QR. Той, хто створює гру, обирає режим перемикачем у лобі; другий гравець приєднується зі списку (на кожній грі є позначка режиму) або за кодом, і його екран сам перемикається на правильну гру, хоч би що стояло в його власному перемикачі. Сам проти бота працює в обох режимах. Налаштування «Підказки в записнику» (лише «Нічний рейс») вимикає числа в записнику.
+Запуск той самий: `npm run lan`, одна адреса, один QR. Той, хто створює гру, обирає режим перемикачем у лобі; другий гравець приєднується зі списку (на кожній грі є позначка режиму) або за кодом, і його екран сам перемикається на правильну гру, хоч би що стояло в його власному перемикачі. Сам проти бота працює в обох режимах. Налаштування «Підказки в записнику» (лише «Нічний рейс») вимикає числа в записнику. Під перемикачем режиму в «Нічного рейсу» є два перемикачі доповнень «Річки» й «Озера» (див. нижче).
 
 ## Гра вдвох на двох телефонах (домашній Wi-Fi)
 
@@ -69,6 +69,15 @@ npm run lan
 
 Скільки триває: близько 15-20 хвилин удвох і приблизно хвилина на фінальне відкриття.
 
+### Доповнення «Річки» й «Озера» (лише «Нічний рейс»)
+
+Два необов'язкові доповнення, кожне вмикається окремо (за замовчуванням вимкнені), або обидва разом. Їх обирає той, хто створює гру: на головному екрані (для гри проти бота) чи в лобі (для гри вдвох); обидва гравці бачать, з чим грають. Із будь-яким доповненням гра триває **6 раундів** замість семи. Кожне додає два свої кубики, які падають разом із кубиками маршруту й однакові для обох. Брати такий кубик **не обов'язково**: його можна пропустити (кубики маршруту й далі мусиш намалювати), але кожен малюється щонайбільше раз. У лотку вони синього кольору з пунктирним краєм і підписом «можна пропустити».
+
+- **Річки.** Третій вид шляху. Кубик має пряму річку, поворот, міст із дорогою й міст із колією (міст - як віадук: річка й дорога чи колія перетинаються, але не з'єднуються). Річка не мусить ні до чого торкатися й з'єднується лише з іншою річкою, ніколи з коліями, дорогами чи зупинками. Кожен вільний кінець річки, що не дивиться на край мапи, - помилка (кінець навпроти зупинки теж). Наприкінці береш одну найкращу річку: бал за кожну клітинку й ще 3, якщо обидва кінці на краю.
+- **Озера.** Кубик озера має затоку (вода з одного боку), ріг (з двох сусідніх) і озеро з трьох боків, а ще три пристані (вокзальчик на березі з колією й дорогою, лише з колією або лише з дорогою). Озеро не мусить ні до чого торкатися, вільна вода - не помилка. Клітинка, до якої з трьох боків дотичні вільні боки озера, одразу сама заливається водою (і це повторюється ланцюжком); вона вважається заповненою й дає бали за центр. Пристань з'єднує свою колію чи дорогу з озером: усі мережі біля одного озера вважаються однією мережею. Наприкінці бал за кожну клітинку найменшого озера.
+
+У записнику й у відкритті конвертів з'являються рядки «Річка» й «Озеро». Чесно про припущення (кількість граней кубика річок, питання правил) - у `docs/DEVIATIONS-V2.md`, розділ «Доповнення: річки й озера».
+
 ## Розробка (English)
 
 Chuh-Chuh Express is a two-player roll-and-write railway game (React, TypeScript, Vite) with a tiny LAN hub (Node, `ws`) that serves the built client and relays the game between two phones. Solo play needs no hub.
@@ -83,6 +92,7 @@ npm run build
 npm run lan          # build, then serve dist and the hub on port 5191
 npm run sim          # balance simulation of "Пасажири", writes docs/BALANCE.md and docs/balance.json (slow)
 npm run sim2         # balance simulation of "Нічний рейс" (3000 strong-vs-strong games plus variants), writes docs/BALANCE-V2.md and docs/balance-v2.json (several minutes)
+npm run sim2:exp     # the same bots with the expansions (base, rivers, lakes, both): rewrites the expansions section of docs/BALANCE-V2.md and docs/balance-v2-expansions.json
 npm run maps         # curate map pairs, writes src/content/mapPairs.json (slow; 8x8 maps, `mapPairs7.json` is the old 7x7 set kept for history, not loaded)
 npx playwright test --trace off   # e2e: solo, completion moment, two-browser hub game, reconnect, phone layouts
 ```
@@ -91,7 +101,7 @@ Hub options: `--port <n>` (default 5191, `0` = random), `--host`, `--no-static`,
 
 URL flags:
 
-- `?debug` exposes `window.__chuh` (state, startSolo, fast, legal, playRound, playToEnd, completions, trains, audioLog, net.cut) and, next to it, `window.__chuh.v2` for "Нічний рейс" (state, startSolo, fast, legal, legalSpecials, send, playRound with the strong bot, playToSealed, playToEnd, score, links, vehicles, reveal, revealSkip, audioLog, net.cut).
+- `?debug` exposes `window.__chuh` (state, startSolo, fast, legal, playRound, playToEnd, completions, trains, audioLog, net.cut) and, next to it, `window.__chuh.v2` for "Нічний рейс" (state, startSolo (also `{ expansions: { rivers, lakes } }`), fast, legal (dice 0..7; 4 and 5 are the river dice, 6 and 7 the lake dice), legalSpecials, send, playRound with the strong bot, playToSealed, playToEnd, score, links, vehicles, reveal, revealSkip, audioLog, net.cut).
 - `?rules=night` or `?rules=pax` picks the ruleset for this page (it is stored like a click on the switch on the title screen).
 - `?seed=<int>` fixes the seed of a solo game; `?pair=<id>` forces a map pair (for example `p01`).
 - `?slot=<a-z0-9>` gives a separate save profile, for two tabs in one browser.

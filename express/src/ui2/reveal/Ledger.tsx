@@ -6,7 +6,8 @@ import type { LedgerRow } from '../../game2/revealPlayer';
 import type { Seat } from '../../shared/types';
 
 const LABEL: Record<RevealCat, string> = {
-  networks: UK2.revNetworks, road: UK2.revRoad, rail: UK2.revRail, centre: UK2.revCentre, errors: UK2.revErrors, total: UK2.revTotal,
+  networks: UK2.revNetworks, road: UK2.revRoad, rail: UK2.revRail, centre: UK2.revCentre, river: UK2.revRiver, lake: UK2.revLake,
+  errors: UK2.revErrors, total: UK2.revTotal,
 };
 
 export const catTitle = (c: RevealCat): string => LABEL[c];

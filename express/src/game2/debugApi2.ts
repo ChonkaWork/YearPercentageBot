@@ -6,7 +6,7 @@ import { audioLog } from '../game/audioHost';
 import { currentSession, setFast } from '../game/sessionHost';
 import { useUi } from '../game/uiStore';
 import type { Session2Snapshot } from '../shared/session';
-import type { Action2, Intent2 } from '../shared/types2';
+import type { Action2, DieIndex, Expansions, Intent2 } from '../shared/types2';
 import { useGame } from '../state';
 import { linkLog, linkRuntime, send2, startSolo2 } from './host2';
 
@@ -17,9 +17,9 @@ export interface RevealDebug {
 
 export interface Debug2 extends RevealDebug {
   state(): Session2Snapshot;
-  startSolo(o?: { seed?: number; bot?: 'greedy' | 'strong' }): void;
+  startSolo(o?: { seed?: number; bot?: 'greedy' | 'strong'; expansions?: Expansions }): void;
   fast(on: boolean): void;
-  legal(die: 0 | 1 | 2 | 3): Action2[];
+  legal(die: DieIndex): Action2[];
   legalSpecials(): Action2[];
   send(intent: Intent2): void;
   playRound(): Promise<void>;
@@ -110,7 +110,7 @@ export function installDebugApi2(): void {
     score() {
       const s = snap();
       if (!s?.game) throw new Error('no game');
-      return scoreBoard(s.game.layout, s.game.players[s.seat].pieces);
+      return scoreBoard(s.game.layout, s.game.players[s.seat].pieces, s.game.expansions);
     },
     links: () => linkLog().flatMap((l) => (l.slots ? [{ slots: l.slots, played: l.played }] : [])),
     vehicles: () => linkRuntime.vehicles(),

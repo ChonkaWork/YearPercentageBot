@@ -12,6 +12,10 @@
   --buffer: #e0604f;
   --fog: #8f9bd0;
   --tile: #1a2140;
+  --water: #2f7fc4;
+  --water-deep: #235f9a;
+  --water-foam: #cfeaff;
+  --river: #4aa3e8;
 }
 
 /* ---- the board sheet ---- */
@@ -50,6 +54,21 @@
 .g2 .bridge-edge2 { stroke: var(--silver); stroke-width: 3; fill: none; opacity: .85; }
 .g2 .bridge-arch2 { fill: var(--sheet-shade); stroke: #6a76b0; stroke-width: 1.4; }
 .g2 .bridge-lip2 { stroke: #6a76b0; stroke-width: 1.6; fill: none; opacity: .7; }
+
+/* expansions: rivers, lakes, piers, bridges over water */
+.g2 .river-edge { fill: none; stroke: var(--water-deep); stroke-width: 28px; stroke-linecap: butt; }
+.g2 .river-band { fill: none; stroke: var(--river); stroke-width: 22px; stroke-linecap: butt; }
+.g2 .river-wave { fill: none; stroke: var(--water-foam); stroke-width: 3px; stroke-dasharray: 5 10; stroke-linecap: round; opacity: .85; }
+.g2 .water-fill { fill: var(--water); }
+.g2 .water-ripple { fill: none; stroke: var(--water-foam); stroke-width: 3.4; stroke-linecap: round; opacity: .7; }
+.g2 .water-shore { fill: none; stroke: var(--water-foam); stroke-width: 4; stroke-linecap: round; opacity: .9; }
+.g2 .pier-plank { fill: none; stroke: #8a6a3a; stroke-width: 12; stroke-linecap: butt; }
+.g2 .bridge-deck-w { fill: #6b5a3c; stroke: #3b2f1c; stroke-width: 1.6; }
+.g2 .bridge-rail-w { stroke: #d9c9a0; stroke-width: 3; fill: none; opacity: .85; }
+.g2.tone-bad .river-band { stroke: var(--buffer); }
+.g2.tone-bad .water-fill { fill: #8a4a58; }
+.g2.drawing .river-edge, .g2.drawing .river-band { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw2 .36s ease-out forwards; }
+.g2.drawing .water2, .g2.drawing .river-wave { animation: fadein2 .4s ease-out both; }
 
 /* draw-on: a newly placed piece writes itself */
 .g2.drawing .rail-o, .g2.drawing .rail-i, .g2.drawing .road-band, .g2.drawing .road-edge { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw2 .36s ease-out forwards; }
@@ -91,6 +110,7 @@
 .board2 .hl.rail { fill: rgba(223, 230, 255, .26); stroke: var(--silver); }
 .board2 .hl.road { fill: rgba(242, 182, 90, .28); stroke: var(--lantern); }
 .board2 .hl.gold { fill: rgba(255, 217, 138, .3); stroke: var(--castle-glow); }
+.board2 .hl.water { fill: rgba(150, 210, 255, .28); stroke: var(--water-foam); }
 .board2 .hl.castle { fill: rgba(255, 217, 138, .22); stroke: var(--castle-glow); }
 .board2 .hl { stroke-width: 3.5; }
 @keyframes hl2 { from { opacity: .55; } to { opacity: 1; } }
@@ -102,6 +122,9 @@
 .board2-mini .g2 .rail-sleeper, .board2-mini .g2 .road-dash, .board2-mini .g2 .road-edge, .board2-mini .g2 .rail-i,
 .board2-mini .g2 .plat, .board2-mini .g2 .plat-roof, .board2-mini .g2 .plat-ridge, .board2-mini .g2 .lamp-halo { display: none; }
 .board2-mini .g2 .road-band { stroke-width: 30px; }
+.board2-mini .g2 .river-edge { stroke-width: 34px; }
+.board2-mini .g2 .river-band { stroke-width: 28px; }
+.board2-mini .g2 .river-wave, .board2-mini .g2 .water-ripple, .board2-mini .g2 .pier-plank { display: none; }
 .board2-mini .g2 .lamp2 { r: 9px; }
 .board2-mini .grid2, .board2-mini .win, .board2-mini .win-glow, .board2-mini .wisp { display: none; }
 
@@ -129,6 +152,18 @@
 .die2 .face2 { width: 100%; height: 100%; display: block; }
 .die2 .magic-ink { stroke: var(--castle-glow); fill: none; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
 .die2 .magic-fill { fill: var(--castle-glow); stroke: none; }
+
+/* expansion dice: water blue, dashed edge, a hint that they are optional */
+.dice2-exp { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.dice2.exp, .tray2 .dice2.exp { display: flex; justify-content: center; gap: 14px; padding-top: 2px; height: auto; }
+.exp-group { display: flex; gap: 6px; }
+.die2.exp { width: 44px; height: 44px; }
+.die2.exp .cube2 { border-style: dashed; border-color: var(--water-foam); }
+.die2.exp.river .cube2 { background: linear-gradient(145deg, #2a6aa8, #173d66); }
+.die2.exp.lake .cube2 { background: linear-gradient(145deg, #3b86c6, #1d5a94); }
+.die2.exp.sel .cube2 { box-shadow: 0 3px 0 #0c1126, 0 0 0 3px var(--water-foam), 0 0 16px 2px rgba(150, 210, 255, .7); }
+.die2.exp .tick2, .die2.exp .dead2 { width: 18px; height: 18px; right: -4px; bottom: -4px; }
+.dice2-exp-label { font-size: 13px; line-height: 14px; color: #a9d4f5; white-space: nowrap; letter-spacing: .02em; }
 
 /* ---- specials row ---- */
 .specials2 { display: flex; align-items: center; justify-content: center; gap: 6px; }

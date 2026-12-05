@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyIntent2, newGame2, randomRound2, scoreBoard } from '../../engine2';
 import { fixedLayout } from '../../engine2/layout';
-import { gameWith, ringArc, serpentine, transferTwo } from '../../engine2/testkit';
+import { gameWith, piecesOf, ringArc, serpentine, transferTwo } from '../../engine2/testkit';
 import type { Seat } from '../../shared/types';
 import type { Game2State } from '../../shared/types2';
 import { notebookRows } from './notebookModel';
@@ -76,5 +76,29 @@ describe('notebookRows', () => {
       expect(r.items).toEqual([]);
       expect(r.highlight).toBeNull();
     }
+  });
+});
+
+describe('notebookRows with the expansions', () => {
+  const exp = { rivers: true, lakes: true };
+  const board = gameWith([piecesOf([['riverS', 2, 0], ['riverS', 9, 0], ['lakeT', 24, 1], ['pierRail', 17, 0]]), []], { expansions: exp });
+  it('adds the river and lake rows before the errors, with the engine values', () => {
+    const m = notebookRows(board, 0, true);
+    expect(m.rows.map((r) => r.id)).toEqual(['networks', 'road', 'rail', 'centre', 'river', 'lake', 'errors']);
+    const b = scoreBoard(board.layout, board.players[0].pieces, exp);
+    const row = (id: string) => m.rows.find((r) => r.id === id)!;
+    expect(row('river').points).toBe(b.river?.points);
+    expect(row('river').count).toBe(2);
+    expect(row('river').highlight?.tone).toBe('water');
+    expect(row('lake').points).toBe(b.lake?.points);
+    expect(row('lake').highlight?.cells).toEqual(b.lake?.cells);
+  });
+  it('shows only the rows of the expansions that are on, and with hints off no values', () => {
+    const rivers = gameWith([[], []], { expansions: { rivers: true, lakes: false } });
+    expect(notebookRows(rivers, 0, true).rows.map((r) => r.id)).toEqual(['networks', 'road', 'rail', 'centre', 'river', 'errors']);
+    const lakes = gameWith([[], []], { expansions: { rivers: false, lakes: true } });
+    expect(notebookRows(lakes, 0, true).rows.map((r) => r.id)).toEqual(['networks', 'road', 'rail', 'centre', 'lake', 'errors']);
+    expect(notebookRows(board, 0, false).rows.map((r) => r.id)).toContain('river');
+    expect(notebookRows(board, 0, false).rows.every((r) => r.points === null)).toBe(true);
   });
 });

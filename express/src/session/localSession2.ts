@@ -6,7 +6,7 @@ import { NIGHT_RULES_REV } from '../shared/constants2';
 import { hash32 } from '../shared/rng';
 import type { Session2, Session2Snapshot, StorageLike, TimerLike } from '../shared/session';
 import type { Seat } from '../shared/types';
-import type { Game2State, Intent2, IntentError2 } from '../shared/types2';
+import type { Expansions, Game2State, Intent2, IntentError2 } from '../shared/types2';
 import { parseSlot, SAVE_VERSION } from '../state/persistence';
 
 export const BOT_NAME2 = 'Бот Добрик';
@@ -24,6 +24,8 @@ export interface LocalSession2Options {
   resume?: boolean;
   fast?: boolean;
   timers?: TimerLike;
+  /** Expansions of a new game (a resumed game keeps its own). Default both off. */
+  expansions?: Expansions;
   /** Save slot (`?slot=`), default none. */
   slot?: string | null;
 }
@@ -57,6 +59,7 @@ export function createLocalSession2(o: LocalSession2Options): Session2 & { setFa
   let gameIndex = 0;
   let name = o.name;
   let game: Game2State | null = null;
+  let expansions: Expansions = { rivers: o.expansions?.rivers === true, lakes: o.expansions?.lakes === true };
   let status: Session2Snapshot['status'] = 'idle';
   let lastError: IntentError2 | null = null;
   let timer: unknown = null;
@@ -133,7 +136,7 @@ export function createLocalSession2(o: LocalSession2Options): Session2 & { setFa
   const start = (index: number): void => {
     stopBot();
     gameIndex = index;
-    game = newGame2({ seed: seedFor(index) });
+    game = newGame2({ seed: seedFor(index), expansions });
     status = 'playing';
     lastError = null;
     save();
@@ -143,7 +146,7 @@ export function createLocalSession2(o: LocalSession2Options): Session2 & { setFa
     const saved = load();
     const g = saved ? decodeGame2(saved.game) : null;
     if (saved && g) {
-      seed = saved.seed; gameIndex = saved.gameIndex; name = o.name || saved.name; game = g;
+      seed = saved.seed; gameIndex = saved.gameIndex; name = o.name || saved.name; game = g; expansions = g.expansions;
       status = g.phase === 'over' ? 'over' : 'playing';
     }
   }
