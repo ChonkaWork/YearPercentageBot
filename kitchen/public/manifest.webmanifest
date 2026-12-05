@@ -1,0 +1,12 @@
+{
+  "name": "Кубик масла",
+  "short_name": "Кубик масла",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#fbf3e4",
+  "theme_color": "#f6ead7",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
