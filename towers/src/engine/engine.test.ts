@@ -280,3 +280,117 @@ describe('bots', () => {
     }
   });
 });
+
+// ---------- WS1 additions ----------
+
+describe('applyIntent: the error order of PLAN 6', () => {
+  const done = (): GameState => {
+    const s = setup({ w0: [cell(2, 2), cell(4, 0)] });
+    const r = applyIntent(s, 0, { t: 'resign' });
+    if (!r.ok) throw new Error(r.error);
+    return r.state;
+  };
+  it('again and mode belong to `done`; resign to `play`', () => {
+    const play = setup();
+    for (const i of [{ t: 'again', on: true }, { t: 'mode', powers: true }] as const) {
+      expect(applyIntent(play, 0, i)).toEqual({ ok: false, error: 'bad_phase' });
+      expect(applyIntent(newGame(1, { powers: true }), 1, i)).toEqual({ ok: false, error: 'bad_phase' });
+    }
+    expect(applyIntent(newGame(1, {}), 0, { t: 'resign' })).toEqual({ ok: false, error: 'bad_phase' });
+    expect(applyIntent(newGame(1, { powers: true }), 1, { t: 'resign' })).toEqual({ ok: false, error: 'bad_phase' });
+    expect(applyIntent(done(), 0, { t: 'resign' })).toEqual({ ok: false, error: 'bad_phase' });
+  });
+  it('resign works for either seat at any time in play, even out of turn', () => {
+    const s = setup({ turn: 1 });
+    const r = applyIntent(s, 0, { t: 'resign' });
+    expect(r).toMatchObject({ ok: true, state: { phase: 'done', winner: 1, endReason: 'resign' } });
+  });
+  it('in `done` everything else is bad_phase, checked before the turn', () => {
+    const d = done();
+    for (const i of [{ t: 'pick', power: 'mitla' }, { t: 'place', c: 3 }, turn(mv(0, 1), bd(0, 2))] as const) {
+      expect(applyIntent(d, 0, i)).toEqual({ ok: false, error: 'bad_phase' });
+      expect(applyIntent(d, 1, i)).toEqual({ ok: false, error: 'bad_phase' });
+    }
+  });
+  it('not_your_turn comes before the phase of pick, place and turn', () => {
+    expect(applyIntent(newGame(3, { powers: true, first: 0 }), 0, { t: 'pick', power: 'mitla' })).toEqual({ ok: false, error: 'not_your_turn' });
+    expect(applyIntent(newGame(3, { first: 0 }), 1, { t: 'place', c: 3 })).toEqual({ ok: false, error: 'not_your_turn' });
+    expect(applyIntent(setup(), 1, turn(mv(0, 1), bd(0, 2)))).toEqual({ ok: false, error: 'not_your_turn' });
+  });
+  it('pick, place and turn in the wrong phase are bad_phase, malformed turns are illegal_turn, garbage is unknown', () => {
+    expect(applyIntent(setup(), 0, { t: 'pick', power: 'mitla' })).toEqual({ ok: false, error: 'bad_phase' });
+    expect(applyIntent(setup(), 0, { t: 'place', c: 3 })).toEqual({ ok: false, error: 'bad_phase' });
+    const pick = newGame(3, { powers: true, first: 0 });
+    expect(applyIntent(pick, 1, { t: 'place', c: 3 })).toEqual({ ok: false, error: 'bad_phase' });
+    expect(applyIntent(pick, 1, turn(mv(0, 1), bd(0, 2)))).toEqual({ ok: false, error: 'bad_phase' });
+    const s = setup({ w0: [cell(2, 2), cell(4, 0)] });
+    for (const steps of [[], [mv(0, 3), bd(0, 4), bd(0, 5), bd(0, 6)], [{ k: 'fly', w: 0, c: 3 }], [mv(0, 25)], [mv(0, 1.5)], [mv(2 as 0, 3)], [mv(0, 3)]] as unknown as Step[][]) {
+      expect(applyIntent(s, 0, { t: 'turn', steps }), JSON.stringify(steps)).toEqual({ ok: false, error: 'illegal_turn' });
+    }
+    for (const bad of [null, 7, 'x', {}, { t: 'nope' }] as unknown[]) expect(applyIntent(s, 0, bad as never)).toEqual({ ok: false, error: 'unknown' });
+  });
+  it('place rejects every non-integer or out-of-range cell', () => {
+    const s = newGame(7, { first: 0 });
+    for (const c of [-1, 25, 1.5, NaN, Infinity]) expect(applyIntent(s, 0, { t: 'place', c })).toEqual({ ok: false, error: 'bad_cell' });
+  });
+});
+
+describe('end of game', () => {
+  it('a player with no legal turn loses at once (stuck), and the mover wins', () => {
+    // seat 1 in the corner A1 boxed in by pumpkins and a two-floor tower; seat 0 builds the last gap
+    const s = setup({ w0: [cell(2, 0), cell(4, 4)], w1: [cell(0, 0), cell(0, 4)], levels: { [cell(1, 0)]: 4, [cell(0, 1)]: 4, [cell(1, 1)]: 3, [cell(1, 4)]: 4, [cell(0, 3)]: 4, [cell(1, 3)]: 4 } });
+    const r = applyIntent(s, 0, turn(mv(0, cell(2, 1)), bd(0, cell(1, 1))));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state).toMatchObject({ phase: 'done', winner: 0, endReason: 'stuck' });
+    expect(viewFor(r.state, 1).result).toMatchObject({ winner: 0, reason: 'stuck' });
+  });
+  it('the result counts turns, floors, pumpkins and minutes', () => {
+    const s = setup({ levels: { 3: 4, 8: 2, 9: 3 } });
+    s.turnNo = 17; s.startedAt = 0;
+    const r = applyIntent(s, 0, { t: 'resign' }, 5 * 60000 + 100);
+    if (!r.ok) throw new Error(r.error);
+    expect(viewFor(r.state, 0).result).toEqual({ winner: 1, reason: 'resign', turns: 17, floors: 3 + 2 + 3, pumpkins: 1, minutes: 5 });
+  });
+  it('again votes are per seat, `mode` clears them, the rematch takes `nextPowers` and the loser first', () => {
+    let s = setup();
+    const r0 = applyIntent(s, 1, { t: 'resign' });
+    if (!r0.ok) throw new Error(r0.error);
+    s = r0.state;                                              // seat 0 won
+    const a = applyIntent(s, 0, { t: 'again', on: true });
+    if (!a.ok) throw new Error(a.error);
+    expect(a.state.again).toEqual([true, false]);
+    const m = applyIntent(a.state, 1, { t: 'mode', powers: true });
+    if (!m.ok) throw new Error(m.error);
+    expect(m.state).toMatchObject({ again: [false, false], nextPowers: true });
+    const b = applyIntent(m.state, 0, { t: 'again', on: true });
+    const c = applyIntent((b as { ok: true; state: GameState }).state, 1, { t: 'again', on: true });
+    if (!c.ok) throw new Error(c.error);
+    expect(c.state).toMatchObject({ phase: 'pick', game: 1, first: 1, again: [false, false] });
+    expect(c.state.opts.powers).toBe(true);
+    // a vote can be withdrawn
+    const w = applyIntent(a.state, 0, { t: 'again', on: false });
+    expect(w).toMatchObject({ ok: true, state: { again: [false, false] } });
+  });
+});
+
+describe('views', () => {
+  it('both seats see the same game; `you`, `yourTurn` and `last` are the only differences', () => {
+    const s = setup({ w0: [cell(2, 2), cell(4, 0)], powers: ['kit', 'pavuk'] });
+    const r = applyIntent(s, 0, turn(mv(0, cell(3, 2)), bd(0, cell(4, 2))));
+    if (!r.ok) throw new Error(r.error);
+    const a = viewFor(r.state, 0);
+    const b = viewFor(r.state, 1);
+    expect({ ...a, you: 0, yourTurn: false }).toEqual({ ...b, you: 0, yourTurn: false });
+    expect([a.yourTurn, b.yourTurn]).toEqual([false, true]);
+    expect(a.last).toEqual(r.state.log.at(-1));
+    expect(a.last?.steps[0]).toMatchObject({ k: 'move', from: cell(2, 2), to: cell(3, 2), fromLevel: 0, toLevel: 0, jump: false });
+  });
+  it('a view is a plain copy: changing it does not touch the state', () => {
+    const s = setup();
+    const v = viewFor(s, 0);
+    v.board[0] = 3; v.witches[0][0] = 24; v.log.push({ n: 1, seat: 0, steps: [], win: false, charm: false });
+    expect(s.board[0]).toBe(0);
+    expect(s.witches[0][0]).not.toBe(24);
+    expect(s.log).toHaveLength(0);
+  });
+});
