@@ -57,7 +57,7 @@ export function scenario(name: string): BoardModel {
   return m;
 }
 
-interface Hooks { model: BoardModel; cue: Cue | null; camera: CameraMode; reduced: boolean }
+interface Hooks { model: BoardModel; cue: Cue | null; camera: CameraMode; reduced: boolean; mounted: boolean }
 let setHooks: ((h: Partial<Hooks>) => void) | null = null;
 let handle: BoardHandle | null = null;
 const taps: { cell: number; exact: boolean }[] = [];
@@ -69,12 +69,13 @@ let busy = false;
   cue: (m: Partial<BoardModel>, cue: Cue) => setHooks?.({ model: { ...cur.model, ...m } as BoardModel, cue }),
   camera: (c: CameraMode) => setHooks?.({ camera: c }),
   reduced: (r: boolean) => setHooks?.({ reduced: r }),
+  mount: (on: boolean) => setHooks?.({ mounted: on }),
   handle: () => handle,
   taps: () => taps,
   busy: () => busy,
   get model() { return cur.model; },
 };
-const cur: Hooks = { model: scenario(q.get('s') ?? 'mid'), cue: null, camera: q.get('top') ? 'top' : 'orbit', reduced: q.has('reduced') };
+const cur: Hooks = { model: scenario(q.get('s') ?? 'mid'), cue: null, camera: q.get('top') ? 'top' : 'orbit', reduced: q.has('reduced'), mounted: true };
 
 function App() {
   const [h, setH] = useState<Hooks>(cur);
@@ -82,10 +83,10 @@ function App() {
   return (
     <>
       <div id="frame" data-testid="board" data-play-area style={{ width: W, height: H }}>
-        <Board3D model={h.model} cue={h.cue} camera={h.camera} reducedMotion={h.reduced}
+        {h.mounted && <Board3D model={h.model} cue={h.cue} camera={h.camera} reducedMotion={h.reduced}
           onTap={(c, exact) => taps.push({ cell: c, exact })}
           onHandle={(x) => { handle = x; }}
-          onBusy={(b) => { busy = b; }} />
+          onBusy={(b) => { busy = b; }} />}
       </div>
       <div className="bar">
         <button data-testid="btn-view-reset" onClick={() => handle?.resetView()}>reset</button>

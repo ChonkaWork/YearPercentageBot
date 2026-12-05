@@ -24,6 +24,10 @@ function gfxSetting(): 'low' | 'high' | 'auto' | 'min' {
   return 'auto';
 }
 
+function signature(m: BoardProps['model']): string {
+  return JSON.stringify([m.viewer, m.board, m.witches, m.web, m.selected, m.marks, m.ghosts, m.winner]);
+}
+
 export class SceneEngine {
   readonly renderer: WebGLRenderer;
   readonly world: World;
@@ -36,6 +40,7 @@ export class SceneEngine {
   private props!: BoardProps;
   private model: BoardProps['model'] | null = null;
   private lastCueId: number | null = null;
+  private sig = '';
   private reduced = false;
   private cancelCam: (() => void) | null = null;
   private ro: ResizeObserver;
@@ -99,6 +104,10 @@ export class SceneEngine {
     this.props = props;
     this.reduced = props.reducedMotion;
     const m = props.model;
+    // A parent may re-render with an equal model: do nothing then, so that the scene can idle.
+    const sig = signature(m);
+    const modelSame = !first && sig === this.sig;
+    this.sig = sig;
     if (first || m.viewer !== this.rig.viewer) {
       this.rig.viewer = m.viewer as Seat;
       this.world.setViewer(m.viewer as Seat);
@@ -106,7 +115,6 @@ export class SceneEngine {
       if (props.camera === 'top') this.enterTopNow();
       this.loop.invalidate();
     }
-    // camera mode
     if (props.camera !== this.rig.mode) this.switchMode(props.camera, !first);
 
     const cue = props.cue;
@@ -115,8 +123,10 @@ export class SceneEngine {
       this.playCue(cue, m);
     } else {
       if (cue) this.lastCueId = cue.id;
-      if (this.animator.playing) this.finishCue();
-      this.applyModel(m);
+      if (!modelSame) {
+        if (this.animator.playing) this.finishCue();
+        this.applyModel(m);
+      }
     }
     this.world.setNumbersVisible(this.rig.mode === 'top');
   }

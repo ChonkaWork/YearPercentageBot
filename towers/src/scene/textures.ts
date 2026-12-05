@@ -156,7 +156,7 @@ export function skyTexture(): CanvasTexture {
     const s = r() < 0.15 ? 2.4 : 1.4;
     g.fillRect(r() * W, y, s, s);
   }
-  const mx = W * 0.75, my = H * 0.4, mr = 26;
+  const mx = W * 0.75, my = H * 0.455, mr = 22;
   const halo = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 3);
   halo.addColorStop(0, 'rgba(230,235,255,0.35)'); halo.addColorStop(1, 'rgba(230,235,255,0)');
   g.fillStyle = halo; g.fillRect(mx - mr * 3, my - mr * 3, mr * 6, mr * 6);

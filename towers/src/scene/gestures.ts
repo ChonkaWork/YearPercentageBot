@@ -97,7 +97,8 @@ export class Gestures {
         if (recent.length) {
           const sa = recent.reduce((a, s) => a + s.da, 0), sp = recent.reduce((a, s) => a + s.dp, 0);
           const span = Math.max(16, now - recent[0].t);
-          this.vAz = (sa / span) * 16.7; this.vPol = (sp / span) * 16.7;
+          const cap = (v: number) => Math.max(-0.08, Math.min(0.08, v));
+          this.vAz = cap((sa / span) * 16.7); this.vPol = cap((sp / span) * 16.7);
           this.inertiaUntil = now + 500;
           this.hooks.invalidate();
         }
