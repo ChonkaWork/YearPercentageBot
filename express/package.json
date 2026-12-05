@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "sim": "tsx scripts/balance.ts --games 3000",
     "sim2": "tsx scripts/balance2.ts --games 3000",
+    "sim2:exp": "tsx scripts/balance2-exp.ts",
     "maps": "tsx scripts/gen-maps.ts",
     "hub": "tsx server/hub.ts --no-static",
     "lan": "npm run build && tsx server/hub.ts"

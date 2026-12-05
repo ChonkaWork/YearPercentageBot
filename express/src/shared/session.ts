@@ -1,5 +1,5 @@
 import type { GameState, Intent, IntentError, MapMode, Seat } from './types';
-import type { Game2State, Intent2, IntentError2 } from './types2';
+import type { Expansions, Game2State, Intent2, IntentError2 } from './types2';
 import type { RoomError } from './wire';
 
 /** Snapshot shared by both rulesets (PLAN-V2 3.2). `rules` is omitted for pax, so v1 snapshots keep their exact shape. */
@@ -13,7 +13,7 @@ export interface SessionSnapshotOf<G, E> {
   connected: [boolean, boolean];
   game: G | null;                       // already redacted for `seat`
   rematch: [boolean, boolean];
-  openRooms: { code: string; name: string; mapMode?: MapMode; rules?: 'night' }[];   // online only, while not in a room
+  openRooms: { code: string; name: string; mapMode?: MapMode; rules?: 'night'; exp?: Expansions }[];   // online only, while not in a room
   lastError: E | RoomError | null;
   /** Map mode of the current game or room; null before a room exists. */
   mapMode: MapMode | null;

@@ -1,6 +1,6 @@
 // Networks, components and route errors (classic rules). Pure.
 import type { Dir } from '../shared/types';
-import type { Exit2, Layout2, Net, Placed2 } from '../shared/types2';
+import type { Exit2, Layout2, Net, Placed2, Wire } from '../shared/types2';
 import { neighbour2, opposite, shapeOf } from './board';
 import { exitAt } from './layout';
 
@@ -14,7 +14,7 @@ export interface Analysis2 {
 
 /** One node per piece group (that has an exit of the analysed nets). Ids ascend with cell, then group. */
 export interface GNode { id: number; cell: number; g: number; exits: Exit2[]; station: boolean }
-export interface GEdge { to: number; dir: Dir; net: Net }
+export interface GEdge { to: number; dir: Dir; net: Wire }
 export interface Graph {
   nodes: GNode[];
   adj: GEdge[][];                      // sorted by dir
@@ -108,7 +108,8 @@ export function analyze2(layout: Layout2, pieces: Placed2[], opts?: { only?: Net
 /**
  * Route ends that count as errors: an end joins nothing and does not face the plain map edge. An end faces the board edge at a
  * non-exit position: fine. At an exit of its own net: joined. At an exit of the other net: an error. An end facing an empty cell, a blank
- * side or an end of the other net is an error. Sorted by cell, then direction.
+ * side or an end of the other net is an error. Expansions: a river end counts the same way, except that it never joins an exit (an end
+ * facing an exit is an error); a lake water side is never an error. Sorted by cell, then direction.
  */
 export function routeErrors(layout: Layout2, pieces: Placed2[]): { cell: number; dir: Dir }[] {
   const at: (Placed2 | null)[] = new Array(49).fill(null);
@@ -118,7 +119,7 @@ export function routeErrors(layout: Layout2, pieces: Placed2[]): { cell: number;
     const facing = shapeOf(p.kind, p.rot, p.flip).facing;
     for (let d = 0; d < 4; d++) {
       const net = facing[d];
-      if (net === null) continue;
+      if (net === null || net === 'lake') continue;
       const nb = neighbour2(p.cell, d as Dir);
       if (nb === null) {
         const be = exitAt(layout, p.cell, d as Dir);

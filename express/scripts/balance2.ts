@@ -1,7 +1,7 @@
 // npm run sim2: strong vs strong, variant matches, strong vs greedy, greedy vs random.
 // Writes docs/BALANCE-V2.md and docs/balance-v2.json. Flags: --games N --variant-games N --no-write --out-dir DIR --quick
 import { execSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyEnv2 } from './lib2/env2';
@@ -57,7 +57,15 @@ for (const t of report.targets) console.log(`${t.pass ? 'ok  ' : 'FAIL'} ${t.id.
 if (args.includes('--json')) console.log(JSON.stringify({ categories: report.categories, stages: report.stages, specials: report.specials }));
 if (!noWrite) {
   if (outDirArg >= 0) mkdirSync(docsDir, { recursive: true });
-  writeFileSync(join(docsDir, 'BALANCE-V2.md'), renderMarkdown(report));
+  // the section of the expansions is written by `npm run sim2:exp`: keep it when this report is regenerated
+  const file = join(docsDir, 'BALANCE-V2.md');
+  let keep = '';
+  if (existsSync(file)) {
+    const old = readFileSync(file, 'utf8');
+    const a = old.indexOf('<!-- expansions:start -->'), b = old.indexOf('<!-- expansions:end -->');
+    if (a >= 0 && b > a) keep = `\n${old.slice(a, b + '<!-- expansions:end -->'.length)}\n`;
+  }
+  writeFileSync(file, `${renderMarkdown(report).trimEnd()}\n${keep}`);
   writeFileSync(join(docsDir, 'balance-v2.json'), JSON.stringify(report, null, 2));
   log('wrote docs/BALANCE-V2.md and docs/balance-v2.json');
 }

@@ -1,6 +1,10 @@
 // Constants of «Нічний рейс» in its classic form (the roll-and-write railway rules, docs/DEVIATIONS-V2.md «Класичні правила»).
 // Dice weights, scores and specials are fixed by the rules, so there are no tunables here beyond the assumed special-die faces.
 export const ROUNDS2 = 7;
+/** With any expansion on the game is one round shorter. */
+export const ROUNDS_EXPANSION = 6;
+/** Number of rounds of a game with these expansions. */
+export const roundsFor = (e: { rivers: boolean; lakes: boolean } | undefined): number => (e && (e.rivers || e.lakes) ? ROUNDS_EXPANSION : ROUNDS2);
 /** Revision of the night rules. Saves and room files of another revision are dropped, a new game starts instead. */
 export const NIGHT_RULES_REV = 3;
 /** The three identical route dice: each face appears once. */
@@ -22,3 +26,17 @@ export const SLOTS = [
   { cell: 47, side: 2, net: 'road' }, { cell: 45, side: 2, net: 'rail' }, { cell: 43, side: 2, net: 'road' },
   { cell: 35, side: 3, net: 'rail' }, { cell: 21, side: 3, net: 'road' }, { cell: 7, side: 3, net: 'rail' },
 ] as const;
+
+/**
+ * Faces of one river die. ASSUMED: the rulebook shows the four kinds (straight, curve, road bridge, rail bridge) but not their counts, so
+ * the six faces are straight x2, curve x2, road bridge x1, rail bridge x1. Both river dice are alike.
+ */
+export const RIVER_DIE_FACES = { riverS: 2, riverC: 2, bridgeRoad: 1, bridgeRail: 1 } as const;
+/**
+ * Faces of one lake die: three lake shapes and three piers, once each (the rulebook picture shows exactly these six). Both lake dice are alike.
+ */
+export const LAKE_DIE_FACES = { lakeB: 1, lakeC: 1, lakeT: 1, pierBoth: 1, pierRail: 1, pierRoad: 1 } as const;
+/** Points of the river bonus: both ends of the scoring river reach the board edge. */
+export const RIVER_EDGE_BONUS = 3;
+/** Dice indexes: 0..2 route dice, 3 the special die, 4..5 river dice, 6..7 lake dice. */
+export const DIE_COUNT = 8;

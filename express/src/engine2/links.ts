@@ -32,7 +32,11 @@ export function diffLinks(layout: Layout2, before: Placed2[], after: Placed2[]):
       for (const t of comp.exits) {
         if (part.includes(t)) continue;
         const r = routeBetween2(layout, after, { slot: src }, { slot: t });
-        if (!r) continue;
+        if (!r) {
+          // joined only through a lake: no vehicle can run it, so the link is a plain mixed one, longer than any route
+          if (!best) best = { slot: t, len: 1e6, via: 'mixed' };
+          continue;
+        }
         if (!best || r.length < best.len || (r.length === best.len && t < best.slot)) {
           const nets = new Set<string>();
           for (const st of r) { if (st.netIn) nets.add(st.netIn); if (st.netOut) nets.add(st.netOut); }

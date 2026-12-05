@@ -6,6 +6,8 @@ export * from './board';
 export * from './legal';
 export * from './graph';
 export * from './longest';
+export * from './lakes';
+export * from './rivers';
 export * from './scoring';
 export * from './game';
 export * from './routes';

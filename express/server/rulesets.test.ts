@@ -56,12 +56,17 @@ describe('night parseIntent', () => {
     }
     expect(parseIntent2({ t: 'act', action: { ...die, cell: 0, die: 0, rot: 0 } })).not.toBeNull();
     expect(parseIntent2({ t: 'act', action: { ...die, cell: 48, die: 3 } })).not.toBeNull();
+    // the expansion dice are dice 4..7 and carry the expansion kinds
+    for (const [d, kind] of [[4, 'riverS'], [5, 'bridgeRail'], [6, 'pierBoth'], [7, 'lakeT']] as const) {
+      expect(parseIntent2({ t: 'act', action: { ...die, die: d, kind } })).not.toBeNull();
+    }
+    expect(parseIntent2({ t: 'act', action: { ...die, die: 4, kind: 'lakeF' } })).toBeNull();           // the auto-fill is on no die
   });
   it('rejects wrong types, ranges, unknown kinds and extra-long input', () => {
     const bad: unknown[] = [
       null, 5, 'done', [], {}, { t: 'nope' }, { t: 'act' }, { t: 'act', action: null },
       { t: 'act', action: { ...die, cell: 49 } }, { t: 'act', action: { ...die, cell: -1 } }, { t: 'act', action: { ...die, cell: 1.5 } },
-      { t: 'act', action: { ...die, cell: '3' } }, { t: 'act', action: { ...die, rot: 4 } }, { t: 'act', action: { ...die, die: 4 } },
+      { t: 'act', action: { ...die, cell: '3' } }, { t: 'act', action: { ...die, rot: 4 } }, { t: 'act', action: { ...die, die: 8 } }, { t: 'act', action: { ...die, die: -1 } },
       { t: 'act', action: { ...die, flip: 1 } }, { t: 'act', action: { ...die, flip: undefined } },
       { t: 'act', action: { ...die, kind: 'kingsX' } }, { t: 'act', action: { ...special, kind: 'railS' } },
       { t: 'act', action: { ...die, kind: 'straight' } }, { t: 'act', action: { ...die, kind: 7 } },

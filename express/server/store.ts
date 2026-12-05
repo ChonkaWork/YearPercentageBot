@@ -15,6 +15,7 @@ export interface SavedRoom {
   firstSeed: number;
   mapMode?: 'same' | 'different';    // absent in files from before the map mode: 'different'
   rules?: 'night';                   // absent = pax
+  exp?: { rivers: boolean; lakes: boolean };   // night rooms with an expansion on; absent = both off
   nightRev?: number;                 // night rooms: the revision of the night rules of the build that saved it; absent or different = not restored (classic rules switch)
   grid?: number;                     // pax rooms: the board size of the build that saved it; absent or different = not restored (8x8 switch)
   savedAt: number;
@@ -50,6 +51,8 @@ export function parseSavedRoom(raw: unknown): SavedRoom | null {
     rematch: [raw.rematch[0], raw.rematch[1]], gamesPlayed: raw.gamesPlayed, firstSeed: raw.firstSeed, savedAt: raw.savedAt,
     ...(raw.mapMode === 'same' || raw.mapMode === 'different' ? { mapMode: raw.mapMode } : {}),
     ...(raw.rules === 'night' ? { rules: 'night' as const } : {}),
+    ...(isObj(raw.exp) && typeof raw.exp.rivers === 'boolean' && typeof raw.exp.lakes === 'boolean' && (raw.exp.rivers || raw.exp.lakes)
+      ? { exp: { rivers: raw.exp.rivers, lakes: raw.exp.lakes } } : {}),
     ...(typeof raw.nightRev === 'number' && Number.isInteger(raw.nightRev) ? { nightRev: raw.nightRev } : {}),
     ...(typeof raw.grid === 'number' && Number.isInteger(raw.grid) ? { grid: raw.grid } : {}),
   };

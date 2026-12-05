@@ -121,7 +121,7 @@ describe('legalActions2 and specials', () => {
     const a = legalActions2(g, 0, 0)[0];
     const p = g.players[0];
     const used: Game2State = { ...g, players: [{ ...p, pending: [a], pendingCount: 1 }, g.players[1]] };
-    expect(usedDice2(used.players[0])).toEqual([true, false, false, false]);
+    expect(usedDice2(used.players[0])).toEqual([true, false, false, false, false, false, false, false]);
     expect(legalActions2(used, 0, 0)).toEqual([]);
     expect(hasLegalAction2(used, 0, 0)).toBe(false);
     expect(legalActions2({ ...g, players: [{ ...p, done: true }, g.players[1]] }, 0, 1)).toEqual([]);

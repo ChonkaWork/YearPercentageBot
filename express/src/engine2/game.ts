@@ -2,9 +2,13 @@
 import { hash32, mulberry32 } from '../shared/rng';
 import type { Rot, Seat } from '../shared/types';
 import type {
-  Action2, BasicKind, Dice2, Game2State, Intent2, IntentError2, Kind2, Layout2, Placed2, Player2, TransferKind,
+  Action2, BasicKind, Dice2, DieIndex, Expansions, Game2State, Intent2, IntentError2, Kind2, LakeDieKind, Layout2, Placed2, Player2,
+  RiverKind, TransferKind,
 } from '../shared/types2';
-import { ROUNDS2, ROUTE_FACES, SPECIALS_PER_GAME, SPECIAL_DIE_FACES } from '../shared/constants2';
+import {
+  LAKE_DIE_FACES, RIVER_DIE_FACES, roundsFor, ROUTE_FACES, SPECIALS_PER_GAME, SPECIAL_DIE_FACES,
+} from '../shared/constants2';
+import { withAutoFill } from './lakes';
 import { fixedLayout } from './layout';
 import { canPlace2, hasLegalAction2, kindsForDie2, usedDice2 } from './legal';
 import { canonOrient, isSpecial, KINDS2 } from './pieces';
@@ -12,12 +16,31 @@ import { decideWinner2, finalScores } from './scoring';
 
 const SPECIAL_DIE: TransferKind[] = (Object.entries(SPECIAL_DIE_FACES) as [TransferKind, number][]).flatMap(([k, n]) => Array<TransferKind>(n).fill(k));
 
-/** Stateless: the same roll for both players, from the game seed and the round. Three route dice, then the special die. */
-export function rollRound2(seed: number, round: number): Dice2 {
+const facesOf = <K extends string>(counts: Record<K, number>): K[] => (Object.entries(counts) as [K, number][]).flatMap(([k, n]) => Array<K>(n).fill(k));
+const RIVER_DIE: RiverKind[] = facesOf<RiverKind>(RIVER_DIE_FACES);
+const LAKE_DIE: LakeDieKind[] = facesOf<LakeDieKind>(LAKE_DIE_FACES);
+export const NO_EXPANSIONS: Expansions = { rivers: false, lakes: false };
+/** Rounds of a game: 7, or 6 with any expansion. */
+export const roundsOf = (g: { expansions: Expansions }): number => roundsFor(g.expansions);
+
+/**
+ * Stateless: the same roll for both players, from the game seed and the round. Three route dice, then the special die. The expansion
+ * dice come from their own random streams, so the base dice of a seed are the same with or without an expansion.
+ */
+export function rollRound2(seed: number, round: number, exp: Expansions = NO_EXPANSIONS): Dice2 {
   const rng = mulberry32(hash32(seed, 2, round));
   const route = (): BasicKind => ROUTE_FACES[Math.floor(rng() * ROUTE_FACES.length)];
   const routes: [BasicKind, BasicKind, BasicKind] = [route(), route(), route()];
-  return { routes, special: SPECIAL_DIE[Math.floor(rng() * SPECIAL_DIE.length)] };
+  const dice: Dice2 = { routes, special: SPECIAL_DIE[Math.floor(rng() * SPECIAL_DIE.length)] };
+  if (exp.rivers) {
+    const r = mulberry32(hash32(seed, 3, round));
+    dice.rivers = [RIVER_DIE[Math.floor(r() * RIVER_DIE.length)], RIVER_DIE[Math.floor(r() * RIVER_DIE.length)]];
+  }
+  if (exp.lakes) {
+    const r = mulberry32(hash32(seed, 4, round));
+    dice.lakes = [LAKE_DIE[Math.floor(r() * LAKE_DIE.length)], LAKE_DIE[Math.floor(r() * LAKE_DIE.length)]];
+  }
+  return dice;
 }
 
 export const freshPlayer2 = (): Player2 => ({
@@ -25,10 +48,11 @@ export const freshPlayer2 = (): Player2 => ({
 });
 
 /** Overrides are for tests and debug. */
-export function newGame2(o: { seed: number; layout?: Layout2 }): Game2State {
+export function newGame2(o: { seed: number; layout?: Layout2; expansions?: Expansions }): Game2State {
+  const expansions: Expansions = { rivers: o.expansions?.rivers === true, lakes: o.expansions?.lakes === true };
   return {
-    v: 2, rules: 'night', seed: o.seed, layout: o.layout ?? fixedLayout(), round: 1, phase: 'place',
-    dice: rollRound2(o.seed, 1), players: [freshPlayer2(), freshPlayer2()], final: null, winner: null,
+    v: 2, rules: 'night', expansions, seed: o.seed, layout: o.layout ?? fixedLayout(), round: 1, phase: 'place',
+    dice: rollRound2(o.seed, 1, expansions), players: [freshPlayer2(), freshPlayer2()], final: null, winner: null,
   };
 }
 
@@ -46,9 +70,9 @@ function withPlayer(g: Game2State, seat: Seat, p: Player2): Game2State {
 function endRound(g: Game2State): Game2State {
   const adv = (p: Player2): Player2 => ({ ...p, pending: [], pendingCount: 0, done: false });
   const players: [Player2, Player2] = [adv(g.players[0]), adv(g.players[1])];
-  if (g.round >= ROUNDS2) return { ...g, players, phase: 'sealed' };
+  if (g.round >= roundsOf(g)) return { ...g, players, phase: 'sealed' };
   const round = g.round + 1;
-  return { ...g, players, round, dice: rollRound2(g.seed, round) };
+  return { ...g, players, round, dice: rollRound2(g.seed, round, g.expansions) };
 }
 
 function place(g: Game2State, seat: Seat, a: Action2, p: Player2): Result {
@@ -60,7 +84,7 @@ function place(g: Game2State, seat: Seat, a: Action2, p: Player2): Result {
     ? { t: 'die', die: a.die, kind: a.kind, cell: a.cell, rot: c.rot, flip: c.flip }
     : { t: 'special', kind: a.kind, cell: a.cell, rot: c.rot, flip: c.flip };
   const next: Player2 = {
-    ...p, pieces: [...p.pieces, piece], pending: [...p.pending, stored], pendingCount: p.pending.length + 1,
+    ...p, pieces: withAutoFill([...p.pieces, piece], g.round), pending: [...p.pending, stored], pendingCount: p.pending.length + 1,
     specialsUsed: a.t === 'special' ? [...p.specialsUsed, a.kind] : p.specialsUsed,
   };
   return { ok: true, state: withPlayer(g, seat, next) };
@@ -71,10 +95,10 @@ function act(g: Game2State, seat: Seat, a: Action2): Result {
   if (!a || typeof a !== 'object' || !isInt(a.cell, 0, 48) || !isInt(a.rot, 0, 3) || typeof a.flip !== 'boolean'
     || typeof a.kind !== 'string' || !kindSet.has(a.kind)) return fail('bad_intent');
   if (a.t === 'die') {
-    if (!isInt(a.die, 0, 3)) return fail('bad_intent');
+    if (!isInt(a.die, 0, 7)) return fail('bad_intent');
     if (usedDice2(p)[a.die]) return fail('die_used');
-    if (!kindsForDie2(g.dice, a.die).includes(a.kind as never)) return fail('bad_kind');
-    return place(g, seat, { t: 'die', die: a.die, kind: a.kind as never, cell: a.cell, rot: a.rot as Rot, flip: a.flip }, p);
+    if (!kindsForDie2(g.dice, a.die as DieIndex).includes(a.kind as never)) return fail('bad_kind');
+    return place(g, seat, { t: 'die', die: a.die as DieIndex, kind: a.kind as never, cell: a.cell, rot: a.rot as Rot, flip: a.flip }, p);
   }
   if (a.t !== 'special') return fail('bad_intent');
   if (!isSpecial(a.kind as Kind2)) return fail('bad_kind');
@@ -92,7 +116,7 @@ function undo(g: Game2State, seat: Seat, all: boolean): Result {
   const specials = drop.filter((a) => a.t === 'special').map((a) => a.kind);
   const pending = all ? [] : p.pending.slice(0, -1);
   const next: Player2 = {
-    ...p, pieces: p.pieces.filter((q) => !(cells.has(q.cell) && q.round === g.round)), pending, pendingCount: pending.length,
+    ...p, pieces: withAutoFill(p.pieces.filter((q) => !(cells.has(q.cell) && q.round === g.round)), g.round), pending, pendingCount: pending.length,
     specialsUsed: p.specialsUsed.filter((k) => !specials.includes(k)),
   };
   return { ok: true, state: withPlayer(g, seat, next) };
@@ -102,7 +126,7 @@ function done(g: Game2State, seat: Seat): Result {
   const p = g.players[seat];
   const used = usedDice2(p);
   let skipped = 0;
-  for (const d of [0, 1, 2, 3] as const) {
+  for (const d of [0, 1, 2, 3] as const) {          // the expansion dice may always be skipped
     if (used[d]) continue;
     if (hasLegalAction2(g, seat, d)) return fail('must_place');
     skipped++;

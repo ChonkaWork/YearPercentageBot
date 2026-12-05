@@ -3,9 +3,9 @@ import { ROUNDS2 } from '../shared/constants2';
 import type { Seat } from '../shared/types';
 import type { Game2State } from '../shared/types2';
 import { SPECIALS_PER_GAME } from '../shared/constants2';
-import { netPoints } from '../engine2';
+import { netPoints, roundsOf } from '../engine2';
 import {
-  FACING, FastAnalysis, GOF, LineScratch, NB, Work, analyzeFast, fastLayout, lens, popcount,
+  FACING, FastAnalysis, GOF, LineScratch, NB, Work, analyzeFast, fastLayout, lakeMin, lens, popcount, riverValue,
 } from './fast';
 import { DEFAULT_WEIGHTS2 } from './weights';
 import type { Weights2 } from './weights';
@@ -19,6 +19,9 @@ export interface EvalCtx {
   /** Specials I have used before this round's plan. */
   specialsUsed: number;
   salt: number;
+  /** Expansions of the game: the river and lake terms are evaluated only when on. */
+  rivers: boolean;
+  lakes: boolean;
 }
 
 const QS = new LineScratch();
@@ -33,8 +36,11 @@ export function evalCtx(g: Game2State, seat: Seat, w: Weights2 = DEFAULT_WEIGHTS
   const me = g.players[seat];
   // specials already placed this round count as used in the baseline of `evalWork`'s spExtra, so subtract this round's
   const placedNow = me.pending.filter((a) => a.t === 'special').length;
+  const total = roundsOf(g);
   return {
-    round: g.round, L: ROUNDS2 - g.round, w,
+    // a 6-round game uses the last six entries of the per-round tables: its last round is as late as the 7th of the base game
+    round: g.round + (ROUNDS2 - total), L: total - g.round, w,
+    rivers: g.expansions.rivers, lakes: g.expansions.lakes,
     specialsUsed: me.specialsUsed.length - placedNow,
     salt: (Math.imul(g.seed | 0, 0x9e3779b1) ^ Math.imul(g.round * 2 + seat + 1, 0x85ebca6b)) | 0,
   };
@@ -75,8 +81,9 @@ function potential(w: Work, an: FastAnalysis, ctx: EvalCtx): number {
       for (let d = 0; d < 4; d++) {
         if (GOF[si * 4 + d] !== g) continue;
         const n = NB[c * 4 + d];
-        if (n < 0 || w.shp[n] >= 0) continue;
-        (FACING[si * 4 + d] === 1 ? tr : td).push(n);
+        const f = FACING[si * 4 + d];
+        if (n < 0 || w.shp[n] >= 0 || f > 2) continue;
+        (f === 1 ? tr : td).push(n);
       }
     }
   }
@@ -105,7 +112,7 @@ function potential(w: Work, an: FastAnalysis, ctx: EvalCtx): number {
       for (let d = 0; d < 4; d++) {
         if (GOF[si * 4 + d] !== g) continue;
         const n = NB[c * 4 + d];
-        if (n < 0 || w.shp[n] >= 0) continue;
+        if (n < 0 || w.shp[n] >= 0 || FACING[si * 4 + d] > 2) continue;
         const nd = needAt(n, FACING[si * 4 + d]);
         if (nd < NEED[r]) NEED[r] = nd;
       }
@@ -165,6 +172,10 @@ export function evalWork(w: Work, ctx: EvalCtx, spExtra: number): number {
 
   // centre
   total += wt.centre * an.centreCount;
+
+  // expansions
+  if (ctx.rivers) total += wt.river * riverValue(w, wt.riverEdge * Math.min(L, 2) / 2);   // a path with one end at the edge may still reach the other: not in the last round
+  if (ctx.lakes) total += wt.lake * lakeMin(w);
 
   // errors: an end facing an empty cell can still be closed, so it costs less early on
   const wl = wt.loose[Math.min(round, wt.loose.length - 1)];

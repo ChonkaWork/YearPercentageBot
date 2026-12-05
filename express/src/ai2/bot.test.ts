@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyIntent2, hasLegalAction2, newGame2, usedDice2 } from '../engine2';
 import type { Seat } from '../shared/types';
-import type { Game2State, Intent2 } from '../shared/types2';
+import type { Expansions, Game2State, Intent2 } from '../shared/types2';
 import { botRound2, DEFAULT_WEIGHTS2, evaluate2, VARIANTS2, VARIANT_NAMES2, withNoise } from './index';
 import type { BotLevel2 } from './index';
 
@@ -14,8 +14,8 @@ function must(g: Game2State, seat: Seat, i: Intent2): Game2State {
 const W06 = withNoise(DEFAULT_WEIGHTS2, 0.6);
 
 /** Plays a whole game (or up to `stopRound`); `onTurn` sees every state in which a seat is about to receive its intents. */
-function playGame(seed: number, a: BotLevel2, b: BotLevel2, o: { w?: typeof W06; stopRound?: number; onTurn?: (g: Game2State, seat: Seat, intents: Intent2[]) => void } = {}): Game2State {
-  let g = newGame2({ seed });
+function playGame(seed: number, a: BotLevel2, b: BotLevel2, o: { w?: typeof W06; stopRound?: number; expansions?: Expansions; onTurn?: (g: Game2State, seat: Seat, intents: Intent2[]) => void } = {}): Game2State {
+  let g = newGame2({ seed, expansions: o.expansions });
   const lv = [a, b];
   for (let guard = 0; guard < 100 && g.phase !== 'over' && g.round <= (o.stopRound ?? 99); guard++) {
     for (const seat of [0, 1] as Seat[]) {
@@ -128,5 +128,91 @@ describe('evaluate2 and variants', () => {
       const g = newGame2({ seed });
       for (const i of botRound2(g, 0, 'strong', VARIANTS2.noSpecials)) expect(i.t === 'act' && i.action.t === 'special').toBe(false);
     }
+  });
+});
+
+describe('bots with the expansions', () => {
+  const COMBOS: Expansions[] = [{ rivers: true, lakes: false }, { rivers: false, lakes: true }, { rivers: true, lakes: true }];
+  for (const level of ['random', 'greedy', 'strong'] as BotLevel2[]) {
+    it(`${level}: plays whole 6-round games, every intent is legal, every route die is drawn when it can be, expansion dice are optional`, () => {
+      let drawn = 0, skipped = 0, rolled = 0;
+      for (const [k, expansions] of COMBOS.entries()) {
+        for (let seed = 1; seed <= 4; seed++) {
+          const g = playGame(seed + 10 * k, level, level, {
+            expansions,
+            onTurn: (g0, seat, intents) => {
+              if (g0.phase !== 'place') return;
+              let t = g0;
+              for (const i of intents.slice(0, -1)) t = must(t, seat, i);
+              const used = usedDice2(t.players[seat]);
+              for (let d = 0; d < 4; d++) if (!used[d]) expect(hasLegalAction2(t, seat, d as 0 | 1 | 2 | 3)).toBe(false);
+              for (const d of [4, 5, 6, 7]) {
+                if (!((d < 6 ? g0.dice.rivers : g0.dice.lakes))) { expect(used[d]).toBe(false); continue; }
+                rolled++;
+                if (used[d]) drawn++; else skipped++;
+              }
+            },
+          });
+          expect(g.phase).toBe('over');
+          expect(g.round).toBe(6);
+          expect(g.final?.[0].river !== undefined).toBe(expansions.rivers);
+          expect(g.final?.[0].lake !== undefined).toBe(expansions.lakes);
+        }
+      }
+      expect(rolled).toBeGreaterThan(0);
+      if (level !== 'random') {
+        // a bot draws an expansion die when it helps and skips it when it does not: both happen
+        expect(drawn).toBeGreaterThan(0);
+        expect(skipped).toBeGreaterThan(0);
+      }
+    }, 120_000);
+  }
+
+  it('places a route die that a bridge or pier of the same round made placeable (done is refused while a route die can be drawn)', () => {
+    // this game found by the balance sim: an expansion piece gave a route end to a route die that had no place before
+    const g = playGame(500295, 'strong', 'strong', { expansions: { rivers: true, lakes: true } });
+    expect(g.phase).toBe('over');
+  }, 60_000);
+
+  it('strong beats greedy clearly with each expansion on', () => {
+    for (const expansions of COMBOS) {
+      let wins = 0;
+      const n = 20;
+      for (let seed = 1; seed <= n; seed++) {
+        const ss: Seat = seed % 2 === 0 ? 0 : 1;
+        const g = playGame(seed, ss === 0 ? 'strong' : 'greedy', ss === 0 ? 'greedy' : 'strong', { expansions });
+        wins += g.winner === ss ? 1 : g.winner === 'tie' ? 0.5 : 0;
+      }
+      expect(wins / n, JSON.stringify(expansions)).toBeGreaterThanOrEqual(0.65);
+    }
+  }, 120_000);
+
+  it('draws an expansion die only when it improves the evaluation, and never worsens the board', () => {
+    let steps = 0;
+    for (const expansions of COMBOS) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const g0 = playGame(seed, 'strong', 'strong', { expansions, stopRound: 4, w: DEFAULT_WEIGHTS2 });
+        if (g0.phase !== 'place') continue;
+        let g = g0;
+        for (const i of botRound2(g0, 0, 'strong', DEFAULT_WEIGHTS2)) {
+          const before = evaluate2(g, 0, DEFAULT_WEIGHTS2);
+          g = must(g, 0, i);
+          if (i.t === 'act' && i.action.t === 'die' && i.action.die >= 4) {
+            expect(evaluate2(g, 0, DEFAULT_WEIGHTS2), `${JSON.stringify(i)}`).toBeGreaterThan(before);
+            steps++;
+          }
+        }
+      }
+    }
+    expect(steps).toBeGreaterThan(0);
+  }, 60_000);
+
+  it('does not count on a river that cannot be finished any more: a half-edge river is worth little in the last round', () => {
+    const g = { ...newGame2({ seed: 9, expansions: { rivers: true, lakes: false } }), round: 6 };
+    const withRiver = { ...g, players: [{ ...g.players[0], pieces: [{ cell: 2, kind: 'riverS' as const, rot: 0 as const, flip: false, round: 6 }] }, g.players[1]] as Game2State['players'] };
+    const early = { ...withRiver, round: 2 };
+    // one end at the edge and one open end: worth more early (it may still be finished) than in the last round, where the open end is an error
+    expect(evaluate2(early, 0, DEFAULT_WEIGHTS2) - evaluate2({ ...g, round: 2 }, 0, DEFAULT_WEIGHTS2))
+      .toBeGreaterThan(evaluate2(withRiver, 0, DEFAULT_WEIGHTS2) - evaluate2(g, 0, DEFAULT_WEIGHTS2));
   });
 });

@@ -1,6 +1,6 @@
 // Test helpers for the engine2 tests (and `randomRound2`, re-exported from random.ts). Never import this file from production code.
 import type { Dir, Rot, Seat } from '../shared/types';
-import type { Game2State, Kind2, Layout2, Net, Placed2, Player2 } from '../shared/types2';
+import type { Expansions, Game2State, Kind2, Layout2, Net, Placed2, Player2 } from '../shared/types2';
 import { dirBetween } from './board';
 import { canonOrient, exitsOf2, orientsOf } from './pieces';
 import { fixedLayout } from './layout';
@@ -18,8 +18,8 @@ export function piecesOf(specs: PieceSpec[]): Placed2[] {
 }
 
 /** A game on the fixed layout with the given boards, for scoring tests. */
-export function gameWith(boards: [Placed2[], Placed2[]], o: { layout?: Layout2; seed?: number } = {}): Game2State {
-  const g = newGame2({ seed: o.seed ?? 1, layout: o.layout ?? fixedLayout() });
+export function gameWith(boards: [Placed2[], Placed2[]], o: { layout?: Layout2; seed?: number; expansions?: Expansions } = {}): Game2State {
+  const g = newGame2({ seed: o.seed ?? 1, layout: o.layout ?? fixedLayout(), expansions: o.expansions });
   const players = g.players.map((p, i) => ({ ...p, pieces: boards[i] })) as [Player2, Player2];
   return { ...g, players };
 }
