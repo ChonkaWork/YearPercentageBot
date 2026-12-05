@@ -1,0 +1,14 @@
+:root {
+  --tile-0: #fbf3e4; --tile-1: #f3e4cc; --tile-line: #e2cfae;   /* cream wall tiles: page, panels, grout */
+  --wood: #7a4a26; --wood-dark: #4e2d14; --wood-light: #b98552; /* board, bars, buttons */
+  --copper: #b8622f; --copper-light: #e0935a;                   /* built upgrades, primary button */
+  --ink: #2b1a0e; --ink-soft: #6a4a33;                          /* text 15:1 and 7:1 on --tile-0 */
+  --butter: #f6cf5a; --butter-dark: #d9a520;                    /* dice, coins, "you can afford this" ring */
+  --k-supplier: #2c6e8f; --k-station: #3f7a25; --k-lure: #c2402a; --k-special: #7a3f8c;
+  --k-supplier-bg: #dcebf2; --k-station-bg: #e1efd6; --k-lure-bg: #f8dfd8; --k-special-bg: #ecdff1;
+  --seat-0: #c2562a; --seat-1: #2f7d6d;
+  --ok: #2f7d2c; --bad: #b3261e;
+  --font-display: 'Yeseva One', Georgia, serif; --font-body: 'Nunito', system-ui, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
