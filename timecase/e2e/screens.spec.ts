@@ -19,6 +19,8 @@ test('@small the screens, both times', async ({ browser }) => {
   const pa = await openPhone(browser, 'Оля', 'debug', '', SMALL);
   const pb = await openPhone(browser, 'Андрій', 'debug', '', SMALL);
   await shot(pa.page, '01-title');
+  await pa.page.getByTestId(ID.title).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await shot(pa.page, '01b-title-lower');
   await pa.page.getByTestId(ID.create).click();
   await expect(pa.page.getByTestId(ID.lobby)).toBeVisible();
   await shot(pa.page, '02-lobby');
@@ -27,6 +29,12 @@ test('@small the screens, both times', async ({ browser }) => {
   const s = { a: pa.page, b: pb.page, close: async () => { await pa.close(); await pb.close(); } };
   await shot(s.a, '03-brief-night');
   await shot(s.b, '04-brief-archive');
+  for (const [p, n] of [[s.a, 'night'], [s.b, 'archive']] as const) {
+    await p.getByTestId(ID.brief).evaluate((el) => { el.scrollTop = 560; });
+    await shot(p, `03b-brief-${n}-side`);
+    await p.getByTestId(ID.brief).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await shot(p, `03c-brief-${n}-howto`);
+  }
   await s.a.getByTestId(ID.ready).click();
   await s.b.getByTestId(ID.ready).click();
   await expect(s.a.getByTestId(ID.game)).toBeVisible();

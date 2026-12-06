@@ -28,6 +28,23 @@ See `src/ui/slots.ts` and the header comment of each stub.
 
 ## WS-A (shell and flow)
 
+No change to `case.json`, `uk.ts`, `types.ts`, `src/clock/api.ts`, `src/shared/*` or the shape of the store.
+
+### Choices where the plan was silent
+- **Toasts: latest wins.** `Toasts.tsx` shows the newest toast of the queue and drops the older ones, 4 s, tap to dismiss. `deriveEffects` therefore orders its toasts by importance (a changed document and the first sync come last). On the first sync the present sees `syncDone`, not `toastHandsMoved`.
+- **Toasts and dots skip seat switches** (solo) and any pair of snapshots that is not `play` to `play` of one side. `partnerBack` and `toastPartnerFinal` (both in `uk.ts`, not in the plan table) are also derived. `code_wrong` toasts the note's own text.
+- **Dots** exist for clock (hands, drawer item, flap), papers (a changed document) and notebook (hint, partner pin, partner's final vote); never for the scene (the store has no scene dot).
+- **Side palette on `<html>`.** `App.tsx` sets `data-side` on `<html>` while the phase is `play`, so `NodeLayer`, sheets and toasts (mounted outside the game screen) wear the side's colours; the game root keeps its own `data-side`.
+- **Game frame DOM.** The tab area is `tab-body` > `tab-scroll` (so the Scene sync card is an overlay that does not scroll). The old stub wrapper id `tab-<tab>-content` is gone: tab components own their ids.
+- **Solo strip** is rendered by `GameScreen` inline above the tab bar in `play` and by `App` as a fixed bar on the other screens (one component, `inline` prop).
+- **Net banner** also shows `partnerAway` (online, partner seat disconnected). It sits under the header in the game.
+- **Final** reuses `PapersTab` (WS-C) for the papers pane and `Notebook` with `inFinal` for the notebook pane (no hints, no vote). The header hint button asks the notebook to scroll to the hints through `src/game/notebookNav.ts`.
+- **Brief** shows the two times as a small link diagram (names from the view) inside the side card; the `my-side` test id holds `side · tagline`.
+- **Result:** `btn-to-title` is outside the sticky footer, which holds only `btn-again` and its status.
+- **e2e:** `openPhone` and `seatTwo` take an optional viewport (default 412x915); `helpers.ts` gained `stepUntil`, `readyBoth`, `ownHub`. Only the first room of a hub gets the code 1111, so specs read the code from the lobby. The reconnect spec's own hub uses `E2E_PORT_RESTART2` (default 4379); the step 0 smoke spec keeps `E2E_PORT_RESTART`.
+- **Ports.** `vite.config.ts` still says 5273 / 4273 (step 0); the 5375 / 4375 of the task are not wired in (no dev server is needed by the specs; `vite --port 5375` works).
+- **Screens** are produced by `e2e/screens.spec.ts` (`SHOTS=<dir>`), copied to `docs/screens/`.
+
 
 ## WS-B (the clock)
 

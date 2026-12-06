@@ -33,7 +33,14 @@ export function BriefScreen({ v }: { v: GameView }): ReactElement {
         <p className="eyebrow">{UK.sideYours}</p>
         <p className="side-name" data-testid="my-side">{fmt(UK.sideLine, { side: me.name, tagline: me.tagline })}</p>
         <p className="side-brief">{me.brief}</p>
-        <div className="link-row" aria-hidden="true"><TimeLink /></div>
+        <div className="link-row" data-testid="time-link">
+          {(['past', 'present'] as const).map((sd, i) => (
+            <span key={sd} className="tl-wrap">
+              {i === 1 ? <span className="tl-mid" aria-hidden="true"><TimeLink /></span> : null}
+              <span className={'tl-end' + (sd === v.side ? ' me' : '')} data-side={sd}>{v.sides[sd].name}</span>
+            </span>
+          ))}
+        </div>
         <p className="partner-line" data-testid="partner-side"><span className="muted">{UK.sidePartner}:</span> <b>{other.name}</b>{solo ? '' : ` (${partner})`}</p>
       </section>
 
