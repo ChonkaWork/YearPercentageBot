@@ -1,4 +1,5 @@
 import { useEffect, type ReactElement } from 'react';
+import { installToastHooks } from './game/toasts';
 import { UK } from './content/uk';
 import { releaseWakeLock, requestWakeLock } from './platform';
 import { clearSavedSession, hasSavedSession } from './state/profile';
@@ -42,9 +43,18 @@ function Screen(): ReactElement {
   return <TitleScreen />;
 }
 
+installToastHooks();
+
 export function App(): ReactElement {
   const inGame = useApp((s) => s.snap.status === 'game' && s.snap.view?.phase === 'play');
+  const side = useApp((s) => (s.snap.status === 'game' && s.snap.view?.phase === 'play' ? s.snap.view.side : null));
   useEffect(() => { if (inGame) requestWakeLock(); else releaseWakeLock(); return releaseWakeLock; }, [inGame]);
+  // the side palette lives on <html> while playing, so the sheets, the papers and the toasts (mounted outside the game screen) wear it too
+  useEffect(() => {
+    const el = document.documentElement;
+    if (side) el.setAttribute('data-side', side); else el.removeAttribute('data-side');
+    return () => el.removeAttribute('data-side');
+  }, [side]);
   return (
     <>
       <ConnectionBanner />

@@ -30,8 +30,8 @@ export async function prime(page: Page, name = 'Оля'): Promise<void> {
 }
 
 /** `base` is an absolute origin for a hub of the test's own (default: the one Playwright starts). `query` e.g. 'debug&flat'. */
-export async function openPhone(browser: Browser, name: string, query = 'debug', base = ''): Promise<{ page: Page; close(): Promise<void> }> {
-  const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+export async function openPhone(browser: Browser, name: string, query = 'debug', base = '', size: { width: number; height: number } = { width: 412, height: 915 }): Promise<{ page: Page; close(): Promise<void> }> {
+  const context = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   const page = await context.newPage();
   await prime(page, name);
   await page.goto(`${base}/?${query}`);
@@ -41,9 +41,9 @@ export async function openPhone(browser: Browser, name: string, query = 'debug',
 }
 
 /** Two phones; `a` creates the room, `b` joins it through the open-rooms list. Both end in the brief (seat 0 = Ніч, seat 1 = Архів). */
-export async function seatTwo(browser: Browser, names: [string, string] = ['Оля', 'Андрій'], base = '', query = 'debug'): Promise<{ a: Page; b: Page; code: string; close(): Promise<void> }> {
-  const pa = await openPhone(browser, names[0], query, base);
-  const pb = await openPhone(browser, names[1], query, base);
+export async function seatTwo(browser: Browser, names: [string, string] = ['Оля', 'Андрій'], base = '', query = 'debug', size?: { width: number; height: number }): Promise<{ a: Page; b: Page; code: string; close(): Promise<void> }> {
+  const pa = await openPhone(browser, names[0], query, base, size);
+  const pb = await openPhone(browser, names[1], query, base, size);
   const { page: a } = pa;
   const { page: b } = pb;
   await expect(a.getByTestId(ID.create)).toBeEnabled();
