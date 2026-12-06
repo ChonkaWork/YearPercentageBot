@@ -1,0 +1,85 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-body); font-weight: 600; font-size: 16px; color: var(--text); background-color: var(--night-1);
+  /* two very faint roof beams and a warm glow from the top-left, where the candle sits */
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 217, 138, .10), transparent 55%),
+    linear-gradient(112deg, transparent 0 38%, rgba(255, 255, 255, .03) 38% 39.5%, transparent 39.5% 100%),
+    linear-gradient(108deg, transparent 0 66%, rgba(255, 255, 255, .03) 66% 67.5%, transparent 67.5% 100%);
+  background-attachment: fixed;
+  overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+
+/* cards and tiles: the painter's SVG fills a box with the card's proportions */
+.card-box { display: block; aspect-ratio: 5 / 7; width: 100%; }
+.card-box > svg { display: block; width: 100%; height: 100%; }
+.tile-box { display: block; width: 100%; height: 100%; }
+.tile-box > svg { display: block; width: 100%; height: 100%; }
+
+.screen { height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 14px) 12px calc(var(--safe-b) + 8px); gap: 8px; overflow-y: auto; overflow-x: hidden; max-width: 520px; margin: 0 auto; position: relative; }
+.btn {
+  min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--text-soft); background: transparent; color: var(--text);
+  font-weight: 800; font-size: 17px; text-align: center; transition: transform 90ms var(--ease), background .15s;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { background: var(--night-3); color: var(--text-soft); border-color: transparent; cursor: default; }
+.btn.primary { background: var(--candle); color: var(--ink); border-color: var(--candle-hot); }
+.btn-ghost { background: transparent; }
+.sec { font-family: var(--font-display); font-weight: 400; font-size: 24px; letter-spacing: .02em; color: var(--candle); margin-top: 6px; }
+.sec.big { font-size: 32px; }
+.note { color: var(--text-soft); font-size: 15px; line-height: 1.3; }
+.note.soft { font-size: 13px; }
+.note.err, .err { color: var(--bad); }
+.center-col { margin: auto; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-soft); }
+.field.grow { flex: 1; }
+input { min-height: 48px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--night-3); background: var(--night-0); font-size: 18px; user-select: text; -webkit-user-select: text; width: 100%; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+
+/* bare shell screens (WS-B restyles these in shell.css) */
+.title { gap: 8px; padding-bottom: 20px; }
+.title h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1; color: var(--candle); text-align: center; }
+.subtitle { font-family: var(--font-display); font-size: 20px; text-align: center; }
+.tagline { font-size: 14px; color: var(--text-soft); line-height: 1.3; text-align: center; }
+.panel { background: var(--night-2); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.rooms { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rooms .btn { width: 100%; }
+.join-row { display: flex; gap: 8px; align-items: flex-end; }
+.lobby { align-items: center; text-align: center; justify-content: center; gap: 12px; }
+.lobby-title { font-family: var(--font-display); font-weight: 400; font-size: 30px; color: var(--candle); }
+.room-code { font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: .14em; padding-left: .14em; }
+.seats { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.seat { padding: 10px; border-radius: 12px; border: 1px dashed var(--wick); color: var(--text-soft); }
+.seat.on { border-style: solid; color: var(--text); background: var(--night-2); }
+.placeholder-view { font-size: 11px; line-height: 1.25; white-space: pre-wrap; overflow: auto; user-select: text; -webkit-user-select: text; }
+.plain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.plain-strip { display: flex; gap: 6px; overflow-x: auto; }
+.plain-strip > * { flex: none; width: 60px; }
+
+/* toasts, banner */
+.toasts { position: fixed; left: 0; right: 0; top: calc(var(--safe-t) + 10px); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; padding: 0 12px; }
+.toast { background: rgba(15, 11, 20, .96); border: 1px solid var(--candle); border-radius: 12px; padding: 4px 10px; font-size: 13.5px; line-height: 1.25; max-width: 340px; text-align: center; animation: toast-in .2s var(--ease); box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.toast.error { border-color: var(--bad); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+.net-banner { position: fixed; left: 0; right: 0; top: 0; z-index: 40; background: var(--candle); color: var(--ink); text-align: center; font-weight: 800; font-size: 14px; padding: 4px 8px; }
+.net-banner.offline { background: var(--bad); }
+
+/* sheets */
+.sheet-root { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(5, 3, 8, .7); animation: fade .2s; }
+.sheet { position: relative; width: 100%; max-width: 520px; max-height: 88dvh; display: flex; flex-direction: column; gap: 8px; background: var(--night-2); border-radius: 18px 18px 0 0; padding: 14px 14px calc(var(--safe-b) + 12px); overflow: hidden; animation: sheet-up .2s var(--ease); }
+.sheet-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 26px; color: var(--candle); }
+.sheet-body { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; touch-action: pan-y; min-height: 0; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
+.confirm-text { font-size: 17px; }
+.confirm-row { display: flex; gap: 8px; } .confirm-row .btn { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
