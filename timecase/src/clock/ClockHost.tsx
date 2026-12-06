@@ -1,40 +1,68 @@
-// STUB (step 0): a list of part buttons (`part-<id>`) that call `onTap`. WS-B replaces this file with the 3D clock behind a flat fallback
-// (docs/PLAN.md 5); keep the default export-free named export `ClockHost` and the `ClockProps` contract of ./api.
-import { useEffect, useRef, type ReactElement } from 'react';
-import { fmt, timeText, UK } from '../content/uk';
+// Mounts the clock: the 3D scene (lazy, so the Title does not pay for three.js) or the flat clock (docs/PLAN.md 5.8). Falls back to the flat clock on
+// `?flat`, when the scene cannot load or throws (no WebGL), and when WebGL is lost for good, without a reload. Also owns the debug hooks of the clock.
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { UK } from '../content/uk';
+import { debugHooks } from '../game/debugApi';
+import { urlParams } from '../game/sessionHost';
+import { useApp } from '../state/store';
+import '../styles/clock.css';
 import type { ClockHandle, ClockProps, PartId } from './api';
+import { ClockFlat } from './ClockFlat';
 
-const PARTS: PartId[] = ['dial', 'rosette0', 'rosette1', 'rosette2', 'rosette3', 'drawer', 'backdoor', 'plate', 'bflap', 'letter', 'under'];
+/** What the host adds to the contract of ./api: the tilt of the 2026 clock (the ui state lives in the store) and a failure report. */
+export interface HostExtras { onTilt?(tilted: boolean): void; onFail?(reason: string): void }
 
-export function ClockHost({ model, onTap, onHandle }: ClockProps): ReactElement {
-  const root = useRef<HTMLDivElement>(null);
+const Clock3D = lazy(() => import('./Clock3D'));
+
+class Boundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError(): { failed: boolean } { return { failed: true }; }
+  componentDidCatch(): void { this.props.onError(); }
+  render(): ReactNode { return this.state.failed ? null : this.props.children; }
+}
+
+/** The default for `onTilt`: the store. Lying down closes the back, which would otherwise swing through the table. */
+function storeTilt(tilted: boolean): void {
+  useApp.getState().setClockUi(tilted ? { tilted: true, backOpen: false } : { tilted: false });
+}
+
+export function ClockHost(props: ClockProps & HostExtras): ReactElement {
+  const [flat, setFlat] = useState(() => urlParams().has('flat'));
+  const alive = useRef(true);
+  const latest = useRef(props);
+  latest.current = props;
+  const handle = useRef<(ClockHandle & { press?(p: PartId): void }) | null>(null);
+
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const fail = useCallback((): void => { if (alive.current) setFlat(true); }, []);
+  const forward = useCallback((h: ClockHandle | null): void => {
+    handle.current = h;
+    latest.current.onHandle?.(h);
+  }, []);
+  const onTilt = props.onTilt ?? storeTilt;
+
+  // the debug hooks of `window.__timecase.clock` follow the live handle
   useEffect(() => {
-    if (!onHandle) return;
-    const handle: ClockHandle = {
-      kind: 'flat',
-      resetView: () => {},
-      partPoint: (part) => {
-        const el = root.current?.querySelector(`[data-testid="part-${part}"]`);
-        const r = el?.getBoundingClientRect();
-        return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
-      },
-      pick: () => null,
-      camera: () => ({ azimuth: 0, polar: 0, distance: 0, target: [0, 0, 0] }),
-      setCamera: () => {},
-      stats: () => ({ kind: 'flat', frames: 0, drawCalls: 0, triangles: 0, lastFrameMs: 0, idle: true, pixelRatio: 1 }),
+    const prev = { ...debugHooks.clock };
+    debugHooks.clock = {
+      kind: () => handle.current?.kind ?? null,
+      tap: (part) => { const h = handle.current; if (h?.press) h.press(part as PartId); else latest.current.onTap(part as PartId); },
+      point: (part) => handle.current?.partPoint(part as PartId) ?? null,
+      pick: (x, y) => handle.current?.pick(x, y) ?? null,
+      camera: () => handle.current?.camera() ?? null,
+      setCamera: (c) => handle.current?.setCamera(c),
+      stats: () => handle.current?.stats() ?? null,
     };
-    onHandle(handle);
-    return () => onHandle(null);
-  }, [onHandle]);
-  const h = model.preview ?? model.hands;
+    return () => { debugHooks.clock = prev; };
+  }, []);
+
+  const p = { ...props, onHandle: forward, onTilt, onFail: fail };
+  if (flat) return <ClockFlat key={`flat-${props.model.side}`} {...p} />;
   return (
-    <div ref={root} data-testid="clock" data-kind="flat">
-      <p data-testid="clock-time">{fmt(UK.clockTime, { time: timeText(h.h, h.m) })}</p>
-      <p className="note">{UK.clockFlatNote}</p>
-      <div className="parts">
-        {PARTS.map((p) => <button key={p} type="button" className="btn" data-testid={`part-${p}`} onClick={() => onTap(p)}>{p}</button>)}
-      </div>
-      <pre className="placeholder-view" data-testid="clock-model">{JSON.stringify(model)}</pre>
-    </div>
+    <Boundary onError={fail}>
+      <Suspense fallback={<div className="clock-root" data-testid="clock-loading" data-side={props.model.side}><p className="note">{UK.clockLoading}</p></div>}>
+        <Clock3D {...p} />
+      </Suspense>
+    </Boundary>
   );
 }

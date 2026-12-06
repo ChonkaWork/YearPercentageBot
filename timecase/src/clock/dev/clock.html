@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Clock harness</title>
+    <style>
+      html, body { margin: 0; background: #14161c; color: #ece7da; font: 14px sans-serif; }
+      .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; justify-content: center; }
+      .bar button, .bar select { background: #232845; color: #eceaf6; border: 1px solid #3a4070; border-radius: 8px; padding: 8px 10px; font: inherit; }
+      #frame { margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./harness.tsx"></script>
+  </body>
+</html>
