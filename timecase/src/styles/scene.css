@@ -1,0 +1,66 @@
+/* The two scenes, the spot sheet, the index and the Papers tab (docs/PLAN.md 3.3, 3.6, 11). */
+.scene-tab { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.scene-cap { font-size: 16px; line-height: 1.25; color: var(--muted); }
+.scene-frame { position: relative; width: 100%; aspect-ratio: 360 / 420; max-height: calc(100dvh - 250px); margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0b0806; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.scene-frame .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: filter .6s; }
+.scene-frame.dim .scene-svg { filter: brightness(.5) saturate(.6); }
+.scene-hint { margin-top: -2px; }
+.scene-list-title { font-size: 17px; margin-top: 2px; }
+.hot { position: absolute; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hot:active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.hot:focus-visible { outline: 3px solid var(--accent); }
+.hot.pulse { outline: 2px solid var(--accent); outline-offset: -2px; animation: hot-pulse 2.2s ease-in-out infinite; }
+@keyframes hot-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); outline-color: color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent); outline-color: var(--accent); } }
+.scene-svg .hand { transition: transform .6s var(--ease); }
+.scene-svg .rain { animation: rain 1.4s linear infinite; }
+@keyframes rain { from { transform: translate(0, 0); } to { transform: translate(-4px, 26px); } }
+.scene-svg .lamp-glow { animation: lamp 5s ease-in-out infinite alternate; }
+@keyframes lamp { 0% { opacity: 1; } 35% { opacity: .9; } 55% { opacity: .97; } 100% { opacity: .86; } }
+.scene-svg .ember { animation: ember 2.6s ease-in-out infinite alternate; }
+@keyframes ember { from { opacity: .65; } to { opacity: 1; } }
+.scene-svg .led-glow { animation: led 7s ease-in-out infinite alternate; }
+@keyframes led { from { opacity: 1; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-svg .rain, .scene-svg .lamp-glow, .scene-svg .ember, .scene-svg .led-glow, .hot.pulse { animation: none; }
+  .scene-svg .hand { transition: none; }
+  .scene-frame .scene-svg { transition: none; }
+  .hot.pulse { box-shadow: inset 0 0 10px color-mix(in srgb, var(--accent) 40%, transparent); }
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.chip.fresh { border-color: var(--accent); }
+.chip-dot { color: var(--accent); font-size: 14px; line-height: 1; }
+
+/* the sheets: lists of papers */
+.spot-body, .index-body { display: flex; flex-direction: column; gap: 10px; }
+.spot-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.row-btn { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 17px; }
+.row-btn.fresh { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.row-title { flex: 1; min-width: 0; font-weight: 700; line-height: 1.2; }
+.row-act { flex: none; font-size: 14px; color: var(--muted); }
+.row-btn.fresh .row-act { color: var(--accent); font-weight: 700; }
+.spot-extra { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.spot-extra h3, .paper-group h3 { font-size: 17px; }
+.tray-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-height: 56px; }
+.tray-row .mark { display: block; font-style: normal; font-size: 13px; color: var(--accent); font-weight: 400; }
+.mini-btn { flex: none; min-height: 44px; max-width: 48%; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1.15; }
+.mini-btn:disabled { opacity: .45; border-color: var(--line); }
+.btn.wide { width: 100%; }
+.lab-item { font-weight: 700; }
+.index-prompt { font-size: 16px; line-height: 1.35; }
+.index-ask { font-weight: 700; }
+.index-pad .keypad { max-width: 320px; margin: 0 auto; }
+.index-pad .keypad-key { min-height: 52px; font-size: 22px; }
+.index-pad .code-display { font-size: 34px; letter-spacing: 4px; }
+.index-pad.shake { animation: shake .4s; }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .index-pad.shake { animation: none; } }
+.index-wrong { font-weight: 700; }
+
+/* the Papers tab */
+.papers-tab { display: flex; flex-direction: column; gap: 10px; }
+.paper-group { display: flex; flex-direction: column; gap: 6px; }
+.kind-ico { flex: none; width: 22px; height: 26px; border-radius: 3px; border: 2px solid var(--accent); position: relative; }
+.kind-ico.doc::after { content: ''; position: absolute; left: 3px; right: 3px; top: 6px; height: 2px; background: var(--accent); box-shadow: 0 5px 0 var(--accent), 0 10px 0 var(--accent); }
+.kind-ico.card { border-radius: 6px; height: 20px; }
+.badge { flex: none; font-size: 12px; font-weight: 700; color: #1b1208; background: var(--accent); border-radius: 999px; padding: 3px 9px; }

@@ -1,27 +1,28 @@
-// STUB (step 0). WS-C replaces this file: it draws the node `useApp(s => s.node)` of my view over everything, as `CardSheet` or `DocViewer`
-// (docs/PLAN.md 3.3, 4). Contract: `<NodeLayer />` takes no props and is mounted once in src/App.tsx via src/ui/slots.ts.
-import type { ReactElement } from 'react';
-import { UK } from '../../content/uk';
-import { send } from '../../game/sessionHost';
+// Draws the node `useApp(s => s.node)` of my view over everything: a card as `CardSheet`, a document as `DocViewer` (docs/PLAN.md 3.3, 4).
+// Contract: `<NodeLayer />` takes no props and is mounted once in src/App.tsx via src/ui/slots.ts. The viewer and its art are a separate chunk.
+import { lazy, Suspense, useEffect, type ReactElement } from 'react';
 import { useApp } from '../../state/store';
+import { CardSheet } from './CardSheet';
+
+const DocViewer = lazy(() => import('./DocViewer').then((m) => ({ default: m.DocViewer })));
 
 export function NodeLayer(): ReactElement | null {
   const id = useApp((s) => s.node);
   const view = useApp((s) => s.snap.view);
   const close = useApp((s) => s.closeNode);
   const setSeenRev = useApp((s) => s.setSeenRev);
-  const n = id ? view?.opened.find((x) => x.id === id) : undefined;
-  if (!n) return null;
+  const inGame = view?.phase === 'play' || view?.phase === 'final' || view?.phase === 'done';
+  // fetch the viewer chunk while the player is still reading the scene, so that the first paper opens at once
+  useEffect(() => {
+    if (!inGame) return;
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void) => void };
+    const load = (): void => { void import('./DocViewer'); };
+    if (w.requestIdleCallback) w.requestIdleCallback(load); else setTimeout(load, 800);
+  }, [inGame]);
+  const n = id && view ? view.opened.find((x) => x.id === id) : undefined;
+  if (!n || !view) return null;
   const done = (): void => { if (n.kind === 'doc') setSeenRev(n.id, n.rev); close(); };
-  return (
-    <div className="overlay" data-testid={n.kind === 'doc' ? 'doc-viewer' : 'card-sheet'}>
-      <button type="button" className="btn" data-testid={n.kind === 'doc' ? 'btn-doc-close' : 'btn-card-close'} onClick={done}>{UK.btnClose}</button>
-      <h2>{n.title}</h2>
-      <p data-testid="node-text">{n.text}</p>
-      {n.doc ? <pre className="placeholder-view" data-testid="node-doc">{JSON.stringify(n.doc, null, 1)}</pre> : null}
-      <button type="button" className="btn" data-testid={n.pinned ? 'btn-unpin' : 'btn-pin'} onClick={() => send({ t: 'pin', node: n.id, on: !n.pinned })}>
-        {n.pinned ? UK.btnUnpin : UK.btnPin}
-      </button>
-    </div>
-  );
+  const side = view.sides[view.side].name;
+  if (n.kind === 'doc' && n.doc) return <Suspense fallback={null}><DocViewer key={n.id} n={n} side={side} onClose={done} /></Suspense>;
+  return <CardSheet key={n.id} n={n} side={side} onClose={done} />;
 }
