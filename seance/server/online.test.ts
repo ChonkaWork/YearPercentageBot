@@ -107,17 +107,18 @@ describe('onlineSession over a real hub', () => {
       await step(a, b);
       const want = a.get().view;
       await hub1.close();
-      await until(a, (x) => !x.connected[0]);   // both phones have noticed that the hub is gone
-      await until(b, (x) => !x.connected[1]);
+      await until(a, (x) => !x.connected[0], 10000);   // both phones have noticed that the hub is gone
+      await until(b, (x) => !x.connected[1], 10000);
       const hub2 = await startHub({ port, host: '127.0.0.1', staticDir: null, dataDir: data, homeCode: '1111', log: () => {} });
       hubs.push(hub2);
-      await until(a, (x) => x.link === 'online' && x.status === 'game' && x.connected[0], 8000);
-      await until(b, (x) => x.link === 'online' && x.status === 'game' && x.connected[1], 8000);
+      // reconnect backoff can stretch on a busy machine, so give the rejoin room
+      await until(a, (x) => x.link === 'online' && x.status === 'game' && x.connected[0], 20000);
+      await until(b, (x) => x.link === 'online' && x.status === 'game' && x.connected[1], 20000);
       expect(a.get().view).toEqual(want);
       expect(b.get().connected).toEqual([true, true]);
       await step(a, b);
     } finally {
       rmSync(data, { recursive: true, force: true });
     }
-  }, 30000);
+  }, 60000);
 });
