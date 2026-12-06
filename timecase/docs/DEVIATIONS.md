@@ -43,6 +43,8 @@ No change to `case.json`, `uk.ts`, `types.ts`, `src/clock/api.ts`, `src/shared/*
 - **Result:** `btn-to-title` is outside the sticky footer, which holds only `btn-again` and its status.
 - **e2e:** `openPhone` and `seatTwo` take an optional viewport (default 412x915); `helpers.ts` gained `stepUntil`, `readyBoth`, `ownHub`. Only the first room of a hub gets the code 1111, so specs read the code from the lobby. The reconnect spec's own hub uses `E2E_PORT_RESTART2` (default 4379); the step 0 smoke spec keeps `E2E_PORT_RESTART`.
 - **Ports.** `vite.config.ts` still says 5273 / 4273 (step 0); the 5375 / 4375 of the task are not wired in (no dev server is needed by the specs; `vite --port 5375` works).
+- **Sheet back-gesture race fixed** (`src/ui/common/Sheet.tsx`, found by WS-C). `history.back()` is asynchronous, so a `pushState` made while our own pop was in flight was traversed away (page left or entry lost). Now nothing is pushed while a pop of our own is pending; the entry is pushed when that `popstate` lands (400 ms safety timeout). `e2e/shell.spec.ts` closes one node and opens another with gaps of 0..40 ms and checks the URL, the game screen and that Back closes the node; it fails on the old code. WS-C's 150 ms wait in `e2e/doc.spec.ts` is removed.
+- **No literal placeholders:** the header `{n}` bug (`fmt(UK.headerMine, v.mine)` used the wrong keys) is fixed; `e2e/shell.spec.ts` scans `document.body.innerText` for `/\{[a-zA-Z]+\}/` on the brief, every tab of both times, the final panes and the result.
 - **Screens** are produced by `e2e/screens.spec.ts` (`SHOTS=<dir>`), copied to `docs/screens/`.
 
 

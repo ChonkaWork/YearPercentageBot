@@ -9,17 +9,33 @@ let entry = false;
 let ignorePop = 0;
 let listening = false;
 
+function push(): void {
+  try { history.pushState({ timecase: 1 }, ''); entry = true; } catch { /* no history */ }
+}
+
+// history.back() is asynchronous: a pushState issued before its popstate arrives would be traversed away again (or leave the page). So while a
+// pop of our own is in flight (`ignorePop > 0`) nothing is pushed; the push is made when that popstate lands (or after a safety timeout).
 function sync(): void {
-  if (open.length > 0 && !entry) { try { history.pushState({ timecase: 1 }, ''); entry = true; } catch { /* no history */ } }
-  else if (open.length === 0 && entry) {
+  if (open.length > 0 && !entry) {
+    if (ignorePop === 0) push();
+  } else if (open.length === 0 && entry) {
     setTimeout(() => {
-      if (open.length === 0 && entry) { entry = false; ignorePop++; try { history.back(); } catch { ignorePop--; } }
+      if (open.length === 0 && entry) {
+        entry = false;
+        ignorePop++;
+        try { history.back(); } catch { ignorePop--; return; }
+        setTimeout(() => { if (ignorePop > 0) { ignorePop = 0; sync(); } }, 400);   // the popstate never came
+      }
     }, 0);
   }
 }
 
 function onPop(): void {
-  if (ignorePop > 0) { ignorePop--; return; }
+  if (ignorePop > 0) {
+    ignorePop--;
+    if (ignorePop === 0) sync();                       // something opened while our own back was in flight: push its entry now
+    return;
+  }
   entry = false;
   open[open.length - 1]?.cb();
   setTimeout(sync, 0);

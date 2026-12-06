@@ -75,7 +75,6 @@ const open = async (page: Page, id: string): Promise<void> => {
 const close = async (page: Page): Promise<void> => {
   await page.getByTestId('btn-doc-close').click();
   await expect(page.getByTestId('doc-viewer')).toHaveCount(0);
-  await page.waitForTimeout(150);          // the back-gesture bookkeeping of common/Sheet.tsx settles (see DEVIATIONS.md, WS-C)
 };
 
 /** Sizes of every `data-tiny` thing on the open page, in screen px at the current zoom. */
