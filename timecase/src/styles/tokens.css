@@ -1,0 +1,15 @@
+/* Palettes (docs/PLAN.md 11). The neutral one is used outside the game (title, lobby, brief, final, result); the two sides switch with `data-side` on the game root. */
+:root {
+  --bg: #14161c; --panel: #1f232c; --ink: #ece7da; --muted: #a8a496; --accent: #c9a45a; --line: #343a47; --paper: #f1e6cc; --danger: #d0553f;
+  --paper-ink: #2a2118;
+  --font-body: 'Alegreya', Georgia, serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+[data-side='past'] {
+  --bg: #1b130d; --panel: #2a1d13; --ink: #f3e6cf; --muted: #b89f7c; --accent: #e0a03c; --line: #4a3524; --paper: #f1e6cc; --danger: #d0553f;
+}
+[data-side='present'] {
+  --bg: #e9edf0; --panel: #ffffff; --ink: #1c2733; --muted: #5b6b7a; --accent: #2f6f8f; --line: #c9d2d9; --paper: #f6f1e3; --danger: #b3412f;
+  --paper-ink: #1c2733;
+}

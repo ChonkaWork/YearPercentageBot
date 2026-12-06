@@ -1,0 +1,45 @@
+{
+  "name": "trynadtsiatyi-udar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Trynadtsiatyi udar - a co-operative detective across time for two phones, with a 3D mantel clock",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "node scripts/check-case.mjs",
+    "hub": "tsx server/hub.ts --no-static",
+    "lan": "npm run build && tsx server/hub.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "5.3.1",
+    "@fontsource/bad-script": "5.3.1",
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/marck-script": "5.3.1",
+    "@fontsource/old-standard-tt": "5.3.1",
+    "@fontsource/pt-mono": "5.3.1",
+    "qrcode-terminal": "0.12.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.170.0",
+    "ws": "8.23.1",
+    "zustand": "4.5.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/three": "0.170.0",
+    "@types/ws": "8.18.2",
+    "@vitejs/plugin-react": "4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
+  }
+}
