@@ -6,6 +6,7 @@ import '@fontsource/alegreya/cyrillic-ext-700.css';
 import '@fontsource/alegreya/latin-700.css';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/shell.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installDebugApi } from './game/debugApi';

@@ -28,6 +28,27 @@ See `src/ui/slots.ts` and the header comment of each stub.
 
 ## WS-A (shell and flow)
 
+No change to `case.json`, `uk.ts`, `types.ts`, `src/clock/api.ts`, `src/shared/*` or the shape of the store.
+
+### Choices where the plan was silent
+- **Toasts: latest wins.** `Toasts.tsx` shows the newest toast of the queue and drops the older ones, 4 s, tap to dismiss. `deriveEffects` therefore orders its toasts by importance (a changed document and the first sync come last). On the first sync the present sees `syncDone`, not `toastHandsMoved`.
+- **Toasts and dots skip seat switches** (solo) and any pair of snapshots that is not `play` to `play` of one side. `partnerBack` and `toastPartnerFinal` (both in `uk.ts`, not in the plan table) are also derived. `code_wrong` toasts the note's own text.
+- **Dots** exist for clock (hands, drawer item, flap), papers (a changed document) and notebook (hint, partner pin, partner's final vote); never for the scene (the store has no scene dot).
+- **Side palette on `<html>`.** `App.tsx` sets `data-side` on `<html>` while the phase is `play`, so `NodeLayer`, sheets and toasts (mounted outside the game screen) wear the side's colours; the game root keeps its own `data-side`.
+- **Game frame DOM.** The tab area is `tab-body` > `tab-scroll` (so the Scene sync card is an overlay that does not scroll). The old stub wrapper id `tab-<tab>-content` is gone: tab components own their ids.
+- **Solo strip** is rendered by `GameScreen` inline above the tab bar in `play` and by `App` as a fixed bar on the other screens (one component, `inline` prop).
+- **Net banner** also shows `partnerAway` (online, partner seat disconnected). It sits under the header in the game.
+- **Final** reuses `PapersTab` (WS-C) for the papers pane and `Notebook` with `inFinal` for the notebook pane (no hints, no vote). The header hint button asks the notebook to scroll to the hints through `src/game/notebookNav.ts`.
+- **Brief** shows the two times as a small link diagram (names from the view) inside the side card; the `my-side` test id holds `side · tagline`.
+- **Result:** `btn-to-title` is outside the sticky footer, which holds only `btn-again` and its status.
+- **e2e:** `openPhone` and `seatTwo` take an optional viewport (default 412x915); `helpers.ts` gained `stepUntil`, `readyBoth`, `ownHub`. Only the first room of a hub gets the code 1111, so specs read the code from the lobby. The reconnect spec's own hub uses `E2E_PORT_RESTART2` (default 4379); the step 0 smoke spec keeps `E2E_PORT_RESTART`.
+- **Ports.** `vite.config.ts` still says 5273 / 4273 (step 0); the 5375 / 4375 of the task are not wired in (no dev server is needed by the specs; `vite --port 5375` works).
+- **Sheet back-gesture race fixed** (`src/ui/common/Sheet.tsx`, found by WS-C). `history.back()` is asynchronous, so a `pushState` made while our own pop was in flight was traversed away (page left or entry lost). Now nothing is pushed while a pop of our own is pending; the entry is pushed when that `popstate` lands (400 ms safety timeout). `e2e/shell.spec.ts` closes one node and opens another with gaps of 0..40 ms and checks the URL, the game screen and that Back closes the node; it fails on the old code. WS-C's 150 ms wait in `e2e/doc.spec.ts` is removed.
+- **No literal placeholders:** the header `{n}` bug (`fmt(UK.headerMine, v.mine)` used the wrong keys) is fixed; `e2e/shell.spec.ts` scans `document.body.innerText` for `/\{[a-zA-Z]+\}/` on the brief, every tab of both times, the final panes and the result.
+- **Clock parts and the 44 px rule.** `bigEnough` in `e2e/helpers.ts` skips `part-*`: in the 3D clock they are 1 px accessibility proxies (taps go through picking, with an assist radius), in the flat clock they are shapes of the drawing (rosettes 37 px, drawer 111x36 at 360 px). Every other button is checked at 44x44. `happy.spec.ts` therefore taps the dial with a real touch at `api.clock.point('dial')`.
+- **Merge notes.** WS-C and WS-B merged without conflicts. The hands sheet fits under the real header (screenshot `07a-hands-sheet-night.png`). A solo seat switch resets the clock camera (WS-B, accepted).
+- **Screens** are produced by `e2e/screens.spec.ts` (`SHOTS=<dir>`), copied to `docs/screens/`.
+
 
 ## WS-B (the clock)
 
