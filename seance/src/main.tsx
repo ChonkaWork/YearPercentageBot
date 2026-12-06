@@ -9,7 +9,7 @@ import '@fontsource/nunito/cyrillic-ext-800.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/tokens.css';
 import './styles/base.css';
-// WS-A adds './styles/game.css' here.
+import './styles/game.css';
 import './styles/shell.css';
 import './styles/finale.css';
 import { createRoot } from 'react-dom/client';

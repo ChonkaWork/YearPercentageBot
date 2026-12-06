@@ -8,8 +8,8 @@ import { Confirm } from './ui/common/Confirm';
 import { ConnectionBanner } from './ui/common/ConnectionBanner';
 import { Frame } from './ui/common/Frame';
 import { Toasts } from './ui/common/Toasts';
-// Step-0 placeholder: WS-A swaps `GameScreen` for `./ui/game/GameScreen`.
-import { GameScreen } from './ui/common/stubs';
+import { useRevealBusy } from './game/revealControl';
+import { GameScreen } from './ui/game/GameScreen';
 import { HowToSheet } from './ui/screens/HowToSheet';
 import { LobbyScreen } from './ui/screens/LobbyScreen';
 import { ResultScreen } from './ui/screens/ResultScreen';
@@ -32,8 +32,10 @@ function Screen(): ReactElement {
   const snap = useApp((s) => s.snap);
   const giveUp = useApp((s) => s.giveUpResume);
   const v = snap.view;
+  const busy = useRevealBusy(v);
   if (snap.status === 'game' && v) {
-    if (v.phase !== 'done') return <GameScreen v={v} />;
+    // the last pick's reveal plays on the game screen before the result takes over
+    if (v.phase !== 'done' || busy) return <GameScreen />;
     if (v.result) return <ResultScreen key={v.game} v={v} />;
   }
   if (snap.status === 'lobby') return <LobbyScreen />;
