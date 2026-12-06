@@ -34,3 +34,25 @@ See `src/ui/slots.ts` and the header comment of each stub.
 
 ## WS-C (paper and places)
 
+Files: `src/ui/doc/**` (viewer, page, blocks, `zoom.ts` + test, textures, `art/*`, `CardSheet`, `NodeLayer`, `fonts.ts`, a dev page `dev/docs.html`, never built), `src/ui/scene/**`, `src/styles/doc.css`, `scene.css`, `e2e/doc.spec.ts`. The viewer and its art are a lazy chunk (`DocViewer-*.js`), prefetched when the game starts; the entry chunk is unchanged in kind and `bundle.test.ts` passes.
+
+### Choices where the plan was silent
+- **Art text is SVG `<text>`**, not HTML: street names follow curved roads, house numbers sit in plots. Page text (all blocks) stays HTML. Art still has no text literal; every string comes from `labels`.
+- **Rows**: the 58/66 px row font shrinks per table (consecutive rows with equal widths) so that no word spills out of a narrow column (`№`, `Видав`); tiny rows keep 13/15 px. Size-1 headings (the masthead) shrink to fit one line.
+- **Newspaper**: padding 80/70 instead of 90 so the 620 px choir photo fits a column; text is justified and hyphenated (`lang="uk"`).
+- **Lab reports** (`a_lab_*`, paper `form`) get a modern white look, chosen by node id prefix; the other `form` papers get punched holes.
+- **`zoomTo(over, x, y)`** puts the page point (x, y) in the middle of the stage at `over` x fit (instant, clamped). `doc()` returns `{ scale, fit, tx, ty }`.
+- **Revision**: the viewer shows the badge `UK.docChanged` when `seenRev[id]` differs from the current `rev`, also while the paper is open; blocks that differ from the last version seen in this session get a one-time yellow marker. `seenRev` is set on close.
+- **Hotspots**: the clock spot also pulses while a `part:` node is unopened. A spot with one node and no extras opens it directly; `tray` (after `p_tray`), `lab`, and an empty `cabinet` always open the sheet. The `index` spot always opens the index sheet. The index sheet lists the opened/available `spot:index` nodes as «Знайдено» (the client does not know which code gave which node). The wrong-code line uses the `code_wrong` note text; the cost is the change of `penalties.wrong`, `UK.wrongFree` when none.
+- Stash and unstash push a toast (`stashDone`/`unstashDone`).
+- Scenes dim until `view.synced`; the sync card is WS-A's.
+
+### Latent bug in `src/ui/common/Sheet.tsx` (not mine, not changed)
+`useBackClose` can race: if a sheet or viewer closes and another opens within a few ms, a pending `history.back()` pops the new entry and a later close goes back past the app (page navigates away). Humans cannot hit it; the e2e waits 150 ms after closing a paper.
+
+### Tiny lines (checked by `doc.spec.ts` for all 19 at 360 and 412 px: < 5 px at fit, >= 11 px at 4x, plus no overflow or clipped text)
+`p_label` (number `№ 1178`, date); `p_calendar` (3 lines: 20:00, 20¼, the saint's day); `p_papers` (3 pencil lines); `p_journal` (14 ledger rows incl. 1187); `p_portrait` (inscription); `p_draft` (2 lines); `a_blueprint` (3 notes); `a_news36` (alibi note, photo caption, advert); `a_protocol` (pencil line, both variants); `a_map` (house numbers, 6 owner lines); `a_lab_*` (last line); `a_rx1..3`, `a_parish`, `a_clip58` (notes). Choir clock face 46 px, hands 8:50 (checked in the spec).
+
+### Open
+- Pinch feel on a real phone was only tested through CDP touch events.
+- Screenshots are in the scratchpad, not in the repo.
