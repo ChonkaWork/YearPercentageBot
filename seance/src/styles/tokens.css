@@ -1,0 +1,10 @@
+:root {
+  --night-0: #0f0b14; --night-1: #17131c; --night-2: #241d2c; --night-3: #33293d;   /* page, base, panel, raised / tile */
+  --text: #f3ead6; --text-soft: #b9aecb;                         /* on --night-1: 15.3:1 and 8.7:1 */
+  --candle: #ffd98a; --candle-hot: #ffb347; --wick: #4a3f52;     /* confirm, target ring, flame; burnt notch */
+  --photo: #f6eedd; --photo-shade: #d9cdb4; --ink: #2a2233;      /* photograph border; text on --photo (13.2:1) and on --candle (11.3:1) */
+  --ok: #8fe0b0; --bad: #ff8a73;
+  --font-display: 'Yeseva One', serif; --font-body: 'Nunito', sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}

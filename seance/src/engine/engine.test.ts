@@ -224,3 +224,104 @@ describe('view', () => {
     expect(a.yourTurn).toBe(true); expect(b.yourTurn).toBe(false);
   });
 });
+
+// ---------- step 0 additions (docs/PLAN.md 12.1) ----------
+
+describe('step 0: error order, eye, round trip, draws', () => {
+  const fresh = () => newGame(RULES, 21, { now: 0 });
+  const ghostOf = (s: GameState) => s.ghost;
+
+  it('checks errors in the order of 5.2, row by row', () => {
+    const s = fresh();
+    const g = ghostOf(s); const m = medium(s);
+    // send: not_your_role, bad_phase, not_in_hand
+    const send = anySend(s);
+    expect(err(s, m, send)).toBe('not_your_role');
+    expect(err(s, m, { t: 'send', motif: 'moon', palette: 'ash', manner: 'solo' })).toBe('not_your_role');   // role before hand
+    const inGuess = ok(s, g, send);
+    expect(err(inGuess, g, send)).toBe('bad_phase');
+    expect(err(inGuess, m, send)).toBe('not_your_role');                                                      // role before phase
+    const absent = MOTIF_IDS.find((x) => !s.hand.motifs.includes(x))!;
+    expect(err(s, g, { t: 'send', motif: absent, palette: s.hand.palettes[0], manner: s.hand.manners[0] })).toBe('not_in_hand');
+    // draft: not_your_role, bad_phase, no_drafts
+    expect(err(s, m, { t: 'draft' })).toBe('not_your_role');
+    expect(err(inGuess, g, { t: 'draft' })).toBe('bad_phase');
+    expect(err(inGuess, m, { t: 'draft' })).toBe('not_your_role');
+    const noDrafts = ok(ok(s, g, { t: 'draft' }), g, { t: 'draft' });
+    expect(noDrafts.drafts).toBe(0);
+    expect(err(noDrafts, g, { t: 'draft' })).toBe('no_drafts');
+    // eye: not_your_role, bad_phase, no_card
+    expect(err(inGuess, g, { t: 'eye', card: 0 })).toBe('not_your_role');
+    expect(err(s, m, { t: 'eye', card: 0 })).toBe('bad_phase');
+    expect(err(s, g, { t: 'eye', card: 99 })).toBe('not_your_role');
+    expect(err(inGuess, m, { t: 'eye', card: 6 })).toBe('no_card');
+    expect(err(inGuess, m, { t: 'eye', card: -1 })).toBe('no_card');
+    // pick: not_your_role, bad_phase, no_card
+    expect(err(inGuess, g, { t: 'pick', card: 0 })).toBe('not_your_role');
+    expect(err(s, m, { t: 'pick', card: 0 })).toBe('bad_phase');
+    expect(err(inGuess, m, { t: 'pick', card: 6 })).toBe('no_card');
+    expect(err(inGuess, m, { t: 'pick', card: 1.5 })).toBe('no_card');
+    const wrong = ok(inGuess, m, { t: 'pick', card: wrongCard(inGuess) });
+    expect(err(wrong, m, { t: 'pick', card: 0 })).toBe('bad_phase');
+    // a face-down card can be neither picked nor looked at
+    const down = cur(inGuess).cards.findIndex((_, i) => i !== cur(inGuess).target);
+    const afterWrong = ok(ok(inGuess, m, { t: 'pick', card: down }), g, anySend(ok(inGuess, m, { t: 'pick', card: down })));
+    expect(err(afterWrong, m, { t: 'pick', card: down })).toBe('no_card');
+    expect(err(afterWrong, m, { t: 'eye', card: down })).toBe('no_card');
+    // again: bad_phase outside done
+    expect(err(s, g, { t: 'again', on: true })).toBe('bad_phase');
+    expect(err(inGuess, m, { t: 'again', on: true })).toBe('bad_phase');
+  });
+
+  it('eye does not change seq or events, and is cleared by the next pick and the next dream', () => {
+    const s = fresh(); const g = s.ghost; const m = medium(s);
+    const guess = ok(s, g, anySend(s));
+    const looked = ok(guess, m, { t: 'eye', card: 2 });
+    expect(looked.eye).toBe(2);
+    expect(looked.seq).toBe(guess.seq);
+    expect(looked.events).toEqual(guess.events);
+    expect(ok(looked, m, { t: 'eye', card: null }).eye).toBeNull();
+    const down = cur(looked).cards.findIndex((_, i) => i !== cur(looked).target);
+    expect(ok(looked, m, { t: 'pick', card: down }).eye).toBeNull();
+    expect(viewFor(RULES, looked, g).eye).toBe(2);
+    expect(viewFor(RULES, looked, m).eye).toBe(2);
+  });
+
+  it('a JSON round trip mid-game continues to the identical end', () => {
+    const play = (start: GameState, stop: number | null): GameState => {
+      let s = start;
+      for (let i = 0; s.phase !== 'done' && i < 400; i++) {
+        if (stop !== null && s.seq >= stop) return s;
+        const v = viewFor(RULES, s, s.phase === 'dream' ? s.ghost : medium(s));
+        const rnd = rng(v.seq + 1);
+        s = ok(s, s.phase === 'dream' ? s.ghost : medium(s), s.phase === 'dream' ? chooseDream(v, 'kind', rnd) : choosePick(v, READERS.usual, rnd));
+      }
+      return s;
+    };
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const straight = play(newGame(RULES, seed, { now: 0 }), null);
+      const half = play(newGame(RULES, seed, { now: 0 }), 8);
+      expect(half.phase).not.toBe('done');
+      const revived = JSON.parse(JSON.stringify(half)) as GameState;
+      expect(revived).toEqual(half);
+      expect(play(revived, null)).toEqual(straight);
+    }
+  });
+
+  it('draws make the next spread independent of how the current round went', () => {
+    const base = fresh();
+    const m = medium(base); const g = base.ghost;
+    const hit = (s: GameState): GameState => ok(ok(s, g, anySend(s)), m, { t: 'pick', card: cur(s).target });
+    // both paths spend exactly one extra draw (a draft, a refill after a wrong pick) but leave different hands and logs behind
+    const a = hit(ok(base, g, { t: 'draft' }));
+    let b = ok(base, g, anySend(base));
+    b = ok(b, m, { t: 'pick', card: wrongCard(b) });
+    b = hit(b);
+    expect(a.draws).toBe(b.draws);
+    expect(a.rounds).toHaveLength(2);
+    expect(b.rounds).toHaveLength(2);
+    expect(b.rounds[1].cards).toEqual(a.rounds[1].cards);
+    expect(b.rounds[1].target).toBe(a.rounds[1].target);
+    expect(b.candle).not.toBe(a.candle);
+  });
+});
