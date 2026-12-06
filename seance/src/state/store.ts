@@ -1,6 +1,7 @@
 // App state (zustand): the latest session snapshot, the toasts and the shell sheet. The night's own ui state is WS-A's block below.
 import { create } from 'zustand';
 import type { Snapshot } from '../shared/session';
+import { useGameUi } from '../game/gameUi';
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
 
@@ -48,5 +49,6 @@ export const useApp = create<AppState>((set) => ({
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   // >>> WS-A initial values <<<
   // >>> end WS-A initial values <<<
-  reset: () => set({ shellSheet: null, toasts: [], giveUpResume: false }),
+  // WS-A: the night's ui state lives in src/game/gameUi.ts (its own store); leaving a game resets it too
+  reset: () => { useGameUi.getState().reset(); set({ shellSheet: null, toasts: [], giveUpResume: false }); },
 }));
