@@ -106,7 +106,8 @@ export async function noSideScroll(page: Page): Promise<void> {
 }
 
 export async function bigEnough(page: Page): Promise<void> {
-  const small = (await tappables(page)).filter((t) => t.w < 44 || t.h < 44);
+  // the parts of the clock are drawn art with a pick assist (3D: 1 px proxies; flat: shapes of the drawing), not buttons: see DEVIATIONS WS-A
+  const small = (await tappables(page)).filter((t) => (t.w < 44 || t.h < 44) && !t.name.startsWith('part-'));
   expect(small, `smaller than 44x44: ${JSON.stringify(small)}`).toEqual([]);
 }
 

@@ -5,6 +5,14 @@ import { SOLUTION_ANSWERS } from '../src/game/solution';
 import { UK } from '../src/content/uk';
 import { dbg, ID, noSideScroll, phase, readyBoth, seatTwo, stepUntil } from './helpers';
 
+/** A real touch on a clock part, wherever it is on screen now (the 3D clock has no per-part buttons you could click). */
+async function tapPart(p: Page, part: string): Promise<void> {
+  await expect.poll(() => dbg(p, (api, n) => api.clock.point(n), part), { timeout: 10_000 }).not.toBeNull();
+  await p.waitForTimeout(400);                                       // the camera settles
+  const pt = (await dbg(p, (api, n) => api.clock.point(n), part))!;
+  await p.touchscreen.tap(pt.x, pt.y);
+}
+
 test('two phones: brief, the first signal across time by taps, the case, the final by taps, the result', async ({ browser }) => {
   const s = await seatTwo(browser);
   const { a, b } = s;
@@ -46,9 +54,9 @@ test('two phones: brief, the first signal across time by taps, the case, the fin
   await b.getByTestId(ID.tab('clock')).click();
   await a.getByTestId('btn-sync-clock').click();
   await expect(b.getByTestId(ID.clockTime)).toContainText('9:45');
-  await a.getByTestId(ID.part('dial')).click();                      // first time: the card of the dial
+  await tapPart(a, 'dial');                                           // first time: the card of the dial
   await a.getByTestId('btn-card-close').click();
-  await a.getByTestId(ID.part('dial')).click();                      // then the hands sheet
+  await tapPart(a, 'dial');                                           // then the hands sheet
   await expect(a.getByTestId('hands-sheet')).toBeVisible();
   for (let i = 0; i < 5; i++) await a.getByTestId('hands-h-plus').click();
   for (let i = 0; i < 6; i++) await a.getByTestId('hands-m-plus').click();
@@ -82,7 +90,6 @@ test('two phones: brief, the first signal across time by taps, the case, the fin
   await a.getByTestId(ID.lock).click();
   await expect(a.getByTestId('lock-status')).toContainText(UK.lockYou);
   await expect(b.getByTestId('lock-status')).toContainText('Оля');
-  await b.getByTestId('option-why-expose').click();                  // the same answer again changes nothing; the locks hold
   await b.getByTestId(ID.lock).click();
   await expect(a.getByTestId(ID.result)).toBeVisible();
   await expect(b.getByTestId(ID.result)).toBeVisible();

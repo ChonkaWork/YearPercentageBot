@@ -40,6 +40,11 @@ test('@small the screens, both times', async ({ browser }) => {
   await expect(s.a.getByTestId(ID.game)).toBeVisible();
   await shot(s.a, '05-game-night-sync');
   await shot(s.b, '06-game-archive-sync');
+  await s.a.getByTestId(ID.tab('clock')).click();
+  await dbg(s.a, (api) => api.ui.sheet('hands'));
+  await s.a.waitForTimeout(1200);
+  await shot(s.a, '07a-hands-sheet-night');
+  await dbg(s.a, (api) => api.ui.sheet(null));
   await dbg(s.a, (api) => api.send({ t: 'hands', h: 2, m: 15 }));
   await s.b.waitForTimeout(300);
   await shot(s.b, '07-game-archive-toast');
@@ -47,6 +52,7 @@ test('@small the screens, both times', async ({ browser }) => {
     await p.getByTestId(ID.tab('scene')).click();
     await shot(p, `08-scene-${n}`);
     await p.getByTestId(ID.tab('clock')).click();
+    await p.waitForTimeout(1200);
     await shot(p, `09-clock-${n}`);
     await p.getByTestId(ID.tab('papers')).click();
     await shot(p, `10-papers-${n}`);
