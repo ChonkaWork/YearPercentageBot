@@ -21,3 +21,16 @@ Recorded by step 0.
 8. **The zoom arrows have no text of their own:** their aria-labels are the names of the neighbouring cards («Сон 3», «Спогад 4»), because `uk.ts` has no strings for them.
 9. **The ghost's fragment tiles carry the name only as `aria-label` / `title`;** the caption under the preview names the chosen ones (also while only one or two are chosen).
 10. **The send and draft confirmations are `Sheet`s of the game (`send-confirm`, `draft-confirm`),** not step 0's `Confirm`, because the send one carries the 168 x 235 preview.
+
+## WS-B
+
+1. **`src/ui/common/stubs.tsx` is deleted** after both workstreams replaced their placeholders (no import was left).
+2. **The result screen uses its own album (`src/ui/screens/parts.tsx`, `Album`), not WS-A's `AlbumBody`.** It needs the finished game only and the same `album-<n>` ids (n from 1); WS-A's sheet is the in-game one. Both show unfound memories with `albumLost`.
+3. **The gallery is a page of its own, opened with a full navigation to `?gallery`** (`btn-gallery`, back: `btn-gallery-back`), and `main.tsx` then opens no session at all (neither the hub nor a saved local game).
+4. **The finale starts when `App.tsx` mounts `ResultScreen`,** that is after WS-A's `useRevealBusy` turned false; `Finale` hooks `debugHooks.revealSkip` while it is on screen (it calls the previous hook, then ends itself). The finale has its own test ids: `finale`, `finale-tap`, `finale-candle`, `finale-photos`, `finale-photo-<n>`, `finale-stars`, `finale-words`.
+5. **Result extras beyond the plan's ids:** `result-title`, `star-title`, `ghost-says` / `ghost-line`, `result-stats`, `result-candle`, `again-note`, `again-partner`. The result screen scrolls inside `.result-scroll`; the two buttons are a fixed bar under it, so they are always on screen.
+6. **The candle drawn by the shell (`NotchBar`) puts the flame after the last notch that is left;** burnt notches are thin wicks behind it. WS-A's `Candle.tsx` is its own drawing.
+7. **Toasts:** `toastsFor` gives `draftDone` to the ghost's phone only, `candleLow` when the candle drops to 2 or 1, `candleLast` at 0, and `partnerAway` / `partnerBack` online. Rejected intents stay with `sessionHost`.
+8. **How-to `btn-howto-leave`:** inside a game the sheet has a «Вийти з гри» button (the game's top bar has none).
+9. **e2e:** `openPhone` now also accepts the hot-seat curtain and the gallery as its first screen. The hub-restart test uses port 4386 (`E2E_PORT_RESTART`), the main suite 4385 (`E2E_PORT`). Layout checks ignore SVG-internal elements when measuring how far the how-to reaches (painter paths are clipped by their own `svg`).
+10. **`vite.config.ts` still says 5283 / 4283;** the 5483 / 4483 ports of this branch's brief were used through `tsx server/hub.ts --port` only.

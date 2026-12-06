@@ -8,10 +8,12 @@ import { Confirm } from './ui/common/Confirm';
 import { ConnectionBanner } from './ui/common/ConnectionBanner';
 import { Frame } from './ui/common/Frame';
 import { Toasts } from './ui/common/Toasts';
-// Step-0 placeholders. WS-A swaps `GameScreen` for `./ui/game/GameScreen`; WS-B swaps the other three for `./ui/screens/*`.
-import { LobbyScreen, ResultScreen, TitleScreen } from './ui/common/stubs';
 import { useRevealBusy } from './game/revealControl';
 import { GameScreen } from './ui/game/GameScreen';
+import { HowToSheet } from './ui/screens/HowToSheet';
+import { LobbyScreen } from './ui/screens/LobbyScreen';
+import { ResultScreen } from './ui/screens/ResultScreen';
+import { TitleScreen } from './ui/screens/TitleScreen';
 
 function Splash(): ReactElement {
   const snap = useApp((s) => s.snap);
@@ -41,11 +43,12 @@ function Screen(): ReactElement {
   return <TitleScreen />;
 }
 
-/** Sheets that belong to the shell (the game's own sheets live in src/ui/game). WS-B adds the how-to sheet for 'howto'. */
+/** Sheets that belong to the shell (the game's own sheets live in src/ui/game). */
 function ShellSheets(): ReactElement | null {
   const sheet = useApp((s) => s.shellSheet);
   const mode = useApp((s) => s.snap.mode);
   const close = useApp((s) => s.openShellSheet);
+  if (sheet === 'howto') return <HowToSheet />;
   if (sheet === 'leave') {
     return <Confirm testId="leave-sheet" title={UK.btnLeave} text={mode === 'online' ? UK.leaveConfirm : UK.leaveConfirmLocal}
       onYes={() => { close(null); leaveGame(); }} onNo={() => close(null)} />;
