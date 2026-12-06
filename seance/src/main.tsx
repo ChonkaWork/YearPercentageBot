@@ -9,7 +9,8 @@ import '@fontsource/nunito/cyrillic-ext-800.css';
 import '@fontsource/nunito/latin-800.css';
 import './styles/tokens.css';
 import './styles/base.css';
-// WS-A adds './styles/game.css'; WS-B adds './styles/shell.css' and './styles/finale.css' here, after base.css.
+import './styles/game.css';
+// WS-B adds './styles/shell.css' and './styles/finale.css' here, after base.css.
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installDebugApi } from './game/debugApi';

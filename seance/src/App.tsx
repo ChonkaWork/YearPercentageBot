@@ -9,7 +9,9 @@ import { ConnectionBanner } from './ui/common/ConnectionBanner';
 import { Frame } from './ui/common/Frame';
 import { Toasts } from './ui/common/Toasts';
 // Step-0 placeholders. WS-A swaps `GameScreen` for `./ui/game/GameScreen`; WS-B swaps the other three for `./ui/screens/*`.
-import { GameScreen, LobbyScreen, ResultScreen, TitleScreen } from './ui/common/stubs';
+import { LobbyScreen, ResultScreen, TitleScreen } from './ui/common/stubs';
+import { useRevealBusy } from './game/revealControl';
+import { GameScreen } from './ui/game/GameScreen';
 
 function Splash(): ReactElement {
   const snap = useApp((s) => s.snap);
@@ -28,8 +30,10 @@ function Screen(): ReactElement {
   const snap = useApp((s) => s.snap);
   const giveUp = useApp((s) => s.giveUpResume);
   const v = snap.view;
+  const busy = useRevealBusy(v);
   if (snap.status === 'game' && v) {
-    if (v.phase !== 'done') return <GameScreen v={v} />;
+    // the last pick's reveal plays on the game screen before the result takes over
+    if (v.phase !== 'done' || busy) return <GameScreen />;
     if (v.result) return <ResultScreen key={v.game} v={v} />;
   }
   if (snap.status === 'lobby') return <LobbyScreen />;
