@@ -1,6 +1,6 @@
 # Credits of the «Гравюри» deck
 
-62 images from [Wikimedia Commons](https://commons.wikimedia.org/), each of them marked there as public domain or CC0 (the licence text is copied from the file's `extmetadata` as it was when the deck was built). No CC-BY, CC-BY-SA or otherwise restricted file is used. The images are cropped to 5:7 and shrunk to 480 x 672 WebP; nothing else is changed in the file (the in-game tint is applied by the browser).
+61 images from [Wikimedia Commons](https://commons.wikimedia.org/), each of them marked there as public domain or CC0 (the licence text is copied from the file's `extmetadata` as it was when the deck was built). No CC-BY, CC-BY-SA or otherwise restricted file is used. The images are cropped to 5:7 and shrunk to 480 x 672 WebP; nothing else is changed in the file (the in-game tint is applied by the browser).
 
 The same list in machine-readable form, with the tags the game uses, is `src/content/engravings.json`; `scripts/curate.ts` rebuilds both.
 
@@ -57,7 +57,6 @@ The same list in machine-readable form, with the tags the game uses, is `src/con
 | e049 | Carceri Series, Plate XIV | Giovanni Battista Piranesi | 1745 | Public domain | <https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_Carceri_Series,_Plate_XIV_-_Google_Art_Project.jpg> |
 | e050 | Perspective of Arches, with a Smoking Fire, Plate 6 from Carceri d'Invenzione | Giovanni Battista Piranesi | 1749 | Public domain | <https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_Perspective_of_Arches,_with_a_Smoking_Fire,_Plate_6_from_Carceri_d%27Invenzione_-_Google_Art_Project.jpg> |
 | e051 | Le carceri d'invenzione [prancha VIII] | Giovanni Battista Piranesi | 1750-1753 | Public domain | <https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_Le_carceri_d%27invenzione,_1750-3_(prancha_VIII).jpg> |
-| e052 | Siberian fairy tale | Alfred Kubin | 1902 | Public domain | <https://commons.wikimedia.org/wiki/File:Siberian_fairy_tale.jpg> |
 | e053 | Comet Fabry | P. Fouché | 1886 | Public domain | <https://commons.wikimedia.org/wiki/File:Comet_Fabry.jpg> |
 | e054 | Illustration of fishermen catching fish on paper black and white technique | Young, Glenn K, U.S. Fish and Wildlife Service | n.d. | Public domain | <https://commons.wikimedia.org/wiki/File:Illustration_of_fishermen_catching_fish_on_paper_black_and_white_technique.jpg> |
 | e055 | Miroir de la pécheresse | Jacques Chiquet | 18th century | Public domain | <https://commons.wikimedia.org/wiki/File:Chiquet,_Jacques_-_Miroir_de_la_p%C3%A9cheresse_(titre_factice).jpg> |

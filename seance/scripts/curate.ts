@@ -88,7 +88,6 @@ export const QUERIES: string[] = [
   'Goya Los caprichos',
   'Piranesi Carceri',
   'Max Klinger engraving',
-  'Alfred Kubin',
   'Gustave Doré Paradise Lost',
   'Gustave Doré London pilgrimage',
   'Gustave Doré Divine Comedy Paradiso',
@@ -234,7 +233,8 @@ async function fetchThumbs(): Promise<void> {
 }
 
 // ---- 3. the deck ----
-interface Pick { title: string; motifs: string[]; manner: string; mood: string; focus?: string }
+/** `skip` keeps the slot (ids are positional) but leaves the file out of the deck, with the reason. */
+interface Pick { title: string; motifs: string[]; manner: string; mood: string; focus?: string; skip?: string }
 /** Commons' `date` field carries Wikidata markup (`1883 date QS:P571,+1883-00-00T00:00:00Z/9`) or the upload timestamp; keep the human part. */
 export function cleanDate(d: string): string {
   const t = d.replace(/\s*date QS:.*$/, '').replace(/^(between) (\d{3,4}) and (\d{3,4})$/, '$2-$3').replace(/^from (\d{3,4}) until (\d{3,4})$/, '$1-$2').trim();
@@ -274,6 +274,7 @@ async function build(): Promise<void> {
     const c = cands[p.title];
     if (!c) { console.error('not a candidate:', p.title); continue; }
     const id = `e${String(i + 1).padStart(3, '0')}`;
+    if (p.skip) { console.log('skip', id, p.title, '-', p.skip); continue; }
     const src = srcPath(p.title);
     if (!existsSync(src)) {
       const r = await get(thumbUrl(c));

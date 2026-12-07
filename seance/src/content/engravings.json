@@ -722,20 +722,6 @@
   "mood": "dark"
  },
  {
-  "id": "e052",
-  "file": "deck/e052.webp",
-  "title": "Siberian fairy tale",
-  "author": "Alfred Kubin",
-  "date": "1902",
-  "page": "https://commons.wikimedia.org/wiki/File:Siberian_fairy_tale.jpg",
-  "license": "Public domain",
-  "motifs": [
-   "hand"
-  ],
-  "manner": "giant",
-  "mood": "uncanny"
- },
- {
   "id": "e053",
   "file": "deck/e053.webp",
   "title": "Comet Fabry",

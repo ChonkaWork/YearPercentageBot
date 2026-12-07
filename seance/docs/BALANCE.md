@@ -118,4 +118,4 @@ Whole games (100 per row, art deck, tuned hands):
 | sly + dreamy | 82.8% | 10.2% |
 | kind + usual, random hand | 75.6% | 10.1% |
 
-Reading: with the dealer the art deck plays like the procedural one (section 4, kind + usual about 97%). The 0.9% hopeless hands are targets whose motif no engraving of the deck carries (moth, key, lighthouse and a few others are missing from the current 62 engravings, see DEVIATIONS); raising the number of tries does not help there, adding engravings does. The dealer never produced a trivial hand and never pointed at the wrong memory.
+Reading: with the dealer the art deck plays like the procedural one (section 4, kind + usual about 97%). The 0.9% hopeless hands are targets whose motif no engraving of the deck carries (moth, key, lighthouse and a few others are missing from the current 61 engravings, see DEVIATIONS); raising the number of tries does not help there, adding engravings does. The dealer never produced a trivial hand and never pointed at the wrong memory.
