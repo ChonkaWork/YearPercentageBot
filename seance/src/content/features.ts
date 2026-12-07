@@ -5,7 +5,7 @@ import type { MannerId, MannerTag, MotifId, MotifTag, PaletteId, Rules } from '.
 
 export const RULES: Rules = {
   memories: 5, spread: 6, candle: 10,
-  handMotifs: 4, handPalettes: 3, handManners: 3, drafts: 2,
+  handMotifs: 4, handPalettes: 3, handManners: 3, handArt: 7, artTries: 80, drafts: 2,
   spreadPalettes: 3, spreadManners: 3, spreadMotifs: 8,
   dealTries: 24, goodMargin: 0.3, trivialMargin: 0.7, goodCount: 2,
   stars3: 4, stars2: 2, logKeep: 60,

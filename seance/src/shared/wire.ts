@@ -1,5 +1,5 @@
 // Wire protocol between the hub and a phone (docs/PLAN.md 6): JSON text frames over WebSocket at /ws.
-import type { GameView, Intent, IntentError, Seat } from './types.ts';
+import type { Deck, GameView, Intent, IntentError, Seat } from './types.ts';
 
 export const WIRE_VERSION = 1;
 export const WIRE_LIMITS = { frameBytes: 16384, nameChars: 16, rooms: 20, msgsPerSec: 20, burst: 40,
@@ -9,13 +9,14 @@ export type RoomError = 'bad_version' | 'bad_frame' | 'no_room' | 'room_full' | 
 
 export interface RoomView {
   code: string; rev: number;
+  deck?: Deck;                            // the room's dreams; absent = 'compose'
   seats: [{ name: string; connected: boolean } | null, { name: string; connected: boolean } | null];
   game: GameView | null;                  // built for the receiver (`you` is its seat)
 }
 
 export type C2S =
   | { t: 'hello'; v: 1 }
-  | { t: 'create'; name: string }
+  | { t: 'create'; name: string; deck?: Deck }
   | { t: 'join'; code: string; name: string }
   | { t: 'rejoin'; code: string; token: string }
   | { t: 'intent'; intent: Intent }

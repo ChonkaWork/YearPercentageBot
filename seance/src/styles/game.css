@@ -223,3 +223,38 @@
   .mc.sel { transform: translateY(-4px); }
   .mc.dim { opacity: .6; }
 }
+
+/* ---- the art deck («Гравюри»): engravings as dreams ---- */
+.art-card { position: relative; overflow: hidden; border-radius: 6% / 4.3%; background: linear-gradient(160deg, #3a2f46, #231c2b); }
+.art-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .09) 50%, transparent 70%); background-size: 200% 100%; animation: artshimmer 1.4s linear infinite; opacity: 1; transition: opacity .2s; }
+.art-card.loaded::before { opacity: 0; animation: none; }
+.art-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s ease-out; user-select: none; -webkit-user-drag: none; }
+.art-card.loaded img { opacity: 1; }
+.art-card::after { content: ''; position: absolute; inset: 2.2%; border-radius: 4.4% / 3.2%; border: 1.5px solid rgba(255, 245, 220, .38); box-shadow: inset 0 0 14px rgba(0, 0, 0, .35); pointer-events: none; }
+@keyframes artshimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.dream .art-card { border-radius: 6px; }
+.dreams-strip .art-card::after, .zt .art-card::after, .ad .art-card::after { border-width: 1px; }
+
+.arthand { flex: none; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.arthand.locked .art-row, .arthand.locked .art-tints { opacity: .6; pointer-events: none; }
+.art-row {
+  --aw: 92px;
+  display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 8px 14px 6px; margin: 0 -12px;
+  scroll-snap-type: x proximity; scroll-padding: 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x;
+}
+.art-row::-webkit-scrollbar { display: none; }
+.art-slot { position: relative; flex: none; width: var(--aw); scroll-snap-align: start; transition: transform .16s var(--ease); }
+.art-slot::before { content: ''; position: absolute; inset: 4% 3% -1% 3%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, .6); }
+.art-slot.on { transform: translateY(-6px) scale(1.04); z-index: 2; }
+.art-slot.on::before { box-shadow: 0 0 0 3px var(--candle), 0 0 18px 2px rgba(255, 217, 138, .45), 0 6px 14px rgba(0, 0, 0, .6); }
+.art-pick { position: relative; display: block; width: 100%; border-radius: 6% / 4.3%; animation: tileflip .2s var(--ease) backwards; }
+.art-pick .card-box { width: 100%; }
+.art-zoom { position: absolute; right: -4px; bottom: -4px; width: 44px; height: 44px; display: grid; place-items: center; z-index: 3; color: var(--ink); }
+.art-zoom::before { content: ''; position: absolute; width: 30px; height: 30px; border-radius: 15px; background: var(--candle); box-shadow: 0 2px 8px rgba(0, 0, 0, .55); }
+.art-zoom svg { position: relative; width: 18px; height: 18px; }
+.art-bottom { display: flex; align-items: center; gap: 8px; }
+.art-tints.row { flex: none; }
+.art-bottom .caption { flex: 1; min-width: 0; text-align: right; }
+.art-tints .row-tiles { gap: 6px; }
+.zoom-card .art-card { width: 100%; }
+.zoom-card .art-card::after { border-width: 2px; }

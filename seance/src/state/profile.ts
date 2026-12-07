@@ -1,7 +1,7 @@
 // Player name, the saved online seat and the saved local game (localStorage; every access is guarded).
 import { NAME_MAX, STORAGE } from '../shared/constants';
 import { UK } from '../content/uk';
-import type { BotLevel } from '../shared/types';
+import type { BotLevel, Deck } from '../shared/types';
 
 function ls(): Storage | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
@@ -54,6 +54,14 @@ export function savedLocal(): SavedLocal | null {
 
 export function clearSavedLocal(): void {
   try { ls()?.removeItem(STORAGE.local); } catch { /* storage unavailable */ }
+}
+
+/** «Сни: малюнки / гравюри»: the last choice on the Title (the default stays the procedural dreams). */
+export function loadDeck(): Deck {
+  try { return ls()?.getItem(STORAGE.deck) === 'art' ? 'art' : 'compose'; } catch { return 'compose'; }
+}
+export function saveDeck(d: Deck): void {
+  try { ls()?.setItem(STORAGE.deck, d); } catch { /* storage unavailable */ }
 }
 
 export function howToSeen(): boolean {

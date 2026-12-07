@@ -1,5 +1,6 @@
 // Strict parsing of client frames and intents (PLAN 6): unknown fields, unknown types or wrong shapes give null.
 import { MANNER_IDS, MOTIF_IDS, PALETTE_IDS, RULES } from '../src/content/features.ts';
+import { isArtId } from '../src/engine/art.ts';
 import type { Intent } from '../src/shared/types.ts';
 import { WIRE_LIMITS, WIRE_VERSION, type C2S } from '../src/shared/wire.ts';
 
@@ -25,6 +26,8 @@ export function parseIntent(x: unknown): Intent | null {
     case 'send':
       return keysOk(x, ['t', 'motif', 'palette', 'manner']) && oneOf(x.motif, MOTIF_IDS) && oneOf(x.palette, PALETTE_IDS) && oneOf(x.manner, MANNER_IDS)
         ? { t: 'send', motif: x.motif, palette: x.palette, manner: x.manner } : null;
+    case 'sendArt':
+      return keysOk(x, ['t', 'art', 'palette']) && isArtId(x.art) && oneOf(x.palette, PALETTE_IDS) ? { t: 'sendArt', art: x.art, palette: x.palette } : null;
     case 'eye':
       return keysOk(x, ['t', 'card']) && (x.card === null || cardIdx(x.card)) ? { t: 'eye', card: x.card as number | null } : null;
     case 'pick':
@@ -49,7 +52,7 @@ export function parseFrame(data: unknown): C2S | { t: 'bad_version' } | null {
     case 'hello':
       if (!keysOk(v, ['t', 'v'])) return null;
       return v.v === WIRE_VERSION ? { t: 'hello', v: 1 } : { t: 'bad_version' };
-    case 'create': return keysOk(v, ['t', 'name']) && name(v.name) ? { t: 'create', name: v.name } : null;
+    case 'create': return keysOk(v, ['t', 'name'], ['deck']) && name(v.name) && (v.deck === undefined || v.deck === 'compose' || v.deck === 'art') ? { t: 'create', name: v.name, ...(v.deck ? { deck: v.deck } : {}) } : null;
     case 'join': return keysOk(v, ['t', 'code', 'name']) && str(v.code, 32) && name(v.name) ? { t: 'join', code: v.code, name: v.name } : null;
     case 'rejoin': return keysOk(v, ['t', 'code', 'token']) && str(v.code, 32) && str(v.token, 128) ? { t: 'rejoin', code: v.code, token: v.token } : null;
     case 'intent': {

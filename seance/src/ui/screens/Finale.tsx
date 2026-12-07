@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { MemoryCard, VisionCard } from '../../art/Cards';
 import { fmt, UK } from '../../content/uk';
-import { debugHooks } from '../../game/debugApi';
+import { debugHooks } from '../../game/debugHooks';
 import { finaleScript, frameAt } from '../../game/finale';
 import { vibrate } from '../../platform';
 import type { GameView } from '../../shared/types';

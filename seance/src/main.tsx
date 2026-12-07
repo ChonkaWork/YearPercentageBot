@@ -14,7 +14,6 @@ import './styles/shell.css';
 import './styles/finale.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { installDebugApi } from './game/debugApi';
 import { installToasts } from './game/toasts';
 import { openOnline, setHoldOnline, startLocal, urlParams } from './game/sessionHost';
 import { installViewportGuards } from './platform';
@@ -26,7 +25,8 @@ installViewportGuards();
 installToasts();
 const params = urlParams();
 const debug = params.has('debug');
-if (debug) { installDebugApi(); useApp.setState({ debug: true }); }
+// the debug API (engine, bots) is its own chunk: players never load it
+if (debug) { void import('./game/debugApi').then((m) => m.installDebugApi()); useApp.setState({ debug: true }); }
 
 // ?solo=kind|sly and ?hotseat start a local game at once (docs/PLAN.md 3); the debug API and the e2e tests rely on them.
 const solo = params.get('solo');

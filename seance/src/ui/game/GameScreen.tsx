@@ -3,15 +3,16 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { VisionCard } from '../../art/Cards.tsx';
 import { fmt, UK } from '../../content/uk.ts';
 import { handKey, ready as composeReady, toSend, type Row } from '../../game/compose.ts';
-import { debugHooks } from '../../game/debugApi.ts';
+import { debugHooks } from '../../game/debugHooks.ts';
 import { gameUiDebug, useGameUi } from '../../game/gameUi.ts';
 import { vibrationFor, verdictLine } from '../../game/reveal.ts';
 import { revealControl, useRevealBusy } from '../../game/revealControl.ts';
-import { visionId } from '../../engine/ids.ts';
+import { artVisionId, visionId } from '../../engine/ids.ts';
 import type { Snapshot } from '../../shared/session.ts';
 import type { GameView, Seat } from '../../shared/types.ts';
 import { Sheet } from '../common/Sheet.tsx';
 import { AlbumSheet } from './AlbumSheet.tsx';
+import { ArtHand } from './ArtHand.tsx';
 import { Composer } from './Composer.tsx';
 import { Curtain } from './Curtain.tsx';
 import { DreamsStrip } from './DreamsStrip.tsx';
@@ -44,6 +45,7 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
   const rv = ui.reveal;
   const hotseat = snap.mode === 'hotseat';
   const role = v.role;
+  const artDeck = v.deck === 'art';
   const busy = useRevealBusy(v);
   const [roleOpen, setRoleOpen] = useState(() => !hotseat && v.seq <= 1 && !seenRole(roleKey(snap, v.game)));
   useEffect(() => { setRoleOpen(!hotseat && v.seq <= 1 && !seenRole(roleKey(snap, v.game))); }, [v.game]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,7 +69,7 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
   const hk = handKey(v.hand);
   useEffect(() => { ui.pruneTo(role === 'ghost' ? v.hand : null); }, [hk, role]); // eslint-disable-line react-hooks/exhaustive-deps
   const sentCount = v.rounds[v.round]?.visions.length ?? 0;
-  useEffect(() => { ui.setCompose({ motif: null, palette: null, manner: null }); }, [sentCount, v.round, v.game]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { ui.setCompose({ motif: null, palette: null, manner: null }); ui.pickArt(null); }, [sentCount, v.round, v.game]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastSeat = useRef(snap.seat);
   useEffect(() => { if (lastSeat.current !== snap.seat) { lastSeat.current = snap.seat; ui.resetHolder(); } }, [snap.seat]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -116,9 +118,14 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
   }, [role, v.phase, v.seq]);
 
   // ---- zoom
-  const zoomItems = (): { kind: 'memory' | 'dream'; items: ZoomItem[]; pos: number } | null => {
+  const zoomItems = (): { kind: 'memory' | 'dream' | 'hand'; items: ZoomItem[]; pos: number } | null => {
     const z = ui.zoom;
     if (!z) return null;
+    if (z.kind === 'hand') {
+      const arts = v.hand?.art ?? [];
+      const items = arts.map((id, i) => ({ id: `a-${id}-${ui.compose.palette ?? 'none'}`, i }));
+      return z.i < items.length ? { kind: 'hand', items, pos: z.i } : null;
+    }
     if (z.kind === 'dream') {
       const items = visions.map((id, i) => ({ id, i }));
       return z.i < items.length ? { kind: 'dream', items, pos: z.i } : null;
@@ -146,6 +153,11 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
     buzz(8);
     ui.select(ui.selected === i ? null : i);
   };
+  const onArt = (id: string): void => {
+    if (rv) return;
+    buzz(8);
+    ui.pickArt(ui.art === id ? null : id);
+  };
   const onTile = (row: Row, id: string, el: HTMLElement): void => {
     if (rv) return;
     const was = ui.compose[row] === id;
@@ -158,8 +170,12 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
   };
 
   const canCompose = role === 'ghost' && v.phase === 'dream' && v.yourTurn && !rv;
-  const full = composeReady(ui.compose);
-  const send = (): void => { const i = toSend(ui.compose); ui.setConfirm(null); if (i) sendIntent(i); };
+  const full = artDeck ? !!ui.art && !!ui.compose.palette : composeReady(ui.compose);
+  const send = (): void => {
+    ui.setConfirm(null);
+    if (artDeck) { if (ui.art && ui.compose.palette) sendIntent({ t: 'sendArt', art: ui.art, palette: ui.compose.palette }); return; }
+    const i = toSend(ui.compose); if (i) sendIntent(i);
+  };
 
   // ---- screens that replace the game
   if (curtainTo) {
@@ -174,7 +190,7 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
   if (verdict) { status = verdict.main; hint = verdict.extra; }
   else if (role === 'ghost') {
     if (v.phase === 'guess' || rv) status = fmt(UK.ghostWaiting, { name: mediumName });
-    else { status = round.out.length > 0 ? UK.ghostDreamMore : UK.ghostDream; hint = showHint && round.out.length === 0 ? UK.ghostDreamHint : null; }
+    else { status = round.out.length > 0 ? (artDeck ? UK.ghostArtMore : UK.ghostDreamMore) : artDeck ? UK.ghostArt : UK.ghostDream; hint = showHint && round.out.length === 0 ? (artDeck ? UK.ghostArtHint : UK.ghostDreamHint) : null; }
   } else if (v.phase === 'guess' && !rv) {
     status = v.candle === 0 ? UK.candleLast : visions.length >= 2 ? UK.mediumGuessMore : UK.mediumGuess;
   } else {
@@ -202,7 +218,9 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
 
       {role === 'ghost' ? (
         v.phase === 'dream' && v.hand ? (
-          <Composer hand={v.hand} compose={ui.compose} seed={v.nextSeed} locked={!canCompose} onTap={onTile} />
+          artDeck
+            ? <ArtHand hand={v.hand} art={ui.art} palette={ui.compose.palette} locked={!canCompose} onArt={onArt} onZoom={(i) => ui.openZoom({ kind: 'hand', i })} onTint={onTile} />
+            : <Composer hand={v.hand} compose={ui.compose} seed={v.nextSeed} locked={!canCompose} onTap={onTile} />
         ) : (
           <div className="ghost-wait">
             <DreamsStrip visions={visions} markNewest={false} ghost onTap={(k) => { if (!rv) ui.openZoom({ kind: 'dream', i: k }); }} />
@@ -212,17 +230,19 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
       ) : null}
 
       {role === 'ghost'
-        ? <GhostBar drafts={v.drafts} canAct={canCompose} ready={full} onDraft={() => ui.setConfirm('draft')} onSend={() => ui.setConfirm('send')} />
+        ? <GhostBar drafts={v.drafts} canAct={canCompose} ready={full} pickLabel={artDeck ? UK.btnSendPickArt : UK.btnSendPick} onDraft={() => ui.setConfirm('draft')} onSend={() => ui.setConfirm('send')} />
         : <MediumBar selected={ui.selected !== null} canPick={mediumCanPick} onLook={() => ui.selected !== null && ui.openZoom({ kind: 'memory', i: ui.selected })}
             onPick={() => { if (ui.selected !== null) sendIntent({ t: 'pick', card: ui.selected }); }} />}
 
       {rv ? <div className="skip-catch" data-testid="reveal-catch" onPointerDown={() => revealControl.skip()} /> : null}
 
       {zi ? (
-        <Zoom kind={zi.kind} items={zi.items} pos={zi.pos} arrival={arrival}
+        <Zoom kind={zi.kind === 'hand' ? 'dream' : zi.kind} items={zi.items} pos={zi.pos} arrival={arrival}
           thumbs={zi.kind === 'memory' ? visions : undefined}
           pick={zi.kind === 'memory' && mediumCanPick}
           ghostTarget={role === 'ghost' && zi.kind === 'memory' && zi.items[zi.pos].i === round.target}
+          choose={zi.kind === 'hand' && canCompose && v.hand?.art ? v.hand.art[zi.items[zi.pos].i] : undefined}
+          onChoose={(id) => { ui.pickArt(id); ui.openZoom(null); }}
           onPos={(p) => ui.openZoom({ kind: zi.kind, i: zi.items[p].i })}
           onClose={closeZoom}
           onPick={(card) => { ui.select(card); ui.openZoom(null); }} />
@@ -230,7 +250,19 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
 
       {ui.album ? <AlbumSheet rounds={v.rounds} onClose={() => ui.setAlbum(false)} /> : null}
 
-      {ui.confirm === 'send' && full && v.nextSeed !== null ? (
+      {ui.confirm === 'send' && full && artDeck && ui.art && ui.compose.palette ? (
+        <Sheet testId="send-confirm" title={UK.btnSend} onClose={() => ui.setConfirm(null)} noClose>
+          <div className="confirm-preview">
+            <VisionCard id={artVisionId(ui.art, ui.compose.palette)} label={UK.artPreviewAria} />
+          </div>
+          <p className="confirm-text">{UK.artSendConfirm}</p>
+          <div className="confirm-row">
+            <button type="button" className="btn primary" data-testid="send-confirm-yes" onClick={send}>{UK.btnYes}</button>
+            <button type="button" className="btn" data-testid="send-confirm-no" onClick={() => ui.setConfirm(null)}>{UK.btnNo}</button>
+          </div>
+        </Sheet>
+      ) : null}
+      {ui.confirm === 'send' && full && !artDeck && v.nextSeed !== null ? (
         <Sheet testId="send-confirm" title={UK.btnSend} onClose={() => ui.setConfirm(null)} noClose>
           <div className="confirm-preview">
             <VisionCard id={visionId({ motif: ui.compose.motif!, palette: ui.compose.palette!, manner: ui.compose.manner!, seed: v.nextSeed })} label={UK.previewAria} />
@@ -244,7 +276,7 @@ function Game({ snap, v }: { snap: Snapshot; v: GameView }): ReactElement {
       ) : null}
       {ui.confirm === 'draft' ? (
         <Sheet testId="draft-confirm" title={UK.btnDraft} onClose={() => ui.setConfirm(null)} noClose>
-          <p className="confirm-text">{fmt(UK.draftConfirm, { n: v.drafts })}</p>
+          <p className="confirm-text">{fmt(artDeck ? UK.draftConfirmArt : UK.draftConfirm, { n: v.drafts })}</p>
           <div className="confirm-row">
             <button type="button" className="btn primary" data-testid="draft-confirm-yes" onClick={() => { ui.setConfirm(null); sendIntent({ t: 'draft' }); }}>{UK.btnYes}</button>
             <button type="button" className="btn" data-testid="draft-confirm-no" onClick={() => ui.setConfirm(null)}>{UK.btnNo}</button>

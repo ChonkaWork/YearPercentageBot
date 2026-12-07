@@ -1,5 +1,6 @@
 // A model of a human medium, for the sim and for autoPlay only (there is no bot medium in the shipped modes).
-import { memory, vision } from '../engine/ids.ts';
+import { dreamOf } from '../engine/art.ts';
+import { memory } from '../engine/ids.ts';
 import { WEIGHTS } from '../content/features.ts';
 import { parts } from '../engine/match.ts';
 import type { GameView, Intent } from '../shared/types.ts';
@@ -21,7 +22,7 @@ const gauss = (rnd: () => number) => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.
 
 export function choosePick(view: GameView, reader: Reader, rnd: () => number): Intent {
   const r = view.rounds[view.round];
-  const sent = r.visions.map(vision);
+  const sent = r.visions.map(dreamOf);
   let best = -Infinity; let card = -1;
   r.cards.forEach((id, i) => {
     if (r.out.includes(i)) return;

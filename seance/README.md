@@ -2,7 +2,7 @@
 
 Невелика кооперативна гра для двох. На горищі живе привид, який не вміє говорити. Один із вас — **Мовчун**: він складає сни з трьох шматочків. Другий — **Сновида**: він дивиться на сни й вгадує, про який зі спогадів (старих світлин) ішлося. Поки горить свічка.
 
-Гра працює на двох телефонах (Chrome, портрет) через ноутбук у тій самій Wi-Fi. Усе, що ви бачите, намальовано кодом; ніякого звуку, чату чи акаунтів.
+Гра працює на двох телефонах (Chrome, портрет) через ноутбук у тій самій Wi-Fi. Усе, що ви бачите, намальовано кодом (крім необов'язкової колоди гравюр із суспільного надбання); ніякого звуку, чату чи акаунтів.
 
 ## Як запустити (Windows)
 
@@ -42,11 +42,12 @@
 - **Удвох, кожен на своєму телефоні:** основний режим.
 - **Сам на сам із Мовчуном:** комп'ютер складає сни, а ви вгадуєте. Є два Мовчуни: уважний (насилає найясніший сон) і химерний (любить заплутати).
 - **Удвох на одному телефоні:** телефон передаєте з рук у руки; завісу «Передай телефон» не пропускайте, бо за нею ховається справжній спогад.
+- **Сни: малюнки або гравюри:** на головній можна обрати, з чого сни. «Малюнки» складаються з шматочків, «гравюри» — це справжні старі гравюри (Редон, Доре, Гранвіль, Геккель та інші), які Мовчун підфарбовує однією з барв. Вибір робить той, хто створює гру. Подяки авторам: у «Як грати» → «Про гравюри», `docs/CREDITS.md`.
 - **Сонник:** сторінка `?gallery` (кнопка на головній) показує всі шматочки, з яких складаються сни.
 
 ## Develop (English)
 
-Stack: React 18, zustand, Vite, a Node WebSocket hub (`server/`), Playwright for e2e. All art is procedural SVG (`src/art/`); the engine (`src/engine/`) is pure and shared by the hub and the local (solo / hot seat) session.
+Stack: React 18, zustand, Vite, a Node WebSocket hub (`server/`), Playwright for e2e. Memories, the procedural dreams and every tile are procedural SVG (`src/art/`); the optional «Гравюри» deck is public-domain engravings from Wikimedia Commons (`public/deck/`, `src/content/engravings.json`, `docs/CREDITS.md`, rebuilt by `scripts/curate.ts`); the engine (`src/engine/`) is pure and shared by the hub and the local (solo / hot seat) session.
 
 ```
 npm ci
@@ -57,6 +58,7 @@ npm run dev            # vite on 5283, proxies /ws to the hub on 5281
 npm run test:e2e       # Playwright: E2E_PORT (default 4285); E2E_CHROME=/path/to/chrome if the bundled browser is missing
 npm run sim            # the hint checker and balance simulation (docs/BALANCE.md)
 npm run sheet          # contact sheet of the painter's cards (docs/art/)
+NODE_USE_ENV_PROXY=1 npx tsx scripts/curate.ts search|shortlist|fetch|build   # the engravings: see the header of the script
 ```
 
 - URL switches: `?debug` installs `window.__seance` (state, view, send, auto, autoPlay, ui, reveal.skip, net.cut), `?solo=kind|sly`, `?hotseat`, `?seed=N`, `?botdelay=ms` (local games), `?gallery`, `?room=CODE`.

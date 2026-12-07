@@ -13,6 +13,7 @@ export const TYPES: Record<string, string> = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
@@ -63,7 +64,8 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
   if (!type) return text(res, 404, 'Not found');
   const rel = file.slice(root.length).split(sep).join('/');
   const media = type.startsWith('audio/');
-  const cache = rel.startsWith('/assets/') ? 'max-age=31536000, immutable' : media ? 'max-age=86400' : 'no-cache';
+  // the engravings (public/deck) keep their names for good: the browser may keep them for a week
+  const cache = rel.startsWith('/assets/') ? 'max-age=31536000, immutable' : rel.startsWith('/deck/') ? 'public, max-age=604800' : media ? 'max-age=86400' : 'no-cache';
   const headers: Record<string, string | number> = {
     'Content-Type': type,
     'Cache-Control': cache,

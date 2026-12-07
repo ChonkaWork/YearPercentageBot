@@ -1,6 +1,7 @@
 // How close a dream is to a memory (docs/PLAN.md 8.3). Used by the dealer, the solo ghost, the hint checker and the sim.
 // It is NOT shown to the players: they associate by eye. The numbers only keep the deals fair.
 import { MANNER_LIKENESS, MANNERS, MOTIF_LIKENESS, MOTIFS, PALETTE_LIKENESS, PALETTE_RING, PALETTE_WARM, WEIGHTS } from '../content/features.ts';
+import { artTags } from './art.ts';
 import type { Hand, MannerId, MemorySpec, MotifId, PaletteId, VisionSpec } from '../shared/types.ts';
 
 const shared = <T,>(a: readonly T[], b: readonly T[]) => a.filter((x) => b.includes(x)).length;
@@ -28,37 +29,47 @@ export const mannerLikeness = (a: MannerId, b: MannerId): number => MANNER_T[a][
 
 export interface Parts { motif: number; palette: number; manner: number }
 export type Fragments = Pick<VisionSpec, 'motif' | 'palette' | 'manner'>;
+/** An engraving of the art deck as the checker sees it: its tagged motifs (1..3), its manner and the tint the ghost chose. `art` is its id. */
+export interface ArtFragments { motifs: readonly MotifId[]; palette: PaletteId; manner: MannerId; art?: string }
+export type Dream = Fragments | ArtFragments;
 
-/** The three likenesses, each 0..1, before weighting. */
-export function parts(v: Fragments, m: MemorySpec): Parts {
+const motifPart = (motif: MotifId, m: MemorySpec): number => Math.max(motifLikeness(motif, m.main), WEIGHTS.side * motifLikeness(motif, m.side));
+
+/** The three likenesses, each 0..1, before weighting. An engraving counts with the best of its motifs. */
+export function parts(v: Dream, m: MemorySpec): Parts {
   return {
-    motif: Math.max(motifLikeness(v.motif, m.main), WEIGHTS.side * motifLikeness(v.motif, m.side)),
+    motif: 'motifs' in v ? Math.max(0, ...v.motifs.map((x) => motifPart(x, m))) : motifPart(v.motif, m),
     palette: Math.max(paletteLikeness(v.palette, m.palette), WEIGHTS.accent * paletteLikeness(v.palette, m.accent)),
     manner: mannerLikeness(v.manner, m.manner),
   };
 }
 /** 0 .. 2.5 */
-export function score(v: Fragments, m: MemorySpec): number {
+export function score(v: Dream, m: MemorySpec): number {
   const p = parts(v, m);
   return WEIGHTS.motif * p.motif + WEIGHTS.palette * p.palette + WEIGHTS.manner * p.manner;
 }
 /** How much closer the dream is to the target than to the closest other card. Negative = it points elsewhere. */
-export function margin(v: Fragments, target: MemorySpec, others: readonly MemorySpec[]): number {
+export function margin(v: Dream, target: MemorySpec, others: readonly MemorySpec[]): number {
   let best = 0;
   for (const o of others) best = Math.max(best, score(v, o));
   return score(v, target) - best;
 }
 
-export function compositions(hand: Hand): Fragments[] {
-  const out: Fragments[] = [];
+/** Every dream the hand can make: motif x palette x manner, or in the art deck engraving x tint. */
+export function compositions(hand: Hand): Dream[] {
+  if (hand.art) return hand.art.flatMap((art) => {
+    const t = artTags(art);
+    return t ? hand.palettes.map((palette): ArtFragments => ({ motifs: t.motifs, palette, manner: t.manner, art })) : [];
+  });
+  const out: Dream[] = [];
   for (const motif of hand.motifs) for (const palette of hand.palettes) for (const manner of hand.manners) out.push({ motif, palette, manner });
   return out;
 }
 
-export interface HandQuality { best: number; good: number; total: number; bestDream: Fragments | null }
+export interface HandQuality { best: number; good: number; total: number; bestDream: Dream | null }
 /** The best margin a hand can reach against these cards, and how many of its dreams reach `goodMargin`. */
 export function handQuality(hand: Hand, target: MemorySpec, others: readonly MemorySpec[], goodMargin: number): HandQuality {
-  let best = -Infinity; let good = 0; let bestDream: Fragments | null = null;
+  let best = -Infinity; let good = 0; let bestDream: Dream | null = null;
   const all = compositions(hand);
   for (const c of all) {
     const mg = margin(c, target, others);

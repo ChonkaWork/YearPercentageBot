@@ -1,0 +1,865 @@
+[
+ {
+  "id": "e001",
+  "file": "deck/e001.webp",
+  "title": "Odilon Redon - Chimera 1907 p080",
+  "author": "Odilon Redon",
+  "date": "1907",
+  "page": "https://commons.wikimedia.org/wiki/File:Odilon_Redon_-_Chimera_1907_p080.png",
+  "license": "Public domain",
+  "motifs": [
+   "eye"
+  ],
+  "manner": "solo",
+  "mood": "dream"
+ },
+ {
+  "id": "e002",
+  "file": "deck/e002.webp",
+  "title": "Odilon Redon - Chimera 1907 p064",
+  "author": "Odilon Redon",
+  "date": "1907",
+  "page": "https://commons.wikimedia.org/wiki/File:Odilon_Redon_-_Chimera_1907_p064.png",
+  "license": "Public domain",
+  "motifs": [
+   "window"
+  ],
+  "manner": "solo",
+  "mood": "night"
+ },
+ {
+  "id": "e003",
+  "file": "deck/e003.webp",
+  "title": "The Misshapen Polyp Floated on the Shores, a Sort of Smiling and Hideous Cyclops",
+  "author": "Odilon Redon",
+  "date": "1883",
+  "page": "https://commons.wikimedia.org/wiki/File:Oodilon_Redon_-_Die_Urspr%C3%BCnge.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "eye"
+  ],
+  "manner": "solo",
+  "mood": "uncanny"
+ },
+ {
+  "id": "e004",
+  "file": "deck/e004.webp",
+  "title": "Odilon Redon L'intelligence fut a moi",
+  "author": "Odilon Redon",
+  "date": "1896",
+  "page": "https://commons.wikimedia.org/wiki/File:Odilon_Redon_L%27intelligence_fut_a_moi.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "moon"
+  ],
+  "manner": "solo",
+  "mood": "quiet"
+ },
+ {
+  "id": "e005",
+  "file": "deck/e005.webp",
+  "title": "Beatrice",
+  "author": "Odilon Redon",
+  "date": "1897",
+  "page": "https://commons.wikimedia.org/wiki/File:Odilon_Redon_-_Beatrice_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cloud"
+  ],
+  "manner": "solo",
+  "mood": "soft"
+ },
+ {
+  "id": "e006",
+  "file": "deck/e006.webp",
+  "title": "Cellule Auriculaire",
+  "author": "Odilon Redon",
+  "date": "1893",
+  "page": "https://commons.wikimedia.org/wiki/File:Odilon_Redon_-_Cellule_Auriculaire_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "mirror"
+  ],
+  "manner": "solo",
+  "mood": "dark"
+ },
+ {
+  "id": "e007",
+  "file": "deck/e007.webp",
+  "title": "Untitled",
+  "author": "Odilon Redon",
+  "date": "july 1897",
+  "page": "https://commons.wikimedia.org/wiki/File:Odilon_Redon_-_Untitled_trial_lithograph_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "fish"
+  ],
+  "manner": "solo",
+  "mood": "whimsy"
+ },
+ {
+  "id": "e008",
+  "file": "deck/e008.webp",
+  "title": "Homage to Goya Odilon Redon 1885",
+  "author": "Odilon Redon",
+  "date": "1885",
+  "page": "https://commons.wikimedia.org/wiki/File:Homage_to_Goya_Odilon_Redon_1885.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "hand"
+  ],
+  "manner": "solo",
+  "mood": "dread"
+ },
+ {
+  "id": "e009",
+  "file": "deck/e009.webp",
+  "title": "Haeckel Stephoidea",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Stephoidea.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star",
+   "moon"
+  ],
+  "manner": "swarm",
+  "mood": "cold"
+ },
+ {
+  "id": "e010",
+  "file": "deck/e010.webp",
+  "title": "Haeckel Muscinae",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Muscinae.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "swarm",
+  "mood": "lush"
+ },
+ {
+  "id": "e011",
+  "file": "deck/e011.webp",
+  "title": "Haeckel Peridinea",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Peridinea.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "umbrella"
+  ],
+  "manner": "swarm",
+  "mood": "cold"
+ },
+ {
+  "id": "e012",
+  "file": "deck/e012.webp",
+  "title": "Haeckel Blastoidea",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Blastoidea.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "ring",
+  "mood": "cold"
+ },
+ {
+  "id": "e013",
+  "file": "deck/e013.webp",
+  "title": "Haeckel Thalamophora 81",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Thalamophora_81.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "snail"
+  ],
+  "manner": "swarm",
+  "mood": "cold"
+ },
+ {
+  "id": "e014",
+  "file": "deck/e014.webp",
+  "title": "Kunstformen der Natur (Tafel 93) (6197334283)",
+  "author": "Bibliographisches Institut Leipzig; Haeckel, Ernst",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Kunstformen_der_Natur_(Tafel_93)_(6197334283).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "umbrella"
+  ],
+  "manner": "swarm",
+  "mood": "cold"
+ },
+ {
+  "id": "e015",
+  "file": "deck/e015.webp",
+  "title": "Kunstformen der Natur (Tafel 91) (6197333685)",
+  "author": "Bibliographisches Institut Leipzig; Haeckel, Ernst",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Kunstformen_der_Natur_(Tafel_91)_(6197333685).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "ring",
+  "mood": "cold"
+ },
+ {
+  "id": "e016",
+  "file": "deck/e016.webp",
+  "title": "Kunstformen der Natur (Tafel 2) BHL47388024",
+  "author": "Bibliographisches Institut (Leipzig, Germany); Haeckel, Ernst",
+  "date": "1899-1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Kunstformen_der_Natur_(Tafel_2)_BHL47388024.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "snail"
+  ],
+  "manner": "ring",
+  "mood": "cold"
+ },
+ {
+  "id": "e017",
+  "file": "deck/e017.webp",
+  "title": "Kunstformen der Natur (Tafel 9) BHL47387962",
+  "author": "Bibliographisches Institut (Leipzig, Germany); Haeckel, Ernst",
+  "date": "1899-1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Kunstformen_der_Natur_(Tafel_9)_BHL47387962.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "ring",
+  "mood": "cold"
+ },
+ {
+  "id": "e018",
+  "file": "deck/e018.webp",
+  "title": "Kunstformen der Natur (Tafel 11) BHL47387976",
+  "author": "Bibliographisches Institut (Leipzig, Germany); Haeckel, Ernst",
+  "date": "1899-1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Kunstformen_der_Natur_(Tafel_11)_BHL47387976.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "swarm",
+  "mood": "soft"
+ },
+ {
+  "id": "e019",
+  "file": "deck/e019.webp",
+  "title": "Haeckel Nepenthaceae",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Nepenthaceae.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cup"
+  ],
+  "manner": "row",
+  "mood": "lush"
+ },
+ {
+  "id": "e020",
+  "file": "deck/e020.webp",
+  "title": "Haeckel Actiniae",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Actiniae.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "wave"
+  ],
+  "manner": "swarm",
+  "mood": "lush"
+ },
+ {
+  "id": "e021",
+  "file": "deck/e021.webp",
+  "title": "Haeckel Trochilidae",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Trochilidae.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "bird"
+  ],
+  "manner": "swarm",
+  "mood": "bright"
+ },
+ {
+  "id": "e022",
+  "file": "deck/e022.webp",
+  "title": "Haeckel Discomedusae 8",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "umbrella",
+   "fish"
+  ],
+  "manner": "solo",
+  "mood": "glow"
+ },
+ {
+  "id": "e023",
+  "file": "deck/e023.webp",
+  "title": "Haeckel Thalamphora",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Thalamphora.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "snail"
+  ],
+  "manner": "ring",
+  "mood": "cold"
+ },
+ {
+  "id": "e024",
+  "file": "deck/e024.webp",
+  "title": "Haeckel Nudibranchia",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Nudibranchia.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "fish"
+  ],
+  "manner": "swarm",
+  "mood": "bright"
+ },
+ {
+  "id": "e025",
+  "file": "deck/e025.webp",
+  "title": "George Wither - Sapiens dominabitur astris, Illustr. XXXI, 1635",
+  "author": "George Wither",
+  "date": "1635",
+  "page": "https://commons.wikimedia.org/wiki/File:George_Wither_-_Sapiens_dominabitur_astris,_Illustr._XXXI,_1635.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "giant",
+  "mood": "solemn"
+ },
+ {
+  "id": "e026",
+  "file": "deck/e026.webp",
+  "title": "Michael Maier Atalanta Fugiens Emblem 15",
+  "author": "Michael Maier",
+  "date": "1617",
+  "page": "https://commons.wikimedia.org/wiki/File:Michael_Maier_Atalanta_Fugiens_Emblem_15.jpeg",
+  "license": "Public domain",
+  "motifs": [
+   "cup"
+  ],
+  "manner": "solo",
+  "mood": "quiet"
+ },
+ {
+  "id": "e027",
+  "file": "deck/e027.webp",
+  "title": "Emblemata saecurlaria 46",
+  "author": "Johann Theodor de Bry",
+  "date": "1596",
+  "page": "https://commons.wikimedia.org/wiki/File:Emblemata_saecurlaria_46.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "tower",
+  "mood": "strange"
+ },
+ {
+  "id": "e028",
+  "file": "deck/e028.webp",
+  "title": "Blake Little Boy lost",
+  "author": "William Blake",
+  "date": "n.d.",
+  "page": "https://commons.wikimedia.org/wiki/File:Blake_Little_Boy_lost.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "solo",
+  "mood": "glow"
+ },
+ {
+  "id": "e029",
+  "file": "deck/e029.webp",
+  "title": "The Shepherd, from Songs of Innocence",
+  "author": "William Blake",
+  "date": "circa 1795",
+  "page": "https://commons.wikimedia.org/wiki/File:William_Blake_-_The_Shepherd,_from_Songs_of_Innocence_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "solo",
+  "mood": "pastoral"
+ },
+ {
+  "id": "e030",
+  "file": "deck/e030.webp",
+  "title": "Songs of Innocence, Plate 16, \"Night\" (Bentley 20)",
+  "author": "William Blake",
+  "date": "1789",
+  "page": "https://commons.wikimedia.org/wiki/File:William_Blake_-_Songs_of_Innocence,_Plate_16,_%22Night%22_(Bentley_20)_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "solo",
+  "mood": "night"
+ },
+ {
+  "id": "e031",
+  "file": "deck/e031.webp",
+  "title": "Fairy Tales by Hans Andersen (Harry Clarke)",
+  "author": "Harry Clarke",
+  "date": "n.d.",
+  "page": "https://commons.wikimedia.org/wiki/File:Fairy_Tales_by_Hans_Andersen_(Harry_Clarke).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "moon",
+   "mirror"
+  ],
+  "manner": "ring",
+  "mood": "bright"
+ },
+ {
+  "id": "e032",
+  "file": "deck/e032.webp",
+  "title": "Image from Fairy Tales By Hans Christian Andersen 1916",
+  "author": "Harry Clarke",
+  "date": "1916",
+  "page": "https://commons.wikimedia.org/wiki/File:Image_from_Fairy_Tales_By_Hans_Christian_Andersen_1916.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "moon"
+  ],
+  "manner": "ring",
+  "mood": "cold"
+ },
+ {
+  "id": "e033",
+  "file": "deck/e033.webp",
+  "title": "MU KPB 035 Fairy Tales by Hans Christian Andersen 03",
+  "author": "Harry Clarke",
+  "date": "1916",
+  "page": "https://commons.wikimedia.org/wiki/File:MU_KPB_035_Fairy_Tales_by_Hans_Christian_Andersen_03.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "bird"
+  ],
+  "manner": "solo",
+  "mood": "strange"
+ },
+ {
+  "id": "e034",
+  "file": "deck/e034.webp",
+  "title": "'I know what you want' said the sea witch",
+  "author": "Harry Clarke",
+  "date": "1916",
+  "page": "https://commons.wikimedia.org/wiki/File:%27I_know_what_you_want%27_said_the_sea_witch.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "fish"
+  ],
+  "manner": "solo",
+  "mood": "dark"
+ },
+ {
+  "id": "e035",
+  "file": "deck/e035.webp",
+  "title": "'Now we will begin our dance!' cried the fairy",
+  "author": "Harry Clarke",
+  "date": "1916",
+  "page": "https://commons.wikimedia.org/wiki/File:%27Now_we_will_begin_our_dance!%27_cried_the_fairy.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "row",
+  "mood": "lush"
+ },
+ {
+  "id": "e036",
+  "file": "deck/e036.webp",
+  "title": "'But how will I find the money' asked the soldier",
+  "author": "Harry Clarke",
+  "date": "1916",
+  "page": "https://commons.wikimedia.org/wiki/File:%27But_how_will_I_find_the_money%27_asked_the_soldier.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "swarm",
+  "mood": "dark"
+ },
+ {
+  "id": "e037",
+  "file": "deck/e037.webp",
+  "title": "The Galoshes of Fortunes 1916",
+  "author": "Harry Clarke",
+  "date": "1916",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Galoshes_of_Fortunes_1916.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "moon",
+   "bird"
+  ],
+  "manner": "solo",
+  "mood": "dark"
+ },
+ {
+  "id": "e038",
+  "file": "deck/e038.webp",
+  "title": "Harry Clarke The Mystery of Marie Rogêt",
+  "author": "Harry Clarke",
+  "date": "1923",
+  "page": "https://commons.wikimedia.org/wiki/File:Harry_Clarke_The_Mystery_of_Marie_Rog%C3%AAt.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cup"
+  ],
+  "manner": "solo",
+  "mood": "whimsy"
+ },
+ {
+  "id": "e039",
+  "file": "deck/e039.webp",
+  "title": "Harry Clarke Poe Tales of Mystery and Imagination 1",
+  "author": "Harry Clarke",
+  "date": "1908",
+  "page": "https://commons.wikimedia.org/wiki/File:Harry_Clarke_Poe_Tales_of_Mystery_and_Imagination_1.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "moon"
+  ],
+  "manner": "solo",
+  "mood": "solemn"
+ },
+ {
+  "id": "e040",
+  "file": "deck/e040.webp",
+  "title": "Tales of Mystery and Imagination",
+  "author": "Edgar Allan Poe",
+  "date": "n.d.",
+  "page": "https://commons.wikimedia.org/wiki/File:MU_KPB_036_Tales_of_Mystery_and_Imagination_by_Edgar_Allan_Poe_(page_55_crop).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "candle",
+   "door"
+  ],
+  "manner": "solo",
+  "mood": "dark"
+ },
+ {
+  "id": "e041",
+  "file": "deck/e041.webp",
+  "title": "Tales of Mystery and Imagination",
+  "author": "Edgar Allan Poe",
+  "date": "n.d.",
+  "page": "https://commons.wikimedia.org/wiki/File:MU_KPB_036_Tales_of_Mystery_and_Imagination_by_Edgar_Allan_Poe_(page_54_crop).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "boat"
+  ],
+  "manner": "row",
+  "mood": "night"
+ },
+ {
+  "id": "e042",
+  "file": "deck/e042.webp",
+  "title": "Princess Belle-Etoile 2 - illustration by Walter Crane - Project Gutenberg eText 18344",
+  "author": "Walter Crane",
+  "date": "1834",
+  "page": "https://commons.wikimedia.org/wiki/File:Princess_Belle-Etoile_2_-_illustration_by_Walter_Crane_-_Project_Gutenberg_eText_18344.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "boat"
+  ],
+  "manner": "row",
+  "mood": "bright"
+ },
+ {
+  "id": "e043",
+  "file": "deck/e043.webp",
+  "title": "The Wise Princess",
+  "author": "Walter Crane",
+  "date": "n.d.",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Wise_Princess.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "wave"
+  ],
+  "manner": "solo",
+  "mood": "wistful"
+ },
+ {
+  "id": "e044",
+  "file": "deck/e044.webp",
+  "title": "Melencolia I",
+  "author": "Albrecht Dürer",
+  "date": "1514",
+  "page": "https://commons.wikimedia.org/wiki/File:Melencolia_I_(Durero).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "clock",
+   "stairs"
+  ],
+  "manner": "solo",
+  "mood": "solemn"
+ },
+ {
+  "id": "e045",
+  "file": "deck/e045.webp",
+  "title": "The Apocalyptic Woman",
+  "author": "Albrecht Dürer",
+  "date": "1497-1498",
+  "page": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer,_Apocalypse_of_St_John,_The_Dragon_with_the_Seven_Heads.JPG",
+  "license": "Public domain",
+  "motifs": [
+   "moon"
+  ],
+  "manner": "solo",
+  "mood": "glow"
+ },
+ {
+  "id": "e046",
+  "file": "deck/e046.webp",
+  "title": "The sleep of reason produces monsters (No. 43), from Los Caprichos",
+  "author": "Francisco Goya",
+  "date": "1799",
+  "page": "https://commons.wikimedia.org/wiki/File:Francisco_Jos%C3%A9_de_Goya_y_Lucientes_-_The_sleep_of_reason_produces_monsters_(No._43),_from_Los_Caprichos_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cat",
+   "bird"
+  ],
+  "manner": "swarm",
+  "mood": "dark"
+ },
+ {
+  "id": "e047",
+  "file": "deck/e047.webp",
+  "title": "Los caprichos: Buen Viage",
+  "author": "Francisco Goya",
+  "date": "published 1799",
+  "page": "https://commons.wikimedia.org/wiki/File:Goya_-_Los_caprichos_-_Buen_Viage.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cloud"
+  ],
+  "manner": "swarm",
+  "mood": "soft"
+ },
+ {
+  "id": "e048",
+  "file": "deck/e048.webp",
+  "title": "The Drawbridge, plate VII from the series Carceri d'Invenzione",
+  "author": "Giovanni Battista Piranesi",
+  "date": "1745 -printed later",
+  "page": "https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_The_Drawbridge,_plate_VII_from_the_series_Carceri_d%27Invenzione_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "stairs"
+  ],
+  "manner": "tower",
+  "mood": "dark"
+ },
+ {
+  "id": "e049",
+  "file": "deck/e049.webp",
+  "title": "Carceri Series, Plate XIV",
+  "author": "Giovanni Battista Piranesi",
+  "date": "1745",
+  "page": "https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_Carceri_Series,_Plate_XIV_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "stairs"
+  ],
+  "manner": "row",
+  "mood": "dark"
+ },
+ {
+  "id": "e050",
+  "file": "deck/e050.webp",
+  "title": "Perspective of Arches, with a Smoking Fire, Plate 6 from Carceri d'Invenzione",
+  "author": "Giovanni Battista Piranesi",
+  "date": "1749",
+  "page": "https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_Perspective_of_Arches,_with_a_Smoking_Fire,_Plate_6_from_Carceri_d%27Invenzione_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "window"
+  ],
+  "manner": "solo",
+  "mood": "dark"
+ },
+ {
+  "id": "e051",
+  "file": "deck/e051.webp",
+  "title": "Le carceri d'invenzione [prancha VIII]",
+  "author": "Giovanni Battista Piranesi",
+  "date": "1750-1753",
+  "page": "https://commons.wikimedia.org/wiki/File:Giovanni_Battista_Piranesi_-_Le_carceri_d%27invenzione,_1750-3_(prancha_VIII).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "stairs",
+   "window"
+  ],
+  "manner": "solo",
+  "mood": "dark"
+ },
+ {
+  "id": "e053",
+  "file": "deck/e053.webp",
+  "title": "Comet Fabry",
+  "author": "P. Fouché",
+  "date": "1886",
+  "page": "https://commons.wikimedia.org/wiki/File:Comet_Fabry.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "star"
+  ],
+  "manner": "solo",
+  "mood": "cold"
+ },
+ {
+  "id": "e054",
+  "file": "deck/e054.webp",
+  "title": "Illustration of fishermen catching fish on paper black and white technique",
+  "author": "Young, Glenn K, U.S. Fish and Wildlife Service",
+  "date": "n.d.",
+  "page": "https://commons.wikimedia.org/wiki/File:Illustration_of_fishermen_catching_fish_on_paper_black_and_white_technique.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "fish"
+  ],
+  "manner": "giant",
+  "mood": "bright"
+ },
+ {
+  "id": "e055",
+  "file": "deck/e055.webp",
+  "title": "Miroir de la pécheresse",
+  "author": "Jacques Chiquet",
+  "date": "18th century",
+  "page": "https://commons.wikimedia.org/wiki/File:Chiquet,_Jacques_-_Miroir_de_la_p%C3%A9cheresse_(titre_factice).jpg",
+  "license": "Public domain",
+  "motifs": [
+   "snail"
+  ],
+  "manner": "swarm",
+  "mood": "strange"
+ },
+ {
+  "id": "e056",
+  "file": "deck/e056.webp",
+  "title": "Grandville Locomotions aériennes 1",
+  "author": "Jean Ignace Isidore Gérard Grandville",
+  "date": "1844",
+  "page": "https://commons.wikimedia.org/wiki/File:Grandville_Locomotions_a%C3%A9riennes_1.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "stairs"
+  ],
+  "manner": "solo",
+  "mood": "strange"
+ },
+ {
+  "id": "e057",
+  "file": "deck/e057.webp",
+  "title": "Grandville Déguisements physiologiques 2",
+  "author": "Jean Ignace Isidore Gérard Grandville",
+  "date": "1844",
+  "page": "https://commons.wikimedia.org/wiki/File:Grandville_D%C3%A9guisements_physiologiques_2.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "window"
+  ],
+  "manner": "row",
+  "mood": "whimsy"
+ },
+ {
+  "id": "e058",
+  "file": "deck/e058.webp",
+  "title": "Haeckel Crinoidea",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Crinoidea.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "umbrella"
+  ],
+  "manner": "solo",
+  "mood": "soft"
+ },
+ {
+  "id": "e059",
+  "file": "deck/e059.webp",
+  "title": "Haeckel Lichenes",
+  "author": "Ernst Haeckel",
+  "date": "1904",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeckel_Lichenes.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "swarm",
+  "mood": "cold"
+ },
+ {
+  "id": "e060",
+  "file": "deck/e060.webp",
+  "title": "Songs of Innocence and of Experience, Plate 26, \"Laughing Song\" (Bentley 15)",
+  "author": "William Blake",
+  "date": "1789 to 1794",
+  "page": "https://commons.wikimedia.org/wiki/File:William_Blake_-_Songs_of_Innocence_and_of_Experience,_Plate_26,_%22Laughing_Song%22_(Bentley_15)_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "tree"
+  ],
+  "manner": "row",
+  "mood": "bright"
+ },
+ {
+  "id": "e061",
+  "file": "deck/e061.webp",
+  "title": "Songs of Innocence, Plate 3, \"Introduction\" (Bentley 4)",
+  "author": "William Blake",
+  "date": "1789",
+  "page": "https://commons.wikimedia.org/wiki/File:William_Blake_-_Songs_of_Innocence,_Plate_3,_%22Introduction%22_(Bentley_4)_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cloud"
+  ],
+  "manner": "solo",
+  "mood": "soft"
+ },
+ {
+  "id": "e062",
+  "file": "deck/e062.webp",
+  "title": "Songs of Innocence, Plate 8, \"The Lamb\" (Bentley 8)",
+  "author": "William Blake",
+  "date": "1789",
+  "page": "https://commons.wikimedia.org/wiki/File:William_Blake_-_Songs_of_Innocence,_Plate_8,_%22The_Lamb%22_(Bentley_8)_-_Google_Art_Project.jpg",
+  "license": "Public domain",
+  "motifs": [
+   "cloud",
+   "tree"
+  ],
+  "manner": "solo",
+  "mood": "pastoral"
+ }
+]

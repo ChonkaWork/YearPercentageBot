@@ -38,5 +38,5 @@ export function toSend(c: Compose): Intent | null {
 
 /** A key that changes whenever the hand is a different one (the tiles flip in). */
 export function handKey(h: Hand | null): string {
-  return h ? [h.motifs.join(','), h.palettes.join(','), h.manners.join(',')].join('|') : '';
+  return h ? [h.motifs.join(','), h.palettes.join(','), h.manners.join(','), (h.art ?? []).join(',')].join('|') : '';
 }

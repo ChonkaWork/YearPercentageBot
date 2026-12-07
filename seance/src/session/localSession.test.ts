@@ -168,3 +168,43 @@ describe('save and resume', () => {
     expect(st.getItem(STORAGE.local)).not.toBeNull();
   });
 });
+
+describe('the art deck («Гравюри»)', () => {
+  it('solo with deck art: the bot sends engravings, the rematch and the saved game keep the deck', () => {
+    const st = mem();
+    const s = solo({ level: 'kind', deck: 'art', storage: st });
+    s.create('Оля');
+    expect(s.get().deck).toBe('art');
+    expect(s.get().view!.deck).toBe('art');
+    playOn(s);
+    const v = s.get().view!;
+    expect(v.phase).toBe('done');
+    expect(v.rounds.flatMap((r) => r.visions).every((id) => /^a-e\d{3}-[a-z]+$/.test(id))).toBe(true);
+    s.send({ t: 'again', on: true });
+    expect(s.get().view).toMatchObject({ deck: 'art', game: 1, role: 'medium' });
+    // saved mid-game, resumed by a session that asks for no deck: the game is the art one it was
+    const s2 = solo({ level: 'kind', resume: true, storage: st });
+    s2.create('Оля');
+    expect(s2.get().deck).toBe('art');
+    expect(s2.get().view!.game).toBe(1);
+  });
+  it('hot seat with deck art: the ghost holds the hand, the medium does not; sendArt works', () => {
+    const s = createLocalSession({ mode: 'hotseat', deck: 'art', seed: 5, storage: null });
+    s.create('x');
+    const ghost = s.get().view!.ghost;
+    s.setSeat!(ghost);
+    const hand = s.get().view!.hand!;
+    expect(hand.art).toHaveLength(7);
+    s.send({ t: 'sendArt', art: hand.art![0], palette: hand.palettes[0] });
+    expect(s.get().lastError).toBeNull();
+    s.setSeat!((1 - ghost) as 0 | 1);
+    expect(s.get().view!.hand).toBeNull();
+    expect(s.get().view!.rounds[0].visions).toEqual([`a-${hand.art![0]}-${hand.palettes[0]}`]);
+  });
+  it('without the option the game is the procedural one', () => {
+    const s = solo();
+    s.create('Оля');
+    expect(s.get().deck).toBe('compose');
+    expect(s.get().view!.deck).toBe('compose');
+  });
+});

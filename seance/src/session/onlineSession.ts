@@ -2,7 +2,7 @@
 // Imports only `shared` and `./socket`: the online bundle carries no engine (the hub owns the rules).
 import { STORAGE } from '../shared/constants.ts';
 import type { Session, Snapshot } from '../shared/session.ts';
-import type { GameView, Intent, Seat } from '../shared/types.ts';
+import type { Deck, GameView, Intent, Seat } from '../shared/types.ts';
 import { WIRE_VERSION, type C2S, type RoomView } from '../shared/wire.ts';
 import { createSocket, type EventTargetLike, type TimerLike, type WebSocketCtor } from './socket.ts';
 
@@ -112,7 +112,7 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
     const connected: [boolean, boolean] = [view?.seats[0]?.connected ?? false, view?.seats[1]?.connected ?? false];
     if (view && !up) connected[seat] = false;
     return {
-      status, link, mode: 'online', botLevel: null, code: view?.code ?? null, seat,
+      status, link, mode: 'online', deck: (view?.deck ?? game?.deck ?? 'compose') as Deck, botLevel: null, code: view?.code ?? null, seat,
       names: [view?.seats[0]?.name ?? null, view?.seats[1]?.name ?? null],
       connected, rooms: view ? [] : open, view: game, lastError,
     };
@@ -259,8 +259,8 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       listeners.clear();
       snap = build();
     },
-    create(name?: string) {
-      request({ t: 'create', name: name || defaultName });
+    create(name?: string, deck?: Deck) {
+      request({ t: 'create', name: name || defaultName, ...(deck === 'art' ? { deck } : {}) });
     },
     join(code: string, name?: string) {
       request({ t: 'join', code: code.trim().toUpperCase(), name: name || defaultName });

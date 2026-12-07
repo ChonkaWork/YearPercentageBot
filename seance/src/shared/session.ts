@@ -1,6 +1,6 @@
 // The one interface the UI talks to (docs/PLAN.md 7.1). Online: src/session/onlineSession.ts.
 // Local (solo ghost or one phone): src/session/localSession.ts. Both are written in step 0.
-import type { BotLevel, GameView, Intent, Seat } from './types.ts';
+import type { BotLevel, Deck, GameView, Intent, Seat } from './types.ts';
 
 export type Mode = 'online' | 'solo' | 'hotseat';
 
@@ -8,6 +8,7 @@ export interface Snapshot {
   status: 'idle' | 'connecting' | 'lobby' | 'game';       // lobby = seated, the second seat is still empty
   link: 'online' | 'reconnecting' | 'offline' | 'local';
   mode: Mode;
+  deck: Deck;                                             // the room's / game's dreams
   botLevel: BotLevel | null;                              // mode 'solo' only
   code: string | null; seat: Seat;                        // seat = whose view `view` is
   names: [string | null, string | null]; connected: [boolean, boolean];
@@ -19,7 +20,7 @@ export interface Snapshot {
 export interface Session {
   get(): Snapshot;
   subscribe(fn: (s: Snapshot) => void): () => void;
-  create(name: string): void;
+  create(name: string, deck?: Deck): void;
   join(code: string, name: string): void;
   send(intent: Intent): void;
   leave(): void;

@@ -15,6 +15,7 @@ export function LobbyScreen(): ReactElement {
       <div className="plaque">
         <p className="room-code" data-testid="room-code" aria-label={fmt(UK.lobbyCode, { code: snap.code ?? '' })}>{snap.code}</p>
       </div>
+      <p className="deck-badge" data-testid="lobby-deck" data-deck={snap.deck}>{snap.deck === 'art' ? UK.deckLobbyArt : UK.deckLobbyCompose}</p>
       <p className="lobby-wait note"><span className="wait-dot" aria-hidden="true" />{UK.lobbyWaiting}</p>
       <ul className="seats">
         {([0, 1] as const).map((i) => (
