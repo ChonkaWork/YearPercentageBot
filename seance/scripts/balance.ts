@@ -4,12 +4,13 @@ import { writeFileSync } from 'node:fs';
 import { chooseDream } from '../src/ai/ghostBot.ts';
 import { choosePick, READERS, type Reader } from '../src/ai/mediumBot.ts';
 import { MANNER_IDS, MOTIF_IDS, PALETTE_IDS, RULES } from '../src/content/features.ts';
-import { dealHand, dealSpread } from '../src/engine/deal.ts';
+import { dealArtHand, dealHand, dealSpread } from '../src/engine/deal.ts';
+import { ART_TAGS } from '../src/engine/art.ts';
 import { applyIntent, newGame, resultOf } from '../src/engine/engine.ts';
 import { handQuality, parts, score, type Fragments } from '../src/engine/match.ts';
 import { viewFor } from '../src/engine/view.ts';
 import { rng } from '../src/shared/rng.ts';
-import type { BotLevel, Rules, Seat } from '../src/shared/types.ts';
+import type { BotLevel, Deck, Rules, Seat } from '../src/shared/types.ts';
 
 const arg = (name: string, def: number) => { const i = process.argv.indexOf('--' + name); return i > 0 ? Number(process.argv[i + 1]) : def; };
 const GAMES = arg('games', 3000); const DEALS = arg('deals', 20000);
@@ -103,12 +104,12 @@ function deals() {
 
 // ---------- 3. whole games ----------
 interface GameStat { win: number; stars: number[]; dreams: number; first: number; found: number; perMemory: number }
-function play(rules: Rules, level: BotLevel, reader: Reader, n: number, seed0: number): GameStat {
+function play(rules: Rules, level: BotLevel, reader: Reader, n: number, seed0: number, deck: Deck = 'compose'): GameStat {
   const st: GameStat = { win: 0, stars: [0, 0, 0, 0], dreams: 0, first: 0, found: 0, perMemory: 0 };
   const rnd = rng(seed0);
   let memories = 0;
   for (let g = 0; g < n; g++) {
-    let s = newGame(rules, seed0 * 7919 + g, { now: 0 });
+    let s = newGame(rules, seed0 * 7919 + g, { now: 0, deck });
     while (s.phase !== 'done') {
       const seat: Seat = s.phase === 'dream' ? s.ghost : ((1 - s.ghost) as Seat);
       const view = viewFor(rules, s, seat);
@@ -158,9 +159,79 @@ function games() {
   say();
 }
 
+// ---------- 4. the art deck («Гравюри») ----------
+function artDeals() {
+  const rnd = rng(31);
+  const run = (tries: number) => {
+    const rules = { ...RULES, artTries: tries };
+    let good1 = 0; let good2 = 0; let trivial = 0; let hopeless = 0; let wrong = 0; let sumGood = 0; let sumBest = 0;
+    const hist = new Array(8).fill(0);
+    for (let i = 0; i < DEALS; i++) {
+      const cards = dealSpread(rules, rnd);
+      const t = Math.floor(rnd() * cards.length);
+      const target = cards[t]; const others = cards.filter((_, k) => k !== t);
+      const hand = dealArtHand(rules, rnd, target, others);
+      const q = handQuality(hand, target, others, RULES.goodMargin);
+      if (q.good >= 1) good1++;
+      if (q.good >= 2) good2++;
+      if (q.best > RULES.trivialMargin) trivial++;
+      if (q.best < RULES.goodMargin) hopeless++;
+      if (q.best <= 0) wrong++;
+      sumGood += q.good; sumBest += q.best;
+      hist[Math.max(0, Math.min(7, Math.floor((q.best + 0.25) / 0.25)))]++;
+    }
+    return { good1: good1 / DEALS, good2: good2 / DEALS, trivial: trivial / DEALS, hopeless: hopeless / DEALS, wrong: wrong / DEALS, meanGood: sumGood / DEALS, meanBest: sumBest / DEALS, hist: hist.map((h) => h / DEALS) };
+  };
+  const plain = run(1); const tuned = run(RULES.artTries);
+  const motifCount = new Map<string, number>();
+  for (const t of ART_TAGS) for (const m of t.motifs) motifCount.set(m, (motifCount.get(m) ?? 0) + 1);
+  const mannerCount = new Map<string, number>();
+  for (const t of ART_TAGS) mannerCount.set(t.manner, (mannerCount.get(t.manner) ?? 0) + 1);
+  say('## 4. The art deck («Гравюри»)');
+  say();
+  say(`${ART_TAGS.length} engravings, each with 1-3 motifs and one manner (\`src/content/engravings.json\`). In the game an engraving gets a tint from the ghost's palettes, so a dream has the same three features as before: the best of its motifs, the tint, the manner. `
+    + `Hand: ${RULES.handArt} engravings + ${RULES.handPalettes} tints = ${RULES.handArt * RULES.handPalettes} possible dreams. Motifs on the deck: ${[...motifCount.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}. Manners: ${[...mannerCount.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
+  say();
+  say(`The dealer is the same idea as in section 3 (the band ${RULES.goodMargin}..${RULES.trivialMargin}, at least ${RULES.goodCount} good dreams); it samples up to ${RULES.artTries} hands, most of them built around one engraving that has something to say about the target. ${DEALS} deals each:`);
+  say();
+  say(`| | plain random hand | the dealer (up to ${RULES.artTries} samples) |`);
+  say('|---|---|---|');
+  const row = (name: string, f: (d: typeof plain) => string) => say(`| ${name} | ${f(plain)} | ${f(tuned)} |`);
+  row('hands with at least one good dream', (d) => pct(d.good1));
+  row('hands with at least two good dreams', (d) => pct(d.good2));
+  row(`good dreams per hand (of ${RULES.handArt * RULES.handPalettes}), mean`, (d) => f2(d.meanGood));
+  row('best margin, mean', (d) => f2(d.meanBest));
+  row('hopeless hands (best margin < ' + RULES.goodMargin + ')', (d) => pct(d.hopeless));
+  row('hands whose best dream points at another card (margin <= 0)', (d) => pct(d.wrong));
+  row('trivial hands (best margin > ' + RULES.trivialMargin + ')', (d) => pct(d.trivial));
+  say();
+  const names = ['< 0', '0-0.25', '0.25-0.5', '0.5-0.75', '0.75-1', '1-1.25', '1.25-1.5', '>= 1.5'];
+  say('| best margin | ' + names.join(' | ') + ' |');
+  say('|---|' + names.map(() => '---').join('|') + '|');
+  say('| plain random | ' + plain.hist.map(pct).join(' | ') + ' |');
+  say('| the dealer | ' + tuned.hist.map(pct).join(' | ') + ' |');
+  say();
+  say('Whole games with the art deck (same bots and readers as in section 3):');
+  say();
+  say('| ghost | medium | wins | 3 stars | 2 | 1 | lost | memories found | dreams per found memory | found with the first dream | dreams per game |');
+  say('|---|---|---|---|---|---|---|---|---|---|---|');
+  const cell = (rules: Rules, level: BotLevel, name: keyof typeof READERS, tag = '') => {
+    const s = play(rules, level, READERS[name], GAMES, 5, 'art');
+    say(`| ${level}${tag} | ${name} | ${pct(s.win / GAMES)} | ${pct(s.stars[3] / GAMES)} | ${pct(s.stars[2] / GAMES)} | ${pct(s.stars[1] / GAMES)} | ${pct(s.stars[0] / GAMES)} | ${f2(s.found / GAMES)} | ${f2(s.perMemory)} | ${pct(s.first / GAMES / rules.memories)} | ${f2(s.dreams / GAMES)} |`);
+  };
+  for (const level of ['kind', 'sly'] as BotLevel[]) for (const name of ['sharp', 'usual', 'dreamy', 'blind'] as const) cell(RULES, level, name);
+  say();
+  say('The same with a plain random art hand (no tuning):');
+  say();
+  say('| ghost | medium | wins | 3 stars | 2 | 1 | lost | memories found | dreams per found memory | found with the first dream | dreams per game |');
+  say('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const name of ['sharp', 'usual', 'dreamy'] as const) cell({ ...RULES, artTries: 1 }, 'kind', name, ', random hand');
+  say();
+}
+
 say('# Balance report (generated by `npm run sim -- --write`)');
 say();
-coverage(); deals(); games();
+coverage(); deals(); games(); artDeals();
 const text = out.join('\n') + '\n';
 process.stdout.write(text);
 if (process.argv.includes('--write')) writeFileSync(new URL('../docs/balance-report.md', import.meta.url), text);

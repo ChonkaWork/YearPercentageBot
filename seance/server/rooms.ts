@@ -4,7 +4,7 @@ import { RULES } from '../src/content/features.ts';
 import { applyIntent, newGame } from '../src/engine/engine.ts';
 import { plausibleGame } from '../src/engine/plausible.ts';
 import { viewFor } from '../src/engine/view.ts';
-import type { GameState, Intent, IntentError, Rules, Seat } from '../src/shared/types.ts';
+import type { Deck, GameState, Intent, IntentError, Rules, Seat } from '../src/shared/types.ts';
 import { ROOM_CODE_ALPHABET, WIRE_LIMITS, type RoomError, type RoomView, type S2C } from '../src/shared/wire.ts';
 import { parseFrame, parseIntent } from './parse.ts';
 import type { RoomStore, SavedRoom } from './store.ts';
@@ -40,6 +40,7 @@ interface Room {
   code: string;
   seats: [SeatRec | null, SeatRec | null];
   game: GameState | null;
+  deck: Deck;                     // the room's dreams, fixed when it is created
   lastName: string;               // who was seated last (shown in the room list)
   rev: number;
   lastActive: number;
@@ -242,7 +243,7 @@ export class Rooms {
         return this.terminate(s);
       case 'hello': case 'pong':
         return;
-      case 'create': return this.create(s, f.name);
+      case 'create': return this.create(s, f.name, f.deck ?? 'compose');
       case 'join': return this.join(s, f.code, f.name);
       case 'rejoin': return this.rejoin(s, f.code, f.token);
       case 'intent': return this.intent(s, f.intent);
@@ -300,11 +301,11 @@ export class Rooms {
     this.emit(s, { t: 'seated', code: room.code, seat: idx, token });
   }
 
-  private create(s: Sock, rawName: string): void {
+  private create(s: Sock, rawName: string, deck: Deck): void {
     if (s.room) this.leaveRoom(s);
     if (this.rooms.size >= WIRE_LIMITS.rooms) return this.reject(s, 'limit_reached');
     const name = cleanName(rawName);
-    const room: Room = { code: this.newCode(), seats: [null, null], game: null, lastName: name, rev: 0, lastActive: this.now(), awaySince: null };
+    const room: Room = { code: this.newCode(), seats: [null, null], game: null, deck, lastName: name, rev: 0, lastActive: this.now(), awaySince: null };
     this.rooms.set(room.code, room);
     this.seat(room, s, 0, name, this.token());
     this.afterChange(room);
@@ -327,7 +328,7 @@ export class Rooms {
     if (s.room) this.leaveRoom(s);
     if (!this.rooms.has(room.code)) return this.reject(s, 'no_room');
     this.seat(room, s, idx, cleanName(rawName), this.token());
-    if (!room.game && room.seats[0] && room.seats[1]) room.game = newGame(this.rules, this.seed(), { now: this.now() });
+    if (!room.game && room.seats[0] && room.seats[1]) room.game = newGame(this.rules, this.seed(), { now: this.now(), deck: room.deck });
     this.afterChange(room);
     this.broadcastRooms();
   }
@@ -368,7 +369,7 @@ export class Rooms {
       const r = room.seats[i];
       return r ? { name: r.name, connected: r.sock !== null } : null;
     };
-    return { code: room.code, rev: room.rev, seats: [seatView(0), seatView(1)], game: room.game ? viewFor(this.rules, room.game, seat) : null };
+    return { code: room.code, rev: room.rev, ...(room.deck === 'art' ? { deck: 'art' as const } : {}), seats: [seatView(0), seatView(1)], game: room.game ? viewFor(this.rules, room.game, seat) : null };
   }
 
   private broadcastState(room: Room): void {
@@ -404,7 +405,7 @@ export class Rooms {
 
   private toSaved(room: Room): SavedRoom {
     const seat = (r: SeatRec | null): { name: string; token: string } | null => (r ? { name: r.name, token: r.token } : null);
-    return { v: 1, code: room.code, seats: [seat(room.seats[0]), seat(room.seats[1])], game: room.game, savedAt: this.now() };
+    return { v: 1, code: room.code, seats: [seat(room.seats[0]), seat(room.seats[1])], game: room.game, ...(room.deck === 'art' ? { deck: 'art' as const } : {}), savedAt: this.now() };
   }
 
   private restore(store: RoomStore): void {
@@ -422,7 +423,7 @@ export class Rooms {
       const rec = (x: { name: string; token: string } | null): SeatRec | null => (x ? { name: x.name, token: x.token, sock: null } : null);
       const seats: Room['seats'] = [rec(saved.seats[0]), rec(saved.seats[1])];
       this.rooms.set(saved.code, {
-        code: saved.code, seats, game, lastName: (seats[0] ?? seats[1])!.name, rev: 0,
+        code: saved.code, seats, game, deck: game?.deck ?? saved.deck ?? 'compose', lastName: (seats[0] ?? seats[1])!.name, rev: 0,
         lastActive: Math.min(saved.savedAt, this.now()), awaySince: this.now(),
       });
     }

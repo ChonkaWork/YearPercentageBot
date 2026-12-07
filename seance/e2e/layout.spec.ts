@@ -36,6 +36,7 @@ for (const tag of ['@small', '@portrait']) {
     await page.getByTestId('leave-sheet-yes').click();
     // leaving the room returns to the Title; wait for it, so the next navigation does not abort a running one
     await expect(page.getByTestId('title-screen')).toBeVisible();
+    await page.waitForTimeout(400);   // a closing sheet pops its history entry asynchronously; a navigation started meanwhile is aborted
     await page.goto('/?gallery');
     await expect(page.getByTestId('gallery-screen')).toBeVisible();
     for (const y of [0, 500, 99999]) { await page.evaluate((top) => { document.querySelector('.screen')!.scrollTop = top; }, y); await checkAll(page); }

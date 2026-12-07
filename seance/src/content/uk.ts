@@ -94,6 +94,38 @@ export const UK = {
   ghostEye: '{name} придивляється сюди',
   ghostSilence: 'Пам\'ятай: ані слова. Зітхати можна.',
 
+  // ---- game: the art deck («Гравюри») ----
+  ghostArt: 'Обери гравюру',
+  ghostArtHint: 'Гортай вбік. Обери малюнок і барву, якою його підфарбувати.',
+  ghostArtMore: 'Не той спогад. Надішли іншу гравюру.',
+  btnSendPickArt: 'Обери гравюру й барву',
+  artHandAria: 'Твої гравюри',
+  artCardAria: 'Гравюра {n} із {total}',
+  artZoomBtn: 'Роздивитися гравюру',
+  artZoomChoose: 'Обрати цю гравюру',
+  artCaptionNone: 'гравюра · обери барву',
+  artCaptionTint: 'гравюра · {palette}',
+  artPreviewAria: 'Гравюра, яка піде до Сновиди',
+  artSendConfirm: 'Наслати цю гравюру? Вона забере одну поділку свічки.',
+  draftConfirmArt: 'Влаштувати протяг? Він здуває всі гравюри й барви та приносить нові. Свічка від нього не тане. Лишилося протягів: {n}.',
+
+  // ---- the deck choice («Сни: малюнки / гравюри») and the credits ----
+  deckLabel: 'Сни',
+  deckCompose: 'малюнки',
+  deckArt: 'гравюри',
+  deckComposeAbout: 'Мовчун складає сон із трьох шматочків.',
+  deckArtAbout: 'Мовчун надсилає старі гравюри, підфарбовані однією з барв.',
+  deckLobbyCompose: 'Сни: малюнки',
+  deckLobbyArt: 'Сни: гравюри',
+  howArtNote: 'У режимі «гравюри» Мовчун нічого не складає: у нього сім старих малюнків і три барви. Він надсилає один малюнок, підфарбований обраною барвою. Про спогад кажуть те, що намальовано на гравюрі, її лад і барва.',
+  btnCredits: 'Про гравюри',
+  creditsTitle: 'Гравюри: подяки',
+  creditsText: 'Усі малюнки гравюр належать суспільному надбанню (public domain, CC0). Автори давно померли. Джерело: Вікісховище.',
+  creditsCount: 'Гравюр: {n}',
+  creditsLicense: 'Ліцензія',
+  creditsSource: 'Сторінка файлу',
+  creditsLoading: 'Завантажую список…',
+
   // ---- game: the medium ----
   mediumWaiting: 'Мовчун складає сон…',
   mediumWaitingName: '{name} складає сон…',

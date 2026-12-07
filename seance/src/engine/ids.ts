@@ -27,3 +27,11 @@ export function parseMemory(id: string): MemorySpec | null {
 
 export function vision(id: VisionId): VisionSpec { const v = parseVision(id); if (!v) throw new Error('bad vision id ' + id); return v; }
 export function memory(id: MemoryId): MemorySpec { const m = parseMemory(id); if (!m) throw new Error('bad memory id ' + id); return m; }
+
+/** 'a-<art id>-<palette>': an engraving of the art deck in a tint. The id is only checked for its shape here; src/engine/art.ts knows which engravings exist. */
+export const artVisionId = (art: string, palette: PaletteId): VisionId => `a-${art}-${palette}`;
+export function parseArtVision(id: string): { art: string; palette: PaletteId } | null {
+  const p = id.split('-');
+  if (p.length !== 3 || p[0] !== 'a' || !/^e\d{3,4}$/.test(p[1]) || !isPalette(p[2])) return null;
+  return { art: p[1], palette: p[2] };
+}

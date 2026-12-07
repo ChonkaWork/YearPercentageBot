@@ -36,14 +36,22 @@ export type VisionId = string;
 /** 'm-<main>-<side>-<palette>-<accent>-<manner>-<seed base36>'. */
 export type MemoryId = string;
 
-/** The fragments Мовчун holds. No duplicates inside a row. */
-export interface Hand { motifs: MotifId[]; palettes: PaletteId[]; manners: MannerId[] }
+/** «Малюнки» (compose: the ghost builds a dream from fragments) or «Гравюри» (art: the ghost sends an old engraving, tinted). */
+export type Deck = 'compose' | 'art';
+/** An engraving of the deck: 'e001' .. (src/content/engravings.json). */
+export type ArtId = string;
+/** 'a-<art id>-<palette>': an engraving tinted with a palette. The picture is public-domain art, the tint is the colour feature. */
+
+/** The fragments Мовчун holds. No duplicates inside a row. In the art deck `motifs` and `manners` are empty and `art` holds the engravings. */
+export interface Hand { motifs: MotifId[]; palettes: PaletteId[]; manners: MannerId[]; art?: ArtId[] }
 
 export interface Rules {
   memories: number;             // memories to find in a game
   spread: number;               // memory cards on the table for each of them
   candle: number;               // dreams the candle lasts for (one dream = one notch)
   handMotifs: number; handPalettes: number; handManners: number;
+  handArt: number;              // art deck: engravings in the ghost's hand
+  artTries: number;             // art deck: hands sampled by the dealer
   drafts: number;               // «Протяг»: free redraws of the whole hand, per game
   spreadPalettes: number;       // how many palettes / manners / motifs one spread is built from
   spreadManners: number;
@@ -82,6 +90,8 @@ export type GameEvent = { seq: number; round: number } & (
 
 export interface GameState {
   v: 1;
+  /** Absent = 'compose' (saves and rooms from before the art deck). */
+  deck?: Deck;
   seed: number;
   game: number;                 // 0 for the first game in the room, +1 on every rematch
   phase: Phase;
@@ -102,6 +112,7 @@ export interface GameState {
 
 export type Intent =
   | { t: 'send'; motif: MotifId; palette: PaletteId; manner: MannerId }   // ghost, phase 'dream': all three from the hand
+  | { t: 'sendArt'; art: ArtId; palette: PaletteId }                     // ghost, phase 'dream', art deck: an engraving and a tint from the hand
   | { t: 'draft' }                                                        // ghost, phase 'dream', drafts > 0
   | { t: 'eye'; card: number | null }                                     // medium, phase 'guess': «придивляюся до цієї»
   | { t: 'pick'; card: number }                                           // medium, phase 'guess'
@@ -143,6 +154,7 @@ export interface RoundView {
 
 export interface GameView {
   v: 1;
+  deck: Deck;
   game: number;
   phase: Phase;
   you: Seat;

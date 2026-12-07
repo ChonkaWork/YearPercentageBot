@@ -5,7 +5,7 @@ import { fmt, UK } from '../../content/uk.ts';
 
 export interface ZoomItem { id: string; i: number }
 
-export function Zoom({ kind, items, pos, arrival, thumbs, pick, ghostTarget, onPos, onClose, onPick }: {
+export function Zoom({ kind, items, pos, arrival, thumbs, pick, ghostTarget, choose, onChoose, onPos, onClose, onPick }: {
   kind: 'memory' | 'dream';
   items: ZoomItem[];
   pos: number;                       // position inside `items`
@@ -13,6 +13,8 @@ export function Zoom({ kind, items, pos, arrival, thumbs, pick, ghostTarget, onP
   thumbs?: string[];                 // memory zoom: the dreams of this memory, to compare
   pick?: boolean;                    // memory zoom for the medium during `guess`: show btn-zoom-pick
   ghostTarget?: boolean;             // the ghost's zoom of the target card
+  choose?: string;                   // the ghost's art hand: the engraving shown, offered with btn-zoom-choose
+  onChoose?: (id: string) => void;
   onPos: (pos: number) => void;
   onClose: () => void;
   onPick?: (card: number) => void;
@@ -53,6 +55,7 @@ export function Zoom({ kind, items, pos, arrival, thumbs, pick, ghostTarget, onP
         <div className="zoom-thumbs" aria-hidden="true">{thumbs.map((id) => <span className="zt" key={id}><VisionCard id={id} /></span>)}</div>
       ) : null}
       <p className="zoom-hint">{UK.zoomHint}</p>
+      {choose && onChoose ? <button type="button" className="btn primary zoom-pick" data-testid="btn-zoom-choose" onClick={() => onChoose(choose)}>{UK.artZoomChoose}</button> : null}
       {pick && onPick ? <button type="button" className="btn primary zoom-pick" data-testid="btn-zoom-pick" onClick={() => onPick(item.i)}>{UK.zoomPick}</button> : null}
     </div>
   );

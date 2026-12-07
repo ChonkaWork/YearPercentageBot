@@ -1,7 +1,7 @@
 // Creates and holds the one Session (online through the hub, or local: solo / hot seat) and feeds the UI store.
 import { errorText } from '../content/uk';
 import type { Session, Snapshot } from '../shared/session';
-import type { BotLevel, Intent, Seat } from '../shared/types';
+import type { BotLevel, Deck, Intent, Seat } from '../shared/types';
 import { vibrate } from '../platform';
 import { clearSavedLocal, clearSavedSession, cleanName, loadName } from '../state/profile';
 import { IDLE_SNAPSHOT, useApp } from '../state/store';
@@ -103,7 +103,7 @@ export function openOnline(): Promise<DebugSession | null> {
   return opening;
 }
 
-export interface LocalStart { level?: BotLevel; seed?: number; botDelay?: number; resume?: boolean }
+export interface LocalStart { level?: BotLevel; deck?: Deck; seed?: number; botDelay?: number; resume?: boolean }
 
 /** A game that runs in this tab: against the ghost bot, or two people on one phone. `?seed=` and `?botdelay=` override the defaults. */
 export async function startLocal(mode: 'solo' | 'hotseat', o: LocalStart = {}, name?: string): Promise<DebugSession> {
@@ -114,7 +114,7 @@ export async function startLocal(mode: 'solo' | 'hotseat', o: LocalStart = {}, n
   holdOnline = true;
   useApp.getState().reset();
   const s = createLocalSession({
-    mode, level: o.level, resume: o.resume,
+    mode, level: o.level, deck: o.deck ?? (urlParams().get('deck') === 'art' ? 'art' : undefined), resume: o.resume,
     seed: o.seed ?? (seedParam !== null && /^\d+$/.test(seedParam) ? Number(seedParam) : undefined),
     botDelay: o.botDelay ?? (delayParam !== null && /^\d+$/.test(delayParam) ? Number(delayParam) : undefined),
     storage: storage(),

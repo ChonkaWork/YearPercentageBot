@@ -5,7 +5,7 @@ import { MANNER_IDS, MOTIF_IDS, PALETTE_IDS, RULES } from '../src/content/featur
 import { mannerTileSvg, memorySvg, motifTileSvg, paletteTileSvg, visionSvg } from '../src/art/render.ts';
 import { dealHand, dealSpread } from '../src/engine/deal.ts';
 import { memoryId, visionId } from '../src/engine/ids.ts';
-import { handQuality } from '../src/engine/match.ts';
+import { handQuality, type Fragments } from '../src/engine/match.ts';
 import { rng } from '../src/shared/rng.ts';
 
 const only = process.argv[2] ?? 'all';
@@ -30,7 +30,7 @@ if (only === 'all' || only === 'spreads') {
     const others = cards.filter((_, i) => i !== t);
     const hand = dealHand(RULES, rnd, cards[t], others);
     const q = handQuality(hand, cards[t], others, RULES.goodMargin);
-    const dream = visionSvg(visionId({ ...q.bestDream!, seed: Math.floor(rnd() * 1e9) }));
+    const dream = visionSvg(visionId({ ...(q.bestDream as Fragments), seed: Math.floor(rnd() * 1e9) }));
     html += row([...cards.map((c, i) => `<div class="${i === t ? 'hit' : ''}">${memorySvg(memoryId(c))}</div>`), dream], '', 150);
     html += `<p>hand: ${hand.motifs.join(', ')} | ${hand.palettes.join(', ')} | ${hand.manners.join(', ')} &rarr; best: ${JSON.stringify(q.bestDream)} margin ${q.best.toFixed(2)}, good dreams ${q.good}</p>`;
   }

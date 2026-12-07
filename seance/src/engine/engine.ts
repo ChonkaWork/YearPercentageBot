@@ -1,8 +1,8 @@
 // The rules as a pure function (docs/PLAN.md 2, 5). Server-authoritative: the hub and the local session call nothing else.
 import { rng } from '../shared/rng.ts';
-import type { GameEvent, GameState, Hand, Intent, IntentOutcome, MemorySpec, Result, Round, Rules, Seat } from '../shared/types.ts';
-import { dealHand, dealSpread, EMPTY_HAND } from './deal.ts';
-import { memory, memoryId, visionId } from './ids.ts';
+import type { Deck, GameEvent, GameState, Hand, Intent, IntentOutcome, MemorySpec, Result, Round, Rules, Seat } from '../shared/types.ts';
+import { dealArtHand, dealHand, dealSpread, EMPTY_HAND } from './deal.ts';
+import { artVisionId, memory, memoryId, parseArtVision, visionId } from './ids.ts';
 
 /** The n-th random draw of a game: independent of how many numbers the earlier draws used. */
 export function drawRng(seed: number, game: number, n: number): () => number {
@@ -39,15 +39,20 @@ function openRound(s: GameState, rules: Rules): void {
 function refill(s: GameState, rules: Rules, keep: Hand): void {
   const r = s.rounds[s.rounds.length - 1];
   const { target, others } = liveSpecs(r);
-  s.hand = dealHand(rules, drawRng(s.seed, s.game, s.draws++), target, others, keep);
+  const rnd = drawRng(s.seed, s.game, s.draws++);
+  if (s.deck === 'art') {
+    // engravings already sent in this game do not come back
+    const used = s.rounds.flatMap((x) => x.visions).map((id) => parseArtVision(id)?.art).filter((x): x is string => !!x);
+    s.hand = dealArtHand(rules, rnd, target, others, keep, used);
+  } else s.hand = dealHand(rules, rnd, target, others, keep);
 }
 
-export interface NewGameOpts { now: number; game?: number; ghost?: Seat }
+export interface NewGameOpts { now: number; game?: number; ghost?: Seat; deck?: Deck }
 
 export function newGame(rules: Rules, seed: number, opts: NewGameOpts): GameState {
   const game = opts.game ?? 0;
   const s: GameState = {
-    v: 1, seed: seed >>> 0, game, phase: 'dream',
+    v: 1, ...(opts.deck === 'art' ? { deck: 'art' as const } : {}), seed: seed >>> 0, game, phase: 'dream',
     ghost: opts.ghost ?? ((((seed >>> 0) + game) % 2) as Seat),
     rounds: [], hand: EMPTY_HAND, candle: rules.candle, drafts: rules.drafts, eye: null, draws: 0, outcome: null,
     events: [], seq: 0, again: [false, false], startedAt: opts.now, finishedAt: null,
@@ -66,7 +71,7 @@ export function applyIntent(rules: Rules, state: GameState, seat: Seat, intent: 
     again[seat] = intent.on;
     if (again[0] && again[1]) {
       // the roles swap; the seed moves on so the new game is a new deal
-      return { ok: true, state: newGame(rules, state.seed, { now, game: state.game + 1, ghost: (1 - state.ghost) as Seat }) };
+      return { ok: true, state: newGame(rules, state.seed, { now, game: state.game + 1, ghost: (1 - state.ghost) as Seat, deck: state.deck }) };
     }
     return { ok: true, state: { ...state, again } };
   }
@@ -80,6 +85,20 @@ export function applyIntent(rules: Rules, state: GameState, seat: Seat, intent: 
       if (!h.motifs.includes(intent.motif) || !h.palettes.includes(intent.palette) || !h.manners.includes(intent.manner)) return fail('not_in_hand');
       const id = visionId({ motif: intent.motif, palette: intent.palette, manner: intent.manner, seed: nextVisionSeed(s) });
       s.hand = { motifs: h.motifs.filter((m) => m !== intent.motif), palettes: h.palettes.filter((p) => p !== intent.palette), manners: h.manners.filter((m) => m !== intent.manner) };
+      r.visions.push(id);
+      s.candle -= 1;
+      s.phase = 'guess';
+      s.eye = null;
+      push(s, rules, { k: 'vision', vision: id, candle: s.candle });
+      return { ok: true, state: s };
+    }
+    case 'sendArt': {
+      if (!isGhost) return fail('not_your_role');
+      if (s.phase !== 'dream') return fail('bad_phase');
+      const h = s.hand;
+      if (s.deck !== 'art' || !h.art?.includes(intent.art) || !h.palettes.includes(intent.palette)) return fail('not_in_hand');
+      const id = artVisionId(intent.art, intent.palette);
+      s.hand = { motifs: [], manners: [], art: h.art.filter((a) => a !== intent.art), palettes: h.palettes.filter((p) => p !== intent.palette) };
       r.visions.push(id);
       s.candle -= 1;
       s.phase = 'guess';
@@ -154,6 +173,9 @@ export function legalIntents(state: GameState, seat: Seat): Intent[] {
   if (state.phase === 'done') return [{ t: 'again', on: !state.again[seat] }];
   if (state.phase === 'dream' && seat === state.ghost) {
     const out: Intent[] = [];
+    if (state.deck === 'art') {
+      for (const art of state.hand.art ?? []) for (const palette of state.hand.palettes) out.push({ t: 'sendArt', art, palette });
+    }
     for (const motif of state.hand.motifs) for (const palette of state.hand.palettes) for (const manner of state.hand.manners) out.push({ t: 'send', motif, palette, manner });
     if (state.drafts > 0) out.push({ t: 'draft' });
     return out;

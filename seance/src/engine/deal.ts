@@ -1,8 +1,9 @@
 // The dealer (docs/PLAN.md 8.4): builds a spread whose cards share features, and a hand that holds a fair hint.
 import { MANNER_IDS, MOTIF_IDS, PALETTE_IDS } from '../content/features.ts';
 import { shuffled } from '../shared/rng.ts';
-import type { Hand, MannerId, MemorySpec, MotifId, PaletteId, Rules } from '../shared/types.ts';
-import { handQuality } from './match.ts';
+import type { ArtId, Hand, MannerId, MemorySpec, MotifId, PaletteId, Rules } from '../shared/types.ts';
+import { ART_TAGS } from './art.ts';
+import { handQuality, mannerLikeness, motifLikeness } from './match.ts';
 
 type Rnd = () => number;
 const pickN = <T,>(items: readonly T[], n: number, rnd: Rnd): T[] => shuffled(items, rnd).slice(0, n);
@@ -66,6 +67,44 @@ export function dealHand(rules: Rules, rnd: Rnd, target: MemorySpec, others: rea
   for (let i = 0; i < Math.max(1, rules.dealTries); i++) {
     const hand = randomHand(rules, rnd, keep);
     if (rules.dealTries <= 1 || others.length === 0) return hand;
+    const q = handQuality(hand, target, others, rules.goodMargin);
+    const miss = q.best > rules.trivialMargin ? 1 + (q.best - rules.trivialMargin)
+      : q.best < rules.goodMargin ? 1 + (rules.goodMargin - q.best)
+      : q.good < rules.goodCount ? 0.5 : 0;
+    if (miss === 0) return hand;
+    if (miss < bestMiss) { bestMiss = miss; bestHand = hand; }
+  }
+  return bestHand as Hand;
+}
+
+
+/** How much an engraving has to say about a memory: its best motif against the big and the small thing, and its manner. 0..~1.6. */
+function artRelevance(art: ArtId, m: MemorySpec): number {
+  const t = ART_TAGS.find((x) => x.id === art);
+  if (!t) return 0;
+  const motif = Math.max(0, ...t.motifs.map((x) => Math.max(motifLikeness(x, m.main), 0.7 * motifLikeness(x, m.side))));
+  return motif + 0.6 * mannerLikeness(t.manner, m.manner);
+}
+
+/**
+ * The art deck's hand: `rules.handArt` engravings and `rules.handPalettes` tints (keeping `keep`; engravings in `used` have
+ * already been sent in this game and do not come back). The same band as the composed hand: its best dream beats every other live
+ * card by goodMargin..trivialMargin and at least goodCount dreams reach goodMargin. Engravings have far more variety than
+ * fragments, so most samples are built around one engraving that has something to say about the target.
+ */
+export function dealArtHand(rules: Rules, rnd: Rnd, target: MemorySpec, others: readonly MemorySpec[], keep: Hand = EMPTY_HAND, used: readonly ArtId[] = []): Hand {
+  const kept = keep.art ?? [];
+  const pool = ART_TAGS.map((t) => t.id).filter((id) => !kept.includes(id) && !used.includes(id));
+  const related = pool.filter((id) => artRelevance(id, target) >= 0.55);
+  let bestHand: Hand | null = null; let bestMiss = Infinity;
+  const tries = Math.max(1, rules.artTries);
+  for (let i = 0; i < tries; i++) {
+    const need = Math.max(0, rules.handArt - kept.length);
+    const anchor = need > 0 && related.length > 0 && rnd() < 0.8 ? related[Math.floor(rnd() * related.length)] : null;
+    const fill = pickN(pool.filter((id) => id !== anchor), need - (anchor ? 1 : 0), rnd);
+    const palettes = [...keep.palettes, ...pickN(PALETTE_IDS.filter((p) => !keep.palettes.includes(p)), Math.max(0, rules.handPalettes - keep.palettes.length), rnd)];
+    const hand: Hand = { motifs: [], palettes, manners: [], art: [...kept, ...(anchor ? [anchor] : []), ...fill] };
+    if (others.length === 0) return hand;
     const q = handQuality(hand, target, others, rules.goodMargin);
     const miss = q.best > rules.trivialMargin ? 1 + (q.best - rules.trivialMargin)
       : q.best < rules.goodMargin ? 1 + (rules.goodMargin - q.best)

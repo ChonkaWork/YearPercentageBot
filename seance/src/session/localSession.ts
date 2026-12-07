@@ -9,11 +9,12 @@ import { viewFor } from '../engine/view.ts';
 import { STORAGE } from '../shared/constants.ts';
 import { rng } from '../shared/rng.ts';
 import type { Session, Snapshot } from '../shared/session.ts';
-import type { BotLevel, GameState, Intent, Seat } from '../shared/types.ts';
+import type { BotLevel, Deck, GameState, Intent, Seat } from '../shared/types.ts';
 
 export interface LocalOptions {
   mode: 'solo' | 'hotseat';
   level?: BotLevel;                                  // solo; default 'kind'
+  deck?: Deck;                                       // the dreams of a new game; default 'compose'. A resumed game keeps its own
   seed?: number;                                     // default: random 32-bit
   /** Pause before the bot's dream in ms (a number, or a function for a random pause). 0 plays it at once, without timers. */
   botDelay?: number | (() => number);
@@ -56,7 +57,7 @@ export function createLocalSession(o: LocalOptions): Session {
   const subs = new Set<(s: Snapshot) => void>();
 
   const idle = (): Snapshot => ({
-    status: 'idle', link: 'local', mode, botLevel: level, code: null, seat: 0, names: [null, null], connected: [true, true],
+    status: 'idle', link: 'local', mode, deck: o.deck ?? 'compose', botLevel: level, code: null, seat: 0, names: [null, null], connected: [true, true],
     rooms: [], view: null, lastError: null,
   });
   snap = idle();
@@ -66,7 +67,7 @@ export function createLocalSession(o: LocalOptions): Session {
   const rebuild = (): void => {
     if (!state) { snap = idle(); return; }
     snap = {
-      status: 'game', link: 'local', mode, botLevel: level, code: null, seat: seatNow(), names, connected: [true, true], rooms: [],
+      status: 'game', link: 'local', mode, deck: state.deck ?? 'compose', botLevel: level, code: null, seat: seatNow(), names, connected: [true, true], rooms: [],
       view: viewFor(RULES, state, seatNow()), lastError,
     };
   };
@@ -137,7 +138,7 @@ export function createLocalSession(o: LocalOptions): Session {
       const back = resume();
       myName = back?.name || name;
       names = mode === 'solo' ? [myName, UK.botName] : [UK.hotseatNames[0], UK.hotseatNames[1]];
-      state = back?.state ?? newGame(RULES, seed0, { now: now(), ...(mode === 'solo' ? { ghost: BOT } : {}) });
+      state = back?.state ?? newGame(RULES, seed0, { now: now(), deck: o.deck, ...(mode === 'solo' ? { ghost: BOT } : {}) });
       lastError = null;
       seat = 0;
       changed();
@@ -150,7 +151,7 @@ export function createLocalSession(o: LocalOptions): Session {
         if (mode === 'solo') {
           // the human is always the medium: the rematch keeps the bot as the ghost
           if (state.phase !== 'done') { lastError = 'bad_phase'; notify(); return; }
-          if (intent.on) state = newGame(RULES, state.seed, { now: now(), game: state.game + 1, ghost: BOT });
+          if (intent.on) state = newGame(RULES, state.seed, { now: now(), game: state.game + 1, ghost: BOT, deck: state.deck });
           lastError = null;
           ok = true;
         } else {

@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { NAME_MAX } from '../../shared/constants';
 import { fmt, UK } from '../../content/uk';
 import { currentSession, openOnline, startLocal, urlParams } from '../../game/sessionHost';
-import { cleanName, howToSeen, loadName, saveName, savedLocal } from '../../state/profile';
+import { cleanName, howToSeen, loadDeck, loadName, saveDeck, saveName, savedLocal } from '../../state/profile';
+import type { Deck } from '../../shared/types';
 import { useApp } from '../../state/store';
 import { Frame } from '../common/Frame';
 import { TitleArt } from './TitleArt';
@@ -28,6 +29,8 @@ export function TitleScreen(): ReactElement {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState(() => (urlParams().get('room') ?? '').toUpperCase().slice(0, 4));
   const saved = savedLocal();
+  const [deck, setDeck] = useState<Deck>(() => (urlParams().get('deck') === 'art' ? 'art' : loadDeck()));
+  const chooseDeck = (d: Deck): void => { setDeck(d); saveDeck(d); };
   useEffect(() => { void openOnline(); }, []);
   useEffect(() => { if (!howToSeen()) openShellSheet('howto'); }, [openShellSheet]);
   const online = snap.link === 'online';
@@ -47,7 +50,16 @@ export function TitleScreen(): ReactElement {
         <label className="field"><span>{UK.nameLabel}</span>
           <input data-testid="name-input" value={name} maxLength={NAME_MAX} placeholder={UK.namePlaceholder} autoComplete="off" onChange={(e) => setName(e.target.value)} onBlur={() => saveName(cleanName(name))} />
         </label>
-        <button type="button" className="btn primary big" data-testid="btn-create" disabled={!online} onClick={() => currentSession()?.create(commit())}>{UK.btnCreate}</button>
+        <div className="deck-pick" data-testid="deck-pick" role="radiogroup" aria-label={UK.deckLabel}>
+          <span className="deck-label">{UK.deckLabel}</span>
+          {(['compose', 'art'] as const).map((d) => (
+            <button key={d} type="button" role="radio" aria-checked={deck === d} className={'deck-opt' + (deck === d ? ' on' : '')} data-testid={`deck-${d}`} onClick={() => chooseDeck(d)}>
+              {d === 'art' ? UK.deckArt : UK.deckCompose}
+            </button>
+          ))}
+        </div>
+        <p className="note soft deck-about" data-testid="deck-about">{deck === 'art' ? UK.deckArtAbout : UK.deckComposeAbout}</p>
+        <button type="button" className="btn primary big" data-testid="btn-create" disabled={!online} onClick={() => currentSession()?.create(commit(), deck)}>{UK.btnCreate}</button>
       </section>
       <section className="panel">
         <h2 className="sec">{UK.openRooms}</h2>
@@ -70,9 +82,9 @@ export function TitleScreen(): ReactElement {
         <h2 className="sec">{UK.soloTitle}</h2>
         <p className="note">{UK.soloNote}</p>
         {saved ? <button type="button" className="btn primary" data-testid="btn-resume" onClick={() => { void startLocal(saved.mode, { level: saved.level ?? undefined, resume: true }, commit()); }}>{UK.btnResume}</button> : null}
-        <button type="button" className="btn solo" data-testid="btn-solo-kind" onClick={() => { void startLocal('solo', { level: 'kind' }, commit()); }}><b>{kindName}</b><small>{kindAbout}</small></button>
-        <button type="button" className="btn solo" data-testid="btn-solo-sly" onClick={() => { void startLocal('solo', { level: 'sly' }, commit()); }}><b>{slyName}</b><small>{slyAbout}</small></button>
-        <button type="button" className="btn" data-testid="btn-hotseat" onClick={() => { void startLocal('hotseat', {}, commit()); }}>{UK.btnHotseat}</button>
+        <button type="button" className="btn solo" data-testid="btn-solo-kind" onClick={() => { void startLocal('solo', { level: 'kind', deck }, commit()); }}><b>{kindName}</b><small>{kindAbout}</small></button>
+        <button type="button" className="btn solo" data-testid="btn-solo-sly" onClick={() => { void startLocal('solo', { level: 'sly', deck }, commit()); }}><b>{slyName}</b><small>{slyAbout}</small></button>
+        <button type="button" className="btn" data-testid="btn-hotseat" onClick={() => { void startLocal('hotseat', { deck }, commit()); }}>{UK.btnHotseat}</button>
       </section>
       <div className="title-links">
         <button type="button" className="btn btn-ghost" data-testid="btn-howto" onClick={() => openShellSheet('howto')}>{UK.btnHowTo}</button>

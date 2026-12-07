@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement } from 'react';
+import { lazy, Suspense, useEffect, type ReactElement } from 'react';
 import { UK } from './content/uk';
 import { releaseWakeLock, requestWakeLock } from './platform';
 import { leaveGame } from './game/sessionHost';
@@ -8,12 +8,16 @@ import { Confirm } from './ui/common/Confirm';
 import { ConnectionBanner } from './ui/common/ConnectionBanner';
 import { Frame } from './ui/common/Frame';
 import { Toasts } from './ui/common/Toasts';
+import { TintDefs } from './art/Cards';
 import { useRevealBusy } from './game/revealControl';
 import { GameScreen } from './ui/game/GameScreen';
 import { HowToSheet } from './ui/screens/HowToSheet';
 import { LobbyScreen } from './ui/screens/LobbyScreen';
 import { ResultScreen } from './ui/screens/ResultScreen';
 import { TitleScreen } from './ui/screens/TitleScreen';
+
+// the list of engravings with their credits is its own chunk: it is read only when somebody opens it
+const CreditsSheet = lazy(() => import('./ui/screens/CreditsSheet'));
 
 function Splash(): ReactElement {
   const snap = useApp((s) => s.snap);
@@ -49,6 +53,7 @@ function ShellSheets(): ReactElement | null {
   const mode = useApp((s) => s.snap.mode);
   const close = useApp((s) => s.openShellSheet);
   if (sheet === 'howto') return <HowToSheet />;
+  if (sheet === 'credits') return <Suspense fallback={null}><CreditsSheet /></Suspense>;
   if (sheet === 'leave') {
     return <Confirm testId="leave-sheet" title={UK.btnLeave} text={mode === 'online' ? UK.leaveConfirm : UK.leaveConfirmLocal}
       onYes={() => { close(null); leaveGame(); }} onNo={() => close(null)} />;
@@ -61,6 +66,7 @@ export function App(): ReactElement {
   useEffect(() => { if (inGame) requestWakeLock(); else releaseWakeLock(); return releaseWakeLock; }, [inGame]);
   return (
     <>
+      <TintDefs />
       <ConnectionBanner />
       <Screen />
       <ShellSheets />

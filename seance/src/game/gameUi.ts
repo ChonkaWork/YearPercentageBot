@@ -7,11 +7,12 @@ import { EMPTY_COMPOSE, merge, prune, toggle, type Compose, type Row } from './c
 import type { RevealPlan, Stage } from './reveal.ts';
 import type { Hand } from '../shared/types.ts';
 
-export type ZoomTarget = { kind: 'memory'; i: number } | { kind: 'dream'; i: number };
+export type ZoomTarget = { kind: 'memory'; i: number } | { kind: 'dream'; i: number } | { kind: 'hand'; i: number };
 export interface RunningReveal { plan: RevealPlan; stage: Stage; startedAt: number }
 
 interface GameUi {
   compose: Compose;
+  art: string | null;               // art deck: the engraving chosen in the ghost's hand (the tint is `compose.palette`)
   selected: number | null;          // the medium's chosen card
   zoom: ZoomTarget | null;
   album: boolean;
@@ -23,6 +24,7 @@ interface GameUi {
   /** a hot-seat holder change: nothing of the previous holder's screen carries over */
   resetHolder(): void;
   setCompose(c: Compose): void;
+  pickArt(id: string | null): void;
   tap(row: Row, id: MotifId | PaletteId | MannerId): void;
   pruneTo(hand: Hand | null): void;
   select(card: number | null): void;
@@ -33,31 +35,34 @@ interface GameUi {
 }
 
 export const useGameUi = create<GameUi>((set) => ({
-  compose: EMPTY_COMPOSE, selected: null, zoom: null, album: false, confirm: null, reveal: null, seen: null, arrived: null, roleShown: false,
-  resetHolder: () => set({ compose: EMPTY_COMPOSE, selected: null, zoom: null, album: false, confirm: null }),
+  compose: EMPTY_COMPOSE, art: null, selected: null, zoom: null, album: false, confirm: null, reveal: null, seen: null, arrived: null, roleShown: false,
+  resetHolder: () => set({ compose: EMPTY_COMPOSE, art: null, selected: null, zoom: null, album: false, confirm: null }),
   setCompose: (compose) => set({ compose }),
+  pickArt: (art) => set({ art }),
   tap: (row, id) => set((s) => ({ compose: toggle(s.compose, row, id) })),
   pruneTo: (hand) => set((s) => {
     const next = prune(s.compose, hand);
-    return next.motif === s.compose.motif && next.palette === s.compose.palette && next.manner === s.compose.manner ? s : { compose: next };
+    const art = s.art && hand?.art?.includes(s.art) ? s.art : null;
+    return next.motif === s.compose.motif && next.palette === s.compose.palette && next.manner === s.compose.manner && art === s.art ? s : { compose: next, art };
   }),
   select: (selected) => set({ selected }),
   openZoom: (zoom) => set({ zoom }),
   setAlbum: (album) => set({ album }),
   setConfirm: (confirm) => set({ confirm }),
-  reset: () => set({ compose: EMPTY_COMPOSE, selected: null, zoom: null, album: false, confirm: null, reveal: null, seen: null, arrived: null, roleShown: false }),
+  reset: () => set({ compose: EMPTY_COMPOSE, art: null, selected: null, zoom: null, album: false, confirm: null, reveal: null, seen: null, arrived: null, roleShown: false }),
 }));
 
 /** `window.__seance.ui` (docs/PLAN.md 7.3). Indices are 0-based. */
 export const gameUiDebug = {
   compose(c: Partial<{ motif: MotifId; palette: PaletteId; manner: MannerId }>): void { useGameUi.setState((s) => ({ compose: merge(s.compose, c) })); },
   select(card: number | null): void { useGameUi.getState().select(card); },
+  art(id: string | null): void { useGameUi.getState().pickArt(id); },
   zoom(what: { memory: number } | { dream: number } | null): void {
     useGameUi.getState().openZoom(what === null ? null : 'memory' in what ? { kind: 'memory', i: what.memory } : { kind: 'dream', i: what.dream });
   },
   state(): unknown {
     const s = useGameUi.getState();
-    return { compose: s.compose, selected: s.selected, zoom: s.zoom, album: s.album, confirm: s.confirm, reveal: s.reveal ? { card: s.reveal.plan.card, hit: s.reveal.plan.hit, stage: s.reveal.stage } : null };
+    return { compose: s.compose, art: s.art, selected: s.selected, zoom: s.zoom, album: s.album, confirm: s.confirm, reveal: s.reveal ? { card: s.reveal.plan.card, hit: s.reveal.plan.hit, stage: s.reveal.stage } : null };
   },
 };
 

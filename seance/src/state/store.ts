@@ -6,12 +6,12 @@ import { useGameUi } from '../game/gameUi';
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
 
 export const IDLE_SNAPSHOT: Snapshot = {
-  status: 'idle', link: 'offline', mode: 'online', botLevel: null, code: null, seat: 0, names: [null, null], connected: [false, false],
+  status: 'idle', link: 'offline', mode: 'online', deck: 'compose', botLevel: null, code: null, seat: 0, names: [null, null], connected: [false, false],
   rooms: [], view: null, lastError: null,
 };
 
 /** Sheets of the shell (WS-B's how-to joins 'howto'). WS-A's game sheets are tracked in its own block. */
-export type ShellSheet = 'howto' | 'leave' | null;
+export type ShellSheet = 'howto' | 'credits' | 'leave' | null;
 
 interface AppState {
   snap: Snapshot;

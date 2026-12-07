@@ -44,7 +44,7 @@ describe('snapshot', () => {
   it('starts connecting, offline, then idle once the link is open', () => {
     const s = make();
     expect(s.get()).toEqual({
-      status: 'connecting', link: 'offline', mode: 'online', botLevel: null, code: null, seat: 0, names: [null, null], connected: [false, false],
+      status: 'connecting', link: 'offline', mode: 'online', deck: 'compose', botLevel: null, code: null, seat: 0, names: [null, null], connected: [false, false],
       rooms: [], view: null, lastError: null,
     });
     const ws = FakeWebSocket.last();
@@ -53,6 +53,23 @@ describe('snapshot', () => {
     expect(ws.frames()[0]).toEqual({ t: 'hello', v: 1 });
     ws.recv({ t: 'rooms', open: [{ code: '1111', name: 'Богдан' }, { bad: true }] });
     expect(s.get().rooms).toEqual([{ code: '1111', name: 'Богдан' }]);
+  });
+
+  it('create with the art deck sends it and shows it in the lobby; without it the frame is unchanged and the deck is compose', () => {
+    const s = make();
+    const ws = connect();
+    s.create('Аня', 'art');
+    expect(ws.frames().at(-1)).toEqual({ t: 'create', name: 'Аня', deck: 'art' });
+    ws.recv({ t: 'seated', code: 'ABCD', seat: 0, token: 'tok' });
+    ws.recv({ t: 'state', room: sampleRoom({ game: null, deck: 'art', seats: [{ name: 'Аня', connected: true }, null] }) });
+    expect(s.get()).toMatchObject({ status: 'lobby', deck: 'art' });
+    const t = make();
+    const ws2 = connect();
+    t.create('Аня', 'compose');
+    expect(ws2.frames().at(-1)).toEqual({ t: 'create', name: 'Аня' });
+    ws2.recv({ t: 'seated', code: 'ABCD', seat: 0, token: 'tok' });
+    ws2.recv({ t: 'state', room: sampleRoom({ game: null, seats: [{ name: 'Аня', connected: true }, null] }) });
+    expect(t.get().deck).toBe('compose');
   });
 
   it('create: connecting, then lobby, then game', () => {

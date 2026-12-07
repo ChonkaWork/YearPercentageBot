@@ -10,6 +10,7 @@ export interface SavedRoom {
   code: string;
   seats: [SavedSeat | null, SavedSeat | null];
   game: unknown | null;              // GameState; checked again by Rooms.restore
+  deck?: 'art';                      // the room's dreams while there is no game yet (absent = compose)
   savedAt: number;
 }
 
@@ -35,7 +36,7 @@ export function parseSavedRoom(raw: unknown): SavedRoom | null {
   if (s0 === undefined || s1 === undefined) return null;
   if (raw.game !== null && !isObj(raw.game)) return null;
   if (typeof raw.savedAt !== 'number' || !Number.isFinite(raw.savedAt)) return null;
-  return { v: 1, code: raw.code, seats: [s0, s1], game: raw.game, savedAt: raw.savedAt };
+  return { v: 1, code: raw.code, seats: [s0, s1], game: raw.game, ...(raw.deck === 'art' ? { deck: 'art' as const } : {}), savedAt: raw.savedAt };
 }
 
 export interface StoreOptions {

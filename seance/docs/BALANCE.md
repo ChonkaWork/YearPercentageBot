@@ -95,3 +95,27 @@ Without the dealer a usual pair loses a third of its games to hands that had not
 - Couples will develop private conventions. That is the genre working, not a leak.
 - The two drafts are not used by the bots, so real games have a little more slack than the tables show.
 - If play shows the game to be too easy or too hard, turn one knob at a time: first `candle` (section 5), then the band (`goodMargin`, `trivialMargin`), and re-run `npm run sim`.
+
+## 7. The art deck («Гравюри»)
+
+Same `score`, same band (`goodMargin` 0.3, `trivialMargin` 0.7), same bots and readers; an engraving counts with the best of its tagged motifs, its manner and the tint the ghost puts on it. The ghost holds 7 engravings, so a hand offers 7 x 3 palettes = 21 dreams (a procedural hand offers 36). The dealer (`dealArtHand`) builds up to 80 candidate hands, most of them around one engraving that has something to say about the target, and keeps the first one in the band: at least two good dreams, none above `trivialMargin`. Engravings already sent never return. Full tables: `docs/balance-report.md`, section 4 "The art deck" (`npm run sim -- --write`).
+
+| 500 deals | plain random hand | the dealer |
+|---|---|---|
+| hands with at least one good dream | 53.4% | 99.1% |
+| hands with at least two good dreams | 34.4% | 97.0% |
+| hopeless hands (best margin < 0.3) | 46.6% | 0.9% |
+| trivial hands (best margin > 0.7) | 12.7% | 0.0% |
+
+Whole games (100 per row, art deck, tuned hands):
+
+| ghost + medium | wins | 3 stars |
+|---|---|---|
+| kind + sharp | 100.0% | 96.1% |
+| kind + usual | 98.6% | 32.3% |
+| kind + dreamy | 91.0% | 17.3% |
+| sly + usual | 92.4% | 19.8% |
+| sly + dreamy | 82.8% | 10.2% |
+| kind + usual, random hand | 75.6% | 10.1% |
+
+Reading: with the dealer the art deck plays like the procedural one (section 4, kind + usual about 97%). The 0.9% hopeless hands are targets whose motif no engraving of the deck carries (moth, key, lighthouse and a few others are missing from the current 62 engravings, see DEVIATIONS); raising the number of tries does not help there, adding engravings does. The dealer never produced a trivial hand and never pointed at the wrong memory.

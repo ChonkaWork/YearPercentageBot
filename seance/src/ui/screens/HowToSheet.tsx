@@ -57,6 +57,8 @@ export function HowToSheet(): ReactElement {
         ))}
       </ol>
       <p className="how-tip">{UK.howTip}</p>
+      <p className="how-tip" data-testid="how-art">{UK.howArtNote}</p>
+      <button type="button" className="btn btn-ghost" data-testid="btn-credits" onClick={() => openShellSheet('credits')}>{UK.btnCredits}</button>
       {inGame ? <button type="button" className="btn btn-ghost how-leave" data-testid="btn-howto-leave" onClick={() => { markHowToSeen(); openShellSheet('leave'); }}>{UK.btnLeave}</button> : null}
     </Sheet>
   );

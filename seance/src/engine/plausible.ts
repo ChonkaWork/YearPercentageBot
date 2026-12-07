@@ -2,6 +2,7 @@
 // a damaged file or a save from another build must be dropped, never crash anything.
 import { MANNER_IDS, MOTIF_IDS, PALETTE_IDS } from '../content/features.ts';
 import type { GameState, Rules } from '../shared/types.ts';
+import { isArtId, validArtVision } from './art.ts';
 import { parseMemory, parseVision } from './ids.ts';
 import { viewFor } from './view.ts';
 
@@ -20,6 +21,8 @@ export function plausibleGame(rules: Rules, g: unknown): g is GameState {
   if (s.v !== 1 || (s.phase !== 'dream' && s.phase !== 'guess' && s.phase !== 'done')) return false;
   if (!isInt(s.seed) || !isInt(s.game) || s.game < 0 || !isInt(s.seq) || !isInt(s.draws) || !isInt(s.startedAt)) return false;
   if (!isSeat(s.ghost)) return false;
+  if (s.deck !== undefined && s.deck !== 'art') return false;
+  const art = s.deck === 'art';
   if (!Array.isArray(s.again) || s.again.length !== 2 || s.again.some((x: unknown) => typeof x !== 'boolean')) return false;
   if (!Array.isArray(s.events) || !Array.isArray(s.rounds)) return false;
   if (s.rounds.length < 1 || s.rounds.length > rules.memories) return false;
@@ -33,7 +36,7 @@ export function plausibleGame(rules: Rules, g: unknown): g is GameState {
     if (!r.cards.every((c: unknown) => typeof c === 'string' && parseMemory(c) !== null)) return false;
     if (!isInt(r.target) || r.target < 0 || r.target >= rules.spread) return false;
     if (!Array.isArray(r.out) || !distinct(r.out) || r.out.some((o: unknown) => !isInt(o) || o < 0 || o >= rules.spread || o === r.target)) return false;
-    if (!Array.isArray(r.visions) || !r.visions.every((v: unknown) => typeof v === 'string' && parseVision(v) !== null)) return false;
+    if (!Array.isArray(r.visions) || !r.visions.every((v: unknown) => typeof v === 'string' && (art ? validArtVision(v) : parseVision(v) !== null))) return false;
     if (typeof r.found !== 'boolean') return false;
     if (i < s.rounds.length - 1 && !r.found) return false;
     visions += r.visions.length;
@@ -42,7 +45,8 @@ export function plausibleGame(rules: Rules, g: unknown): g is GameState {
   if (!isInt(s.candle) || s.candle !== rules.candle - visions) return false;
   if (!isInt(s.drafts) || s.drafts < 0 || s.drafts > rules.drafts) return false;
   const h = s.hand;
-  if (!isObj(h) || !rowOk(h.motifs, MOTIF_IDS, rules.handMotifs) || !rowOk(h.palettes, PALETTE_IDS, rules.handPalettes) || !rowOk(h.manners, MANNER_IDS, rules.handManners)) return false;
+  if (!isObj(h) || !rowOk(h.motifs, MOTIF_IDS, art ? 0 : rules.handMotifs) || !rowOk(h.palettes, PALETTE_IDS, rules.handPalettes) || !rowOk(h.manners, MANNER_IDS, art ? 0 : rules.handManners)) return false;
+  if (art ? !(Array.isArray(h.art) && h.art.length <= rules.handArt && distinct(h.art) && h.art.every(isArtId)) : h.art !== undefined) return false;
   if (s.eye !== null && (!isInt(s.eye) || s.eye < 0 || s.eye >= rules.spread || last.out.includes(s.eye))) return false;
   if (s.phase === 'guess' && last.visions.length < 1) return false;
   try {

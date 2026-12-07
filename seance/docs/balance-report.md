@@ -64,3 +64,45 @@ The length of the candle (ghost `kind` / medium `usual`, and ghost `sly` / mediu
 | 11 | 99.1% | 56.6% | 92.8% | 5.8% |
 | 12 | 99.8% | 78.5% | 97.3% | 10.2% |
 
+## 4. The art deck («Гравюри»)
+
+62 engravings, each with 1-3 motifs and one manner (`src/content/engravings.json`). In the game an engraving gets a tint from the ghost's palettes, so a dream has the same three features as before: the best of its motifs, the tint, the manner. Hand: 7 engravings + 3 tints = 21 possible dreams. Motifs on the deck: tree 9, star 8, moon 7, fish 5, stairs 5, window 4, cloud 4, umbrella 4, snail 4, bird 4, cup 3, eye 2, mirror 2, hand 2, wave 2, boat 2, candle 1, door 1, clock 1, cat 1. Manners: solo 29, swarm 14, ring 7, row 7, giant 3, tower 2.
+
+The dealer is the same idea as in section 3 (the band 0.3..0.7, at least 2 good dreams); it samples up to 80 hands, most of them built around one engraving that has something to say about the target. 20000 deals each:
+
+| | plain random hand | the dealer (up to 80 samples) |
+|---|---|---|
+| hands with at least one good dream | 53.4% | 99.1% |
+| hands with at least two good dreams | 34.4% | 97.0% |
+| good dreams per hand (of 21), mean | 1.30 | 2.58 |
+| best margin, mean | 0.34 | 0.50 |
+| hopeless hands (best margin < 0.3) | 46.6% | 0.9% |
+| hands whose best dream points at another card (margin <= 0) | 15.7% | 0.0% |
+| trivial hands (best margin > 0.7) | 12.7% | 0.0% |
+
+| best margin | < 0 | 0-0.25 | 0.25-0.5 | 0.5-0.75 | 0.75-1 | 1-1.25 | 1.25-1.5 | >= 1.5 |
+|---|---|---|---|---|---|---|---|---|
+| plain random | 12.3% | 27.7% | 31.0% | 18.7% | 7.8% | 2.2% | 0.3% | 0.0% |
+| the dealer | 0.0% | 0.3% | 49.5% | 50.2% | 0.0% | 0.0% | 0.0% | 0.0% |
+
+Whole games with the art deck (same bots and readers as in section 3):
+
+| ghost | medium | wins | 3 stars | 2 | 1 | lost | memories found | dreams per found memory | found with the first dream | dreams per game |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kind | sharp | 100.0% | 96.1% | 3.9% | 0.0% | 0.0% | 5.00 | 1.06 | 93.7% | 5.32 |
+| kind | usual | 98.6% | 32.3% | 50.1% | 16.1% | 1.4% | 4.99 | 1.45 | 61.9% | 7.23 |
+| kind | dreamy | 91.0% | 17.3% | 44.8% | 28.9% | 9.0% | 4.90 | 1.61 | 51.9% | 7.97 |
+| kind | blind | 3.3% | 0.0% | 0.6% | 2.7% | 96.7% | 2.66 | 3.12 | 11.2% | 9.98 |
+| sly | sharp | 100.0% | 84.9% | 14.7% | 0.4% | 0.0% | 5.00 | 1.14 | 86.0% | 5.72 |
+| sly | usual | 92.4% | 19.8% | 45.2% | 27.5% | 7.6% | 4.92 | 1.58 | 53.2% | 7.86 |
+| sly | dreamy | 82.8% | 10.2% | 38.6% | 34.0% | 17.2% | 4.79 | 1.72 | 45.6% | 8.43 |
+| sly | blind | 3.7% | 0.2% | 0.6% | 2.9% | 96.3% | 2.66 | 3.13 | 11.3% | 9.97 |
+
+The same with a plain random art hand (no tuning):
+
+| ghost | medium | wins | 3 stars | 2 | 1 | lost | memories found | dreams per found memory | found with the first dream | dreams per game |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kind, random hand | sharp | 97.6% | 52.9% | 34.6% | 10.1% | 2.4% | 4.97 | 1.34 | 73.8% | 6.68 |
+| kind, random hand | usual | 75.6% | 10.1% | 33.0% | 32.6% | 24.4% | 4.69 | 1.77 | 46.9% | 8.58 |
+| kind, random hand | dreamy | 58.8% | 6.5% | 23.0% | 29.4% | 41.2% | 4.41 | 1.93 | 39.7% | 9.03 |
+
