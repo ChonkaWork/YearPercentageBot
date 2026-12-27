@@ -23,11 +23,11 @@ export const CARDS: readonly CardDef[] = [
   { id: 'list', cost: 0, from: 1, copies: 0, own: 'maryana', effects: [{ k: 'coin', n: 2 }] },
   { id: 'torch', cost: 0, from: 1, copies: 0, own: 'tymko', effects: [{ k: 'str', n: 1 }, { k: 'draw', n: 1 }] },
   // the storeroom, night 1
-  { id: 'gloves', cost: 2, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'coin', n: 1 }] },
+  { id: 'gloves', cost: 3, from: 1, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'coin', n: 1 }] },
   { id: 'broom', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 3 }] },
   { id: 'tickets', cost: 3, from: 1, copies: 2, effects: [{ k: 'coin', n: 2 }, { k: 'draw', n: 1 }] },
   { id: 'dustpan', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'tidy', n: 1, where: 'pick' }] },
-  { id: 'lamp', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'draw', n: 1 }] },
+  { id: 'lamp', cost: 5, from: 1, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'draw', n: 1 }] },
   { id: 'keys', cost: 4, from: 1, copies: 2, effects: [{ k: 'draw', n: 2 }] },
   { id: 'vacuum', cost: 5, from: 1, copies: 2, effects: [{ k: 'tidy', n: 2, where: 'pick' }] },
   { id: 'ladder', cost: 5, from: 1, copies: 2, effects: [{ k: 'str', n: 4 }] },
@@ -36,15 +36,15 @@ export const CARDS: readonly CardDef[] = [
   // night 2: for the partner
   { id: 'radio', cost: 3, from: 2, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'gift', what: 'str', n: 2 }] },
   { id: 'sandwich', cost: 3, from: 2, copies: 2, effects: [{ k: 'coin', n: 2 }, { k: 'gift', what: 'coin', n: 1 }] },
-  { id: 'note', cost: 4, from: 2, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'gift', what: 'draw', n: 1 }] },
+  { id: 'note', cost: 5, from: 2, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'gift', what: 'draw', n: 1 }] },
   // night 3: either, or
   { id: 'knife', cost: 4, from: 3, copies: 2, effects: [{ k: 'str', n: 3 }], or: [{ k: 'coin', n: 3 }] },
-  { id: 'ledger', cost: 3, from: 3, copies: 2, effects: [{ k: 'strPer' }] },
+  { id: 'ledger', cost: 2, from: 3, copies: 2, effects: [{ k: 'strPer' }] },
   // night 4: pep
   { id: 'tea', cost: 3, from: 4, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'pep', n: 1, who: 'me' }] },
   { id: 'coffee', cost: 4, from: 4, copies: 2, effects: [{ k: 'coin', n: 2 }, { k: 'pep', n: 1, who: 'both' }] },
   // night 5: helpers that stay
-  { id: 'cat', cost: 6, from: 5, copies: 2, aide: true, effects: [{ k: 'tidy', n: 1, where: 'worst' }] },
+  { id: 'cat', cost: 7, from: 5, copies: 2, aide: true, effects: [{ k: 'tidy', n: 1, where: 'worst' }] },
   { id: 'piggy', cost: 4, from: 5, copies: 2, aide: true, effects: [{ k: 'coin', n: 1 }] },
   { id: 'record', cost: 5, from: 5, copies: 2, aide: true, effects: [{ k: 'str', n: 1 }] },
 ];

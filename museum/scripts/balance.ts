@@ -83,14 +83,14 @@ const READ = [10, 4, 4, 4, 4, 4] as const;
 
 export interface CardStat { seen: number; could: number; bought: number }
 interface Row {
-  games: number; won: number; stars: number[]; turns: number[]; mins: number[];
+  games: number; won: number; stars: number[]; turns: number[]; mins: number[]; winMins: number[];
   pair: Record<string, { n: number; won: number }>;
   lossTurn: number[]; before1: number[]; before2: number[]; warned: number; inDanger: number; warnTurns: number[]; full: number; jump: number[];
   cards: Record<string, CardStat>; tosses: number; dozes: number; buys: number; backs: number; mess: number[]; late: number;
   blow: Record<string, number>; waste: number; made: number; out: Record<string, { n: number; turns: number }>;
   ms: number; decisions: number; slow: number;
 }
-const newRow = (): Row => ({ games: 0, won: 0, stars: [0, 0, 0, 0], turns: [], mins: [], pair: {}, lossTurn: [], before1: [], before2: [], warned: 0, inDanger: 0, warnTurns: [], full: 0, jump: [],
+const newRow = (): Row => ({ games: 0, won: 0, stars: [0, 0, 0, 0], turns: [], mins: [], winMins: [], pair: {}, lossTurn: [], before1: [], before2: [], warned: 0, inDanger: 0, warnTurns: [], full: 0, jump: [],
   cards: {}, tosses: 0, dozes: 0, buys: 0, backs: 0, mess: [], late: 0, blow: {}, waste: 0, made: 0, out: {}, ms: 0, decisions: 0, slow: 0 });
 
 const PAIRS: [Keeper, Keeper][] = KEEPERS.flatMap((a, i) => KEEPERS.slice(i + 1).map((b): [Keeper, Keeper] => [a, b]));
@@ -188,7 +188,7 @@ function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, K
   const r = s.last!; row.games += 1; row.turns.push(r.turns); row.mins.push(secs / 60); row.stars[r.stars] += 1;
   const key = who.slice().sort().join('+'); const p = (row.pair[key] ??= { n: 0, won: 0 }); p.n += 1;
   row.dozes += r.stats[0].dozed + r.stats[1].dozed; row.backs += r.back.length;
-  if (r.won) { row.won += 1; p.won += 1; row.mess.push(r.mess.nature + r.mess.antiq + r.mess.home); return s; }
+  if (r.won) { row.won += 1; row.winMins.push(secs / 60); p.won += 1; row.mess.push(r.mess.nature + r.mess.antiq + r.mess.home); return s; }
   const h = r.lostHall as Hall; row.lossTurn.push(r.turns);
   const one = trail[trail.length - 1]?.[h] ?? 0; const two = trail[trail.length - 2]?.[h] ?? 0;
   row.before1.push(one); row.before2.push(two); row.warnTurns.push(warn); row.jump.push(r.limit - one);
@@ -236,10 +236,10 @@ const pm = (n: number, of: number): string => { const p = n / Math.max(1, of); r
 const say = (s = ''): void => { console.log(s); };
 
 function report(jobs: Job[], rows: Row[]): void {
-  say('| Night | Level | Games | Won | Turns (10-90%) | Minutes (10-90%) | Stars 3 / 2 / 1 of wins | Tosses | Buys | Dozes |');
-  say('|---|---|---|---|---|---|---|---|---|---|');
+  say('| Night | Level | Games | Won | Turns (10-90%) | Minutes (10-90%) | Minutes of the won ones | Stars 3 / 2 / 1 of wins | Tosses | Buys | Dozes |');
+  say('|---|---|---|---|---|---|---|---|---|---|---|');
   jobs.forEach((j, i) => { const r = rows[i]; const g = r.games;
-    say(`| ${j.n} | ${j.level} | ${g} | **${pm(r.won, g)}** | ${mean(r.turns).toFixed(1)} (${q(r.turns, 0.1)}-${q(r.turns, 0.9)}) | ${mean(r.mins).toFixed(0)} (${q(r.mins, 0.1).toFixed(0)}-${q(r.mins, 0.9).toFixed(0)}) | ${pct(r.stars[3], r.won)} / ${pct(r.stars[2], r.won)} / ${pct(r.stars[1], r.won)} | ${(r.tosses / g).toFixed(1)} | ${(r.buys / g).toFixed(1)} | ${(r.dozes / g).toFixed(2)} |`); });
+    say(`| ${j.n} | ${j.level} | ${g} | **${pm(r.won, g)}** | ${mean(r.turns).toFixed(1)} (${q(r.turns, 0.1)}-${q(r.turns, 0.9)}) | ${mean(r.mins).toFixed(0)} (${q(r.mins, 0.1).toFixed(0)}-${q(r.mins, 0.9).toFixed(0)}) | ${mean(r.winMins).toFixed(0)} | ${pct(r.stars[3], r.won)} / ${pct(r.stars[2], r.won)} / ${pct(r.stars[1], r.won)} | ${(r.tosses / g).toFixed(1)} | ${(r.buys / g).toFixed(1)} | ${(r.dozes / g).toFixed(2)} |`); });
   say(); say('How a night is lost (disorder of the hall that fell):'); say();
   say('| Night | Level | Losses | One turn before (10 / 50%) | Two turns before (10 / 50%) | Shown as «at risk» before | From half or less in one phase | Turns with a warning (median) | Turn of the loss (10-90%) |'); say('|---|---|---|---|---|---|---|---|---|');
   jobs.forEach((j, i) => { const r = rows[i]; const l = r.games - r.won;

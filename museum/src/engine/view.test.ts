@@ -144,7 +144,7 @@ describe('a saved game', () => {
 
 describe('the guide', () => {
   it('goes through a turn: plain cards, a choice, strength (what it brings back first), the storeroom, the end', () => {
-    let s = scene({ hands: [['mop', 'mop', 'change', 'change', 'rag'], []], awake: { nature: ['bear', 0], home: ['samovar', 2] }, mess: [2, 5, 1], open: ['gloves', 'sign', null, null] });
+    let s = scene({ hands: [['mop', 'mop', 'change', 'change', 'change', 'rag'], []], awake: { nature: ['bear', 0], home: ['samovar', 2] }, mess: [2, 5, 1], open: ['gloves', 'sign', null, null] });
     const said: string[] = [];
     for (let i = 0; i < 9 && s.turn === 0; i++) { said.push(guideFor(viewFor(s, 0)).k); s = must(s, 0, followGuide(viewFor(s, 0))); }
     expect(said).toEqual(['plain', 'choice', 'calm', 'calm', 'buy', 'end']); expect(s.halls.antiq.mess).toBe(4); expect(s.halls.home.back).toEqual(['samovar']);
