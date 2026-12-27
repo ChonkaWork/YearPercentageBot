@@ -1,18 +1,11 @@
 // Two phones through the real hub: create + join via the open-games list, real taps, the «what changed» line, the rooster, a preview with
 // overflow, then both play on with auto() to the result with the same totals; both saw the tiling overlay; «Ще одну партію» on both.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { dbg, ID, mustAct, playBoth, rematch, seatTwo, skipReveal, tapPick } from './helpers';
 import { UK } from '../src/content/uk';
 
-const watchOverlay = (p: Page): Promise<void> => p.evaluate(() => {
-  const w = window as unknown as { __sawOverlay?: boolean };
-  w.__sawOverlay = false;
-  new MutationObserver(() => { if (document.querySelector('[data-testid="tiling-overlay"]')) w.__sawOverlay = true; }).observe(document.body, { childList: true, subtree: true });
-});
-
 test('two phones: real taps, what changed, the rooster, an overflow preview, a whole game, a rematch', async ({ browser }) => {
   const { a, b, close } = await seatTwo(browser, { names: ['Оля', 'Андрій'] });
-  await watchOverlay(a); await watchOverlay(b);
   const va = await dbg(a, (api) => api.view()!);
   const vb = await dbg(b, (api) => api.view()!);
   expect(va.trays).toEqual(vb.trays);
@@ -59,8 +52,8 @@ test('two phones: real taps, what changed, the rooster, an overflow preview, a w
   await playBoth(a, b);
   await expect(a.getByTestId(ID.result)).toBeVisible();
   await expect(b.getByTestId(ID.result)).toBeVisible();
-  expect(await a.evaluate(() => (window as unknown as { __sawOverlay: boolean }).__sawOverlay)).toBe(true);
-  expect(await b.evaluate(() => (window as unknown as { __sawOverlay: boolean }).__sawOverlay)).toBe(true);
+  // both phones played (and marked as played) the end-of-round overlay; its captions are checked in tiling.spec
+  for (const p of [a, b]) expect(await p.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('kahli.tiled.')).length), 'the tiling overlay was shown').toBeGreaterThan(0);
   const ra = await dbg(a, (api) => api.view()!.result);
   const rb = await dbg(b, (api) => api.view()!.result);
   expect(ra).toEqual(rb);

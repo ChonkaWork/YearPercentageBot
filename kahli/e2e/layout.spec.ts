@@ -4,8 +4,12 @@ import { expect, test, type Page } from '@playwright/test';
 import { autoUntil, dbg, ID, noSideScroll, skipReveal, startLocalFromTitle, tappables } from './helpers';
 
 /** 44x44 for everything but the stated exceptions: tray groups (not checked here), the middle and the rooster (40), the stove cells (33 wide). */
-async function sized(page: Page, where: string): Promise<void> {
-  const bad = (await tappables(page)).filter((t) => {
+async function sized(page: Page, where: string, root?: string): Promise<void> {
+  // under an overlay the screen below is still in the DOM but cannot be touched: look only inside `root`
+  const all = root
+    ? await page.evaluate((r) => Array.from(document.querySelectorAll<HTMLElement>(`${r} button, ${r} [role=button], ${r} input`)).map((el) => { const b = el.getBoundingClientRect(); return { name: el.getAttribute('data-testid') ?? el.textContent?.trim().slice(0, 24) ?? '', w: Math.round(b.width), h: Math.round(b.height) }; }).filter((t) => t.w > 0 && t.h > 0), root)
+    : await tappables(page);
+  const bad = all.filter((t) => {
     if (t.name.startsWith('tray-')) return false;
     if (t.name.startsWith('center-') || t.name === 'rooster') return t.w < 40 || t.h < 44;
     if (t.name.startsWith('cell-')) return t.w < 30 || t.h < 44;
@@ -32,8 +36,8 @@ for (const tag of ['@small', '@portrait']) {
     await expect(page.getByTestId(ID.title)).toBeVisible();
     await check(page, 'title');
     await page.getByTestId('btn-howto').tap();
-    for (let i = 0; i < 6; i++) { await check(page, `how-to ${i}`); await page.getByTestId('howto-next').tap(); }
-    await page.getByTestId('howto-sheet-close').tap().catch(() => undefined);
+    for (let i = 0; i < 6; i++) { await check(page, `how-to ${i}`); if (i < 5) await page.getByTestId('howto-next').tap(); }
+    await page.getByTestId('howto-sheet-close').tap();
     await page.reload();
     await page.getByTestId(ID.create).tap();
     await expect(page.getByTestId(ID.lobby)).toBeVisible();
@@ -90,6 +94,14 @@ for (const tag of ['@small', '@portrait']) {
     await expect(page.getByTestId('place-chooser')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(600);
     await noSideScroll(page);
-    await sized(page, 'chooser');
+    await sized(page, 'chooser', '[data-testid="place-chooser"]');
+    if (tag === '@small') {
+      await page.setViewportSize({ width: 360, height: 560 });
+      await page.waitForTimeout(400);
+      await noSideScroll(page);
+      await sized(page, 'chooser 360x560', '[data-testid="place-chooser"]');
+      const bottom = await page.evaluate(() => document.querySelector('[data-testid="tiling-score"]')!.getBoundingClientRect().bottom);
+      expect(bottom, 'the score line must stay on screen at 360x560').toBeLessThanOrEqual(560);
+    }
   });
 }

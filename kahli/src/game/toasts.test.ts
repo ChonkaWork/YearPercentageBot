@@ -96,5 +96,11 @@ describe('toastsFor', () => {
     const v = viewFor(RULES, newGame(RULES, 2, { now: 0 }), 0);
     expect(toastsFor(snapOf(v), snapOf(v, { lastError: 'shelf_full' }))).toEqual([]);
   });
-});
 
+  it('never toasts the last round: the tiling overlay does (a lastRound flag turning on adds nothing)', () => {
+    const v = viewFor(RULES, newGame(RULES, 2, { now: 0 }), 0);
+    const texts = toastsFor(snapOf(v), snapOf({ ...v, lastRound: true })).map((t) => t.text ?? t);
+    expect(JSON.stringify(texts)).not.toContain(UK.toastLastRound);
+    expect(JSON.stringify(texts)).not.toContain(UK.toastLastRoundYou);
+  });
+});

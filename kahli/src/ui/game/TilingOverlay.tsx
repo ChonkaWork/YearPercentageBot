@@ -39,7 +39,7 @@ export function boardSizes(w: number, h: number): { cell: number; pitch: number 
   const byW = Math.floor((Math.min(w, 520) - 16 - 14) / 10) - 2;      // the same width rule as the game screen's board
   const byH = Math.floor((h - 300) / 6) - 5;
   const cell = Math.max(22, Math.min(34, byW, byH));
-  return { cell, pitch: cell + 6 };
+  return { cell, pitch: Math.max(cell + 6, 44) };   // rows are tap targets in the free-stove chooser: 44 px
 }
 
 /** A number that counts from `from` to `to` over `ms` (after `delay`); at once under reduced motion. */

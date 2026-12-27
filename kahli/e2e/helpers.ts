@@ -111,7 +111,7 @@ export interface OwnHub { base: string; port: number; stop(): Promise<void> }
 export async function startOwnHub(o: { port: number; data: string; seed?: number }): Promise<OwnHub> {
   const args = ['tsx', 'server/hub.ts', '--port', String(o.port), '--host', '127.0.0.1', '--no-qr', '--data', o.data, '--dist', 'dist'];
   if (o.seed !== undefined) args.push('--seed', String(o.seed));
-  const child: ChildProcess = spawn('npx', args, { stdio: 'ignore', shell: process.platform === 'win32' });
+  const child: ChildProcess = spawn('npx', args, { stdio: 'ignore', shell: process.platform === 'win32', detached: process.platform !== 'win32' });
   const base = `http://127.0.0.1:${o.port}`;
   for (let i = 0; i < 200; i++) {
     try { if ((await fetch(`${base}/healthz`)).ok) break; } catch { /* not up yet */ }
@@ -122,7 +122,7 @@ export async function startOwnHub(o: { port: number; data: string; seed?: number
     stop: () => new Promise<void>((done) => {
       child.once('exit', () => done());
       // tsx runs the hub as a child of npx: ask the process group to stop where there is one
-      try { if (process.platform !== 'win32' && child.pid) process.kill(child.pid, 'SIGTERM'); else child.kill(); } catch { done(); }
+      try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGTERM'); else child.kill(); } catch { done(); }
       setTimeout(done, 3000);
     }),
   };
