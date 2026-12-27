@@ -1,0 +1,37 @@
+/* The palette of src/content/look.ts as custom properties (docs/PLAN.md 9.1): keep the two in step. */
+:root {
+  --night: #1B120D;
+  --parquet: #2A1C14;
+  --parquetHi: #3A281C;
+  --wood: #5B3A29;
+  --woodHi: #7A5138;
+  --brass: #C8963E;
+  --gold: #F2C14E;
+  --brassLo: #8A6224;
+  --lamp: #FFE3A3;
+  --cream: #FBF0D9;
+  --creamLo: #EAD9B5;
+  --ink: #2B1D14;
+  --inkLo: #6B5443;
+  --text: #FBEFD8;
+  --textLo: #CDB798;
+  --str: #A8391F;
+  --strHi: #E2703A;
+  --coin: #7A5200;
+  --mess: #6A3F86;
+  --messHi: #A878C8;
+  --risk: #B3261E;
+  --riskHi: #FF6B57;
+  --good: #5E8C4A;
+  --nature: #5E8C4A; --nature-deep: #2F4A2A; --nature-light: #A9C98A;
+  --antiq: #B5623C; --antiq-deep: #5E2E1C; --antiq-light: #E5A67F;
+  --home: #3F7F8C; --home-deep: #1E444D; --home-light: #93C6CE;
+  --stefa: #4F86C6; --stefa-deep: #23405F;
+  --hnat: #6E7F4E; --hnat-deep: #343D24;
+  --maryana: #C75B7A; --maryana-deep: #5F2838;
+  --tymko: #E09A3E; --tymko-deep: #6B4517;
+  --head: 'Bitter', Georgia, serif;
+  --font: 'Golos Text', system-ui, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .9, .3, 1.2);
+}
