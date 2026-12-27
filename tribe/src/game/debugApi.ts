@@ -4,9 +4,10 @@ import { RULES } from '../content/cards';
 import { legalIntents } from '../engine/engine';
 import type { Snapshot } from '../shared/session';
 import type { BotLevel, GameView, Intent, Role, TaskId } from '../shared/types';
+import { useApp } from '../state/store';
 import { currentSession, latestSnapshot, startLocal } from './sessionHost';
 
-export type UiSheet = 'opp' | 'job' | 'craft' | 'log' | 'score' | 'howto' | null;
+export type UiSheet = 'opp' | 'home' | 'job' | 'craft' | 'log' | 'score' | 'howto' | null;
 
 export interface TribeDebug {
   state(): Snapshot;
@@ -24,20 +25,29 @@ export interface TribeDebug {
     call(role: Role): void; lure(role: Role): void; task(id: TaskId | null): void; confirm(): void; undo(): void;
     open(what: UiSheet): void;
     hints(on: boolean): void;
+    motion(on: boolean): void;
     state(): unknown;
   };
   local: { start(mode: 'bot' | 'hotseat', opts?: { level?: BotLevel; seed?: number }): Promise<void>; seat(seat: 0 | 1): void };
+  play: { skip(): void };
+  reveal: { skip(): void };
   net: { cut(ms: number): void };
 }
 
 /**
- * Hooks the workstreams fill in; step 0 leaves harmless stubs, the bare game screen fills the table ones. Fill yours from a
- * module that the app always imports, with `Object.assign(debugHooks.ui, { ... })`.
- *   WS-A: ui.call, ui.lure, ui.task, ui.confirm, ui.undo, ui.open, ui.state
- *   WS-B: ui.hints
+ * Hooks the workstreams fill in; step 0 leaves harmless stubs. Fill yours from a module that the app always imports
+ * (`GameScreen`, `Playback`, `Tip`, `ResultScreen`, ...), with `Object.assign(debugHooks.ui, { ... })`.
+ *   WS-A: ui.call, ui.lure, ui.task, ui.confirm, ui.undo, ui.open (the game's sheets), ui.state, playSkip
+ *   WS-B: revealSkip (ui.hints already sets `hintsForced` in the store; override only if that is not enough)
+ * `ui.motion` and the how-to sheet of `ui.open` need no hook.
  */
-export const debugHooks: { ui: TribeDebug['ui'] } = {
-  ui: { call: () => {}, lure: () => {}, task: () => {}, confirm: () => {}, undo: () => {}, open: () => {}, hints: () => {}, state: () => null },
+export const debugHooks: { ui: Omit<TribeDebug['ui'], 'motion'>; playSkip: () => void; revealSkip: () => void } = {
+  ui: {
+    call: () => {}, lure: () => {}, task: () => {}, confirm: () => {}, undo: () => {}, open: () => {}, state: () => null,
+    hints: (on) => { useApp.setState({ hintsForced: on }); },
+  },
+  playSkip: () => {},
+  revealSkip: () => {},
 };
 
 const SETTLE_MS = 3000;
@@ -99,14 +109,20 @@ export function installDebugApi(): void {
       task: (id) => debugHooks.ui.task(id),
       confirm: () => debugHooks.ui.confirm(),
       undo: () => debugHooks.ui.undo(),
-      open: (what) => debugHooks.ui.open(what),
+      open: (what) => {
+        useApp.getState().openShellSheet(what === 'howto' ? 'howto' : null);
+        debugHooks.ui.open(what === 'howto' ? null : what);
+      },
       hints: (on) => debugHooks.ui.hints(on),
+      motion: (on) => { useApp.setState({ motion: on }); },
       state: () => debugHooks.ui.state(),
     },
     local: {
       start: async (mode, opts = {}) => { await startLocal(mode, opts); },
       seat: (seat) => { currentSession()?.setSeat?.(seat); },
     },
+    play: { skip: () => debugHooks.playSkip() },
+    reveal: { skip: () => debugHooks.revealSkip() },
     net: { cut: (ms) => { currentSession()?.debugCut?.(ms); } },
   };
   (window as unknown as { __tribe: TribeDebug }).__tribe = api;

@@ -1,8 +1,7 @@
 // Helpers shared by the hub tests (not imported by production code).
 import WebSocket from 'ws';
+import { chooseIntent } from '../src/ai/bot.ts';
 import { RULES } from '../src/content/cards.ts';
-import { legalIntents } from '../src/engine/engine.ts';
-import { step as rngStep } from '../src/shared/rng.ts';
 import type { GameView, Intent, Seat } from '../src/shared/types.ts';
 import type { RoomView, S2C } from '../src/shared/wire.ts';
 import type { Conn, Rooms } from './rooms.ts';
@@ -108,30 +107,26 @@ export class WsClient {
 }
 
 
-/**
- * What a seat does now, per its own view: a random legal intent on its turn, else null. The choice depends on the view
- * alone, so that a game continued after a restart is played the same way.
- */
-export function randomMove(v: GameView): Intent | null {
-  const legal = legalIntents(RULES, v, v.you);
-  return legal.length === 0 ? null : legal[Math.floor(rngStep(v.seq * 31 + v.turnNo).x * legal.length)];
+/** What a seat does now, per its own view: the greedy bot's decision on its turn (which may be the extra look), else null. */
+export function botIntent(v: GameView): Intent | null {
+  return v.phase === 'play' && v.yourTurn ? chooseIntent(RULES, v, 'greedy') : null;
 }
 
 type Pair<T> = [T, T];
 
 /** The seat that has something to do, or null when the game is over (or nobody can act). */
 function mover(views: [GameView, GameView]): Seat | null {
-  for (const i of [0, 1] as const) if (randomMove(views[i]) !== null) return i;
+  for (const i of [0, 1] as const) if (botIntent(views[i]) !== null) return i;
   return null;
 }
 
-/** Plays `moves` random moves (the whole game when omitted) through two fake clients. Returns the number of moves. */
+/** Plays `moves` bot moves (the whole game when omitted) through two fake clients. Returns the number of moves. */
 export function driveFake(clients: Pair<FakeClient>, moves = Infinity): number {
   let n = 0;
   while (n < moves) {
     const seat = mover([clients[0].view()!.game!, clients[1].view()!.game!]);
     if (seat === null) break;
-    const intent = randomMove(clients[seat].view()!.game!)!;
+    const intent = botIntent(clients[seat].view()!.game!)!;
     clients[seat].send({ t: 'intent', intent });
     if (clients[seat].lastRejected()) throw new Error(`rejected: ${clients[seat].lastRejected()}`);
     n += 1;
@@ -146,14 +141,14 @@ export async function sendAndWait(c: WsClient, intent: Intent): Promise<S2C> {
   return c.waitFor((f) => f.t === 'state' || f.t === 'rejected', 3000, before);
 }
 
-/** Plays `moves` random moves (the whole game when omitted) over real sockets; waits until both clients hold the new state. */
+/** Plays `moves` bot moves (the whole game when omitted) over real sockets; waits until both clients hold the new state. */
 export async function playReal(clients: Pair<WsClient>, moves = Infinity): Promise<number> {
   let n = 0;
   while (n < moves) {
     const seat = mover([clients[0].view()!.game!, clients[1].view()!.game!]);
     if (seat === null) break;
     const c = clients[seat];
-    const intent = randomMove(c.view()!.game!)!;
+    const intent = botIntent(c.view()!.game!)!;
     const other = clients[seat === 0 ? 1 : 0];
     const before = other.frames.length;
     const r = await sendAndWait(c, intent);

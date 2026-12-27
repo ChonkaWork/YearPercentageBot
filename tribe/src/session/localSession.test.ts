@@ -62,6 +62,27 @@ describe('local session', () => {
     expect(s.get().view!.turn).toBe(0);
   });
 
+  it('a bot that looks first still moves in its next decision, with and without a delay', () => {
+    for (const level of ['greedy', 'strong'] as const) {
+      const queue: (() => void)[] = [];
+      for (const botDelay of [0, 5]) {
+        let looks = 0;
+        for (let seed = 1; seed <= 4; seed++) {
+          const s = createLocalSession({ mode: 'bot', level, seed, botDelay, storage: null, timers: { set: (fn) => queue.push(fn), clear: () => {} } });
+          s.create('Оля');
+          for (let n = 0; n < 400 && s.get().view!.phase !== 'done'; n++) {
+            while (queue.length) queue.shift()!();
+            const v = s.get().view!;
+            if (v.phase !== 'done') { expect(v.turn).toBe(0); s.send(chooseIntent(RULES, v, 'greedy')); }
+          }
+          expect(s.get().view!.phase).toBe('done');
+          looks += s.get().view!.log.filter((e) => e.seat === 1 && e.k === 'arrive' && e.look).length;
+        }
+        expect(looks, `${level} ${botDelay}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('hot seat follows the seat that must act', () => {
     const s = createLocalSession({ mode: 'hotseat', seed: 5, storage: null });
     s.create('x');

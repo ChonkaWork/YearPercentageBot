@@ -2,7 +2,6 @@
 import { errorText } from '../content/theme/uk';
 import type { Session, Snapshot } from '../shared/session';
 import type { BotLevel, Intent, Seat } from '../shared/types';
-import { vibrate } from '../platform';
 import { clearSavedLocal, clearSavedSession, cleanName, loadName } from '../state/profile';
 import { IDLE_SNAPSHOT, useApp } from '../state/store';
 
@@ -41,13 +40,6 @@ function storage(): Store {
   return memStore();
 }
 
-/** It just became my turn in a game that was running (not the first view, not a rematch deal). */
-function becameMyTurn(prev: Snapshot, next: Snapshot): boolean {
-  const a = prev.view;
-  const b = next.view;
-  return !!a && !!b && a.game === b.game && !a.yourTurn && b.yourTurn;
-}
-
 /** Puts a session behind the store. */
 export function attach(s: DebugSession, k: 'online' | 'local'): void {
   detach();
@@ -58,7 +50,6 @@ export function attach(s: DebugSession, k: 'online' | 'local'): void {
   useApp.getState().setSnap(prev);
   off = s.subscribe((next) => {
     const ui = useApp.getState();
-    if (next.mode !== 'hotseat' && becameMyTurn(prev, next)) vibrate(30);
     if (next.lastError && next.lastError !== lastToastError && next.status !== 'idle') ui.pushToast(errorText(next.lastError), 'error');
     lastToastError = next.lastError;
     if (k === 'online' && next.status === 'idle' && (next.lastError === 'no_room' || next.lastError === 'bad_token')) clearSavedSession();

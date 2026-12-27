@@ -12,7 +12,7 @@ const STATES: [CardState | undefined, string | undefined, number | undefined][] 
   [undefined, undefined, undefined], ['coming', undefined, 1], ['staying', undefined, undefined], ['dim', undefined, undefined],
   ['new', 'нова', undefined], ['oldest', 'найстарша', undefined], ['pushed', 'випаде', undefined],
 ];
-// The jobs of docs/RECOVERED.md 2.8 (the game has its own table; this one only feeds the gallery): crew as craft digits, points.
+// The jobs of docs/PLAN.md 2.8 (the game has its own table; this one only feeds the gallery): crew as craft digits, points.
 const JOBS: [string, string, number][] = [
   ['t01', '112', 3], ['t02', '224', 3], ['t03', '335', 3], ['t04', '443', 3], ['t05', '551', 3], ['t06', '1114', 5], ['t07', '2223', 5],
   ['t08', '3355', 5], ['t09', '4455', 5], ['t10', '1122', 5], ['t11', '11133', 7], ['t12', '22211', 7], ['t13', '33344', 7], ['t14', '55534', 7],

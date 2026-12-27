@@ -1,10 +1,19 @@
-import type { ReactElement } from 'react';
+// A thin bar over the lobby or the game while the hub cannot be reached; after 15 s it says so (PLAN 4.7).
+// The Title has its own note.
+import { useEffect, useState, type ReactElement } from 'react';
 import { UK } from '../../content/theme/uk';
 import { useApp } from '../../state/store';
 
+export const OFFLINE_AFTER_MS = 15000;
+
 export function ConnectionBanner(): ReactElement | null {
-  const link = useApp((s) => s.snap.link);
-  if (link === 'reconnecting') return <div className="net-banner" data-testid="net-banner" role="status">{UK.reconnecting}</div>;
-  if (link === 'offline') return <div className="net-banner offline" data-testid="net-banner" role="status">{UK.offline}</div>;
-  return null;
+  const down = useApp((s) => s.snap.link === 'reconnecting' && (s.snap.status === 'game' || s.snap.status === 'lobby'));
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    if (!down) return;
+    const id = setTimeout(() => setLong(true), OFFLINE_AFTER_MS);
+    return () => { clearTimeout(id); setLong(false); };
+  }, [down]);
+  if (!down) return null;
+  return <div className={'net-banner' + (long ? ' offline' : '')} data-testid="net-banner" role="status">{long ? UK.offline : UK.reconnecting}</div>;
 }

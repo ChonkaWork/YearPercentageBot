@@ -1,4 +1,4 @@
-/* The palette as CSS (docs/RECOVERED.md 10.1). The source is src/content/theme/look.ts (PALETTE, ROLE_LOOK, LURE_LOOK):
+/* The palette as CSS (docs/PLAN.md 10.1). The source is src/content/theme/look.ts (PALETTE, ROLE_LOOK, LURE_LOOK):
    keep the two in step; src/styles/tokens.test.ts checks them. */
 :root {
   --night-0: #0E1B22; --night-1: #15262E; --night-2: #1F3640;    /* the evening: deep, base, raised panel */
