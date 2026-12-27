@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { chooseIntent, chooseToss } from '../ai/bot.ts';
+import { followGuide, guideFor, points } from '../ai/guide.ts';
 import { ALL_OPEN } from '../content/nights.ts';
 import { rng } from '../shared/rng.ts';
-import { HALLS, KEEPERS, LEVELS, other, type GameState, type GameView, type Intent, type LogEntry, type NightNo, type Seat } from '../shared/types.ts';
+import { HALLS, KEEPERS, LEVELS, NIGHTS, other, type GameState, type GameView, type Intent, type LogEntry, type NightNo, type Seat } from '../shared/types.ts';
 import { newGame } from './engine.ts';
-import { followGuide, guideFor } from './guide.ts';
 import { plausibleGame } from './plausible.ts';
 import { forecast, previewIntent } from './preview.ts';
 import { applyEntry, entriesBetween, isDanger, stepsOf, type Shown } from './replay.ts';
@@ -146,11 +146,12 @@ describe('the guide', () => {
   it('goes through a turn: plain cards, a choice, strength (what it brings back first), the storeroom, the end', () => {
     let s = scene({ hands: [['mop', 'mop', 'change', 'change', 'rag'], []], awake: { nature: ['bear', 0], home: ['samovar', 2] }, mess: [2, 5, 1], open: ['gloves', 'sign', null, null] });
     const said: string[] = [];
-    for (let i = 0; i < 9 && s.turn === 0; i++) { said.push(guideFor(viewFor(s, 0)).k); s = must(s, 0, followGuide(s)); }
+    for (let i = 0; i < 9 && s.turn === 0; i++) { said.push(guideFor(viewFor(s, 0)).k); s = must(s, 0, followGuide(viewFor(s, 0))); }
     expect(said).toEqual(['plain', 'choice', 'calm', 'calm', 'buy', 'end']); expect(s.halls.antiq.mess).toBe(4); expect(s.halls.home.back).toEqual(['samovar']);
   });
+  it('points at one place on night 1 only', () => { expect(NIGHTS.map((night) => points(viewFor(scene({ night }), 0)))).toEqual([true, false, false, false, false, false]); });
   it('only ever proposes something legal, to the end of any night', () => {
-    for (let g = 0; g < 12; g++) { let s = begin(newGame(g + 40, { campaign: ALL_OPEN, night: ((g % 6) + 1) as NightNo })); let n = 0; while (s.phase === 'play' && n++ < 3000) s = must(s, s.turn, followGuide(s)); expect(['won', 'lost']).toContain(s.phase); }
+    for (let g = 0; g < 12; g++) { let s = begin(newGame(g + 40, { campaign: ALL_OPEN, night: ((g % 6) + 1) as NightNo })); let n = 0; while (s.phase === 'play' && n++ < 3000) s = must(s, s.turn, followGuide(viewFor(s, s.turn))); expect(['won', 'lost']).toContain(s.phase); }
   });
 });
 

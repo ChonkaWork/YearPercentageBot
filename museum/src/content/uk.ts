@@ -6,8 +6,9 @@
 import type { Act, Card, CardId, Effect, Forecast, GameView, Hall, LogEntry, NightNo, NightResult, Seat, SeatStats } from '../shared/types.ts';
 import { HALLS } from '../shared/types.ts';
 import { rulesOf } from './nights.ts';
-import type { Guide } from '../engine/guide.ts';
+import type { Guide } from '../ai/guide.ts';
 import type { Step } from '../engine/replay.ts';
+import { costNow } from '../engine/rules.ts';
 import { cardOf } from './cards.ts';
 import { eventOf } from './events.ts';
 import { exhibitOf } from './exhibits.ts';
@@ -156,11 +157,15 @@ export const UK = {
     museum: 'Музей ходить першим. Дивись, що сталося.',
     plain: 'Зіграй карти: торкнися кнопки «Зіграти все».',
     choice: '«{card}»: торкнися карти й вибери.',
-    calm: 'Є {str}. Торкнися експоната, щоб покласти: {who}.',
-    calmDone: 'Є {str}. Торкнися експоната, і він за склом: {who}.',
+    choiceAt: '«{card}»: торкнися карти, а тоді залу {hall}.',
+    calm: 'Є {str}. Торкнися експоната, щоб покласти.',
+    calmAt: 'Є {str}. Поклади на експонат: {who}.',
+    calmDone: 'Є {str}. Вистачить, щоб повернути за скло: {who}.',
     buy: 'Є {coins}. Торкнися карти в коморі, щоб купити.',
+    buyAt: 'Є {coins}. Можна купити: {card}.',
     end: 'Усе зроблено. Завершуй хід.',
     endSave: 'На комору не вистачає. Завершуй хід.',
+    endSkip: 'Купувати більше не обов\'язково. Можна завершувати хід.',
     theirs: 'Ходить {name}. Роздивись свою руку.',
     toss: 'Ходить {name}. Можеш підкинути одну карту.',
     tossed: 'Карту підкинуто. Тепер дивись, як ходить {name}.',
@@ -469,15 +474,17 @@ export function stepText(step: Step, names: Names): string {
 
 // ---------- what now (docs/PLAN.md 3.3): one sentence for the hint line, always true, never empty ----------
 
-/** The hint line of the phone that looks at `v`. `guide` = `guideFor(v)`; what it points at glows on the table. */
-export function hintText(v: GameView, guide: Guide, names: Names): string {
-  if (v.turn !== v.you) return fmt(!rulesOf(v.setup.night, v.setup.level).toss || v.players[v.you].hand.length === 0 ? UK.now.theirs : v.tossed ? UK.now.tossed : UK.now.toss, { name: names[v.turn] });
+/** The hint line of the phone that looks at `v`. `guide` = `guideFor(v)`, null when it is not this phone's turn. `point`: night 1,
+ *  the guide names one place (ai/guide.ts `points`). */
+export function hintText(v: GameView, guide: Guide | null, point: boolean, names: Names): string {
+  if (!guide || v.turn !== v.you) return fmt(!rulesOf(v.setup.night, v.setup.level).toss || v.players[v.you].hand.length === 0 ? UK.now.theirs : v.tossed ? UK.now.tossed : UK.now.toss, { name: names[v.turn] });
+  const now = UK.now; const str = plural(v.pool.str, NOUNS.str); const coins = plural(v.pool.coins, NOUNS.coin);
   switch (guide.k) {
-    case 'plain': return UK.now.plain;
-    case 'choice': return fmt(UK.now.choice, { card: cardName(guide.card.c) });
-    case 'calm': { const e = guide.at === 'roam' ? v.roam : v.halls[guide.at].awake; return fmt(guide.done ? UK.now.calmDone : UK.now.calm, { str: plural(v.pool.str, NOUNS.str), who: EXHIBIT_UK[e!.id].short }); }
-    case 'buy': return fmt(UK.now.buy, { coins: plural(v.pool.coins, NOUNS.coin) });
-    case 'end': return v.pool.coins > 0 ? UK.now.endSave : UK.now.end;
+    case 'plain': return now.plain;
+    case 'choice': return point && guide.hall ? fmt(now.choiceAt, { card: cardName(guide.card.c), hall: `«${HALL_UK[guide.hall].name}»` }) : fmt(now.choice, { card: cardName(guide.card.c) });
+    case 'calm': { const e = guide.at === 'roam' ? v.roam : v.halls[guide.at].awake; return fmt(!point ? now.calm : guide.done ? now.calmDone : now.calmAt, { str, who: EXHIBIT_UK[e!.id].short }); }
+    case 'buy': return fmt(point ? now.buyAt : now.buy, { coins, card: `«${cardName(v.store.open[guide.slot]!.c)}»` });
+    case 'end': return v.pool.coins < 1 ? now.end : v.store.open.some((c) => c && costNow(v, c.c) <= v.pool.coins) ? now.endSkip : now.endSave;
   }
 }
 /** «Згорить 1 монета» / «Згорять 3 сили»: the verb follows the number. */

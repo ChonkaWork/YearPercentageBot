@@ -25,13 +25,13 @@ export const CARDS: readonly CardDef[] = [
   // the storeroom, night 1
   { id: 'gloves', cost: 2, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'coin', n: 1 }] },
   { id: 'broom', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 3 }] },
-  { id: 'tickets', cost: 2, from: 1, copies: 2, effects: [{ k: 'coin', n: 2 }] },
+  { id: 'tickets', cost: 3, from: 1, copies: 2, effects: [{ k: 'coin', n: 2 }, { k: 'draw', n: 1 }] },
   { id: 'dustpan', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'tidy', n: 1, where: 'pick' }] },
   { id: 'lamp', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'draw', n: 1 }] },
   { id: 'keys', cost: 4, from: 1, copies: 2, effects: [{ k: 'draw', n: 2 }] },
   { id: 'vacuum', cost: 5, from: 1, copies: 2, effects: [{ k: 'tidy', n: 2, where: 'pick' }] },
   { id: 'ladder', cost: 5, from: 1, copies: 2, effects: [{ k: 'str', n: 4 }] },
-  { id: 'donation', cost: 4, from: 1, copies: 2, effects: [{ k: 'coin', n: 3 }] },
+  { id: 'donation', cost: 3, from: 1, copies: 2, effects: [{ k: 'coin', n: 3 }] },
   { id: 'sign', cost: 6, from: 1, copies: 1, effects: [{ k: 'str', n: 3 }, { k: 'tidy', n: 1, where: 'pick' }] },
   // night 2: for the partner
   { id: 'radio', cost: 3, from: 2, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'gift', what: 'str', n: 2 }] },

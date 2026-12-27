@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_OPEN, newCampaign, nightOf } from '../content/nights.ts';
 import { applyIntent, newGame } from '../engine/engine.ts';
-import { followGuide } from '../engine/guide.ts';
 import { plausibleGame } from '../engine/plausible.ts';
 import { begin, must, playing, scene } from '../engine/testkit.ts';
 import { whyNot } from '../engine/rules.ts';
 import { viewFor } from '../engine/view.ts';
 import { KEEPERS, LEVELS, NIGHTS, other, type GameState, type Intent, type NightNo, type Seat } from '../shared/types.ts';
 import { chooseIntent, chooseToss, wantsHelp } from './bot.ts';
+import { followGuide } from './guide.ts';
 
 type Mind = (s: GameState) => Intent;
 const clever: Mind = (s) => chooseIntent(viewFor(s, s.turn));
@@ -58,9 +58,9 @@ describe('the partner bot', () => {
     for (let g = 0; g < 12; g++) { let s = nightWith(g + 90, ((g % 2) + 5) as NightNo); while (s.phase === 'play') { const v = viewFor(s, s.turn); const w = viewFor(s, other(s.turn)); const t0 = performance.now(); const a = chooseIntent(v); chooseToss(w); wantsHelp(v); const dt = performance.now() - t0; if (n++ > 200) { slow = Math.max(slow, dt); sum += dt; } s = must(s, s.turn, a); } }
     expect(sum / n).toBeLessThan(3); expect(slow).toBeLessThan(50);
   });
-  it('plays better than somebody who only follows the hints', () => {
-    const score = (mind: Mind, toss: boolean): number => { let w = 0; for (let g = 0; g < 60; g++) if (finish(nightWith(g + 1000, ((g % 3) + 1) as NightNo), mind, toss).phase === 'won') w += 1; return w; };
-    expect(score(clever, true)).toBeGreaterThan(score(followGuide, false) + 10);
+  it('two people who follow the hints of night 1 to the letter mostly win it', () => {
+    let won = 0; for (let g = 0; g < 60; g++) if (finish(nightWith(g + 1000, 1), (s) => followGuide(viewFor(s, s.turn)), false).phase === 'won') won += 1;
+    expect(won).toBeGreaterThanOrEqual(45);
   });
 });
 

@@ -114,7 +114,7 @@ describe('the danger phase', () => {
     expect([clock.halls.nature.awake!.put, clock.halls.home.awake!.put, clock.roam!.put]).toEqual([4, 2, 0]);
     expect(after({ awake: { nature: ['pike', 0] } }).players.map((p) => p.pep)).toEqual([4, 5]);
     expect(after({ awake: { home: ['featherbed', 0] } }).players.map((p) => p.pep)).toEqual([4, 4]);
-    expect(mess(after({ awake: { nature: ['boar', 0], home: ['phone', 0] }, events: ['party'] }))).toEqual([2, 0, 1]);
+    expect(mess(after({ awake: { nature: ['boar', 0], home: ['phone', 0] }, events: ['party'] }))).toEqual([2, 1, 1]);   // the phone rings where it is tidiest
     expect(mess(after({ events: ['rain'] }))).toEqual([1, 1, 1]);
     expect(after({ events: ['tip'] }).pool.coins).toBe(1);
   });

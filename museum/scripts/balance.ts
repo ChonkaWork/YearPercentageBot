@@ -8,27 +8,28 @@
 //   npm run sim -- --bot fear=2,focus=1.2            other weights for both bots
 //   npm run sim -- --cards                           for every storeroom card: never bought, and always bought, against the bot's choice
 //   npm run sim -- --campaign 40                     whole campaigns, night by night, until night 6 is won
-//   npm run sim -- --policy random|greedy|guide|noToss|noBuy    how the two play (default bot; guide follows the hints; noBuy never opens the storeroom)
+//   npm run sim -- --policy random|greedy|thumb|guide|sharp|noToss|noBuy    how the two play (default bot; sharp = the strongest weights; guide follows the hints of night 1 to the letter;
+//     thumb plays by rules of thumb and never tosses; noBuy never opens the storeroom)
 //   npm run sim -- --base 100000                     other deals
 //   npm run sim -- --md                              print the tables as markdown only
 import { spawn } from 'node:child_process';
-import { chooseIntent, chooseToss, type BotParams } from '../src/ai/bot.ts';
+import { chooseIntent, chooseToss, SHARP, type BotParams } from '../src/ai/bot.ts';
 import { CARDS, cardOf, RULES } from '../src/content/cards.ts';
 import { EVENTS } from '../src/content/events.ts';
 import { EXHIBITS } from '../src/content/exhibits.ts';
 import { ALL_OPEN, LEVEL_DEFS, NIGHT_DEFS, STARS } from '../src/content/nights.ts';
 import { applyIntent, newGame } from '../src/engine/engine.ts';
 import { allCards, plausibleGame } from '../src/engine/plausible.ts';
-import { followGuide } from '../src/engine/guide.ts';
+import { followGuide } from '../src/ai/guide.ts';
 import { forecast } from '../src/engine/preview.ts';
-import { costNow, movesOf } from '../src/engine/rules.ts';
+import { costNow, exhibitAt, movesOf } from '../src/engine/rules.ts';
 import { viewFor } from '../src/engine/view.ts';
 import { rng } from '../src/shared/rng.ts';
-import { HALLS, KEEPERS, other, type Campaign, type GameState, type Hall, type Intent, type Keeper, type Level, type NightNo, type Seat } from '../src/shared/types.ts';
+import { HALLS, KEEPERS, other, type Campaign, type GameState, type Hall, type Intent, type Keeper, type Level, type NightNo, type Seat, type Spot } from '../src/shared/types.ts';
 
 // ---------- options ----------
 
-type Policy = 'bot' | 'random' | 'greedy' | 'noToss' | 'noBuy' | 'guide';
+type Policy = 'bot' | 'random' | 'greedy' | 'noToss' | 'noBuy' | 'guide' | 'thumb' | 'sharp';
 interface Args { games: number; nights: NightNo[]; levels: Level[]; jobs: number; pairs: string[]; set: string[]; bot: Partial<BotParams>; cards: boolean; only: string[] | null; campaign: number; policy: Policy; base: number; md: boolean; part: string | null; ban: string | null; love: string | null }
 function parse(argv: string[]): Args {
   const a: Args = { games: 600, nights: [1, 2, 3, 4, 5, 6], levels: ['normal'], jobs: 2, pairs: [], set: [], bot: {}, cards: false, only: null, campaign: 0, policy: 'bot', base: 0, md: false, part: null, ban: null, love: null };
@@ -57,6 +58,7 @@ function parse(argv: string[]): Args {
   return a;
 }
 const args = parse(process.argv.slice(2));
+if (args.policy === 'sharp') args.bot = { ...SHARP, ...args.bot };
 
 /** Changes the content for this run only. */
 for (const s of args.set) {
@@ -105,7 +107,8 @@ function decide(s: GameState, seat: Seat, rnd: () => number, mods: Mods, row: Ro
   let view = viewFor(s, seat);
   if (args.policy === 'random') { const m = movesOf(view, seat); return m[Math.floor(rnd() * m.length)]; }
   if (args.policy === 'greedy') return greedy(s, seat);
-  if (args.policy === 'guide') return followGuide(s);
+  if (args.policy === 'guide') return followGuide(view);
+  if (args.policy === 'thumb') return thumb(s, seat);
   if (mods.ban) view = { ...view, store: { ...view.store, open: view.store.open.map((c) => (c?.c === mods.ban ? null : c)) } };
   if (args.policy === 'noBuy') view = { ...view, store: { ...view.store, open: view.store.open.map(() => null) } };
   const t0 = performance.now();
@@ -131,6 +134,15 @@ function greedy(s: GameState, seat: Seat): Intent {
   return { t: 'end' };
 }
 
+/** Somebody who plays by simple rules: finish what can be finished, else help the messiest hall; the dearest card there is. */
+function thumb(s: GameState, seat: Seat): Intent {
+  const m = movesOf(s, seat); const calms = m.filter((x): x is Extract<Intent, { t: 'calm' }> => x.t === 'calm');
+  if (calms.length === 0 || m.some((x) => x.t === 'play' || x.t === 'playAll')) return greedy(s, seat);
+  const e = (x: { at: Spot }): { miss: number; mess: number } => { const a = exhibitAt(s, x.at)!; return { miss: a.need - a.put, mess: s.halls[x.at === 'roam' ? s.roam!.hall : x.at].mess }; };
+  const now = calms.filter((x) => e(x).miss <= s.pool.str);
+  return (now.length ? now : calms).reduce((a, b) => (e(b).mess > e(a).mess || (e(b).mess === e(a).mess && e(b).miss < e(a).miss) ? b : a));
+}
+
 function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, Keeper], mods: Mods, campaign: Campaign = ALL_OPEN): GameState {
   let s = newGame(seed, { campaign, night: n, level, who });
   const rnd = rng(seed ^ 0x5bd1e995);
@@ -153,7 +165,7 @@ function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, K
   while (s.phase === 'play') {
     if (++guard > 6000) throw new Error(`endless: night ${n} seed ${seed} turn ${s.turnNo}`);
     const seat = s.turn; const mate = other(seat);
-    if ((args.policy === 'bot' || args.policy === 'noBuy') && ask && !s.tossed) {
+    if (['bot', 'sharp', 'noBuy'].includes(args.policy) && ask && !s.tossed) {
       ask = false;
       const t0 = performance.now(); const t = chooseToss(viewFor(s, mate), args.bot); const dt = performance.now() - t0; row.ms += dt; row.decisions += 1; row.slow = Math.max(row.slow, dt);
       if (t) { s = must(s, mate, t); row.tosses += 1; secs += SECS.toss; if (s.phase !== 'play') break; }

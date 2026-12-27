@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guideFor } from '../engine/guide.ts';
+import { guideFor, points } from '../ai/guide.ts';
 import { stepsOf, type Step } from '../engine/replay.ts';
 import { must, scene } from '../engine/testkit.ts';
 import { viewFor } from '../engine/view.ts';
@@ -115,9 +115,9 @@ describe('everything fits its place at 360 px', () => {
     for (const t of Object.values(UK.tips)) { fit('tipHead', t.h); fit('tipText', t.p); }
   });
   it('the hint line in every situation, and the toasts', () => {
-    const say = (o: Parameters<typeof scene>[0], you: 0 | 1 = 0): string => { const v = viewFor(scene(o), you); return hintText(v, guideFor(v), [NAME, NAME]); };
-    for (const e of EXHIBITS) if (e.hall) for (const str of [1, 22]) fit('hint', say({ night: 6, awake: { [e.hall]: [e.id, 0] }, pool: { str } }));
-    for (const c of CARDS) fit('hint', say({ night: 6, hands: [[c.id], []] }));
+    const say = (o: Parameters<typeof scene>[0], you: 0 | 1 = 0): string => { const v = viewFor(scene(o), you); return hintText(v, v.yourTurn ? guideFor(v) : null, points(v), [NAME, NAME]); };
+    for (const night of [1, 6] as NightNo[]) for (const e of EXHIBITS) if (e.hall) for (const str of [1, 22]) fit('hint', say({ night, awake: { [e.hall]: [e.id, 0] }, pool: { str } }));
+    for (const night of [1, 6] as NightNo[]) for (const c of CARDS) { fit('hint', say({ night, hands: [[c.id], []], mess: [1, 4, 2] })); fit('hint', fmt(UK.now.buyAt, { coins: '21 монета', card: `«${cardName(c.id)}»` })); }
     for (const night of [1, 2] as NightNo[]) for (const tossed of [false, true]) fit('hint', say({ night, tossed, turn: 1, hands: [['mop'], []] }));
     fit('hint', say({ pool: { coins: 21 }, open: ['mop', 'sign', null, null] })); fit('hint', say({ pool: { coins: 1 } })); fit('hint', say({}));
     for (const c of CARDS) { fit('toast', fmt(UK.toastTossed, { name: NAME, card: cardName(c.id) })); fit('hint', fmt(UK.now.botWants, { card: cardName(c.id) })); }
@@ -125,9 +125,9 @@ describe('everything fits its place at 360 px', () => {
     for (const h of HALLS) fit('toast', fmt(UK.toastRisk, { hall: names.HALL_UK[h].name }));
   });
   it('says the hints the player needs', () => {
-    const v = (o: Parameters<typeof scene>[0]): string => { const x = viewFor(scene(o), 0); return hintText(x, guideFor(x), ['Оля', 'Андрій']); };
-    expect(v({ hands: [['mop'], []] })).toBe('Зіграй карти: торкнися кнопки «Зіграти все».'); expect(v({ hands: [['rag'], []] })).toBe('«Ганчірка»: торкнися карти й вибери.');
-    expect(v({ awake: { nature: ['boar', 0] }, pool: { str: 1 } })).toBe('Є 1 сила. Торкнися експоната, щоб покласти: Кабан.'); expect(v({ awake: { nature: ['boar', 0] }, pool: { str: 9 } })).toBe('Є 9 сил. Торкнися експоната, і він за склом: Кабан.');
+    const v = (o: Parameters<typeof scene>[0]): string => { const x = viewFor(scene(o), 0); return hintText(x, x.yourTurn ? guideFor(x) : null, points(x), ['Оля', 'Андрій']); };
+    expect(v({ hands: [['mop'], []] })).toBe('Зіграй карти: торкнися кнопки «Зіграти все».'); expect(v({ hands: [['rag'], []], mess: [0, 0, 5] })).toBe('«Ганчірка»: торкнися карти, а тоді залу «Побут».'); expect(v({ night: 2, hands: [['rag'], []], mess: [0, 0, 5] })).toBe('«Ганчірка»: торкнися карти й вибери.');
+    expect(v({ awake: { nature: ['boar', 0] }, pool: { str: 1 } })).toBe('Є 1 сила. Поклади на експонат: Кабан.'); expect(v({ awake: { nature: ['boar', 0] }, pool: { str: 9 } })).toBe('Є 9 сил. Вистачить, щоб повернути за скло: Кабан.'); expect(v({ night: 3, awake: { nature: ['boar', 0] }, pool: { str: 9 } })).toBe('Є 9 сил. Торкнися експоната, щоб покласти.');
     expect(v({ night: 2, turn: 1, hands: [['rag'], []] })).toBe('Ходить Андрій. Можеш підкинути одну карту.');
   });
 });
