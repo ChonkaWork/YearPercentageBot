@@ -2,6 +2,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { expect, type Browser, type Page } from '@playwright/test';
 import type { TribeDebug } from '../src/game/debugApi';
+import type { GameView } from '../src/shared/types';
 
 export const ID = {
   title: 'title-screen', lobby: 'lobby-screen', game: 'game-screen', result: 'result-screen',
@@ -114,4 +115,61 @@ export async function startOwnHub(o: { port: number; data: string; seed?: number
   }
   await stop();
   throw new Error(`no hub on ${o.port}`);
+}
+
+/** The reveal plays once per game and device; jump to the table of the result (`btn-again` is on it). */
+export async function skipReveal(page: Page): Promise<void> {
+  await expect(page.getByTestId(ID.result)).toBeVisible();
+  const again = page.getByTestId(ID.again);
+  if (!(await again.isVisible())) await page.getByTestId(ID.skip).click();
+  await expect(again).toBeVisible();
+}
+
+/** A phone of its own size with touch, on any address. */
+export async function touchPage(browser: Browser, viewport = { width: 360, height: 640 }, opts: { name?: string; howto?: boolean; reducedMotion?: 'reduce' } = {}): Promise<{ page: Page; close(): Promise<void> }> {
+  const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true, reducedMotion: opts.reducedMotion });
+  const page = await context.newPage();
+  if (!opts.howto) await prime(page, opts.name ?? 'Оля');
+  return { page, close: () => context.close() };
+}
+
+/** A local game started from the Title by tap, so that it is saved and the Title can resume it. */
+export async function startFromTitle(page: Page, kind: 'greedy' | 'strong' | 'hotseat', query = 'debug&botdelay=0&seed=5'): Promise<void> {
+  await page.goto(`/?${query}`);
+  await ready(page);
+  await page.getByTestId(kind === 'hotseat' ? 'btn-hotseat' : `btn-bot-${kind}`).click();
+  await expect(page.getByTestId(ID.game)).toBeVisible();
+}
+
+/** One bot move at a time until `stop` holds for the view (checked on my turn only); fails after `max` moves. */
+export async function autoUntil(page: Page, stop: (v: GameView) => boolean, max = 300): Promise<GameView> {
+  for (let i = 0; i < max; i++) {
+    const v = await view(page);
+    if (v?.phase === 'done') break;
+    if (v?.phase === 'play' && v.yourTurn) {
+      if (stop(v)) return v;
+      await dbg(page, (api) => api.auto('greedy'));
+    } else await page.waitForTimeout(40);
+  }
+  throw new Error('the situation did not come up');
+}
+
+/** Every visible tappable thing with its size, for the 44 px check. */
+export async function tooSmall(page: Page, root = 'body'): Promise<{ name: string; w: number; h: number }[]> {
+  return page.evaluate((sel) => {
+    const out: { name: string; w: number; h: number }[] = [];
+    document.querySelectorAll<HTMLElement>(`${sel} button, ${sel} [role=button], ${sel} input`).forEach((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (cs.visibility === 'hidden' || r.width === 0 || r.height === 0) return;
+      // half a pixel of rounding is not a small button
+      if (r.width < 43.5 || r.height < 43.5) out.push({ name: el.getAttribute('data-testid') ?? el.textContent?.trim().slice(0, 24) ?? el.tagName, w: r.width, h: r.height });
+    });
+    return out;
+  }, root);
+}
+
+export async function noSideScroll(page: Page): Promise<void> {
+  const [sw, iw] = await page.evaluate(() => [Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, ...Array.from(document.querySelectorAll('.screen, .sheet-body, .howto-scroll'), (e) => e.scrollWidth - e.clientWidth + innerWidth)), innerWidth]);
+  expect(sw, `scrollWidth ${sw} > ${iw}`).toBeLessThanOrEqual(iw!);
 }

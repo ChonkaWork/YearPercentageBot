@@ -39,6 +39,8 @@ export interface PlayStep {
 // >>> WS-B ui state: types <<<
 /** The tip on screen or null. The hints profile (on/off, seen ones) lives in localStorage `tribe.hints`. */
 export type TipState = TipId | null;
+/** The key of the game whose reveal was shown last (game/revealControl.ts), or null. */
+export type RevealedState = string | null;
 // >>> end WS-B types <<<
 
 interface AppState {
@@ -77,6 +79,8 @@ interface AppState {
   setTip(t: TipState): void;
   hints: HintsProfile;                    // not reset with a game; setHints also saves
   setHints(h: HintsProfile): void;
+  revealed: RevealedState;
+  setRevealed(key: RevealedState): void;
   // >>> end WS-B fields <<<
 }
 
@@ -84,7 +88,7 @@ interface AppState {
 const WS_A_INIT = { sel: null, sheet: null, sheetArg: null, sent: false, said: null, seenSeq: {}, play: null } satisfies Partial<AppState>;
 // >>> end WS-A initial values <<<
 // >>> WS-B ui state: initial values <<<
-const WS_B_INIT = { tip: null } satisfies Partial<AppState>;
+const WS_B_INIT = { tip: null, revealed: null } satisfies Partial<AppState>;
 // >>> end WS-B initial values <<<
 
 let toastSeq = 0;
@@ -124,5 +128,6 @@ export const useApp = create<AppState>((set) => ({
   setTip: (tip) => set({ tip }),
   hints: loadHints(),
   setHints: (hints) => { saveHints(hints); set({ hints }); },
+  setRevealed: (revealed) => set({ revealed }),
   // >>> end WS-B actions <<<
 }));
