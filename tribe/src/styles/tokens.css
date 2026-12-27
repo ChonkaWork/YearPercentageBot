@@ -1,0 +1,20 @@
+/* The palette as CSS (docs/RECOVERED.md 10.1). The source is src/content/theme/look.ts (PALETTE, ROLE_LOOK, LURE_LOOK):
+   keep the two in step; src/styles/tokens.test.ts checks them. */
+:root {
+  --night-0: #0E1B22; --night-1: #15262E; --night-2: #1F3640;    /* the evening: deep, base, raised panel */
+  --pine: #0B1418;                                               /* silhouettes; the outline of every card and icon */
+  --hide: #F3E7CF; --hide-2: #E4D3B0; --hide-line: #C9B48A;      /* card face (undyed wool), its shade, its weave line */
+  --ink: #1B1A17; --ink-soft: #5E5546;                           /* text on a card */
+  --text: #F6EBD3; --text-soft: #B9C4BE;                         /* text on the night */
+  --ember: #FFB347;                                              /* confirm, «new», the sun, points; ink on it is --ink */
+  --ok: #7FD6A8; --bad: #FF8166;
+  --r1: #2F7FC1; --r1-dark: #1D5A8E; --r1-on: #F6EBD3;           /* boat people: river blue */
+  --r2: #2E9E78; --r2-dark: #1D7558; --r2-on: #F6EBD3;           /* weavers: spruce green */
+  --r3: #F0C13C; --r3-dark: #C4962A; --r3-on: #1B1A17;           /* cooks: maize yellow */
+  --r4: #3A3548; --r4-dark: #121016; --r4-on: #F3E7CF;           /* storytellers: night, with cream stars */
+  --r5: #E2552F; --r5-dark: #AE3A1C; --r5-on: #F6EBD3;           /* fire keepers: ember red */
+  --lure: #D98E32; --lure-dark: #A8661C;
+  --font: 'Rubik', sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
