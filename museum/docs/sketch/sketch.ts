@@ -12,7 +12,7 @@ const css = (p: PlaceId): string => { const x = PLACES[p]; const f = FACE_CSS[x.
 const clamp = (a: number, x: number, b: number): number => Math.max(a, Math.min(b, x));
 function layout(W: number, H: number, roam: boolean): Record<string, number> {
   const hintH = H >= 600 ? 36 : 30; const roamH = roam ? 32 : 0; const rest = H - 278 - hintH - roamH;
-  const handH = clamp(104, Math.floor(rest * 0.46), 132); const exH = clamp(112, rest - handH, 156);
+  const handH = clamp(92, Math.floor(rest * 0.42), 132); const exH = clamp(112, rest - handH, 156);
   return { hintH, roamH, handH, exH, gap: Math.min(10, 4 + Math.floor((rest - handH - exH) / 8)), colW: Math.floor((W - 24) / 3), storeW: Math.floor((W - 28) / 4), cardW: Math.min(76, Math.floor((W - 32) / 5)) };
 }
 const eye = (x: number, y: number, r: number, dx = 0, dy = 0): string => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF6E0"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${P.ink}"/><circle cx="${x + dx - r * 0.18}" cy="${y + dy - r * 0.2}" r="${r * 0.16}" fill="#fff"/>`;

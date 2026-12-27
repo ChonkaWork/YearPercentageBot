@@ -81,33 +81,93 @@ A nuisance can push strength or coins below zero; the first ones of the turn the
 ### 2.5 Cards (`src/content/cards.ts`; the line on a card is `cardLine(id)`)
 | Card | Cost | From night | Copies | Line |
 |---|---|---|---|---|
-@@CARDS@@
+| Дрібні з буфету `change` | start | 1 |  | +1 монета |
+| Швабра `mop` | start | 1 |  | +2 сили |
+| Ганчірка `rag` | start | 1 |  | −1 безлад |
+| Відро з піною `bucket` (own card: Пані Стефа) | start | 1 |  | +1 монета, −1 безлад |
+| Свисток сторожа `whistle` (own card: Дядько Гнат) | start | 1 |  | +3 сили |
+| Список покупок `list` (own card: Мар'яна) | start | 1 |  | +2 монети |
+| Ліхтарик `torch` (own card: Тимко) | start | 1 |  | +1 сила, візьми карту |
+| Гумові рукавички `gloves` | 3 | 1 | 2 | +2 сили, +1 монета |
+| Новий віник `broom` | 4 | 1 | 2 | +3 сили |
+| Квиткова каса `tickets` | 3 | 1 | 2 | +2 монети, візьми карту |
+| Совок `dustpan` | 4 | 1 | 2 | +1 сила, −1 безлад |
+| Настільна лампа `lamp` | 5 | 1 | 2 | +2 сили, візьми карту |
+| Зв'язка ключів `keys` | 4 | 1 | 2 | Візьми 2 карти |
+| Порохотяг `vacuum` | 5 | 1 | 2 | −2 безлади |
+| Драбина `ladder` | 5 | 1 | 2 | +4 сили |
+| Скринька пожертв `donation` | 3 | 1 | 2 | +3 монети |
+| Табличка «Не чіпати» `sign` | 6 | 1 | 1 | +3 сили, −1 безлад |
+| Рація `radio` | 3 | 2 | 2 | +1 сила, партнеру +2 сили |
+| Половина бутерброда `sandwich` | 3 | 2 | 2 | +2 монети, партнеру +1 монета |
+| Записка на дверях `note` | 5 | 2 | 2 | +2 сили, партнеру ще карта |
+| Складаний ніж `knife` | 4 | 3 | 2 | +3 сили або +3 монети |
+| Журнал обліку `ledger` | 2 | 3 | 2 | +1 сила за кожен експонат |
+| Термос із чаєм `tea` | 3 | 4 | 2 | +2 сили, +1 бадьорість |
+| Кава на двох `coffee` | 4 | 4 | 2 | +2 монети, обом +1 бадьорість |
+| Музейний кіт `cat` | 7 | 5 | 2 | Щоходу −1 безлад, де найгірше |
+| Порося-скарбничка `piggy` | 4 | 5 | 2 | Щоходу +1 монета |
+| Старий грамофон `record` | 5 | 5 | 2 | Щоходу +1 сила |
 
 Copies are per storeroom; starting cards are not for sale.
 
 ### 2.6 Exhibits (`src/content/exhibits.ts`)
 | Exhibit | Hall | Strength | From night | Every turn |
 |---|---|---|---|---|
-@@EXHIBITS@@
+| Скептичний кабан `boar` | Природа | 4 | 1 | +1 безлад тут |
+| Їжак, що все наколов `hedgehog` | Природа | 9 | 1 | −1 сила |
+| Ведмідь на пенсії `bear` | Природа | 14 | 1 | +1 безлад тут, −1 сила |
+| Сова, яка все знає `owl` | Природа | 11 | 2 | −1 карта з руки |
+| Щука-хвалько `pike` | Природа | 12 | 4 | −1 бадьорість |
+| Надто ввічливі обладунки `armor` | Старовина | 5 | 1 | −1 монета |
+| Кам'яна баба з характером `baba` | Старовина | 10 | 1 | +1 безлад тут |
+| Портрет невідомої тітки `portrait` | Старовина | 14 | 1 | −1 монета, +1 безлад тут |
+| Гармата, що чхає `cannon` | Старовина | 13 | 3 | +2 безлади, де найчистіше |
+| Глек без дна `jug` | Старовина | 13 | 5 | −1 карта з руки, +1 безлад тут |
+| Самовар-пліткар `samovar` | Побут | 5 | 1 | +1 безлад тут |
+| Телефон, що дзвонить сам `phone` | Побут | 9 | 1 | +1 безлад, де найчистіше |
+| Килим з оленем `carpet` | Побут | 13 | 1 | +1 безлад тут |
+| Годинник, що поспішає `clock` | Побут | 12 | 2 | −1 сила на кожному експонаті |
+| Перина, що вмовляє `featherbed` | Побут | 11 | 4 | −1 бадьорість обом |
+| Мамонт, що шукає вихід `mammoth` | walks | 22 | 6 | +1 безлад тут |
 
 The night and the level add to the strength (2.8). «Де найчистіше» = the hall with the least disorder, the left one when equal; also a hall that is already quiet.
 
 ### 2.7 Night events (`src/content/events.ts`)
 | Event | From night | Copies | When | What happens |
 |---|---|---|---|---|
-@@EVENTS@@
+| Тиша `hush` | 1 | 2 | first deck only | nothing |
+| Хтось забув решту `tip` | 1 | 1 | first deck only | +1 монета |
+| Протяг `draft` | 1 | 2 | always | +1 безлад у Природі |
+| Рипить підлога `floor` | 1 | 2 | always | +1 безлад у Старовині |
+| Грюкнули дверцята `shelf` | 1 | 2 | always | +1 безлад у Побуті |
+| Блимнуло світло `lights` | 2 | 3 | later decks only | +2 безлади, де найчистіше |
+| Протікає дах `rain` | 2 | 3 | later decks only | +1 безлад у кожному залі |
+| Миша в коридорі `mouse` | 1 | 1 | always | −1 сила |
+| Дзвінок директорки `call` | 1 | 1 | always | −1 карта з руки |
+| Луна `echo` | 3 | 1 | always | −1 сила на кожному експонаті |
+| Позіхання `yawn` | 4 | 2 | always | −1 бадьорість |
+| Колискова з радіо `lullaby` | 4 | 1 | later decks only | −1 бадьорість обом |
+| Хтось увімкнув музику `party` | 5 | 1 | later decks only | +1 безлад, де не сплять |
 
 ### 2.8 Nights and levels (`src/content/nights.ts`)
 | Night | Strength of every exhibit | Disorder at the start | Extra «Тиша» in the first deck | Extra «Протікає дах» in every later deck |
 |---|---|---|---|---|
-@@NIGHTS@@
+| 1 | 0 | 0 | 1 | 0 |
+| 2 | +2 | 0 | 3 | 0 |
+| 3 | +4 | 1 | 0 | 2 |
+| 4 | +6 | 1 | 0 | 2 |
+| 5 | +5 | 0 | 0 | 1 |
+| 6 | 0 | 0 | 4 | 0 |
 
 | Level | Strength | Disorder at the start | Limit | Extra «Тиша» |
 |---|---|---|---|---|
-@@LEVELS@@
+| Екскурсія `easy` | −2 | 0 | 10 | +2 |
+| Чергування `normal` | 0 | 0 | 10 | 0 |
+| Ревізія `hard` | +1 | +1 | 9 | 0 |
 
 ### 2.9 The end, stars, the campaign
-- **Won:** stars by the disorder of all three halls together: at most @@THREE@@ three, at most @@TWO@@ two, else one ◆.
+- **Won:** stars by the disorder of all three halls together: at most 5 three, at most 11 two, else one ◆.
 - **Lost:** a hall at the limit. There is no other way to lose.
 - A night opens when the one before it is won on any level. Best stars are kept per night and level; the lamp of a night shows the best over all levels.
 - «Наступна ніч» / «Ще раз» leads to the setup; the campaign has no other state. «Почати ніч спочатку» breaks a night off without a result.
@@ -125,7 +185,7 @@ Few, and always the same: **зал, безлад, експонат, сила, м
 
 ### 3.3 The guide: «what now» (`src/ai/guide.ts`, `hintText` in `uk.ts`, given)
 `guideFor(view)` gives the next step: play the plain cards → a card with a choice → strength → storeroom → end of the turn.
-- **Night 1 it points** ◆ (`points(view)`): the hint line names one exhibit, one hall or one card («Є 5 сил. Поклади на експонат: Кабан.») and only that place glows. It points well: two bots that do nothing but follow it win night 1 in @@GUIDE@@ of the games (BALANCE.md 5).
+- **Night 1 it points** ◆ (`points(view)`): the hint line names one exhibit, one hall or one card («Є 5 сил. Поклади на експонат: Кабан.») and only that place glows. It points well: two bots that do nothing but follow it win night 1 in 98 % of the games (BALANCE.md 5).
 - **From night 2 on** it only says what can be done, and every place where it can be done glows. The two decide.
 - «Підказки під час гри: вимкнено» (Title, help) switches off the pointing and the tips of 3.4; the hint line stays, in its night-2 form.
 
@@ -149,7 +209,7 @@ A small cream note with an arrow to its place, one at a time, at most two per tu
 | `roam` | night 6, after the first walk | the mammoth strip |
 
 ### 3.5 The night intro teaches the idea
-Night 1 shows the goal and the four steps of a turn. Nights 2 to 6 show the story, the idea (`ideaText`) and **one small moving example** of about 4 s (4.4). Whoever won a night has used its idea: the simulation says that night 2 without a single toss is won only half as often.
+Night 1 shows the goal and the four steps of a turn. Nights 2 to 6 show the story, the idea (`ideaText`) and **one small moving example** of about 4 s (4.4). The idea matters: in the simulation night 2 is won in 75 % of the games, without a single toss in 43 % (BALANCE.md 5).
 
 ## 4. Screens
 
@@ -255,14 +315,14 @@ The page may scroll; the button is pinned to the bottom.
 ```
 hintH  = H >= 600 ? 36 : 30          roamH = roam ? 32 : 0
 rest   = H - 278 - hintH - roamH     // 278 = top 44 + halls 30 + storeroom 76 + people 44 + actions 48 + gaps 32 + bottom edge 4
-handH  = clamp(104, floor(rest * 0.46), 132)
+handH  = clamp(92, floor(rest * 0.42), 132)
 exH    = clamp(112, rest - handH, 156)
 gap    = 4 + floor((rest - handH - exH) / 8), at most 10
 colW   = floor((W - 16 - 8) / 3)     // 112 at 360: the card takes 110
 storeW = floor((W - 16 - 12) / 4)    // 83
 cardW  = min(76, floor((W - 16 - 16) / 5))   // 65
 ```
-Expected: 360x560 → exH 137, handH 115; with the mammoth 116 / 104; 360x640 → 156 / 132, gap 8; with the mammoth 156 / 132, gap 4. The test checks these and that everything fits for W 360 to 430 and H 560 to 900.
+Expected: 360x560 → exH 147, handH 105; with the mammoth 128 / 92; 360x640 → 156 / 132, gap 8; with the mammoth 156 / 123, gap 5. The figure of an exhibit gets what is left of exH after 78 (name 28, bar 13, line 28, edges 9): 50 px in the worst case, 69 to 78 otherwise. The test checks these and that everything fits for W 360 to 430 and H 560 to 900.
 
 ### 4.7 Sheets
 Slide up over the table (200 ms), close by the button, the backdrop and the Android back gesture. One at a time.
@@ -443,10 +503,34 @@ One at a time, 3 s, at the top edge under the top bar (result screen: under the 
 
 ## 9. Look
 
-Warm lamplight on dark parquet. Bold flat shapes, no outlines except on faces, one shade per shape, light always from the upper left. Brass name plates with engraved capitals; cream inventory cards with ruled lines; exhibits with big expressive eyes and **one funny attitude each that is readable at 60 px**. Nothing scary, no gradients except the lamplight, no photographs, no emoji, no fonts inside drawings.
+Warm lamplight on dark parquet. Bold flat shapes, no outlines except on faces, one shade per shape, light always from the upper left. Brass name plates with engraved capitals; cream inventory cards with ruled lines; exhibits with big expressive eyes and **one funny attitude each that is readable at 50 px**. Nothing scary, no gradients except the lamplight, no photographs, no emoji, no fonts inside drawings.
 
 ### 9.1 Colours (`src/content/look.ts`, given; `tokens.css` repeats them as `--<name>`)
-@@PALETTE@@
+| Token | Colour | For |
+|---|---|---|
+| `night` | `#1B120D` | behind everything, and the shade of a sheet's backdrop |
+| `parquet` | `#2A1C14` | the floor of every screen (theme colour) |
+| `parquetHi` | `#3A281C` | lighter planks, panels on the floor |
+| `wood` | `#5B3A29` | frames, doors, furniture |
+| `woodHi` | `#7A5138` | their lit edge |
+| `brass` | `#C8963E` | name plates |
+| `gold` | `#F2C14E` | the main button, a star, a coin |
+| `brassLo` | `#8A6224` | engraving, the lower edge of a button |
+| `lamp` | `#FFE3A3` | lamplight, glow of what can be tapped |
+| `cream` | `#FBF0D9` | cards, sheets |
+| `creamLo` | `#EAD9B5` | ruled lines, the back of a card |
+| `ink` | `#2B1D14` | text on cream, brass and gold |
+| `inkLo` | `#6B5443` | second text on cream |
+| `text` | `#FBEFD8` | text on the floor |
+| `textLo` | `#CDB798` | second text on the floor |
+| `str` | `#A8391F` | strength on cream (the rubber glove) |
+| `strHi` | `#E2703A` | strength on the floor, the fill of an exhibit's bar |
+| `coin` | `#7A5200` | coins on cream |
+| `mess` | `#6A3F86` | disorder on cream (the dust cloud) |
+| `messHi` | `#A878C8` | disorder in a meter |
+| `risk` | `#B3261E` | danger on cream |
+| `riskHi` | `#FF6B57` | danger on the floor: the last places of a meter, a warning |
+| `good` | `#5E8C4A` | things that are well |
 
 Halls (base / deep / light): Природа `#5E8C4A` / `#2F4A2A` / `#A9C98A`; Старовина `#B5623C` / `#5E2E1C` / `#E5A67F`; Побут `#3F7F8C` / `#1E444D` / `#93C6CE`. Coats: Стефа `#4F86C6`, Гнат `#6E7F4E`, Мар'яна `#C75B7A`, Тимко `#E09A3E` (deep: `#23405F`, `#343D24`, `#5F2838`, `#6B4517`). `look.test.ts` proves the contrasts.
 
@@ -462,7 +546,7 @@ Halls (base / deep / light): Природа `#5E8C4A` / `#2F4A2A` / `#A9C98A`; �
 - **Glow of what can be tapped:** a 2 px `lamp` ring with an 8 px soft halo, breathing 1.6 s; when the guide points, only one place has it.
 
 ### 9.4 The exhibit card (`<Exhibit id state size>` draws only the figure)
-110 wide: name (two lines), the figure standing on a plinth with a tiny brass plate, the bar, the line. The bar is 12 high: `creamLo` track, `strHi` fill, what was put this turn hatched, the number «5/14» on it in Golos 700, 11 px. `size` 36 (medallion, head only), 96 (stage), 60 to 100 (table), 200 (sheet). States: `awake` (the attitude below), `fresh` (eyes half closed, yawning), `act` (the pose in the last column, 400 ms, twice), `back` (behind a glass dome with a highlight, eyes closed, content).
+110 wide: name (two lines), the figure standing on a plinth with a tiny brass plate, the bar, the line. The bar is 12 high: `creamLo` track, `strHi` fill, what was put this turn hatched, the number «5/14» on it in Golos 700, 11 px. `size` 36 (medallion, head only), 96 (stage), 50 to 78 (table), 200 (sheet). States: `awake` (the attitude below), `fresh` (eyes half closed, yawning), `act` (the pose in the last column, 400 ms, twice), `back` (behind a glass dome with a highlight, eyes closed, content).
 
 Eyes for all: white `#FFF6E0`, 14 to 18 % of the figure's height, pupil `#2B1D14` with a small light at the upper left, brows do the acting.
 
@@ -496,7 +580,7 @@ Everybody wears a museum coat in their colour with a brass badge.
 ### 9.6 Icons, cards and events
 **Icons** (16 grid, two tones): strength = a yellow rubber glove; coin = a gold coin with a flower; disorder = a plum dust cloud with a feather; card; pep = a light bulb (on, off); asleep = a closed eye; glass dome; star; padlock; arrow; log = a clipboard; help = «?» in a brass ring.
 
-**Cards** (`<CardArt id>`, 40x28 in the hand, 120x84 in the sheet; one object, `cream` background):
+**Cards** (`<CardArt id>`, 40x28 in the hand when handH is 104 or more, below that a pale stamp behind the text like in the storeroom; 120x84 in the sheet; one object, `cream` background):
 change: three coins and a bun · mop: a mop with grey hair · rag: a checked rag with a drip · bucket: a bucket with foam, a sponge on the rim · whistle: a brass whistle with sound lines · list: a shopping list, everything ticked except the first line · torch: a torch and its beam · gloves: a pair of yellow gloves, thumbs up · broom: a birch broom with a bow, the price tag still on it · tickets: a ticket roll and a window with a hand · dustpan: a dustpan with half a cup in it · lamp: a green desk lamp · keys: a ring with nine keys, one of them for a tin · vacuum: a round vacuum cleaner with eyes of its vents · ladder: a ladder with a mug on the top step · donation: a glass box with coins and two buttons · sign: the sign «Не чіпати» with a fingerprint on it · radio: a walkie-talkie with a bent aerial · sandwich: half a sandwich on a napkin, a bite missing · note: a note taped to a door · knife: an open pocket knife with a fork · ledger: a thick book with a ribbon · tea: a thermos and a steaming cap · coffee: two cups, the steam makes one heart · cat: a grey cat with a badge, sitting on a dustpan · piggy: a china pig with a slot, grinning · record: a gramophone with a flower horn.
 
 **Events** (`<EventArt id>`, 96x96, scene in a round window): hush: a moonlit hall, one eye open in the dark · tip: a coin rolling out from under a till · draft: a curtain and feathers in the air · floor: a floorboard with a nail that sings · shelf: a cupboard door, a plate in mid-air · lights: a lamp flickering, shadows changing places · rain: a leaking ceiling over three buckets, the fourth drop beside them · mouse: a mouse with a crumb and a huge shadow · call: a phone with the director's silhouette in the receiver's cord · echo: a mouth and its three copies · yawn: a yawn that jumps from a mask to a vase · lullaby: a radio with notes in night caps · party: a gramophone, dancing shadows of exhibits.
@@ -571,7 +655,7 @@ Owns `src/art/**` and `public/*.svg`. Pure SVG in React, no images, no external 
 <TitleArt w={number} />                   <ResultArt won={boolean} hall={Hall | null} w={number} />
 <Icon name={'str' | 'coin' | 'mess' | 'card' | 'bulb' | 'bulbOff' | 'asleep' | 'dome' | 'star' | 'starOff' | 'lock' | 'arrow' | 'log' | 'help'} size={number} />
 ```
-Done when: the gallery (`?debug&gallery`) shows everything at 36, 60, 96 and 200 px on the colours it stands on; each exhibit can be told apart and its attitude read at 60 px by somebody who has not seen the list; a table with nine drawings stays under 2,500 SVG nodes.
+Done when: the gallery (`?debug&gallery`) shows everything at 36, 50, 78, 96 and 200 px on the colours it stands on; each exhibit can be told apart and its attitude read at 50 px by somebody who has not seen the list; a table with nine drawings stays under 2,500 SVG nodes.
 
 ## 13. Closed decisions
 - Two players. No accounts, no sound, no chat, no timer. Nothing leaves the home network.
@@ -582,6 +666,6 @@ Done when: the gallery (`?debug&gallery`) shows everything at 36, 60, 96 and 200
 - All texts in `uk.ts`, all colours in `look.ts`.
 
 ## 14. For the owner (nothing blocks the build)
-1. **The difficulty is measured with bots only.** If the first evenings feel too hard, start on «Екскурсія»; one number in `nights.ts` (the strength of every exhibit) moves a night by a few points, and `npm run sim` measures it.
-2. **The length** is an estimate from guessed seconds (BALANCE.md 6).
+1. **The difficulty is measured with bots only.** If the first evenings feel too hard, start on «Екскурсія»; one number in `nights.ts` (the strength of every exhibit) moves a night by up to about 13 points (BALANCE.md 11), and `npm run sim` measures it.
+2. **The length** is an estimate from guessed seconds (BALANCE.md 3).
 3. Names of caretakers, cards and exhibits can be changed in `names.ts` at any time; the tests tell whether they fit.
