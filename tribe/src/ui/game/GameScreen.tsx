@@ -138,7 +138,7 @@ export function GameScreen(): ReactElement | null {
       <div className={passes % 2 ? 'g-swap-a' : passes ? 'g-swap-b' : undefined}>
         <OppStrip camp={v.camps[foe]} name={names[foe]} bump={bumpRole(foe)} onOpen={() => setSheet('opp')} />
       </div>
-      <Tasks v={v} preview={preview} chosen={sel?.task ?? null} width={L.jobW} height={L.jobH} opening={e?.k === 'open' ? e.slot : null} onTap={pickTask} />
+      <Tasks v={v} preview={preview} chosen={sel?.task ?? null} width={L.jobW} height={L.jobH} opening={e?.k === 'open' ? e.slot : null} showing={play !== null} onTap={pickTask} />
       <div className="g-spring" />
       <Row row={v.row} looks={looks} cardW={L.cardW} cardH={L.cardH} dim={!acting && v.turn !== me} landing={landingOf(play)}
         onTap={pickCard} />

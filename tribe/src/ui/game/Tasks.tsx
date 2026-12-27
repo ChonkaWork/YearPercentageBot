@@ -7,8 +7,8 @@ import { doable, other } from '../../engine/rules';
 import { pipsOf } from '../../game/pick';
 import type { CardId, GameView, TurnPreview } from '../../shared/types';
 
-export function Tasks({ v, preview, chosen, width, height, opening, onTap }: {
-  v: GameView; preview: TurnPreview | null; chosen: string | null; width: number; height: number; opening: number | null; onTap: (id: string) => void;
+export function Tasks({ v, preview, chosen, width, height, opening, showing, onTap }: {
+  v: GameView; preview: TurnPreview | null; chosen: string | null; width: number; height: number; opening: number | null; showing: boolean; onTap: (id: string) => void;
 }): ReactElement {
   const mine = v.camps[v.you].home;
   const home: CardId[] = preview ? [...mine, ...preview.come] : mine;
@@ -17,7 +17,7 @@ export function Tasks({ v, preview, chosen, width, height, opening, onTap }: {
   return (
     <div className="g-tasks" data-testid="tasks" style={{ height }}>
       {v.tasks.map((id, i) => {
-        if (!id) return <div key={i} data-testid={`task-slot-${i}`} style={{ width, height }}><div className="g-task-empty" data-testid={`task-empty-${i}`}>{UK.taskSlotEmpty}</div></div>;
+        if (!id) return <div key={i} data-testid={`task-slot-${i}`} style={{ width, height }}><div className="g-task-empty" data-testid={`task-empty-${i}`}>{showing && v.pileLeft > 0 ? null : UK.taskSlotEmpty}</div></div>;
         const task = taskOf(id);
         const pips = pipsOf(task, home);
         const hot = ready.includes(id);
