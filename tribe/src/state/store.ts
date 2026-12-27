@@ -4,8 +4,10 @@
 //   WS-B: «WS-B ui state»  (the shell: title, lobby, how-to, hints, result)
 // Add the fields of your block to the three marked places of your block only; `reset()` re-applies every block's initial values.
 import { create } from 'zustand';
+import type { TipId } from '../content/theme/uk';
+import type { Shown } from '../engine/replay';
 import type { Snapshot } from '../shared/session';
-import type { Role, TaskId } from '../shared/types';
+import type { LogEntry, Role, TaskId } from '../shared/types';
 import { loadHints, saveHints, type HintsProfile } from './profile';
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
@@ -21,12 +23,14 @@ export type ShellSheet = 'howto' | 'leave' | null;
 // >>> WS-A ui state: types <<<
 /** The turn being put together, before the confirm. `role` is null while only the job (or a cake) is chosen. */
 export interface Selection { kind: 'call' | 'lure' | 'pass'; role: Role | null; task: TaskId | null }
-export type GameSheet = 'opp' | 'job' | 'craft' | 'log' | 'score' | null;
+export type GameSheet = 'opp' | 'home' | 'job' | 'craft' | 'log' | 'score' | null;
+/** The step of a playback on the screen: the running table and the log entry that led to it (PLAN 6). */
+export interface PlayStep { table: Shown; entry: LogEntry }
 // >>> end WS-A types <<<
 
 // >>> WS-B ui state: types <<<
 /** The tip on screen or null. The hints profile (on/off, seen ones) lives in localStorage `tribe.hints`. */
-export type TipState = string | null;
+export type TipState = TipId | null;
 // >>> end WS-B types <<<
 
 interface AppState {
@@ -35,6 +39,8 @@ interface AppState {
   toasts: Toast[];
   giveUpResume: boolean;         // the Title was chosen while a saved seat was still being rejoined
   debug: boolean;
+  motion: boolean;               // false (`__tribe.ui.motion(false)`): every view is shown at once, no playback
+  hintsForced: boolean;          // `__tribe.ui.hints(true)`: first-game hints also show under ?debug
   setSnap(s: Snapshot): void;
   openShellSheet(s: ShellSheet): void;
   pushToast(text: string, kind?: Toast['kind']): void;
@@ -49,6 +55,8 @@ interface AppState {
   setSel(sel: Selection | null): void;
   setSheet(sheet: GameSheet): void;
   setSeenSeq(seat: number, seq: number): void;
+  play: PlayStep | null;                  // not null while a playback runs; App keeps the game screen up meanwhile
+  setPlay(play: PlayStep | null): void;
   // >>> end WS-A fields <<<
 
   // >>> WS-B ui state: fields <<<
@@ -60,7 +68,7 @@ interface AppState {
 }
 
 // >>> WS-A ui state: initial values <<<
-const WS_A_INIT = { sel: null, sheet: null, seenSeq: {} } satisfies Partial<AppState>;
+const WS_A_INIT = { sel: null, sheet: null, seenSeq: {}, play: null } satisfies Partial<AppState>;
 // >>> end WS-A initial values <<<
 // >>> WS-B ui state: initial values <<<
 const WS_B_INIT = { tip: null } satisfies Partial<AppState>;
@@ -74,6 +82,8 @@ export const useApp = create<AppState>((set) => ({
   toasts: [],
   giveUpResume: false,
   debug: false,
+  motion: true,
+  hintsForced: false,
   setSnap: (snap) => set({ snap }),
   openShellSheet: (shellSheet) => set({ shellSheet }),
   // a queue, shown one at a time (ui/common/Toasts.tsx): a repeat of one that is waiting is dropped, the queue is short,
@@ -91,6 +101,7 @@ export const useApp = create<AppState>((set) => ({
   setSel: (sel) => set({ sel }),
   setSheet: (sheet) => set({ sheet }),
   setSeenSeq: (seat, seq) => set((s) => ({ seenSeq: { ...s.seenSeq, [seat]: seq } })),
+  setPlay: (play) => set({ play }),
   // >>> end WS-A actions <<<
 
   // >>> WS-B ui state: actions <<<

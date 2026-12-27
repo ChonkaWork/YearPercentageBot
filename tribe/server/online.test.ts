@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { createOnlineSession, type OnlineSession, type WebSocketCtor } from '../src/session/onlineSession.ts';
 import { FakeStorage } from '../src/session/fakeSocket.ts';
-import { randomMove, sleep } from './testkit.ts';
+import { botIntent, sleep } from './testkit.ts';
 import { startHub, type HubHandle } from './hub.ts';
 import type { Snapshot } from '../src/shared/session.ts';
 
@@ -32,10 +32,10 @@ const mk = (h: HubHandle, storage = new FakeStorage()): { s: OnlineSession; stor
 
 /** Whoever has the turn plays one move; waits until the other side shows the new `seq`. */
 async function step(A: OnlineSession, B: OnlineSession): Promise<void> {
-  const who = randomMove(A.get().view!) ? A : B;
+  const who = botIntent(A.get().view!) ? A : B;
   const other = who === A ? B : A;
   const before = other.get().view!;
-  const intent = randomMove(who.get().view!);
+  const intent = botIntent(who.get().view!);
   expect(intent).not.toBeNull();
   who.send(intent!);
   await until(who, (x) => x.view!.seq !== before.seq);

@@ -299,7 +299,7 @@ describe('intents', () => {
     expect(mv.lastRejected()).toBe('bad_phase');
     intent(mv, { t: 'pass', task: null });
     expect(mv.lastRejected()).toBe('must_act');
-    intent(mv, { t: 'call', role: 'r1', task: 't99' });
+    intent(mv, { t: 'call', role: 'r1', task: 't21' });
     expect(mv.lastRejected()).toBe('bad_frame');
     expect(a.view()!.rev).toBe(rev);
     expect(b.view()!.rev).toBe(rev);
@@ -333,6 +333,20 @@ describe('intents', () => {
       const text = JSON.stringify(c.view());
       for (const secret of ['"seed"', '"rs"', '"pile"', '"deck":[']) expect(text).not.toContain(secret);
     }
+  });
+
+  it('never shows a phone a card that is still in the deck or a job that is still in the pile', () => {
+    const { rooms, a, b } = started();
+    for (let move = 0; move < 400; move++) {
+      const g = rooms.snapshot()[0].game as GameState;
+      if (g.phase === 'done') break;
+      for (const c of [a, b]) {
+        const text = JSON.stringify(c.view());
+        for (const hidden of [...g.deck, ...g.pile]) expect(text.includes(`"${hidden}"`), hidden).toBe(false);
+      }
+      driveFake([a, b], 1);
+    }
+    expect((rooms.snapshot()[0].game as GameState).phase).toBe('done');
   });
 
   it('plays the whole game over fake sockets to done, with identical outcomes, then a rematch', () => {
@@ -447,7 +461,7 @@ describe('frame validation', () => {
       '{"t":"intent","extra":1,"intent":{"t":"again","on":true}}',
       '{"t":"create","name":"a","free":false}', '{"t":"create","name":"a","x":1}',
       wrap({ t: 'flip', x: 1 }), wrap({ t: 'call' }), wrap({ t: 'call', role: 'r1' }), wrap({ t: 'call', role: 'r6', task: null }),
-      wrap({ t: 'call', role: 0, task: null }), wrap({ t: 'call', role: 'r1', task: 't99' }), wrap({ t: 'call', role: 'r1', task: 1 }),
+      wrap({ t: 'call', role: 0, task: null }), wrap({ t: 'call', role: 'r1', task: 't21' }), wrap({ t: 'call', role: 'r1', task: 1 }),
       wrap({ t: 'call', role: 'r1', task: null, x: 1 }), wrap({ t: 'lure', task: null }), wrap({ t: 'lure', role: 'r1', task: '' }),
       wrap({ t: 'pass' }), wrap({ t: 'pass', task: 't00' }), wrap({ t: 'pass', task: null, role: 'r1' }), wrap({ t: 'pick' }),
       '{"t":"leave","x":1}', '{"t":"hello"}',

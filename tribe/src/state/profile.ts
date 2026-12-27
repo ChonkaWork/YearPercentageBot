@@ -1,5 +1,5 @@
 // Player name, hints, the saved online seat and the saved local game (localStorage; every access is guarded).
-import { UK } from '../content/theme/uk';
+import { UK, type TipId } from '../content/theme/uk';
 import { NAME_MAX, STORAGE } from '../shared/constants';
 import type { BotLevel } from '../shared/types';
 
@@ -44,11 +44,11 @@ export function savedLocal(): SavedLocal | null {
 export function clearSavedLocal(): void { write(STORAGE.local, null); }
 
 /** `tribe.hints`: hints off altogether, and the ones already shown (WS-B decides which there are). */
-export interface HintsProfile { off: boolean; seen: string[] }
+export interface HintsProfile { off: boolean; seen: TipId[] }
 export function loadHints(): HintsProfile {
   try {
     const v = JSON.parse(read(STORAGE.hints) ?? 'null') as Partial<HintsProfile> | null;
-    return { off: v?.off === true, seen: Array.isArray(v?.seen) ? v.seen.filter((x): x is string => typeof x === 'string') : [] };
+    return { off: v?.off === true, seen: Array.isArray(v?.seen) ? v.seen.filter((x): x is TipId => typeof x === 'string' && x in UK.tips) : [] };
   } catch { return { off: false, seen: [] }; }
 }
 export function saveHints(h: HintsProfile): void { write(STORAGE.hints, JSON.stringify(h)); }

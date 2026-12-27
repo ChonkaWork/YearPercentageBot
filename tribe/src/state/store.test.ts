@@ -7,7 +7,7 @@ describe('store', () => {
   it('starts idle with both workstream blocks at their initial values', () => {
     const s = useApp.getState();
     expect(s.snap).toEqual(IDLE_SNAPSHOT);
-    expect([s.sel, s.sheet, s.seenSeq, s.tip]).toEqual([null, null, {}, null]);
+    expect([s.sel, s.sheet, s.seenSeq, s.play, s.tip]).toEqual([null, null, {}, null, null]);
   });
 
   it('reset() clears the shell and every block, but keeps the hints', () => {
@@ -17,12 +17,13 @@ describe('store', () => {
     s.setSel({ kind: 'call', role: 'r1', task: null });
     s.setSheet('log');
     s.setSeenSeq(0, 5);
-    s.setTip('firstCall');
-    s.setHints({ off: true, seen: ['a'] });
+    s.setTip('call');
+    s.setPlay({} as never);
+    s.setHints({ off: true, seen: ['call'] });
     s.reset();
     const t = useApp.getState();
-    expect([t.shellSheet, t.toasts, t.sel, t.sheet, t.seenSeq, t.tip]).toEqual([null, [], null, null, {}, null]);
-    expect(t.hints).toEqual({ off: true, seen: ['a'] });
+    expect([t.shellSheet, t.toasts, t.sel, t.sheet, t.seenSeq, t.play, t.tip]).toEqual([null, [], null, null, {}, null, null]);
+    expect(t.hints).toEqual({ off: true, seen: ['call'] });
   });
 
   it('queues toasts: a repeat is dropped, an error jumps the queue', () => {
