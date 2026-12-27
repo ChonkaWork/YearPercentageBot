@@ -7,6 +7,7 @@
 import { create } from 'zustand';
 import type { Snapshot } from '../shared/session';
 import type { Color, Source, Target } from '../shared/types';
+import { loadHints, saveHints, type HintsProfile } from '../game/tips';
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
 
@@ -72,6 +73,10 @@ interface AppState {
   // >>> WS-C ui state: fields <<<
   tip: TipState;
   setTip(t: TipState): void;
+  hints: HintsProfile;                    // `kahli.hints`: not reset with a game; setHints also saves
+  setHints(h: HintsProfile): void;
+  hintsForced: boolean;                   // `__kahli.ui.hints(true)`: hints also show under ?debug
+  setHintsForced(on: boolean): void;
   // >>> end WS-C fields <<<
 }
 
@@ -123,5 +128,9 @@ export const useApp = create<AppState>((set) => ({
   // >>> WS-C ui state: actions <<<
   ...WS_C_INIT,
   setTip: (tip) => set({ tip }),
+  hints: loadHints(),
+  setHints: (hints) => { saveHints(hints); set({ hints }); },
+  hintsForced: false,
+  setHintsForced: (hintsForced) => set({ hintsForced }),
   // >>> end WS-C actions <<<
 }));
