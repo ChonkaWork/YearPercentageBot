@@ -72,7 +72,7 @@ for (const s of args.set) {
 
 // ---------- time: every number here is a guess, nobody has played yet ----------
 /** Seconds: to look at the table; to play all plain cards; per card with a choice, per exhibit, per purchase, per toss; to end the turn; and the museum's steps. */
-const SECS = { look: 7, plain: 3, choice: 4, calm: 3, buy: 7, toss: 5, end: 2, event: 2.5, act: 1.5, start: 45 } as const;
+const SECS = { look: 10, plain: 3, choice: 5, calm: 3, buy: 9, toss: 7, end: 3, event: 3, act: 2, start: 60 } as const;
 
 // ---------- one night ----------
 
@@ -145,11 +145,12 @@ function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, K
     }
   };
   const start = must(s, 1, { t: 'start' }); count(s, start); s = start; secs += SECS.look;
-  let guard = 0; let offered = new Set<number>();
+  let guard = 0; const offered = new Set<number>(); let ask = true;                   // the partner thinks about a toss when the turn begins and when cards were drawn
   while (s.phase === 'play') {
     if (++guard > 6000) throw new Error(`endless: night ${n} seed ${seed} turn ${s.turnNo}`);
     const seat = s.turn; const mate = other(seat);
-    if (args.policy === 'bot' && !s.tossed) {
+    if (args.policy === 'bot' && ask && !s.tossed) {
+      ask = false;
       const t0 = performance.now(); const t = chooseToss(viewFor(s, mate), args.bot); const dt = performance.now() - t0; row.ms += dt; row.decisions += 1; row.slow = Math.max(row.slow, dt);
       if (t) { s = must(s, mate, t); row.tosses += 1; secs += SECS.toss; if (s.phase !== 'play') break; }
     }
@@ -163,7 +164,7 @@ function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, K
     } else if (i.t === 'buy') { const c = s.store.open[i.slot]!; row.cards[c.c].could += 1; row.cards[c.c].bought += 1; row.buys += 1; secs += SECS.buy; }
     else if (i.t === 'calm') secs += SECS.calm;
     else if (i.t === 'play' && i.hall) secs += SECS.choice;
-    const next = must(s, seat, i); count(s, next); s = next;
+    const next = must(s, seat, i); count(s, next); ask = i.t === 'end' || next.log[next.log.length - 1].k === 'draw'; s = next;
     if (allCards(s).length !== size) throw new Error('a card was lost');
     if (guard % 40 === 0 && !plausibleGame(s)) throw new Error(`not plausible: night ${n} seed ${seed}`);
   }

@@ -23,14 +23,14 @@ export const CARDS: readonly CardDef[] = [
   { id: 'torch', cost: 0, from: 1, copies: 0, own: 'tymko', effects: [{ k: 'str', n: 1 }, { k: 'draw', n: 1 }] },
   // the storeroom, night 1
   { id: 'gloves', cost: 2, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'coin', n: 1 }] },
-  { id: 'broom', cost: 3, from: 1, copies: 2, effects: [{ k: 'str', n: 3 }] },
+  { id: 'broom', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 3 }] },
   { id: 'tickets', cost: 3, from: 1, copies: 2, effects: [{ k: 'coin', n: 2 }] },
-  { id: 'dustpan', cost: 3, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'tidy', n: 1, where: 'pick' }] },
+  { id: 'dustpan', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'tidy', n: 1, where: 'pick' }] },
   { id: 'lamp', cost: 4, from: 1, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'draw', n: 1 }] },
   { id: 'keys', cost: 4, from: 1, copies: 2, effects: [{ k: 'draw', n: 2 }] },
   { id: 'vacuum', cost: 5, from: 1, copies: 2, effects: [{ k: 'tidy', n: 2, where: 'pick' }] },
   { id: 'ladder', cost: 5, from: 1, copies: 2, effects: [{ k: 'str', n: 4 }] },
-  { id: 'donation', cost: 5, from: 1, copies: 2, effects: [{ k: 'coin', n: 3 }] },
+  { id: 'donation', cost: 4, from: 1, copies: 2, effects: [{ k: 'coin', n: 3 }] },
   { id: 'sign', cost: 6, from: 1, copies: 1, effects: [{ k: 'str', n: 3 }, { k: 'tidy', n: 1, where: 'pick' }] },
   // night 2: for the partner
   { id: 'radio', cost: 3, from: 2, copies: 2, effects: [{ k: 'str', n: 1 }, { k: 'gift', what: 'str', n: 2 }] },
@@ -38,7 +38,7 @@ export const CARDS: readonly CardDef[] = [
   { id: 'note', cost: 4, from: 2, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'gift', what: 'draw', n: 1 }] },
   // night 3: either, or
   { id: 'knife', cost: 4, from: 3, copies: 2, effects: [{ k: 'str', n: 3 }], or: [{ k: 'coin', n: 3 }] },
-  { id: 'ledger', cost: 5, from: 3, copies: 2, effects: [{ k: 'strPer' }, { k: 'draw', n: 1 }] },
+  { id: 'ledger', cost: 3, from: 3, copies: 2, effects: [{ k: 'strPer' }] },
   // night 4: pep
   { id: 'tea', cost: 3, from: 4, copies: 2, effects: [{ k: 'str', n: 2 }, { k: 'pep', n: 1, who: 'me' }] },
   { id: 'cot', cost: 4, from: 4, copies: 2, effects: [{ k: 'coin', n: 2 }, { k: 'pep', n: 1, who: 'both' }] },
@@ -60,7 +60,7 @@ export const OWN_CARD: Record<Keeper, CardId> = { stefa: 'bucket', hnat: 'whistl
 
 /** The ten starting cards of a caretaker. */
 export function startingDeck(who: Keeper): CardId[] {
-  return ['change', 'change', 'change', 'change', 'change', 'mop', 'mop', 'mop', 'rag', OWN_CARD[who]];
+  return ['change', 'change', 'change', 'change', 'change', 'change', 'mop', 'mop', 'rag', OWN_CARD[who]];
 }
 /** The storeroom of a night, one entry per copy. */
 export function storeroom(night: NightNo): CardId[] {

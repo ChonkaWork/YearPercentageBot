@@ -75,6 +75,7 @@ export interface NightDef {
   roam: ExhibitId | null;                                // the walking exhibit
   need: number;                                          // added to the strength of every exhibit
   mess: number;                                          // disorder in every hall at the start
+  calm: number;                                          // extra quiet events in the first deck
 }
 export interface LevelDef { id: Level; need: number; mess: number; limit: number; calm: number }   // calm = extra quiet events
 

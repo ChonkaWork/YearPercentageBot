@@ -16,6 +16,7 @@ export interface BotParams {
   ahead: number;                // how many danger phases it looks ahead when it judges a hall
   stay: number;                 // for how many turns an exhibit that is not dealt with is expected to go on
   focus: number;                // > 1: it prefers to finish one exhibit to starting two
+  next: number;                 // the harm expected from the one who sleeps behind it
   coin: number;                 // a coin early in the night
   tidy: number;                 // a tidied disorder when a card is bought
   draw: number;                 // a card drawn, in average cards
@@ -23,7 +24,7 @@ export interface BotParams {
   pep: number;                  // one pep
   tossMin: number;              // how much better a toss has to be than keeping the card
 }
-export const BOT: BotParams = { fear: 1.5, ahead: 1.2, stay: 2.5, focus: 1.6, coin: 0.9, tidy: 1.5, draw: 1.05, gift: 0.9, pep: 0.8, tossMin: 0.12 };
+export const BOT: BotParams = { fear: 3.6, ahead: 1.4, stay: 3, focus: 1.2, next: 0.55, coin: 0.8, tidy: 1.7, draw: 1.1, gift: 0.9, pep: 0.7, tossMin: -0.2 };
 
 type Mess = Record<Hall, number>;
 type Halls = Record<Hall, number>;
@@ -95,11 +96,12 @@ const messOf = (v: GameView): Mess => ({ nature: v.halls.nature.mess, antiq: v.h
 // ---------- where the strength goes ----------
 
 interface Plan { value: number; order: Spot[]; mess: Mess; backs: number; wins: boolean }
-const ORDERS: Spot[][] = (() => {
+/** Every order of the exhibits that are awake, by which of the four spots are taken. */
+const ORDERS: Spot[][][] = Array.from({ length: 16 }, (_, mask) => {
   const out: Spot[][] = [];
   const walk = (done: Spot[], rest: readonly Spot[]): void => { if (rest.length === 0) out.push(done); for (const x of rest) walk([...done, x], rest.filter((y) => y !== x)); };
-  walk([], SPOTS); return out;
-})();
+  walk([], SPOTS.filter((_, i) => mask & (1 << i))); return out;
+});
 
 /** The best way to spend `str`, over every order of the exhibits. */
 function planStrength(s: Sit, str: number, from: Mess): Plan {
@@ -107,17 +109,19 @@ function planStrength(s: Sit, str: number, from: Mess): Plan {
   let best: Plan = { value: 0, order: [], mess: from, backs: 0, wins: false };
   if (str < 1 || spots.length === 0) return best;
   const total = spots.length + HALLS.reduce((n, h) => n + v.halls[h].asleep, 0);
-  const base = pain(s, from); const seen = new Set<string>();
-  for (const o of ORDERS) {
-    const order = o.filter((x) => spots.includes(x)); const key = order.join(); if (seen.has(key)) continue; seen.add(key);
+  const base = pain(s, from);
+  const harms = { nature: 0, antiq: 0, home: 0, roam: 0 }; for (const x of spots) harms[x] = harm(s, x);
+  for (const order of ORDERS[SPOTS.reduce((m, x, i) => (spots.includes(x) ? m | (1 << i) : m), 0)]) {
     let left = str; let value = 0; const m = { ...from }; let backs = 0; const used: Spot[] = [];
     for (const x of order) {
       if (left < 1) break;
       const e = exhibitAt(v, x)!; const n = Math.min(left, e.need - e.put); left -= n; used.push(x);
       const hall = x === 'roam' ? v.roam!.hall : x;
-      const worth = e.need + harm(s, x) * s.p.stay;
-      if (e.put + n >= e.need) { backs += 1; m[hall] = Math.max(0, m[hall] - RULES.tidyBack); value += worth * (1 - share(e.put / e.need, s.p.focus)); }
-      else value += worth * (share((e.put + n) / e.need, s.p.focus) - share(e.put / e.need, s.p.focus)) * 0.9;
+      // all strength counts the same in the end; what matters is who goes first: much harm for little strength
+      const asleep = x === 'roam' ? 0 : v.halls[x].asleep;
+      const part = n / (e.need - e.put); const rid = (harms[x] - (asleep > 0 ? s.p.next : 0)) * s.p.stay;
+      value += n + rid * (rid > 0 ? Math.pow(part, s.p.focus) : part);
+      if (part === 1) { backs += 1; m[hall] = Math.max(0, m[hall] - RULES.tidyBack); }
     }
     value += base - pain(s, m);
     if (backs === total) value += 100;
@@ -125,7 +129,6 @@ function planStrength(s: Sit, str: number, from: Mess): Plan {
   }
   return best;
 }
-const share = (x: number, focus: number): number => Math.pow(x, focus);
 /** What an exhibit costs each turn while it is awake. */
 function harm(s: Sit, at: Spot): number {
   const e = exhibitAt(s.v, at)!; const hall = at === 'roam' ? s.v.roam!.hall : at; const into = zero(); let sum = 0;
