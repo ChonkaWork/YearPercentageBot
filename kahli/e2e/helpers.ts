@@ -81,8 +81,7 @@ export async function playBoth(a: Page, b: Page, opts: { every?: number; between
     for (const page of pages) {
       if (!(await mustAct(page))) continue;
       const m = await dbg(page, (api, level) => api.auto(level), opts.level ?? 'greedy');
-      if (m) { moves++; moved = true; }
-      if (opts.between && opts.every && moves % opts.every === 0) await opts.between(moves);
+      if (m) { moves++; moved = true; if (opts.between && opts.every && moves % opts.every === 0) await opts.between(moves); }
     }
     if (!moved) await a.waitForTimeout(40);
     await expect.poll(async () => `${await seq(a)}/${await seq(b)}`, { timeout: 15_000 }).toMatch(/^(\d+)\/\1$/);

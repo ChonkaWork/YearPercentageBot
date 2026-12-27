@@ -1,0 +1,13 @@
+# Deviations from docs/PLAN.md
+
+Rules, numbers and copy (`rules.ts`, `uk.ts`, `types.ts`, `wire.ts`, the engine and the bots) are unchanged. No bug was found in the given engine or bots.
+
+## Step 0
+
+1. **Extra stub files.** Besides the stubs of section 15, step 0 leaves `src/ui/screens/HowToSheet.tsx` (a plain list of the five pages; `App.tsx` imports it), `src/ui/game/TilingOverlay.tsx` (renders nothing; WS-A's `GameScreen` mounts it), `src/game/toasts.ts` (`installToasts()` does nothing; WS-C fills it), `src/art/Gallery.tsx` (a one-line page for `?debug&gallery`) and empty `src/styles/{game,tiling,reveal,shell,tips}.css` so that `main.tsx` never has to change.
+2. **Rejected intents are toasted by `sessionHost.ts`** (`errorText(lastError)`, as pysanky), not by `toasts.ts`. 9.3 lists it with the toasts; the pure `toastsFor` of WS-C should leave that one out.
+3. **`debugApi.ts` hooks.** `debugHooks.ui` holds the stubs of `select / target / confirm / undo / open / hints / state`; WS-A fills the first five and `state`, WS-C fills `hints` with `Object.assign(debugHooks.ui, { ... })`. `debugHooks.tilingSkip` and `debugHooks.revealSkip` are WS-B's.
+4. **`Session.create(name, free)`** for the local session: `free` comes from the options (`createLocalSession({ free })`) when given, else from the argument. A resumed local game keeps the stove it was saved with.
+5. **Hot seat, wall phase:** the session's `seat` is the first seat with a `toPlace` (5.6), so after a place the view switches to the other seat when it also waits.
+6. **Test-only additions:** `server/testkit.ts` drives the wall phase too (`botIntent` answers a `place`); `e2e/step0.spec.ts` is the step-0 smoke (two phones with a hub restart and a reload on both stoves, and the six local URL shortcuts). It uses two own hubs on `E2E_PORT + 1` and `+ 2` (4296 and 4297 by default).
+7. **Title stub:** `hints-toggle` writes `off` / `on` to `kahli.hints`; WS-C owns the real format of that key and replaces the stub.
