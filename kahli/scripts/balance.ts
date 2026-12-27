@@ -4,6 +4,9 @@
 //   npm run sim -- --games 300
 //   npm run sim -- --out docs/balance-report.md
 //   npm run sim -- --layout 1            (another stove layout: step 1, 3 or 4; ours is 2)
+//   npm run sim -- --stove free          (only one stove: painted or free; default both)
+//   npm run sim -- --pairs ss,gg         (only some pairings: ss, gg, sg, gr; default all)
+//   npm run sim -- --base 500000         (other deals: an offset for the seeds)
 //   npm run sim -- --bot partialNow=0.7  (other weights for the strong bot)
 //   npm run sim -- --duel adj=0          (only a duel: the strong bot with these weights against the shipped one)
 import { writeFileSync } from 'node:fs';
@@ -15,14 +18,17 @@ import { rng } from '../src/shared/rng.ts';
 import { COLORS, type GameState, type Intent, type Result, type Rules, type Seat } from '../src/shared/types.ts';
 
 type Kind = 'greedy' | 'strong' | 'random' | 'rival';
-interface Args { games: number; out: string | null; layout: number; bot: Partial<BotParams>; duel: Partial<BotParams> | null; secs: number }
+interface Args { games: number; out: string | null; layout: number; stove: 'painted' | 'free' | 'both'; pairs: string[]; base: number; bot: Partial<BotParams>; duel: Partial<BotParams> | null; secs: number }
 function parseArgs(argv: string[]): Args {
-  const a: Args = { games: 1000, out: null, layout: 2, bot: {}, duel: null, secs: 25 };
+  const a: Args = { games: 1000, out: null, layout: 2, stove: 'both', pairs: ['ss', 'gg', 'sg', 'gr'], base: 0, bot: {}, duel: null, secs: 25 };
   const kv = (s: string, into: Record<string, number>): void => { for (const p of s.split(',')) { const [k, v] = p.split('='); into[k] = Number(v); } };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--games') a.games = Number(argv[++i]);
     else if (argv[i] === '--out') a.out = argv[++i];
     else if (argv[i] === '--layout') a.layout = Number(argv[++i]);
+    else if (argv[i] === '--stove') a.stove = argv[++i] as Args['stove'];
+    else if (argv[i] === '--pairs') a.pairs = argv[++i].split(',');
+    else if (argv[i] === '--base') a.base = Number(argv[++i]);
     else if (argv[i] === '--bot') kv(argv[++i], a.bot as Record<string, number>);
     else if (argv[i] === '--duel') { a.duel = {}; kv(argv[++i], a.duel as Record<string, number>); }
     else if (argv[i] === '--secs') a.secs = Number(argv[++i]);
@@ -125,28 +131,30 @@ function report(title: string, kinds: [Kind, Kind], a: Agg): void {
   out(`- rounds: mean ${mean(a.rounds).toFixed(2)}; ${[...hist.keys()].sort((x, y) => x - y).map((r) => `${r}: ${share(hist.get(r) as number, g)}`).join(', ')}`);
   out(`- final score: winner mean ${mean(a.winner).toFixed(1)} (10-90%: ${pct(a.winner, 0.1)}-${pct(a.winner, 0.9)}), loser mean ${mean(a.loser).toFixed(1)} (${pct(a.loser, 0.1)}-${pct(a.loser, 0.9)}); margin median ${pct(a.margin, 0.5)}, within 5 points ${share(a.margin.filter((m) => m <= 5).length, g)}`);
   out(`- per player: ${(a.gained / seats).toFixed(1)} from tiles, -${(a.lost / seats).toFixed(1)} for shards, +${(a.bonus / seats).toFixed(1)} bonus (rows ${(a.bRows / seats).toFixed(2)}, columns ${(a.bCols / seats).toFixed(2)}, kinds ${(a.bColors / seats).toFixed(2)}); ${(a.tiles / seats).toFixed(1)} tiles on the stove`);
-  out(`- picks per game ${(a.picks / g).toFixed(1)} (${(a.picks / g / 2 * args.secs / 60).toFixed(0)} min at ${args.secs} s a pick for each player… total ${(a.picks / g * args.secs / 60).toFixed(0)} min); straight to the shards ${share(a.floorPicks, a.picks)} of picks; tiles broken per player ${(a.broke / seats).toFixed(1)}, past the last slot ${(a.spilled / seats).toFixed(2)}; bag refilled ${(a.refills / g).toFixed(2)} times a game`);
+  out(`- picks per game ${(a.picks / g).toFixed(1)} (about ${(a.picks / g * args.secs / 60).toFixed(0)} min at ${args.secs} s a pick); straight to the shards ${share(a.floorPicks, a.picks)} of picks; tiles broken per player ${(a.broke / seats).toFixed(1)}, past the last slot ${(a.spilled / seats).toFixed(2)}; bag refilled ${(a.refills / g).toFixed(2)} times a game`);
   if (a.places > 0 || a.dumps > 0) out(`- free stove: ${(a.places / g).toFixed(1)} column choices a game, ${(a.dumps / g).toFixed(3)} shelves a game fell to the shards for lack of a column`);
   if (a.moves > 0) out(`- strong bot: ${(a.ms / a.moves).toFixed(2)} ms a move, slowest ${a.maxMs.toFixed(0)} ms`);
   out();
 }
 
 const N = args.games;
+const STOVES = args.stove === 'both' ? [false, true] : [args.stove === 'free'];
 out(`# «Кахлі»: sim report`);
 out();
 out(`Layout step ${args.layout}; ${N} deals per pairing (mixed pairings play each deal 4 times). Tile conservation checked after every intent.`);
 out();
 if (args.duel) {
-  for (const free of [false, true]) report(`duel: rival (${JSON.stringify(args.duel)}) vs strong, ${free ? 'free stove' : 'painted stove'}`, ['rival', 'strong'], run(['rival', 'strong'], N, free, 1000));
+  for (const free of STOVES) report(`duel: rival (${JSON.stringify(args.duel)}) vs strong, ${free ? 'free stove' : 'painted stove'}`, ['rival', 'strong'], run(['rival', 'strong'], N, free, 1000));
 } else {
-  for (const free of [false, true]) {
+  for (const free of STOVES) {
     const name = free ? 'free stove' : 'painted stove';
     out(`## ${name}`);
     out();
-    report(`strong vs strong, ${name}`, ['strong', 'strong'], run(['strong', 'strong'], N * 2, free, 1000));
-    report(`greedy vs greedy, ${name}`, ['greedy', 'greedy'], run(['greedy', 'greedy'], N * 2, free, 2000));
-    report(`strong vs greedy, ${name}`, ['strong', 'greedy'], run(['strong', 'greedy'], Math.ceil(N / 2), free, 3000));
-    report(`greedy vs random, ${name}`, ['greedy', 'random'], run(['greedy', 'random'], Math.ceil(N / 8), free, 4000));
+    const B = args.base;
+    if (args.pairs.includes('ss')) report(`strong vs strong, ${name}`, ['strong', 'strong'], run(['strong', 'strong'], N * 2, free, B + 1000));
+    if (args.pairs.includes('gg')) report(`greedy vs greedy, ${name}`, ['greedy', 'greedy'], run(['greedy', 'greedy'], N * 2, free, B + 2000));
+    if (args.pairs.includes('sg')) report(`strong vs greedy, ${name}`, ['strong', 'greedy'], run(['strong', 'greedy'], Math.ceil(N / 2), free, B + 3000));
+    if (args.pairs.includes('gr')) report(`greedy vs random, ${name}`, ['greedy', 'random'], run(['greedy', 'random'], Math.ceil(N / 8), free, B + 4000));
   }
 }
 if (args.out) writeFileSync(args.out, lines.join('\n') + '\n');

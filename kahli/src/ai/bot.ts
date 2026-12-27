@@ -17,7 +17,7 @@ export interface BotParams {
   nodes: number;           // budget of evaluations for one pick: the search deepens until it is spent
   deny: number;            // weight of the opponent's board in the evaluation (1 = zero-sum)
 }
-export const BOT_PARAMS: BotParams = { partialNow: 0.55, partialLater: 0.4, col: 1, color: 1, row: 1, adj: 0.06, rooster: 1.2, nodes: 3000, deny: 1 };
+export const BOT_PARAMS: BotParams = { partialNow: 0.55, partialLater: 0.4, col: 1, color: 1, row: 1, adj: 0.15, rooster: 1.2, nodes: 8000, deny: 1 };
 
 // ---- a compact position ----
 interface BB { lc: number[]; ln: number[]; wall: number[]; floor: number; score: number }   // wall[r * 5 + c] = kind index or -1
