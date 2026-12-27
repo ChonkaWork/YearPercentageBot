@@ -1,1 +1,58 @@
-/* tiling.css: WS-B (the end of a round). Empty in step 0. */
+/* WS-B: the end of a round (docs/PLAN.md 6) and the free-stove chooser (5.3). A layer over the table. */
+.tl { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 6px; padding: calc(var(--safe-t) + 10px) 12px calc(var(--safe-b) + 8px); overflow-y: auto; overflow-x: hidden; background: rgba(26, 15, 9, .97); animation: tl-in .2s var(--ease); }
+.tl > * { width: 100%; max-width: 496px; flex: none; }
+.tl-leave { animation: tl-out 900ms ease-in forwards; pointer-events: none; }
+@keyframes tl-in { from { opacity: 0; } }
+@keyframes tl-out { 0% { opacity: 1; } 35% { opacity: 1; } 100% { opacity: 0; } }
+.tl-title { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.1; color: var(--gold); text-align: center; }
+.tl-seat { text-align: center; font-weight: 800; font-size: 15px; color: var(--text-soft); letter-spacing: .04em; margin-top: -2px; }
+.tl-stage { position: relative; }
+.tl-layer { position: absolute; inset: 0; pointer-events: none; }
+.tl-layer > * { position: absolute; }
+
+/* the tile flies from its shelf into its cell, the others slide off to the box */
+.tl-fly { animation: tl-fly 260ms cubic-bezier(.3, .1, .3, 1) forwards; z-index: 2; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+@keyframes tl-fly { 0% { transform: translate(0, 0) scale(1); } 60% { transform: translate(calc(var(--dx) * .6), calc(var(--dy) * .6 - 8px)) scale(1.12); } 100% { transform: translate(var(--dx), var(--dy)) scale(1); } }
+.tl-slide { animation: tl-slide 420ms ease-in forwards; z-index: 1; }
+@keyframes tl-slide { to { transform: translateX(56px) rotate(8deg); opacity: 0; } }
+
+/* the runs it counts, in gold, the row first and then the column */
+.tl-run { border: 3px solid var(--gold); border-radius: 9px; box-shadow: 0 0 8px rgba(232, 178, 58, .75), inset 0 0 6px rgba(232, 178, 58, .35); animation: tl-run .22s var(--ease) backwards; z-index: 3; }
+.tl-run-h { animation-delay: 60ms; }
+.tl-run-v { animation-delay: 300ms; }
+.tl-run-n { position: absolute; right: -9px; top: -10px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.tl-run-v .tl-run-n { right: auto; left: 50%; margin-left: -9px; top: auto; bottom: -11px; }
+@keyframes tl-run { from { opacity: 0; transform: scale(1.12); } }
+
+/* the glaze: a highlight sweeps once across the new tile; «+n» rises */
+.tl-glaze { overflow: hidden; border-radius: 6px; z-index: 4; }
+.tl-glaze::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent); transform: skewX(-18deg); animation: tl-sweep 320ms ease-out 40ms both; }
+@keyframes tl-sweep { from { left: -60%; } to { left: 130%; } }
+.tl-plus { z-index: 5; transform: translateX(-50%); font-family: var(--font-display); font-size: 24px; line-height: 1; color: var(--gold); text-shadow: 0 1px 0 var(--ink), 0 0 6px rgba(0, 0, 0, .8), 0 0 2px var(--ink); animation: tl-plus 560ms ease-out 120ms both; }
+@keyframes tl-plus { from { opacity: 0; margin-top: 6px; } 25% { opacity: 1; } to { opacity: 0; margin-top: -26px; } }
+
+/* shards: the slots light one by one */
+.tl-ring { border: 3px solid var(--gold); border-radius: 8px; box-shadow: 0 0 7px rgba(232, 178, 58, .8); animation: tl-ring .25s var(--ease) backwards; z-index: 3; }
+@keyframes tl-ring { from { opacity: 0; transform: scale(1.25); } }
+
+/* words and numbers */
+.tl-caption { min-height: 4.15em; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 4px 6px; text-align: center; font-size: 15.5px; line-height: 1.28; color: var(--text); cursor: pointer; }
+.tl-line { animation: tl-line .22s var(--ease) backwards; }
+@keyframes tl-line { from { opacity: 0; transform: translateY(4px); } }
+.tl-gold { color: var(--gold); font-weight: 800; }
+.tl-score { font-family: var(--font-display); font-size: 28px; line-height: 1.05; text-align: center; color: var(--text); min-height: 30px; font-variant-numeric: tabular-nums; }
+.tl-score.down { color: #ff9a82; }
+.tl-foot { min-height: 52px; display: flex; justify-content: center; align-items: flex-start; }
+.tl-skip { min-width: 200px; min-height: 48px; }
+
+/* the chooser */
+.pc { display: flex; flex-direction: column; gap: 6px; max-width: 496px; width: 100%; }
+.pc-foot { min-height: 56px; display: flex; justify-content: center; }
+.pc-confirm { min-width: 240px; min-height: 52px; font-size: 18px; animation: tl-line .2s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl, .tl-line, .tl-run, .tl-ring, .tl-glaze::before, .tl-plus, .pc-confirm { animation: none !important; }
+  .tl-plus { opacity: 1; margin-top: -14px; }
+  .tl-glaze { display: none; }
+  .tl-leave { opacity: 0; transition: opacity 600ms; }
+}
