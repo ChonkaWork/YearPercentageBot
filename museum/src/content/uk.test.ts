@@ -30,6 +30,7 @@ const NAME = 'Щщщщщщщщ';                                     // nine wid
 const fit = (p: PlaceId, text: string): void => {
   const x = PLACES[p]; const l = wrap(text, x.w, x.size, x.face);
   expect(fits(text, x), `${p}: ${l.map((s) => `${s} (${textWidth(s, x.size, x.face).toFixed(0)} of ${x.w})`).join(' | ')}`).toBe(true);
+  if (p === 'hint') fit('hintLow', text);
 };
 /** Whole nights as the log tells them. */
 function told(games: number): string[] {
@@ -115,7 +116,7 @@ describe('everything fits its place at 360 px', () => {
     for (const l of LEVELS) fit('level', names.LEVEL_UK[l].name); for (const t of Object.values(UK.helpTabs)) fit('tab', t);
   });
   it('setup, intro and hints', () => {
-    for (const k of KEEPERS) { fit('keeperName', names.KEEPER_UK[k].name); fit('keeperText', names.KEEPER_UK[k].knack); fit('keeperText', names.KEEPER_UK[k].about); fit('keeperText', fmt(UK.setupOwn, { card: cardName(OWN_CARD[k]) })); }
+    for (const k of KEEPERS) { fit('keeperName', names.KEEPER_UK[k].name); fit('keeperText', fmt(UK.setupKnack, { knack: names.KEEPER_UK[k].knack })); fit('keeperText', names.KEEPER_UK[k].about); fit('keeperText', fmt(UK.setupOwn, { card: cardName(OWN_CARD[k]) })); }
     for (const n of NIGHTS) fit('nightName', names.NIGHT_UK[n].name);
     for (const t of Object.values(UK.tips)) { fit('tipHead', t.h); fit('tipText', t.p); }
   });
@@ -125,7 +126,7 @@ describe('everything fits its place at 360 px', () => {
     for (const night of [1, 6] as NightNo[]) for (const c of CARDS) { fit('hint', say({ night, hands: [[c.id], []], mess: [1, 4, 2] })); fit('hint', fmt(UK.now.buyAt, { coins: '21 монета', card: `«${cardName(c.id)}»` })); }
     for (const night of [1, 2] as NightNo[]) for (const tossed of [false, true]) fit('hint', say({ night, tossed, turn: 1, hands: [['mop'], []] }));
     fit('hint', say({ pool: { coins: 21 }, open: ['mop', 'sign', null, null] })); fit('hint', say({ pool: { coins: 1 } })); fit('hint', say({}));
-    for (const c of CARDS) { fit('toast', fmt(UK.toastTossed, { name: NAME, card: cardName(c.id) })); fit('hint', fmt(UK.now.botWants, { card: cardName(c.id) })); }
+    for (const c of CARDS) { fit('toast', fmt(UK.toastTossed, { name: NAME, card: cardName(c.id) })); fit('hint', fmt(UK.now.botWants, { card: cardName(c.id) })); fit('hint', uk.cardText(c.id)); }
     for (const t of [UK.toastLate, UK.toastDawn, UK.partnerAway, UK.partnerBack, UK.setupChanged, ...Object.values(UK.errors), ...Object.values(UK.why)]) fit('toast', fmt(t, { name: NAME, need: 12, have: 11 }));
     for (const h of HALLS) fit('toast', fmt(UK.toastRisk, { hall: names.HALL_UK[h].name }));
   });

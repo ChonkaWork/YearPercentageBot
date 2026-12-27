@@ -11,7 +11,7 @@ import { HALLS, type Hall } from '../../src/shared/types.ts';
 const css = (p: PlaceId): string => { const x = PLACES[p]; const f = FACE_CSS[x.face]; return `font:${f.weight} ${x.size}px/1.16 '${f.family}'`; };
 const clamp = (a: number, x: number, b: number): number => Math.max(a, Math.min(b, x));
 function layout(W: number, H: number, roam: boolean): Record<string, number> {
-  const hintH = H >= 600 ? 36 : 20; const roamH = roam ? 32 : 0; const rest = H - 278 - hintH - roamH;
+  const hintH = H >= 600 ? 36 : 30; const roamH = roam ? 32 : 0; const rest = H - 278 - hintH - roamH;
   const handH = clamp(104, Math.floor(rest * 0.46), 132); const exH = clamp(112, rest - handH, 156);
   return { hintH, roamH, handH, exH, gap: Math.min(10, 4 + Math.floor((rest - handH - exH) / 8)), colW: Math.floor((W - 24) / 3), storeW: Math.floor((W - 28) / 4), cardW: Math.min(76, Math.floor((W - 32) / 5)) };
 }
@@ -42,7 +42,7 @@ function table(p: Pic): string {
   const half = (name: string, k: 'stefa' | 'hnat', on: boolean): string => `<div class="half${on ? ' on' : ''}"><span style="background:${KEEPER_LOOK[k].coat}">${KEEPER_UK[k].short[0]}</span><div><b>${name}</b><br>${p.night >= 4 ? bulb.repeat(4) : `<small>${KEEPER_UK[k].short}</small>`}</div><small style="margin-left:auto;text-align:right">${fmt(UK.deckShort, { n: 5 })}<br>${fmt(UK.discardShort, { n: 3 })}</small></div>`;
   const people = row(44, half('Андрій', 'hnat', false) + half(UK.you, 'stefa', true));
   const hand = row(l.handH, p.hand.map((id) => card(id, l.cardW, l.handH, 'handName', 'handLine')).join(''));
-  const hint = `<div style="height:${l.hintH}px;display:flex;align-items:center;${css('hint')};color:${P.lamp}">${p.hint}</div>`;
+  const hint = `<div style="height:${l.hintH}px;display:flex;align-items:center;${css(p.H >= 600 ? 'hint' : 'hintLow')};color:${P.lamp}">${p.hint}</div>`;
   const act = row(48, `<div class="count">${coin(16)}<b>${p.coins}</b></div><div class="count">${glove(17, P.gold)}<b>${p.str}</b></div><button class="alt" style="${css('button')}">${UK.btnPlayAll}</button><button style="${css('button')}">${UK.btnEnd}</button>`);
   return `<section style="width:${p.W}px;height:${p.H}px" data-h="${p.H}"><div class="in" style="gap:${l.gap}px">${[top, halls, exs, roam, store, people, hand, hint, act].filter(Boolean).join('')}</div></section>`;
 }

@@ -193,13 +193,14 @@ Seated, the second seat empty: `lobbyTitle`, the code in big digits (`room-code`
 |  Наскільки суворо?               |
 |  [Екскурсія][Чергування][Ревізія]|  44 high; `about` of the chosen one below
 |  Хто ти сьогодні?                |
-|  [Стефа  ][Гнат   ]              |  two by two, 168x112: portrait, name,
+|  [Стефа  ][Гнат   ]              |  two by two, 164 wide: portrait, name,
 |  [Мар'яна][Тимко  ]              |  own card, ability (night 3+)
 |  [         На зміну!          ]  |
 +----------------------------------+
 ```
 - `night-<n>` (a closed night: a dark lamp with a padlock; a tap shows the toast `setupNightLocked`), `level-<id>`, `keeper-<id>`, `btn-ready`, `btn-leave`.
-- A keeper card: portrait 44x56 on the left, name, `about`; under both `setupOwn`; the ability `knack` when the chosen night is 3 or later, else on night 1 and 2 `setupKnackLater` once under the four cards. The partner's caretaker carries a tag with the partner's name and cannot be tapped (toast `errors.taken`).
+- The page may scroll; `btn-ready` is pinned to the bottom.
+- A keeper card (164 wide, 128 high, 168 from night 3 on): portrait 40x40 on the left, the name to the right of it; under both over the full width `about` and `setupOwn`, and `setupKnack` when the chosen night is 3 or later; on nights 1 and 2 `setupKnackLater` once under the four cards. The partner's caretaker carries a tag with the partner's name and cannot be tapped (toast `errors.taken`).
 - After my «На зміну!» the button shows `btnReadyWait` and takes it back when tapped again. The partner's readiness: `partnerReady` above the button. When the other one changes night or level after I was ready: toast `setupChanged`.
 - With the bot: a second row «А напарник?» with four round portraits (`mate-<id>`); a tap sends `keeper` as seat 1. Tapping the bot's caretaker for oneself gives the bot the first free one before. The bot gets ready as soon as the human does.
 - One phone: both rows as above, headed by `UK.hotseatNames`; one «На зміну!» sends `ready` for both.
@@ -246,13 +247,13 @@ The page may scroll; the button is pinned to the bottom.
 - **Storeroom** (`store-<i>`): name, line, price in a gold tag (Мар'яна's reduced price with the old one struck out). Cards I cannot pay are dimmed to 60 %, not hidden.
 - **People** (`mate`, `me`): halves of 170x44: portrait 36 with the coat colour, name, from night 4 five bulbs, deck and discard counts, helpers as 20 px medallions; a promise of the partner as a small «+2» with its icon. The half of the one on turn has a lamp glow. A tap opens the person sheet.
 - **Hand** (`hand`; cards `card-<u>`): up to 5 side by side, from 6 on overlapping evenly; the chosen one rises by 14 px. In the partner's turn from night 2 on the cards stay bright while a toss is possible, else they are dimmed.
-- **Hint line** (`hint`): 13 px; `hintText` or, while something is chosen, 5.2.
+- **Hint line** (`hint`): up to two lines, 13 px (`PLACES.hint`), on screens under 600 px 12 px (`PLACES.hintLow`); `hintText` or, while something is chosen, 5.2.
 - **Action bar** (`action-bar`): coin and glove counters (`pool-coins`, `pool-str`, 44 wide each, the number 20 px), `btn-play-all`, `btn-end`.
 
 ### 4.6 The layout as a function
 `src/game/layout.ts`, pure, tested: `layoutFor(W, H, roam: boolean)`. H = height of the visual viewport.
 ```
-hintH  = H >= 600 ? 36 : 20          roamH = roam ? 32 : 0
+hintH  = H >= 600 ? 36 : 30          roamH = roam ? 32 : 0
 rest   = H - 278 - hintH - roamH     // 278 = top 44 + halls 30 + storeroom 76 + people 44 + actions 48 + gaps 32 + bottom edge 4
 handH  = clamp(104, floor(rest * 0.46), 132)
 exH    = clamp(112, rest - handH, 156)
@@ -261,7 +262,7 @@ colW   = floor((W - 16 - 8) / 3)     // 112 at 360: the card takes 110
 storeW = floor((W - 16 - 12) / 4)    // 83
 cardW  = min(76, floor((W - 16 - 16) / 5))   // 65
 ```
-Expected: 360x560 → exH 142, handH 120; with the mammoth 125 / 105; 360x640 → 156 / 132, gap 8; with the mammoth 156 / 132, gap 4. The test checks these and that everything fits for W 360 to 430 and H 560 to 900.
+Expected: 360x560 → exH 137, handH 115; with the mammoth 116 / 104; 360x640 → 156 / 132, gap 8; with the mammoth 156 / 132, gap 4. The test checks these and that everything fits for W 360 to 430 and H 560 to 900.
 
 ### 4.7 Sheets
 Slide up over the table (200 ms), close by the button, the backdrop and the Android back gesture. One at a time.
@@ -319,6 +320,7 @@ The table shows the seat on turn. When the turn passes, a cover «Передай
 
 | Step | ms | What is seen |
 |---|---|---|
+| `night` | 0 | nothing: the table is drawn as dealt |
 | `turn` | 500 | the chip turns to «Ходить музей», the light dims |
 | `dawn`, `late` | 1600 | the danger stage with a window that gets lighter / a clock striking; the text; toast `toastDawn` / `toastLate` the first time |
 | `event` | 1900 | the danger stage: the drawing of the event, its name, what it did |
@@ -328,11 +330,23 @@ The table shows the seat on turn. When the turn passes, a cover «Передай
 | `aide`, `knack` | 700 | the helper hops, the portrait winks; the number flies to its counter |
 | `play` | 350 | the card flies to the middle and its effects to their places |
 | `toss` | 900 | the card flies across from the other half with the tosser's portrait on it; toast `toastTossed` on the receiving phone |
-| `calm` | 350; with `back` 1300 | gloves fly to the bar; when it is full: the glass dome drops, the exhibit freezes with a content face, three dust clouds leave the meter |
+| `calm` | 350; with `back` in `then` 1300 | gloves fly to the bar; when it is full: the glass dome drops, the exhibit freezes with a content face, three dust clouds leave the meter. `n < 0` (taken back): gloves fly from the bar to the counter |
 | `buy` | 450 | the card flies to the discard pile, the next one turns over |
 | `end` | 500 | the hand goes to the discard pile, five new cards come |
 | `lost` | wait | see below |
 | `won` | 1200 | the whole screen brightens from the windows |
+
+Everything else in the log is a **consequence** and belongs to the step before it (`Step.then`). It is shown inside that step's time, in order, 250 ms apart:
+
+| Entry | What is seen |
+|---|---|
+| `mess` | up: a dust cloud flies into the next place of that meter, the number jumps; down: a cloud leaves with a sweep of the cloth |
+| `pool` | the counter rolls to its new number, a loss flashes red; below zero it stays red |
+| `pep`, `doze` | a bulb goes out or on. `doze` (+900 ms to its step): the last bulb dies, the portrait nods off («хррр»), then the three clouds come, then all five bulbs light up |
+| `drop` | the card turns grey and slides to the discard pile of its owner |
+| `rest` | the bar drops back, gloves fall off |
+| `gift` | the promise appears as «+2» in the partner's half |
+| `draw` | the cards slide out of the deck count; `shuffled`: first the discard count runs into the deck count (300 ms) |
 
 - **The danger stage** (`danger-stage`): a panel over the storeroom and the people (344 wide, 124 high): drawing 96x96 left, on the right the text (`PLACES.dangerText`) in up to three lines. It covers nothing that matters in this phase; the halls stay visible.
 - A tap on the stage goes to the next step at once; `btn-skip` («Далі») in the action bar runs through all that is left. In the first two danger phases of a device every step takes 1.5 times as long.

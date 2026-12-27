@@ -384,7 +384,7 @@ function effectLong(e: Effect): string {
 /** The same in full sentences, for the card sheet. */
 export function cardText(c: CardId): string {
   const d = cardOf(c); const text = d.effects.map(effectLong).join(' ');
-  if (d.aide) return `Лишається перед тобою. Одразу й на початку кожного твого ходу: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+  if (d.aide) return `Лишається на столі, працює одразу й щоходу: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
   return d.or ? `${text} Або: ${d.or.map(effectLong).join(' ')}` : text;
 }
 
