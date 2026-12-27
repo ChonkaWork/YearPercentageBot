@@ -63,6 +63,10 @@ function pushWhenFree(text: string): void {
 }
 
 export function installToasts(): void {
+  // the playback of the last round ends in the reveal: a «last round» toast must not sit over its headline
+  useApp.subscribe((s, prev) => {
+    if (prev.tiling && !s.tiling && s.snap.view?.phase === 'done' && s.toasts.length > 0) useApp.setState({ toasts: [] });
+  });
   snapshotHooks.push((prev, next) => {
     for (const t of toastsFor(prev, next)) {
       // the playback is created by another hook of the same snapshot: look after all of them have run

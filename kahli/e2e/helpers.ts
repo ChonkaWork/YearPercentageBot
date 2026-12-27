@@ -31,8 +31,8 @@ export async function prime(page: Page, name = 'Оля'): Promise<void> {
 }
 
 /** `base` is an absolute origin for a hub of the test's own (default: the one Playwright starts). */
-export async function openPhone(browser: Browser, name: string, query = 'debug', base = ''): Promise<{ page: Page; close(): Promise<void> }> {
-  const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+export async function openPhone(browser: Browser, name: string, query = 'debug', base = '', viewport = { width: 412, height: 915 }): Promise<{ page: Page; close(): Promise<void> }> {
+  const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await prime(page, name);
   await page.goto(`${base}/?${query}`);
@@ -42,11 +42,11 @@ export async function openPhone(browser: Browser, name: string, query = 'debug',
 }
 
 /** Two phones; `a` creates the room (on the free stove when `free`), `b` joins it through the open-rooms list. Both end in the game. */
-export async function seatTwo(browser: Browser, opts: { names?: [string, string]; base?: string; free?: boolean } = {}): Promise<{ a: Page; b: Page; code: string; close(): Promise<void> }> {
+export async function seatTwo(browser: Browser, opts: { names?: [string, string]; base?: string; free?: boolean; viewport?: { width: number; height: number } } = {}): Promise<{ a: Page; b: Page; code: string; close(): Promise<void> }> {
   const names = opts.names ?? ['Оля', 'Андрій'];
   const base = opts.base ?? '';
-  const pa = await openPhone(browser, names[0], 'debug', base);
-  const pb = await openPhone(browser, names[1], 'debug', base);
+  const pa = await openPhone(browser, names[0], 'debug', base, opts.viewport);
+  const pb = await openPhone(browser, names[1], 'debug', base, opts.viewport);
   const { page: a } = pa;
   const { page: b } = pb;
   await expect(a.getByTestId(ID.create)).toBeEnabled();
@@ -154,4 +154,36 @@ export async function noSideScroll(page: Page): Promise<void> {
 export async function bigEnough(page: Page): Promise<void> {
   const small = (await tappables(page)).filter((t) => t.w < 44 || t.h < 44);
   expect(small, `smaller than 44x44: ${JSON.stringify(small)}`).toEqual([]);
+}
+
+/** A single local game started from the Title by tap (so that it is saved and the Title can resume it). */
+export async function startLocalFromTitle(page: Page, kind: 'greedy' | 'strong' | 'hotseat', o: { free?: boolean; query?: string } = {}): Promise<void> {
+  await prime(page);
+  await page.goto(`/?${o.query ?? 'debug&botdelay=0&seed=5'}`);
+  await page.waitForFunction(() => '__kahli' in window);
+  await expect(page.getByTestId(ID.title)).toBeVisible();
+  await page.getByTestId(o.free ? 'setup-free' : 'setup-painted').click();
+  await page.getByTestId(kind === 'hotseat' ? 'btn-hotseat' : `btn-bot-${kind}`).click();
+  await expect(page.getByTestId(ID.game)).toBeVisible();
+}
+
+/** Makes one bot move with `auto()` until `stop(view)` is true; fails after `max` moves. */
+export async function autoUntil(page: Page, stop: string, max = 600): Promise<void> {
+  for (let i = 0; i < max; i++) {
+    const hit = await dbg(page, (api, src) => { const v = api.view(); return !!v && (new Function('v', `return (${src})(v)`)(v) as boolean); }, stop);
+    if (hit) return;
+    const m = await dbg(page, (api) => api.auto('greedy'));
+    if (!m) await page.waitForTimeout(40);
+  }
+  throw new Error('condition not reached: ' + stop);
+}
+
+/** Real taps for the first legal pick of this page: a tray group, then its shelf (or the floor). Returns the intent. */
+export async function tapPick(page: Page, want: (i: { from: number | 'center'; color: string; to: number | 'floor' }) => boolean = () => true): Promise<{ from: number | 'center'; color: string; to: number | 'floor' } | null> {
+  const legal = await dbg(page, (api) => api.legal());
+  const m = legal.find((i) => i.t === 'pick' && want(i as never)) as { from: number | 'center'; color: string; to: number | 'floor' } | undefined;
+  if (!m) return null;
+  await page.getByTestId(m.from === 'center' ? ID.centerGroup(m.color) : ID.trayGroup(m.from, m.color)).tap();
+  await page.getByTestId(m.to === 'floor' ? 'floor' : ID.shelf(m.to)).tap();
+  return m;
 }

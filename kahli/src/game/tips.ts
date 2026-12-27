@@ -9,10 +9,10 @@ export interface HintsProfile { off: boolean; seen: TipId[] }
 export const TIP_IDS: readonly TipId[] = ['firstPick', 'chooseShelf', 'overflow', 'center', 'rooster', 'tiling', 'scoring', 'floor', 'lastRound', 'freePlace'];
 
 /** Where a bubble points: a zone by its test id (the first one found wins). `prefer` is the side the bubble likes to sit on. */
-export const TIP_ANCHOR: Record<TipId, { ids: string[]; prefer: 'above' | 'below' }> = {
+export const TIP_ANCHOR: Record<TipId, { ids: string[]; prefer: 'above' | 'below' | 'top' }> = {
   firstPick: { ids: ['trays'], prefer: 'below' },
   chooseShelf: { ids: ['my-board'], prefer: 'above' },
-  overflow: { ids: ['floor'], prefer: 'above' },
+  overflow: { ids: ['floor'], prefer: 'top' },
   center: { ids: ['center'], prefer: 'below' },
   rooster: { ids: ['floor'], prefer: 'below' },
   tiling: { ids: ['tiling-overlay'], prefer: 'below' },
