@@ -42,13 +42,13 @@ interface Agg {
   games: number; openerWins: number; secondWins: number; draws: number; byRows: number; aWins: number; bWins: number;
   rounds: number[]; picks: number; places: number; winner: number[]; loser: number[]; margin: number[];
   gained: number; lost: number; bonus: number; bRows: number; bCols: number; bColors: number; tiles: number;
-  floorPicks: number; broke: number; spilled: number; refills: number; dumps: number; zeroFloor: number;
-  roosterKept: number; roundsCount: number; ms: number; moves: number; maxMs: number; scoreA: number; scoreB: number;
+  floorPicks: number; broke: number; spilled: number; refills: number; dumps: number; stuck: number;
+  ms: number; moves: number; maxMs: number; scoreA: number; scoreB: number;
 }
 function newAgg(): Agg {
   return { games: 0, openerWins: 0, secondWins: 0, draws: 0, byRows: 0, aWins: 0, bWins: 0, rounds: [], picks: 0, places: 0, winner: [], loser: [], margin: [],
-    gained: 0, lost: 0, bonus: 0, bRows: 0, bCols: 0, bColors: 0, tiles: 0, floorPicks: 0, broke: 0, spilled: 0, refills: 0, dumps: 0, zeroFloor: 0,
-    roosterKept: 0, roundsCount: 0, ms: 0, moves: 0, maxMs: 0, scoreA: 0, scoreB: 0 };
+    gained: 0, lost: 0, bonus: 0, bRows: 0, bCols: 0, bColors: 0, tiles: 0, floorPicks: 0, broke: 0, spilled: 0, refills: 0, dumps: 0, stuck: 0,
+    ms: 0, moves: 0, maxMs: 0, scoreA: 0, scoreB: 0 };
 }
 
 function play(seed: number, kinds: [Kind, Kind], first: Seat, free: boolean, agg: Agg, aSeat: Seat): Result {
@@ -78,6 +78,7 @@ function play(seed: number, kinds: [Kind, Kind], first: Seat, free: boolean, agg
       if (e.k === 'pick') { if (e.to === 'floor') agg.floorPicks += 1; agg.broke += e.broke; agg.spilled += e.spilled; }
       else if (e.k === 'round') { if (e.refilled) agg.refills += 1; }
       else if (e.k === 'dump') agg.dumps += 1;
+      else if (e.k === 'stuck') agg.stuck += 1;
     }
   }
   const res = resultOf(R, s);
@@ -132,7 +133,7 @@ function report(title: string, kinds: [Kind, Kind], a: Agg): void {
   out(`- final score: winner mean ${mean(a.winner).toFixed(1)} (10-90%: ${pct(a.winner, 0.1)}-${pct(a.winner, 0.9)}), loser mean ${mean(a.loser).toFixed(1)} (${pct(a.loser, 0.1)}-${pct(a.loser, 0.9)}); margin median ${pct(a.margin, 0.5)}, within 5 points ${share(a.margin.filter((m) => m <= 5).length, g)}`);
   out(`- per player: ${(a.gained / seats).toFixed(1)} from tiles, -${(a.lost / seats).toFixed(1)} for shards, +${(a.bonus / seats).toFixed(1)} bonus (rows ${(a.bRows / seats).toFixed(2)}, columns ${(a.bCols / seats).toFixed(2)}, kinds ${(a.bColors / seats).toFixed(2)}); ${(a.tiles / seats).toFixed(1)} tiles on the stove`);
   out(`- picks per game ${(a.picks / g).toFixed(1)} (about ${(a.picks / g * args.secs / 60).toFixed(0)} min at ${args.secs} s a pick); straight to the shards ${share(a.floorPicks, a.picks)} of picks; tiles broken per player ${(a.broke / seats).toFixed(1)}, past the last slot ${(a.spilled / seats).toFixed(2)}; bag refilled ${(a.refills / g).toFixed(2)} times a game`);
-  if (a.places > 0 || a.dumps > 0) out(`- free stove: ${(a.places / g).toFixed(1)} column choices a game, ${(a.dumps / g).toFixed(3)} shelves a game fell to the shards for lack of a column`);
+  if (a.places > 0 || a.dumps > 0 || a.stuck > 0) out(`- free stove: ${(a.places / g).toFixed(1)} column choices a game, ${(a.dumps / g).toFixed(3)} shelves a game fell to the shards for lack of a column; games ended because no row could be completed: ${a.stuck}`);
   if (a.moves > 0) out(`- strong bot: ${(a.ms / a.moves).toFixed(2)} ms a move, slowest ${a.maxMs.toFixed(0)} ms`);
   out();
 }
