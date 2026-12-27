@@ -6,6 +6,7 @@
 import type { Act, Card, CardId, Effect, Forecast, GameView, Hall, LogEntry, NightNo, NightResult, Seat, SeatStats } from '../shared/types.ts';
 import { HALLS } from '../shared/types.ts';
 import { rulesOf } from './nights.ts';
+import type { Guide } from '../engine/guide.ts';
 import type { Step } from '../engine/replay.ts';
 import { cardOf } from './cards.ts';
 import { eventOf } from './events.ts';
@@ -155,7 +156,8 @@ export const UK = {
     museum: 'Музей ходить першим. Дивись, що сталося.',
     plain: 'Зіграй карти: торкнися кнопки «Зіграти все».',
     choice: '«{card}»: торкнися карти й вибери.',
-    calm: 'Є {str}. Торкнися експоната, щоб витратити.',
+    calm: 'Є {str}. Торкнися експоната, щоб покласти: {who}.',
+    calmDone: 'Є {str}. Торкнися експоната, і він за склом: {who}.',
     buy: 'Є {coins}. Торкнися карти в коморі, щоб купити.',
     end: 'Усе зроблено. Завершуй хід.',
     endSave: 'На комору не вистачає. Завершуй хід.',
@@ -467,9 +469,17 @@ export function stepText(step: Step, names: Names): string {
 
 // ---------- what now (docs/PLAN.md 3.3): one sentence for the hint line, always true, never empty ----------
 
-/** «Є 3 сили», «Є 1 монета». */
-export const nowStr = (n: number): string => fmt(UK.now.calm, { str: plural(n, NOUNS.str) });
-export const nowCoins = (n: number): string => fmt(UK.now.buy, { coins: plural(n, NOUNS.coin) });
+/** The hint line of the phone that looks at `v`. `guide` = `guideFor(v)`; what it points at glows on the table. */
+export function hintText(v: GameView, guide: Guide, names: Names): string {
+  if (v.turn !== v.you) return fmt(!rulesOf(v.setup.night, v.setup.level).toss || v.players[v.you].hand.length === 0 ? UK.now.theirs : v.tossed ? UK.now.tossed : UK.now.toss, { name: names[v.turn] });
+  switch (guide.k) {
+    case 'plain': return UK.now.plain;
+    case 'choice': return fmt(UK.now.choice, { card: cardName(guide.card.c) });
+    case 'calm': { const e = guide.at === 'roam' ? v.roam : v.halls[guide.at].awake; return fmt(guide.done ? UK.now.calmDone : UK.now.calm, { str: plural(v.pool.str, NOUNS.str), who: EXHIBIT_UK[e!.id].short }); }
+    case 'buy': return fmt(UK.now.buy, { coins: plural(v.pool.coins, NOUNS.coin) });
+    case 'end': return v.pool.coins > 0 ? UK.now.endSave : UK.now.end;
+  }
+}
 /** «Згорить 1 монета» / «Згорять 3 сили»: the verb follows the number. */
 export function burnText(n: number, what: 'str' | 'coin'): string {
   const form = plural(n, ['one', 'few', 'many'], false); const verb = form === 'few' ? 'Згорять' : 'Згорить';

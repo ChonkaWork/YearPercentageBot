@@ -7,7 +7,6 @@ import { HALLS, SPOTS } from '../shared/types.ts';
 import { costNow, exhibitAt, type Table } from './rules.ts';
 
 export type Guide =
-  | { k: 'museum' }                                      // the danger phase is being shown (the UI knows; `guideFor` never says it)
   | { k: 'plain' }                                       // play everything that needs no choice
   | { k: 'choice'; card: Card; hall: Hall | null }       // a card that waits for a choice; hall = where it helps most
   | { k: 'calm'; at: Spot; done: boolean }               // put the strength there; done = that brings it back

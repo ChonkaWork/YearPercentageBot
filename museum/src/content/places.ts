@@ -23,6 +23,8 @@ export const PLACES = {
   button: { w: 110, lines: 1, size: 14, face: 'bold' },
   /** The wide button of a sheet or a screen, 328 px. */
   wide: { w: 300, lines: 1, size: 16, face: 'bold' },
+  /** The same button while it waits for the partner. */
+  wait: { w: 300, lines: 2, size: 14, face: 'bold' },
   /** A level in the setup, a third of the width. */
   level: { w: 96, lines: 1, size: 13, face: 'bold' },
   /** A caretaker in the setup: name, and the ability under it. */
