@@ -16,7 +16,7 @@ import { chooseIntent, chooseToss, type BotParams } from '../src/ai/bot.ts';
 import { CARDS, cardOf, RULES } from '../src/content/cards.ts';
 import { EVENTS } from '../src/content/events.ts';
 import { EXHIBITS } from '../src/content/exhibits.ts';
-import { LEVEL_DEFS, NIGHT_DEFS, STARS } from '../src/content/nights.ts';
+import { ALL_OPEN, LEVEL_DEFS, NIGHT_DEFS, STARS } from '../src/content/nights.ts';
 import { applyIntent, newGame } from '../src/engine/engine.ts';
 import { allCards, plausibleGame } from '../src/engine/plausible.ts';
 import { followGuide } from '../src/engine/guide.ts';
@@ -99,7 +99,6 @@ function must(s: GameState, seat: Seat, i: Intent, now = 0): GameState {
   if (!r.ok) throw new Error(`illegal: ${r.error} ${JSON.stringify(i)} night ${s.setup.night} turn ${s.turnNo}`);
   return r.state;
 }
-const ALL_OPEN: Campaign = { v: 1, stars: [1, 2, 3, 4, 5, 6].map(() => ({ easy: 1, normal: 0, hard: 0 })) };
 
 interface Mods { ban: string | null; love: string | null }
 function decide(s: GameState, seat: Seat, rnd: () => number, mods: Mods, row: Row): Intent {

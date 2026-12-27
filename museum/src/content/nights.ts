@@ -29,6 +29,8 @@ export function rulesOf(night: NightNo, level: Level): NightRules {
 // ---------- campaign ----------
 
 export function newCampaign(): Campaign { return { v: 1, stars: NIGHTS.map(() => ({ easy: 0, normal: 0, hard: 0 })) }; }
+/** Every night open: for tests, the sim and the debug API. */
+export const ALL_OPEN: Campaign = { v: 1, stars: NIGHTS.map(() => ({ easy: 1, normal: 0, hard: 0 })) };
 /** The best stars of a night on any level (its lamp in the campaign strip). */
 export function lampOf(c: Campaign, night: NightNo): number { return Math.max(...LEVELS.map((l) => c.stars[night - 1][l])); }
 /** Night 1 is always open; every other one opens when the night before it was won on any level. */

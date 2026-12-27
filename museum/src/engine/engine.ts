@@ -63,14 +63,14 @@ function startNight(d: GameState): void {
   d.players = [0, 1].map((s) => ({ ...emptyPlayer(d.setup.who[s]), deck: shuffled(d, cards(startingDeck(d.setup.who[s]))) })) as [Player, Player];
   // the storeroom: something cheap and something new always lie open at the start
   const deck = shuffled(d, cards(storeroom(night)));
-  const top = (): Card[] => deck.slice(-RULES.open);
-  const lift = (ok: (c: Card) => boolean, at: number): void => {
-    if (top().some(ok)) return;
-    const i = deck.findIndex(ok); const j = deck.length - 1 - at;
-    if (i >= 0) [deck[i], deck[j]] = [deck[j], deck[i]];
-  };
-  lift((c) => cardOf(c.c).cost <= 3, 0);
-  if (night > 1) lift((c) => cardOf(c.c).from === night, RULES.open - 1);
+  const cheap = (c: Card): boolean => cardOf(c.c).cost <= 3; const fresh = (c: Card): boolean => night > 1 && cardOf(c.c).from === night;
+  for (const ok of [cheap, fresh]) {
+    const top = deck.slice(-RULES.open); const i = deck.findIndex(ok);
+    if (i < 0 || top.some(ok)) continue;
+    // it takes the place of a card that is not the only cheap one
+    const k = top.findIndex((_, x) => cheap(deck[i]) || ok === cheap || top.some((c, y) => y !== x && cheap(c))); const j = deck.length - RULES.open + k;
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
   d.store = { deck, open: Array.from({ length: RULES.open }, () => deck.pop() ?? null) };
   d.events = { deck: shuffled(d, eventDeck(r, false)), gone: [], now: null, late: false };
   d.pool = { coins: 0, str: 0 }; d.tossed = false; d.knack = false; d.order = []; d.stats = [noStats(), noStats()];
