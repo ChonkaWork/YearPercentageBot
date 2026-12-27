@@ -12,6 +12,8 @@ import { useApp } from '../../state/store';
 
 const CARD_W = 112;
 const CARD_H = 62;
+/** How much of each card of the stack stays in sight: the first line or two of its name. */
+const STEP = 26;
 
 /** One entry per person of the crew, grouped by craft. */
 const crewOf = (n: RoleCount): Role[] => ROLES.flatMap((r) => Array<Role>(n[r]).fill(r));
@@ -54,11 +56,9 @@ export function Reveal({ v, onDone }: { v: GameView; onDone: () => void }): Reac
   useEffect(() => { vibrate(60); }, []);
   useEffect(() => { if (f.winner && mine) vibrate([60, 70, 60]); }, [f.winner, mine]);
 
-  // the stack of job cards under a fire overlaps as much as it has to
-  const most = Math.max(scores[0].tasks.length, scores[1].tasks.length);
-  const artW = vp.h >= 620 ? 328 : 248;
-  const room = Math.max(CARD_H, Math.min(vp.h, 900) - artW * 150 / 328 - 250);
-  const step = most > 1 ? Math.min(CARD_H + 4, (room - CARD_H) / (most - 1)) : CARD_H + 4;
+  // the stack of job cards under a fire overlaps; when there are more than fit, the oldest leave the top of it
+  const artW = vp.h >= 620 ? 248 : f.tie ? 150 : 200;
+  const fit = 1 + Math.max(0, Math.floor((Math.min(vp.h, 900) - 342 - artW * 150 / 328 - CARD_H) / STEP));
 
   return (
     <div className="reveal" data-testid="reveal-screen" onClick={onDone}>
@@ -73,6 +73,7 @@ export function Reveal({ v, onDone }: { v: GameView; onDone: () => void }): Reac
           const lost = f.winner && script.winner !== s;
           const grown = 0.6 + Math.min(0.4, f.jobs[s].length * 0.06);
           const people = Math.min(f.counted, scores[s].people);
+          const shown = Math.min(fit, f.jobs[s].length);
           return (
             <div key={s} className={'rv-side' + (won ? ' win' : '') + (lost ? ' lost' : '')} data-testid={`reveal-side-${s}`}>
               <div className="rv-fire"><span style={{ transform: `scale(${won ? 1.15 : lost ? 0.5 : grown})` }}><ResultFire big={won || (!lost && f.jobs[s].length > 0)} size={72} /></span></div>
@@ -84,14 +85,16 @@ export function Reveal({ v, onDone }: { v: GameView; onDone: () => void }): Reac
                   <div>{v.camps[s].home.slice(0, people).map((id) => <span key={id}><PersonCard id={id} width={40} /></span>)}</div>
                 </div>
               ) : f.noTasks[s] ? <p className="note">{UK.revealNoTasks}</p> : (
-                <div className="rv-jobs" style={{ height: most ? CARD_H + step * (most - 1) : 0 }}>
-                  {f.jobs[s].map((id, i) => {
+                <div className="rv-jobs" style={{ height: shown ? CARD_H + STEP * (shown - 1) : 0 }}>
+                  {f.jobs[s].slice(-shown || undefined).map((id, i, list) => {
                     const task = taskOf(id);
                     const crew = crewOf(task.crew);
                     return (
-                      <div key={id} className="rv-job" style={{ top: i * step }}>
-                        <JobCard name={taskName(id)} points={task.points} crew={crew} have={crew.map(() => true)} width={CARD_W} />
-                        {i === f.jobs[s].length - 1 && !f.winner ? <span className="rv-plus">+{task.points}</span> : null}
+                      <div key={id} className="rv-job" style={{ transform: `translateY(${i * STEP}px)` }}>
+                        <div>
+                          <JobCard name={taskName(id)} points={task.points} crew={crew} have={crew.map(() => true)} width={CARD_W} />
+                          {i === list.length - 1 && !f.winner ? <span className="rv-plus">+{task.points}</span> : null}
+                        </div>
                       </div>
                     );
                   })}

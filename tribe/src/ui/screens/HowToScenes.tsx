@@ -39,7 +39,7 @@ function Goal({ t }: { t: number }): ReactElement {
     <>
       <At x={0} y={14}><SunBar width={328} progress={p} left={Math.round(64 * (1 - p))} /></At>
       {[52, 188].map((x) => (
-        <At key={x} x={x} y={52} style={{ opacity: mix(0.28, 1, lit) }}><ResultFire big={lit > 0.5} size={88} /></At>
+        <At key={x} x={x} y={52} style={{ opacity: mix(0.45, 1, lit) }}><ResultFire big={lit > 0.5} size={88} /></At>
       ))}
     </>
   );
@@ -81,7 +81,7 @@ function Job({ t }: { t: number }): ReactElement {
       {people.map((id, i) => {
         const k = seg(t, 0.38 + i * 0.08, 0.68 + i * 0.08);
         const waddle = k > 0 && k < 1 ? Math.sin(k * Math.PI * 4) * 7 : 0;
-        const x = mix(56 + i * 14, 108 + i * 54, k);
+        const x = mix(52 + i * 30, 108 + i * 54, k);
         return (
           <span key={id}>
             <Place x={108 + i * 54} y={96} w={48} h={46} />

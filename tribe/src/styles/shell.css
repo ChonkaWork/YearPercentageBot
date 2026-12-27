@@ -94,3 +94,11 @@
 .res-stats { font-size: 12.5px; color: var(--text-soft); line-height: 1.3; }
 .res-again { font-size: 13px; color: var(--ember); }
 .res-buttons { display: flex; flex-direction: column; gap: 8px; }
+@media (max-height: 600px) {
+  .sheet[data-testid='howto-sheet'] { gap: 4px; padding-bottom: calc(var(--safe-b) + 6px); }
+  .howto-page > .howto-tip { font-size: 12.5px; line-height: 1.25; padding: 5px 8px; }
+  .howto-page { gap: 6px; }
+  .howto-page > p { font-size: 14px; line-height: 1.28; }
+  .howto-page > .howto-ex { font-size: 13px; }
+  .howto-page h3 { font-size: 18px; }
+}
