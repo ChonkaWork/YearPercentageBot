@@ -7,7 +7,7 @@ import { RULES } from '../../content/rules';
 import { UK, type TipId } from '../../content/uk';
 import { debugHooks } from '../../game/debugApi';
 import { previewOf } from '../../game/pick';
-import { anchorIds, markSeen, TIP_ANCHOR, tipFor, withHintsOn, type OverlayStep } from '../../game/tips';
+import { anchorIds, markSeen, TIP_ANCHOR, tipFor, withHintsOn, type OverlayStep, type TipSide } from '../../game/tips';
 import { currentIndex } from '../../game/tilingControl';
 import type { TilingStep } from '../../game/tiling';
 import { useViewport } from '../../platform/useViewport';
@@ -31,7 +31,7 @@ function currentStep(t: TilingState | null): TilingStep | null {
 
 // ---- placement --------------------------------------------------------------------------------------------------------------------
 interface Rect { left: number; top: number; width: number; height: number }
-interface Spot { top: number; left: number; width: number; arrow: number | null; side: 'above' | 'below' | 'top'; ring: Rect }
+interface Spot { top: number; left: number; width: number; arrow: number | null; side: TipSide; ring: Rect }
 
 function findAnchor(ids: string[]): Rect | null {
   for (const id of ids) {
@@ -43,7 +43,7 @@ function findAnchor(ids: string[]): Rect | null {
   return null;
 }
 
-export function placeBubble(a: Rect, prefer: 'above' | 'below' | 'top', h: number, vw: number, vh: number): Spot {
+export function placeBubble(a: Rect, prefer: TipSide, h: number, vw: number, vh: number): Spot {
   const width = Math.min(vw - 16, 340);
   const left = Math.round((vw - width) / 2);
   const gap = 10;
@@ -55,12 +55,13 @@ export function placeBubble(a: Rect, prefer: 'above' | 'below' | 'top', h: numbe
   let side: Spot['side'];
   let top: number;
   if (prefer === 'top') { side = 'top'; top = 34; }
+  else if (prefer === 'bottom') { side = 'bottom'; top = vh - h - 8; }
   else if ((prefer === 'below' && fitsBelow) || (prefer === 'above' && !fitsAbove && fitsBelow)) { side = 'below'; top = below; }
   else if (fitsAbove) { side = 'above'; top = above; }
   else { side = 'top'; top = 34; }
   top = Math.max(edge, Math.min(top, vh - h - edge));
   const cx = a.left + a.width / 2;
-  const arrow = side === 'top' ? null : Math.max(18, Math.min(width - 18, cx - left));
+  const arrow = side === 'top' || side === 'bottom' ? null : Math.max(18, Math.min(width - 18, cx - left));
   const pad = 3;
   return { top: Math.round(top), left, width, arrow, side, ring: { left: a.left - pad, top: a.top - pad, width: a.width + 2 * pad, height: a.height + 2 * pad } };
 }
@@ -175,7 +176,7 @@ export function TipLayer(): ReactElement | null {
     const t = UK.tips[shown];
     return (
       <>
-        {rect && rect.height < vp.h * 0.6 ? <div className="tip-ring" style={spot.ring} /> : null}
+        {rect && spot.side !== 'bottom' && rect.height < vp.h * 0.6 ? <div className="tip-ring" style={spot.ring} /> : null}
         <div className={'tip ' + spot.side} ref={bubble} data-tip="" data-testid={`tip-${shown}`} role="status"
           style={{ top: spot.top, left: spot.left, width: spot.width, ['--arrow' as string]: spot.arrow === null ? undefined : `${spot.arrow}px` }}>
           <h3 className="tip-h">{t.h}</h3>

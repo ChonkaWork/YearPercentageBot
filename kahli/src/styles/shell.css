@@ -26,8 +26,8 @@
 .fan-2 { transform: rotate(10deg) translateY(4px); }
 .title h1 { font-size: 56px; line-height: 1.05; letter-spacing: .04em; padding-left: .04em; text-shadow: 0 2px 0 #7a4d12, 0 7px 16px rgba(0, 0, 0, .55); }
 .stitch { width: 190px; height: 10px; display: block; opacity: .95; margin: 2px 0 4px; }
-.subtitle { font-family: var(--font-display); font-size: 19px; line-height: 1.2; color: var(--text); }
-.tagline { font-size: 13px; line-height: 1.35; color: var(--text-soft); max-width: 330px; margin-top: 2px; }
+.subtitle { text-wrap: balance; font-family: var(--font-display); font-size: 19px; line-height: 1.2; color: var(--text); }
+.tagline { text-wrap: balance; font-size: 13px; line-height: 1.35; color: var(--text-soft); max-width: 330px; margin-top: 2px; }
 
 .panel { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: 16px; background: linear-gradient(rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 30%), var(--wood-2); border-top: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 3px 9px rgba(0, 0, 0, .4); flex: none; }
 .panel .z { font-size: 10.5px; letter-spacing: .1em; opacity: .72; line-height: 13px; }

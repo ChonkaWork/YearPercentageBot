@@ -30,7 +30,7 @@ export function toastsFor(prev: Snapshot, next: Snapshot): ToastOut[] {
   if (!a || !b || a.game !== b.game) return out;
 
   const hot = next.mode === 'hotseat';
-  if (!hot && becameMyTurn(a, b)) out.push({ text: UK.toastYourTurn });
+  if (!hot && becameMyTurn(a, b)) out.push({ text: UK.toastYourTurn, afterTiling: true });   // the opponent may open the next round while I still watch the points
 
   for (const e of b.log) {
     if (e.seq <= a.seq) continue;
@@ -66,6 +66,10 @@ export function installToasts(): void {
   // the playback of the last round ends in the reveal: a «last round» toast must not sit over its headline
   useApp.subscribe((s, prev) => {
     if (prev.tiling && !s.tiling && s.snap.view?.phase === 'done' && s.toasts.length > 0) useApp.setState({ toasts: [] });
+  });
+  // «your turn» from the last pick of a round is stale once the playback is up
+  useApp.subscribe((s, prev) => {
+    if (!prev.tiling && s.tiling && s.toasts.some((t) => t.text === UK.toastYourTurn)) useApp.setState({ toasts: s.toasts.filter((t) => t.text !== UK.toastYourTurn) });
   });
   snapshotHooks.push((prev, next) => {
     for (const t of toastsFor(prev, next)) {

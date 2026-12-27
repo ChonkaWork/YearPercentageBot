@@ -8,18 +8,20 @@ export interface HintsProfile { off: boolean; seen: TipId[] }
 
 export const TIP_IDS: readonly TipId[] = ['firstPick', 'chooseShelf', 'overflow', 'center', 'rooster', 'tiling', 'scoring', 'floor', 'lastRound', 'freePlace'];
 
-/** Where a bubble points: a zone by its test id (the first one found wins). `prefer` is the side the bubble likes to sit on. */
-export const TIP_ANCHOR: Record<TipId, { ids: string[]; prefer: 'above' | 'below' | 'top' }> = {
+export type TipSide = 'above' | 'below' | 'top' | 'bottom';
+/** Where a bubble points: a zone by its test id (the first one found wins). `prefer` is the side the bubble likes to sit on.
+ *  The hints of the end-of-round playback talk about the board, so they sit at the bottom of the screen and leave all of it in view. */
+export const TIP_ANCHOR: Record<TipId, { ids: string[]; prefer: TipSide }> = {
   firstPick: { ids: ['trays'], prefer: 'below' },
   chooseShelf: { ids: ['my-board'], prefer: 'above' },
   overflow: { ids: ['floor'], prefer: 'top' },
   center: { ids: ['center'], prefer: 'below' },
   rooster: { ids: ['floor'], prefer: 'below' },
-  tiling: { ids: ['tiling-overlay'], prefer: 'below' },
-  scoring: { ids: ['tiling-score', 'tiling-overlay'], prefer: 'above' },
-  floor: { ids: ['tiling-score', 'tiling-overlay'], prefer: 'above' },
+  tiling: { ids: ['tiling-overlay'], prefer: 'bottom' },
+  scoring: { ids: ['tiling-score', 'tiling-overlay'], prefer: 'bottom' },
+  floor: { ids: ['tiling-score', 'tiling-overlay'], prefer: 'bottom' },
   lastRound: { ids: ['top-bar'], prefer: 'below' },
-  freePlace: { ids: ['place-chooser', 'my-board'], prefer: 'above' },
+  freePlace: { ids: ['place-chooser', 'my-board'], prefer: 'bottom' },
 };
 
 /** The step of the end-of-round playback that is on show, as far as the hints care. */

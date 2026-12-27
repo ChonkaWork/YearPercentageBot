@@ -28,6 +28,7 @@ describe('toastsFor', () => {
     const a = snapOf(viewFor(RULES, s0, me));
     const b = snapOf(viewFor(RULES, s1, me));
     expect(toastsFor(a, b).map((t) => t.text)).toEqual([UK.toastYourTurn]);
+    expect(toastsFor(a, b)[0].afterTiling).toBe(true);   // the opponent may open the next round while I still watch the points
     expect(toastsFor(b, b)).toEqual([]);
     expect(toastsFor(b, a)).toEqual([]);              // my turn ended: nothing
   });

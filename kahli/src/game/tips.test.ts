@@ -5,7 +5,7 @@ import { viewFor } from '../engine/view';
 import { chooseIntent } from '../ai/bot';
 import type { TipId } from '../content/uk';
 import type { GameState, GameView, LogEntry } from '../shared/types';
-import { anchorIds, freshProfile, markSeen, parseHints, roosterTaken, tipFor, TIP_IDS, withHintsOn, type HintsProfile, type TipUi } from './tips';
+import { anchorIds, freshProfile, markSeen, parseHints, roosterTaken, tipFor, TIP_ANCHOR, TIP_IDS, withHintsOn, type HintsProfile, type TipUi } from './tips';
 
 const none: TipUi = { sel: null, broke: 0, overlay: null };
 const fresh = (): HintsProfile => freshProfile();
@@ -158,5 +158,9 @@ describe('the hints profile', () => {
     expect(parseHints('off')).toEqual({ off: true, seen: [] });
     expect(parseHints('{bad')).toEqual(fresh());
     expect(parseHints(JSON.stringify({ off: true, seen: ['firstPick', 'nope', 'firstPick', 7] }))).toEqual({ off: true, seen: ['firstPick'] });
+  });
+
+  it('the hints of the end-of-round playback sit at the bottom, clear of the board they talk about', () => {
+    for (const id of ['tiling', 'scoring', 'floor', 'freePlace'] as const) expect(TIP_ANCHOR[id].prefer).toBe('bottom');
   });
 });
