@@ -1,0 +1,4 @@
+/* The only motion that lives with the art: the ring of a new card pulses twice. */
+.tb-ring-new { animation: tb-ring 600ms ease-in-out 2; }
+@keyframes tb-ring { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .tb-ring-new { animation: none; } }

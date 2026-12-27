@@ -31,7 +31,7 @@ export const ROLE_LOOK: Record<Role, RoleLook> = {
   r1: { color: '#2F7FC1', dark: '#1D5A8E', on: '#F6EBD3', ornament: 'waves', icon: 'boat', tool: 'paddle' },
   r2: { color: '#2E9E78', dark: '#1D7558', on: '#F6EBD3', ornament: 'diamonds', icon: 'weave', tool: 'shawl' },
   r3: { color: '#F0C13C', dark: '#C4962A', on: '#1B1A17', ornament: 'kernels', icon: 'bowl', tool: 'ladle' },
-  r4: { color: '#2A2733', dark: '#121016', on: '#F3E7CF', ornament: 'stars', icon: 'moon', tool: 'swirl' },
+  r4: { color: '#3A3548', dark: '#121016', on: '#F3E7CF', ornament: 'stars', icon: 'moon', tool: 'swirl' },
   r5: { color: '#E2552F', dark: '#AE3A1C', on: '#F6EBD3', ornament: 'steps', icon: 'flame', tool: 'torch' },
 };
 
