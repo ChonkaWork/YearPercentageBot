@@ -194,6 +194,7 @@ describe('everything fits a 360 px screen', () => {
   it('small labels on the table', () => {
     expect(textWidth(UK.rowOldest, 10, 700)).toBeLessThanOrEqual(76);
     expect(textWidth(UK.cardNew, 9, 700)).toBeLessThanOrEqual(40);
+    expect(textWidth(UK.cardPushed, 9, 700)).toBeLessThanOrEqual(66);        // the art draws the tag at most 76 wide, with 10 of padding
     expect(textWidth(UK.taskThreat, 9, 700)).toBeLessThanOrEqual(70);
     expect(textWidth(UK.taskReady, 9, 700)).toBeLessThanOrEqual(44);
     expect(textWidth(fmt(UK.capShort, { n: RULES.callBase + RULES.homeMax }), 10, 700)).toBeLessThanOrEqual(44);

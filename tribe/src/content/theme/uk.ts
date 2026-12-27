@@ -77,6 +77,7 @@ export const UK = {
   rowSlotEmpty: 'вільно',
   rowOldest: 'піде першим',
   cardNew: 'щойно',
+  cardPushed: 'вийде з гри',                      // a move being picked would push this card off the path
   cardAria: '{name}, {role}',
   cardComing: 'прийде до тебе',                       // aria only: on the screen it is an order number
   lureAria: 'Медовий коржик: пригостити когось від сусіднього вогнища',
