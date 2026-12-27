@@ -1,0 +1,17 @@
+:root {
+  --wood-0: #24150d; --wood-1: #3a2418; --wood-2: #4d3222;      /* table: deep, base, raised (trays, panels) */
+  --lime: #f1e9d6; --lime-2: #e3d8bf; --lime-line: #c9b994;      /* my board: lime-washed wall, its shade, its joints */
+  --clay: #d8b48a; --clay-2: #c49a6c;                            /* unglazed clay: empty stove cells, empty shelf cells */
+  --ink: #2c1a10; --ink-soft: #6a5140;                           /* text on lime: 13.8:1 and 6.1:1 */
+  --text: #f6ecd6; --text-soft: #cdb898;                         /* text on wood: 12.4:1 and 7.5:1 on --wood-1 */
+  --gold: #e8b23a;                                               /* my turn, confirm, lit targets, scores popping */
+  --ok: #7fd1a3; --bad: #e2533a;                                 /* penalty numbers, cracks */
+  --glaze-green: #35a06a;  --line-green: #2c1a10;
+  --glaze-ochre: #e2a72a;  --line-ochre: #4a2c12;
+  --glaze-terra: #a53f24;  --line-terra: #f6efdc;
+  --glaze-cobalt: #2456a6; --line-cobalt: #f6efdc;
+  --glaze-cream: #f3ead6;  --line-cream: #6b3a1e;
+  --font-display: 'Yeseva One', serif; --font-body: 'Nunito', sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
