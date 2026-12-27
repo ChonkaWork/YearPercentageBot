@@ -6,7 +6,8 @@
 // Add the fields of your block to the three marked places of your block only; `reset()` re-applies every block's initial values.
 import { create } from 'zustand';
 import type { Snapshot } from '../shared/session';
-import type { Color, Source, Target } from '../shared/types';
+import type { Color, GameView, Seat, Source, Target } from '../shared/types';
+import type { TilingStep } from '../game/tiling';
 import { loadHints, saveHints, type HintsProfile } from '../game/tips';
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
@@ -28,8 +29,19 @@ export interface Changed { key: number; from: Source | null; color: Color; n: nu
 // >>> end WS-A types <<<
 
 // >>> WS-B ui state: types <<<
-/** The playback of the end of a round and the free-stove choice. `unknown` until WS-B defines them. */
-export type TilingState = unknown;
+/**
+ * The playback of the end of a round (docs/PLAN.md 6). The script is a function of `base` (the last draft view) and `view` (the newest);
+ * `played` lists the keys of the steps already shown, so the script may grow while the players choose columns. `base` is null after a
+ * reload in the wall phase: then the script only waits for the choice and the boards are the live ones.
+ */
+export interface TilingState {
+  game: number; round: number;
+  base: GameView | null; view: GameView;
+  order: [Seat, Seat];
+  script: TilingStep[];
+  played: string[];
+  t0: number;                              // when the playback was created (the overlay opens a moment later)
+}
 // >>> end WS-B types <<<
 
 // >>> WS-C ui state: types <<<

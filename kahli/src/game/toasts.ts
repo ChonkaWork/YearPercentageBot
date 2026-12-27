@@ -1,10 +1,9 @@
 // Toasts of docs/PLAN.md 9.3 and 3.6. `toastsFor` is pure: the previous and the next snapshot in, the toasts out.
 // Not here: rejected intents (sessionHost.ts toasts them), `hotseatPass` (GameScreen), the vibration of «your turn» (sessionHost.ts).
-// `toastLastRound*` is shown when the tiling overlay reaches the tile that completed the row: `lastRoundToast` below, called from the
-// overlay's hint layer (ui/game/Tip.tsx), never at the moment the view arrives.
+// `toastLastRound*` and the next-round toasts are WS-B's: the tiling overlay shows them when it reaches the tile.
 import { UK, fmt } from '../content/uk';
 import type { Snapshot } from '../shared/session';
-import type { GameView, LogEntry, Seat } from '../shared/types';
+import type { GameView, Seat } from '../shared/types';
 import { useApp } from '../state/store';
 import { snapshotHooks } from './sessionHost';
 
@@ -42,13 +41,6 @@ export function toastsFor(prev: Snapshot, next: Snapshot): ToastOut[] {
     }
   }
   return out;
-}
-
-/** The toast for the tile entry that the playback has just reached, if the next log entry says that it completed a row. */
-export function lastRoundToast(view: GameView, tileSeq: number, names: Snapshot['names'], hot: boolean): string | null {
-  const next: LogEntry | undefined = view.log.find((x) => x.seq === tileSeq + 1);
-  if (!next || next.k !== 'last') return null;
-  return !hot && next.seat === view.you ? UK.toastLastRoundYou : fmt(UK.toastLastRound, { name: names[next.seat] ?? UK.hotseatNames[next.seat] });
 }
 
 let pending: string[] = [];

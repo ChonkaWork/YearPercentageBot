@@ -19,7 +19,7 @@ describe('store', () => {
     s.setSel({ from: 0, color: 'green', to: null });
     s.setSheet('log');
     s.setSeenSeq(0, 5);
-    s.setTiling({});
+    s.setTiling({} as never);
     s.setPlacePick({ row: 1, col: 2 });
     s.setRevealed(0);
     s.setTip('firstPick');

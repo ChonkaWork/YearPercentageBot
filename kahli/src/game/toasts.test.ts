@@ -7,7 +7,7 @@ import { viewFor } from '../engine/view';
 import { IDLE_SNAPSHOT } from '../state/store';
 import type { Snapshot } from '../shared/session';
 import type { GameState, GameView, Seat } from '../shared/types';
-import { lastRoundToast, toastsFor } from './toasts';
+import { toastsFor } from './toasts';
 
 const names: [string, string] = ['Оля', 'Андрій'];
 const snapOf = (v: GameView | null, over: Partial<Snapshot> = {}): Snapshot => ({
@@ -98,13 +98,3 @@ describe('toastsFor', () => {
   });
 });
 
-describe('lastRoundToast', () => {
-  it('only for the tile that completed the row, with the right words', () => {
-    const v = viewFor(RULES, newGame(RULES, 2, { now: 0 }), 0);
-    const withLast = (seat: Seat): GameView => ({ ...v, log: [{ seq: 10, seat, round: 3, k: 'tile', row: 0, col: 0, color: 'green', h: 5, v: 1, points: 5, score: 9, auto: false }, { seq: 11, seat, round: 3, k: 'last' }] });
-    expect(lastRoundToast(withLast(0), 10, names, false)).toBe(UK.toastLastRoundYou);
-    expect(lastRoundToast(withLast(1), 10, names, false)).toBe(fmt(UK.toastLastRound, { name: 'Андрій' }));
-    expect(lastRoundToast(withLast(0), 10, names, true)).toBe(fmt(UK.toastLastRound, { name: 'Оля' }));
-    expect(lastRoundToast(withLast(0), 9, names, false)).toBeNull();
-  });
-});

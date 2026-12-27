@@ -8,10 +8,10 @@ import { UK, type TipId } from '../../content/uk';
 import { debugHooks } from '../../game/debugApi';
 import { previewOf } from '../../game/pick';
 import { anchorIds, markSeen, TIP_ANCHOR, tipFor, withHintsOn, type OverlayStep } from '../../game/tips';
-import { lastRoundToast } from '../../game/toasts';
+import { currentIndex } from '../../game/tilingControl';
+import type { TilingStep } from '../../game/tiling';
 import { useViewport } from '../../platform/useViewport';
-import type { GameView } from '../../shared/types';
-import { useApp } from '../../state/store';
+import { useApp, type TilingState } from '../../state/store';
 
 // ---- which layer works ------------------------------------------------------------------------------------------------------------
 interface Layer { inOverlay: boolean; poke(): void }
@@ -22,25 +22,11 @@ const activeLayer = (): Layer | null => {
   return game;
 };
 
-// ---- the end-of-round playback, read through the store (WS-B's `tiling`), structurally ------------------------------------------------
-interface StepLike { k: string; seat?: number; entry?: { seq: number; points?: number; penalty?: number } | null; req?: { row: number }; round?: number }
-interface TilingLike { script: StepLike[]; played: string[]; view: GameView }
-
-function keyOf(s: StepLike): string {
-  switch (s.k) {
-    case 'board': return `board:${s.seat}`;
-    case 'tile': case 'dump': return `${s.k}:${s.entry?.seq}`;
-    case 'none': case 'floor': return `${s.k}:${s.seat}`;
-    case 'choose': return `choose:${s.seat}:${s.req?.row}`;
-    case 'next': return `next:${s.round}`;
-    default: return s.k;
-  }
-}
-
-/** The step that is on show: the first one that has not been played. */
-function currentStep(t: TilingLike | null): StepLike | null {
-  if (!t || !Array.isArray(t.script)) return null;
-  return t.script.find((s) => !t.played.includes(keyOf(s))) ?? null;
+// ---- the end-of-round playback, read through the store (WS-B's `tiling`) ---------------------------------------------------------------
+function currentStep(t: TilingState | null): TilingStep | null {
+  if (!t) return null;
+  const i = currentIndex(t);
+  return i >= 0 ? t.script[i] : null;
 }
 
 // ---- placement --------------------------------------------------------------------------------------------------------------------
@@ -91,7 +77,7 @@ export function TipLayer(): ReactElement | null {
   const forced = useApp((s) => s.hintsForced);
   const sheet = useApp((s) => s.sheet);
   const shellSheet = useApp((s) => s.shellSheet);
-  const tiling = useApp((s) => s.tiling) as unknown as TilingLike | null;
+  const tiling = useApp((s) => s.tiling);
   const setTip = useApp((s) => s.setTip);
   const setHints = useApp((s) => s.setHints);
   const vp = useViewport();
@@ -119,7 +105,7 @@ export function TipLayer(): ReactElement | null {
 
   const view = snap.view;
   const step = inOverlay ? currentStep(tiling) : null;
-  const overlay: OverlayStep | null = inOverlay ? { k: step?.k ?? 'board', points: step?.entry?.points, penalty: step?.entry?.penalty } : null;
+  const overlay: OverlayStep | null = inOverlay ? { k: step?.k ?? 'board', points: step?.k === 'tile' ? step.entry.points : undefined, penalty: step?.k === 'floor' ? step.entry?.penalty : undefined } : null;
   const pre = view && sel ? previewOf(RULES, view, sel) : null;
   const allowed = mine && (!debug || forced) && !sheet && !shellSheet && snap.status === 'game';
   const cand: TipId | null = allowed ? tipFor(view, { sel, broke: pre?.broke ?? 0, overlay }, hints) : null;
@@ -181,17 +167,6 @@ export function TipLayer(): ReactElement | null {
     return () => clearInterval(id);
   }, [shown, view, vp.w, vp.h]);
   useLayoutEffect(() => { const bh = bubble.current?.offsetHeight; if (bh && bh !== h) setH(bh); });
-
-  // «the row is the last»: the toast comes when the playback reaches the tile that completed it
-  const lastKey = useRef('');
-  useEffect(() => {
-    if (!inOverlay || !step || step.k !== 'tile' || !step.entry || !tiling?.view) return;
-    const k = keyOf(step);
-    if (lastKey.current === k) return;
-    lastKey.current = k;
-    const text = lastRoundToast(tiling.view, step.entry.seq, snap.names, snap.mode === 'hotseat');
-    if (text) useApp.getState().pushToast(text);
-  });
 
   const body = ((): ReactElement | null => {
     if (!shown || !mine) return null;
