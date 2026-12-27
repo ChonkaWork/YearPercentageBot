@@ -27,8 +27,8 @@ export function actionLines(v: GameView, sel: Sel | null, pre: PickPreview | nul
       const tiles = tilesText(changed.n, changed.color);
       return [changed.to === 'floor' ? fmt(UK.changedTookFloor, { name: changed.name, tiles }) : fmt(UK.changedTook, { name: changed.name, tiles, shelf: (changed.to as number) + 1 })];
     }
-    const mademine = v.log.some((e) => e.k === 'pick' && e.seat === me);
-    return [mademine ? UK.hintPick : UK.hintPickFirst];
+    const opened = v.log.some((e) => e.k === 'pick');
+    return [opened ? UK.hintPick : UK.hintPickFirst];
   }
   const board = v.players[me];
   if (sel.to === null || !pre) {
