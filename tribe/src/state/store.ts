@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import type { TipId } from '../content/theme/uk';
 import type { Shown } from '../engine/replay';
 import type { Snapshot } from '../shared/session';
-import type { LogEntry, Role, TaskId } from '../shared/types';
+import type { LogEntry, Role, Seat, TaskId } from '../shared/types';
 import { loadHints, saveHints, type HintsProfile } from './profile';
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
@@ -25,7 +25,15 @@ export type ShellSheet = 'howto' | 'leave' | null;
 export interface Selection { kind: 'call' | 'lure' | 'pass'; role: Role | null; task: TaskId | null }
 export type GameSheet = 'opp' | 'home' | 'job' | 'craft' | 'log' | 'score' | null;
 /** The step of a playback on the screen: the running table and the log entry that led to it (PLAN 6). */
-export interface PlayStep { table: Shown; entry: LogEntry }
+export interface PlayStep {
+  table: Shown; entry: LogEntry;
+  prev: Shown;                     // the table as drawn before this step: where things fly from
+  you: Seat;                       // whose fire is drawn below while it plays (in hot seat: the mover's, until the end)
+  actor: Seat;                     // whose move is being shown: the turn chip follows it
+  n: number;                       // counts steps, so that each one is animated once
+  speed: number;                   // 2 while the phone is behind
+  ms: number;                      // how long the step stays
+}
 // >>> end WS-A types <<<
 
 // >>> WS-B ui state: types <<<
@@ -52,8 +60,13 @@ interface AppState {
   sel: Selection | null;
   sheet: GameSheet;
   seenSeq: Record<number, number>;        // per seat: the log seq at the end of that seat's last turn
+  sheetArg: string | null;                // the job or the craft of the open sheet
   setSel(sel: Selection | null): void;
-  setSheet(sheet: GameSheet): void;
+  setSheet(sheet: GameSheet, arg?: string): void;
+  sent: boolean;                          // an intent is on its way: a second tap must not send it again
+  setSent(sent: boolean): void;
+  said: { text: string; at: number } | null;   // the sentence of my confirmed move, kept for a moment
+  setSaid(text: string): void;
   setSeenSeq(seat: number, seq: number): void;
   play: PlayStep | null;                  // not null while a playback runs; App keeps the game screen up meanwhile
   setPlay(play: PlayStep | null): void;
@@ -68,7 +81,7 @@ interface AppState {
 }
 
 // >>> WS-A ui state: initial values <<<
-const WS_A_INIT = { sel: null, sheet: null, seenSeq: {}, play: null } satisfies Partial<AppState>;
+const WS_A_INIT = { sel: null, sheet: null, sheetArg: null, sent: false, said: null, seenSeq: {}, play: null } satisfies Partial<AppState>;
 // >>> end WS-A initial values <<<
 // >>> WS-B ui state: initial values <<<
 const WS_B_INIT = { tip: null } satisfies Partial<AppState>;
@@ -99,7 +112,9 @@ export const useApp = create<AppState>((set) => ({
   // >>> WS-A ui state: actions <<<
   ...WS_A_INIT,
   setSel: (sel) => set({ sel }),
-  setSheet: (sheet) => set({ sheet }),
+  setSheet: (sheet, arg) => set({ sheet, sheetArg: arg ?? null }),
+  setSent: (sent) => set({ sent }),
+  setSaid: (text) => set({ said: { text, at: Date.now() } }),
   setSeenSeq: (seat, seq) => set((s) => ({ seenSeq: { ...s.seenSeq, [seat]: seq } })),
   setPlay: (play) => set({ play }),
   // >>> end WS-A actions <<<
