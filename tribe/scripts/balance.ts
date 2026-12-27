@@ -163,7 +163,7 @@ function report(title: string, kinds: [Kind, Kind], a: Agg): void {
   out(`- jobs done ${mean(a.jobs).toFixed(1)} a game (${pct(a.jobs, 0.02)}-${pct(a.jobs, 0.98)}); a doable job is left undone in ${share(a.declined, a.couldDo)} of the turns that could do one`);
   out(`- the job pile runs out in ${share(a.pileOut, g)} of games; turns with fewer than three open jobs ${share(a.shortTurns, turns)}, with none ${share(a.noJobTurns, turns)}`);
   const c = a.called; const cn = (k: number): string => share(c.filter((x) => x === k).length, c.length);
-  out(`- a call brings ${mean(c).toFixed(2)} people (one ${cn(1)}, two ${cn(2)}, three ${cn(3)}, four or more ${share(c.filter((x) => x > 3).length, c.length)}); lures ${(a.lures / g).toFixed(2)} a game, passes ${(a.passes / g).toFixed(2)}`);
+  out(`- a call brings ${mean(c).toFixed(2)} people (one ${cn(1)}, two ${cn(2)}, three ${cn(3)}, four or more ${share(c.filter((x) => x > 3).length, c.length)}); lures ${(a.lures / g).toFixed(2)} a game; forced passes in all these games: ${a.passes}`);
   out(`- on the path ${(a.rowLen / turns).toFixed(1)} cards at the moment of a move, at the mover's fire ${(a.homeLen / turns).toFixed(1)} people (peak of the game ${mean(a.homePeak).toFixed(1)}); walked back from a full fire ${(a.backs / g).toFixed(2)} a game, left the game ${((a.pushed + a.pushedByArrival) / g).toFixed(1)}`);
   out(`- a turn leaves the opponent something they can finish at once in ${share(a.threatTurns, turns)} of turns`);
   out(`- win share of the player whose most-held craft was: ${ROLES.map((r) => `${r} ${share(a.most[r].won, a.most[r].n)} (${a.most[r].n})`).join(', ')}`);
