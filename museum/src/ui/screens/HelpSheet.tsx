@@ -1,0 +1,37 @@
+// The help: three tabs and the ways out (docs/PLAN.md 4.7). From the Title: the first tab, without the third. WS-B owns this file.
+import { useState, type ReactElement } from 'react';
+import { UK, fmt, ideaText, limitOf, wordsOf } from '../../content/uk.ts';
+import { leaveGame, send } from '../../game/sessionHost.ts';
+import { useApp, type HelpTab } from '../../state/store.ts';
+import { Button } from '../common/Button.tsx';
+import { Confirm } from '../common/Confirm.tsx';
+import { Sheet } from '../common/Sheet.tsx';
+import { IdeaScene } from './IdeaScene.tsx';
+
+export function HelpSheet(): ReactElement {
+  const snap = useApp((s) => s.snap);
+  const tab = useApp((s) => s.helpTab);
+  const off = useApp((s) => s.hints.off);
+  const [ask, setAsk] = useState<'stop' | 'leave' | null>(null);
+  const close = (): void => { useApp.getState().openHelp(false); };
+  const v = snap.status === 'game' ? snap.view : null;
+  const night = v ? v.setup.night : 1;
+  const limit = v ? limitOf(v) : 10;
+  const tabs: HelpTab[] = v ? ['how', 'words', 'night'] : ['how', 'words'];
+  const at = tabs.includes(tab) ? tab : 'how';
+  return (
+    <>
+      <Sheet testId="help-sheet" title={UK.helpTitle} onClose={close}>
+        <div className="row">{tabs.map((t) => <Button key={t} testId={`help-${t}`} on={at === t} onClick={() => useApp.getState().setHelpTab(t)}>{UK.helpTabs[t]}</Button>)}</div>
+        {at === 'how' ? UK.how.map((x) => <p key={x.h}><b>{x.h}.</b> {fmt(x.p, { limit })}</p>) : null}
+        {at === 'words' ? wordsOf(night, limit).map((x) => <p key={x.w}><b>{x.w}.</b> {x.p}</p>) : null}
+        {at === 'night' && v ? (night === 1 ? <p>{UK.helpNightFirst}</p> : <><p>{ideaText(night, limit)}</p><IdeaScene night={night} who={v.setup.who[v.you]} /></>) : null}
+        <Button testId="hints-toggle" onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
+        {v && (v.phase === 'intro' || v.phase === 'play') ? <Button testId="btn-stop" onClick={() => setAsk('stop')}>{UK.btnStop}</Button> : null}
+        {v ? <Button testId="btn-leave" onClick={() => setAsk('leave')}>{UK.btnLeave}</Button> : null}
+      </Sheet>
+      {ask === 'stop' ? <Confirm title={UK.btnStop} text={UK.stopConfirm} onNo={() => setAsk(null)} onYes={() => { setAsk(null); close(); send({ t: 'stop' }); }} /> : null}
+      {ask === 'leave' ? <Confirm title={UK.btnLeave} text={snap.mode === 'online' ? UK.leaveConfirm : UK.leaveConfirmLocal} onNo={() => setAsk(null)} onYes={() => { setAsk(null); leaveGame(); }} /> : null}
+    </>
+  );
+}
