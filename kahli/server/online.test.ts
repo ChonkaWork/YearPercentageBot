@@ -116,7 +116,7 @@ describe('onlineSession over a real hub', () => {
       await until(a, (x) => x.link === 'online' && x.status === 'game' && x.connected[0], 8000);
       await until(b, (x) => x.link === 'online' && x.status === 'game' && x.connected[1], 8000);
       expect(a.get().view).toEqual(want);
-      expect(b.get().connected).toEqual([true, true]);
+      await until(b, (x) => x.connected[0] && x.connected[1]);   // whoever is back first hears about the other a moment later
       await step(a, b);
     } finally {
       rmSync(data, { recursive: true, force: true });

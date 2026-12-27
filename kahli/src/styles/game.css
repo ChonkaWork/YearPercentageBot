@@ -33,6 +33,10 @@
 .bv-cell-in.picked, .bv-cell.picked { box-shadow: 0 0 0 2.5px var(--gold); }
 .bv-cell-in.bad, .bv-cell.bad { opacity: .45; }
 .bv-cell.run { box-shadow: 0 0 0 2px var(--gold); }
+/* a tappable cell: the button is only the hit area, the cell inside it carries the look */
+.bv-cell.btn-cell { background: none; opacity: 1; }
+.bv-cell.btn-cell, .bv-cell.btn-cell.run { box-shadow: none; }
+.bv-cell.btn-cell.run > .bv-cell-in { box-shadow: 0 0 0 2px var(--gold); }
 .bv-cell.pulse { box-shadow: 0 0 0 2px var(--gold); animation: bv-pulse 1.1s ease-in-out infinite; }
 .bv-plus { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ink); text-shadow: 0 0 3px var(--lime), 0 0 3px var(--lime); }
 .bv-marks { position: absolute; right: 0; top: 0; bottom: 0; pointer-events: none; }
