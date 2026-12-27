@@ -18,9 +18,9 @@ export const ACTION_MIN = 54;
 export const OPP_TALL = 166;
 const clamp = (lo: number, x: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 
-export function gameLayout(W: number, H: number, hotseat: boolean): GameLayout {
+export function gameLayout(W: number, H: number, _hotseat: boolean): GameLayout {
   const Wg = Math.min(W, 520) - 16;
-  const banner = hotseat ? 18 : 0;
+  const banner = 0;      // the hot-seat banner sits on the trays' label line, so it costs no height
   const T = clamp(64, Math.floor((Wg - 24) / 5), 76);
   const fixed = FIXED + (T - 64) + banner;      // FIXED counts the opponent strip at its minimum
   const P = clamp(36, Math.floor((H - fixed) / 5), 50);

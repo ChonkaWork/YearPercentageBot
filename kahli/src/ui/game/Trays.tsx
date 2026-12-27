@@ -8,8 +8,8 @@ import type { Color } from '../../shared/types';
 import type { Changed } from '../../state/store';
 import type { Sel } from '../../game/pick';
 
-export function Trays({ trays, T, sel, mine, changed, bagLeft, onTap, onBag }: {
-  trays: Color[][]; T: number; sel: Sel | null; mine: boolean; changed: Changed | null; bagLeft: number;
+export function Trays({ banner, trays, T, sel, mine, changed, bagLeft, onTap, onBag }: {
+  banner: string | null; trays: Color[][]; T: number; sel: Sel | null; mine: boolean; changed: Changed | null; bagLeft: number;
   onTap: (tray: number, color: Color) => void; onBag: () => void;
 }): ReactElement {
   const q = T / 2;
@@ -18,6 +18,7 @@ export function Trays({ trays, T, sel, mine, changed, bagLeft, onTap, onBag }: {
     <div className="trays-zone">
       <div className="zone-line">
         <span className="z">{UK.zoneTrays}</span>
+        {banner ? <span className="hot-banner" data-testid="hotseat-banner">{banner}</span> : null}
         <button type="button" className="btn-bag" data-testid="btn-bag" onClick={onBag} aria-label={`${UK.bagTitle}: ${fmt(UK.bagLine, { n: bagLeft })}`}>
           <span className="chip-bag"><Icon name="bag" size={15} /><b>{bagLeft}</b></span>
         </button>
@@ -36,7 +37,7 @@ export function Trays({ trays, T, sel, mine, changed, bagLeft, onTap, onBag }: {
                 const isPicked = picked === k;
                 return (
                   <button key={j} type="button" className={'tray-tile' + (isPicked ? ' lift' : picked ? ' tilt' : '')}
-                    data-testid={lead ? `tray-${i}-${k}` : undefined} data-group={`tray-${i}-${k}`} aria-label={fmt(UK.groupAria, { tiles: tilesText(tray.filter((t) => t === k).length, k) })}
+                    data-testid={lead ? `tray-${i}-${k}` : `tray-${i}-${k}-${j}`} data-group={`tray-${i}-${k}`} aria-label={fmt(UK.groupAria, { tiles: tilesText(tray.filter((t) => t === k).length, k) })}
                     aria-pressed={isPicked} onClick={() => onTap(i, k)} style={{ width: q, height: q }}>
                     <Tile kind={k} size={tile} seed={i * 4 + j} />
                   </button>

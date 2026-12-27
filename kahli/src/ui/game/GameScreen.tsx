@@ -95,7 +95,7 @@ export function GameScreen({ v }: { v: GameView }): ReactElement {
       <div className="slide" key={`o${v.you}`} style={{ flex: 'none' }}>
         <OppStrip board={oppBoard} free={v.free} name={oppName} hasRooster={v.rooster === opp} tall={L.tall} oppH={L.oppH} m={m} flash={!!changed} onOpen={() => setSheet('opp')} />
       </div>
-      <Trays trays={v.trays} T={L.T} sel={sel} mine={draftMine} changed={changed} bagLeft={v.bagLeft}
+      <Trays banner={hot ? fmt(UK.hotseatBanner, { name: names[v.turn] ?? UK.hotseatNames[v.turn] }) : null} trays={v.trays} T={L.T} sel={sel} mine={draftMine} changed={changed} bagLeft={v.bagLeft}
         onTap={(i, k) => selectGroup(i, k)} onBag={() => setSheet('bag')} />
       <Center center={v.center} rooster={v.rooster === 'center'} sel={sel} mine={draftMine} changed={changed} onTap={(k) => selectGroup('center', k)} />
       <div className="slide my-board" key={`b${v.you}`} data-testid="my-board" style={{ flex: 'none' }}>
@@ -104,7 +104,6 @@ export function GameScreen({ v }: { v: GameView }): ReactElement {
           ghost={ghost} pulseCell={pulse}
           onShelf={(i) => selectTarget(i)} onFloor={() => selectTarget('floor')} />
       </div>
-      {hot ? <div className="hot-banner" data-testid="hotseat-banner">{fmt(UK.hotseatBanner, { name: names[v.turn] ?? UK.hotseatNames[v.turn] })}</div> : null}
       <ActionBar lines={lines} mine={draftMine} state={state} toFloor={sel?.to === 'floor'} disabled={false} h={L.actionH}
         onUndo={undoPick} onConfirm={confirmPick} onLog={() => setSheet('log')} onHelp={() => openShell('howto')} />
       {sheet === 'opp' ? <OppSheet board={oppBoard} free={v.free} name={oppName} cell={sheetCell} onClose={() => setSheet(null)} /> : null}

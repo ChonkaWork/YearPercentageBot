@@ -18,7 +18,7 @@ export function Center({ center, rooster, sel, mine, changed, onTap }: {
     <div className={'center' + (mine ? '' : ' dim')} data-testid="center" role="group" aria-label={aria}>
       <span className="z center-z">{UK.zoneCenter}</span>
       {rooster ? (
-        <button type="button" className="rooster-btn" data-testid="rooster" aria-label={`${UK.roosterName}: ${UK.roosterShort}`} onClick={() => setAbout((a) => !a)}>
+        <button type="button" className={'rooster-btn' + (compact ? ' compact' : '')} data-testid="rooster" aria-label={`${UK.roosterName}: ${UK.roosterShort}`} onClick={() => setAbout((a) => !a)}>
           <Rooster size={compact ? 32 : 36} />
           {compact ? null : <span className="rooster-cap">{UK.roosterShort}</span>}
         </button>

@@ -49,7 +49,7 @@ export function OppStrip({ board, free, name, hasRooster, tall, oppH, m, flash, 
             return <i key={k} style={{ background: it === 'rooster' ? 'var(--gold)' : it ? GLAZE[it] : undefined }} />;
           })}
         </span>
-        {tall ? <span className="opp-pen">−{board.floor.length === 0 ? 0 : RULES.floor.slice(0, penalty).reduce((a, b) => a + b, 0)}</span> : null}
+        {tall && penalty > 0 ? <span className="opp-pen">−{RULES.floor.slice(0, penalty).reduce((a, b) => a + b, 0)}</span> : null}
       </span>
       {tall
         ? <span className="opp-board"><BoardView board={board} free={free} cell={20} pitch={24} readOnly /></span>
