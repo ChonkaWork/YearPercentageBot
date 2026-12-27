@@ -13,13 +13,23 @@ const fire = (x: number, y: number, s: number): ReactElement => (
 const pine = (x: number, y: number, s: number): ReactElement => (
   <path key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`} d="M0 -34L10 -20H-10ZM0 -26L12 -10H-12ZM0 -18L14 0H-14Z" fill={PINE} />
 );
-/** A figure sitting by a fire, rim-lit on the side that faces it. */
-const sitter = (x: number, y: number, side: 1 | -1, s = 1): ReactElement => (
-  <g key={x} transform={`translate(${x} ${y}) scale(${side * s} ${s})`}>
-    <g stroke={EMBER} strokeWidth="2.4"><path d="M-8 6C-8 -7 8 -7 8 6Z" /><circle cy="-9" r="5" /></g>
-    <g fill={PINE}><path transform="translate(-1.1 0)" d="M-8 6C-8 -7 8 -7 8 6Z" /><circle cx="-1.1" cy="-9" r="5" /></g>
-  </g>
-);
+/** A figure sitting cross-legged, seen from the side, looking right: silhouette in pine, lit on the side of the fire. */
+const BODY = 'M-9 9C-11 8 -10 4 -7 3C-7 -3 -5 -7 -1 -7C2 -7 4 -5 4 -2L9 -1C11 -1 11 2 9 2L4 2.4L4 3C8 2 13 5 12 8C11.6 9.4 10 9 9 9Z';
+const EXTRAS = {
+  hat: 'M-9 -13H9L4 -14C3 -19 -3 -19 -4 -14Z',
+  bun: 'M-4.6 -16a3.2 3.2 0 1 0 .1 0Z',
+  braid: 'M-4 -13C-9 -10 -5 -6 -9 -1L-6 0C-3 -5 -6 -8 -1 -10Z',
+  stick: 'M8 0L22 -9L23 -8L9 2ZM21 -11c3-3 7-2 8 0c-2 3-6 3-8 0Z',
+};
+const sitter = (x: number, y: number, side: 1 | -1, s: number, extra?: keyof typeof EXTRAS): ReactElement => {
+  const shape = <><path d={BODY} /><circle cy="-11.4" r="4.8" />{extra && <path d={EXTRAS[extra]} />}</>;
+  return (
+    <g key={x} transform={`translate(${x} ${y}) scale(${side * s} ${s})`}>
+      <g fill={EMBER} transform="translate(1.3 -.7)">{shape}</g>
+      <g fill={PINE}>{shape}</g>
+    </g>
+  );
+};
 
 export function TitleArt({ width }: { width: number }): ReactElement {
   return (
@@ -36,7 +46,7 @@ export function TitleArt({ width }: { width: number }): ReactElement {
       {[pine(18, 100, 1.5), pine(40, 94, 1.05), pine(120, 90, .72), pine(236, 92, .72), pine(292, 94, 1.1), pine(314, 104, 1.6)]}
       {fire(78, 116, .95)}
       {fire(268, 116, .95)}
-      {[sitter(42, 128, 1, 1.05), sitter(110, 124, -1), sitter(70, 141, 1, .9), sitter(236, 128, 1), sitter(302, 130, -1, 1.05)]}
+      {[sitter(42, 124, 1, 1.15, 'hat'), sitter(114, 122, -1, 1.1, 'bun'), sitter(62, 138, 1, 1.05, 'braid'), sitter(239, 126, 1, 1.05, 'stick'), sitter(304, 126, -1, 1.15, 'braid')]}
       <path d="M100 134Q120 130 140 126M232 122Q240 128 256 134" fill="none" stroke="#C9B48A" strokeWidth="3" strokeLinecap="round" strokeDasharray="0 8" />
       <path d="M138 124Q183 108 232 120" fill="none" stroke="#8A5A33" strokeWidth="6" />
       <path d="M138 124Q183 108 232 120" fill="none" stroke="#5B3517" strokeWidth="6" strokeDasharray="1.6 8" />

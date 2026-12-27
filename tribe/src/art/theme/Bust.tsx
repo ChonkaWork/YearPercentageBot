@@ -77,7 +77,7 @@ export function Person({ spec, detail }: { spec: PortraitSpec; detail: boolean }
         <FrontHair hair={spec.hair} color={hairColor} skin={skin} />
         <Headwear hat={spec.hat} role={spec.role} color={hairColor} />
         <Brows spec={spec} />
-        {spec.mood === 'oops' && !spec.props.includes('frog') && <path transform="translate(58 24)" d="M0 -5C2.4 -1.6 2.8 -.6 2.8 .6A2.8 2.8 0 0 1 -2.8 .6C-2.8 -.6 -2.4 -1.6 0 -5Z" fill="#9FD4F5" />}
+        {spec.mood === 'oops' && !spec.props.includes('frog') && <path transform={spec.role === 'r4' ? 'translate(53 14)' : 'translate(58 24)'} d="M0 -5C2.4 -1.6 2.8 -.6 2.8 .6A2.8 2.8 0 0 1 -2.8 .6C-2.8 -.6 -2.4 -1.6 0 -5Z" fill="#9FD4F5" />}
       </g>
     </g>
   );
@@ -127,7 +127,7 @@ const Z = 'M52.4 17H56.2L52.4 21.6H56.2M55.6 6.4H61L55.6 12.6H61';
  * (or lost) against its 60 units: the person grows up to a little into it.
  */
 export function Scene({ spec, extra, detail }: { spec: PortraitSpec; extra: number; detail: boolean }): ReactElement {
-  const s = extra >= 0 ? Math.min(1.16, 1 + extra * .006) : Math.max(.6, 1 + extra / 62);
+  const s = extra >= 0 ? Math.min(1.11, 1 + extra * .006) : Math.max(.6, 1 + extra / 62);
   const t = Math.round(s * 1000) / 1000;
   const paint = { skin: PALETTE.skin[spec.skin], shade: SKIN_SHADE[spec.skin], cloth: clothOf(spec), on: ROLE_LOOK[spec.role].on, hair: PALETTE.hair[spec.hairColor] };
   return (

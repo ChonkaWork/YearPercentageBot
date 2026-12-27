@@ -90,7 +90,7 @@ export function Gallery(): ReactElement {
         <Section title="Сонце">
           {[0, .5, 1].map((p) => <div key={p} style={{ marginBottom: 6 }}><SunBar progress={p} left={Math.round(40 * (1 - p))} width={360} /></div>)}
           <div style={{ marginBottom: 6 }}><SunBar progress={1} left={0} width={360} last="Останнє коло" /></div>
-          <SunBar progress={.6} left={16} width={412} />
+          <SunBar progress={.6} left={16} width={372} />
         </Section>
         <Section title="Підсумок"><div style={row}><ResultFire big size={96} /><ResultFire big={false} size={96} /></div></Section>
         <Section title="Значок застосунку">

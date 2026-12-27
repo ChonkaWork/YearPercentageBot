@@ -65,27 +65,20 @@ export function Behind({ prop }: { prop: Prop }): ReactElement | null {
         <path d="M13 17Q18 24 13 31M59 27Q54 34 59 41" {...line('#C9B48A', 1.8)} />
       </g>
     );
-    case 'log': return (
-      <g transform="rotate(-16 22 44)">
-        <rect x="-2" y="36" width="44" height="14" rx="7" fill={WOOD} stroke={PINE} strokeWidth="1.2" />
-        <ellipse cx="6" cy="43" rx="5.4" ry="6.4" fill="#C99A62" stroke={PINE} strokeWidth="1" />
-        <ellipse cx="6" cy="43" rx="2.4" ry="3" fill="none" stroke={WOOD} strokeWidth="1.2" />
-      </g>
-    );
     default: return null;
   }
 }
 
 export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement | null {
   switch (prop) {
-    case 'arrow': return <path d="M20 40H9M13.4 35L8.4 40L13.4 45" {...line(p.on, 3)} />;
+    case 'arrow': return <path d="M22 41H12M16.4 36L11.4 41L16.4 46" {...line(p.on, 3)} />;
     case 'drips': return <>{drop(19, 30, 1.1)}{drop(55, 22, .9)}{drop(17, 45, .8)}{drop(56.6, 40, 1.1)}{drop(37.6, 44, .7)}</>;
     case 'reeds': return (
-      <>
+      <g transform="translate(3.6 0)">
         <path d="M10 63C10 50 8 40 9 28M16 63C16 52 17 46 19 38M7 63Q3 52 4 44" {...line('#A7C56B', 1.8)} />
         <rect x="6.4" y="24" width="5.2" height="13" rx="2.6" fill="#6E4A2B" stroke={PINE} strokeWidth=".8" />
         <rect x="16.4" y="34" width="4.8" height="11" rx="2.4" fill="#6E4A2B" stroke={PINE} strokeWidth=".8" />
-      </>
+      </g>
     );
     case 'patch': return (
       <g transform="rotate(-9 24 55)">
@@ -110,7 +103,7 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
       </>
     );
     case 'duck': return (
-      <g transform="translate(13 49)">
+      <g transform="translate(19 50)">
         <path d="M-9 4C-9 13 9 14 12 6L14 0L7 3C2 -1 -5 -1 -9 4Z" fill="#FFE08A" stroke={PINE} strokeWidth="1" />
         <circle cx="-4" cy="-4" r="5.6" fill="#FFE08A" stroke={PINE} strokeWidth="1" />
         <path d="M-9 -5L-14 -3L-9 -1.4Z" fill="#F08A2A" stroke={PINE} strokeWidth=".8" />
@@ -128,24 +121,32 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
       </>
     );
     case 'unravel': return (
-      <>
+      <g transform="translate(2 0)">
+        <>
         <path d="M14 52C4 46 8 34 15 38S14 50 8 46S8 28 16 30S22 24 15 21" {...line('#E2552F', 1.8)} />
         {arm(p, 8, 14, 54, fist(p, 14, 54))}
       </>
+      </g>
     );
-    case 'string': return arm(p, 8, 14, 45, (
+    case 'string': return (
+      <g transform="translate(1.6 0)">
+        arm(p, 8, 14, 45, (
       <>
         {finger(p, 14, 45)}
         <path d="M11 37.6H17M11 35.4H17" {...line('#E2552F', 1.8)} />
         <path d="M14 36.4L9 31Q8 36 13 36.4M14 36.4L20 31.4Q20 37 15 36.6" {...line('#E2552F', 1.4)} />
       </>
-    ));
+    ))
+      </g>
+    );
     case 'measure': return (
-      <>
+      <g transform="translate(3 0)">
+        <>
         <path d="M8 36Q30 66 62 46" {...line(HIDE, 1.8)} />
         {[[11.4, 39.8], [18.6, 46.4], [27, 51.6], [37, 54.6], [48, 53.4], [56.4, 50]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill={EMBER} stroke={PINE} strokeWidth=".7" />)}
         {fist(p, 8, 37)}
       </>
+      </g>
     );
     case 'threads': return (
       <>
@@ -168,12 +169,14 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
       </>
     );
     case 'lamp': return (
-      <>
+      <g transform="translate(1.5 0)">
+        <>
         <circle cx="13" cy="40" r="10" fill={EMBER} opacity=".25" />
         {flame(13, 41, .55)}
         <path d="M5 48Q13 43 21 48Q19 57 13 57T5 48Z" fill="#B9603A" stroke={PINE} strokeWidth="1" />
         <path d="M19 52L25 49.4" {...line(p.skin, 4)} /><path d="M20.6 49.4L23.4 53" {...line(HIDE, 2.4)} />
       </>
+      </g>
     );
     // Two pinches at once: salting twice.
     case 'salt': return (
@@ -191,28 +194,40 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
       </>
     ));
     case 'crumbs': return <g fill="#E6C573" stroke={PINE} strokeWidth=".4"><circle cx="30" cy="38" r="1.6" /><circle cx="44.6" cy="36.6" r="1.9" /><circle cx="41.4" cy="40" r="1.2" /><circle cx="27" cy="34.6" r="1" /><circle cx="33" cy="48" r="1.5" /></g>;
-    case 'bowl': return <>{bowl(15, 50)}{fist(p, 8, 56)}{fist(p, 22, 56)}</>;
+    case 'bowl': return (
+      <g transform="translate(3 0)">
+        <>{bowl(15, 50)}{fist(p, 8, 56)}{fist(p, 22, 56)}</>
+      </g>
+    );
     case 'pot': return (
-      <>
+      <g transform="translate(3 0)">
+        <>
         <path d="M2 45H28C30 66 0 66 2 45Z" fill="#34302C" stroke={PINE} strokeWidth="1.2" />
         <rect x="0" y="42" width="30" height="5" rx="2.5" fill="#5B554D" stroke={PINE} strokeWidth="1" />
         <path d="M8 50Q6 54 9 58M19 52L22 55" {...line('#8C857A', 2)} />
       </>
+      </g>
     );
     case 'stink': return (
-      <>
+      <g transform="translate(3 0)">
+        <>
         {bowl(15, 50)}
         <path d="M9 45C5 40 13 37 9 31M16 45C12 39 20 36 16 28M22 45C19 41 25 38 22 33" {...line('#C4E07A', 1.8)} />
       </>
+      </g>
     );
     case 'lidpot': return (
-      <>
+      <g transform="translate(2 0)">
+        <>
         <path d="M3 48H25V55C25 63 3 63 3 55Z" fill="#B9603A" stroke={PINE} strokeWidth="1.2" />
         <path d="M2 48Q14 38 26 48Z" fill="#CD7A52" stroke={PINE} strokeWidth="1.2" /><circle cx="14" cy="42" r="2.4" fill={WOOD} stroke={PINE} strokeWidth="1" />
         {flame(9, 63, .42)}{flame(19, 63, .42)}
       </>
+      </g>
     );
-    case 'fish': return arm(p, 6, 13, 50, (
+    case 'fish': return (
+      <g transform="translate(2 0)">
+        arm(p, 6, 13, 50, (
       <>
         <path d="M13 52V22" {...line(WOOD, 2.6)} />
         <path d="M13 22C20 26 20 36 13 41C6 36 6 26 13 22Z" fill="#B9C9CF" stroke={PINE} strokeWidth="1" />
@@ -220,21 +235,29 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
         <circle cx="13" cy="28" r="1.3" fill={PINE} /><path d="M10 33Q13 35 16 33" {...line(PINE, 1)} />
         {fist(p, 13, 50)}
       </>
-    ));
-    case 'burnt': return <>{puff(11, 37, 5.4, '#5B554D')}{puff(14, 25, 4, '#77716A')}{puff(10, 49, 6, '#34302C')}{bowl(13, 54)}</>;
+    ))
+      </g>
+    );
+    case 'burnt': return (
+      <g transform="translate(3 0)">
+        <>{puff(11, 37, 5.4, '#5B554D')}{puff(14, 25, 4, '#77716A')}{puff(10, 49, 6, '#34302C')}{bowl(13, 54)}</>
+      </g>
+    );
     case 'soot': return <g fill="#141210" opacity=".6"><ellipse cx="28.6" cy="33" rx="3.4" ry="2" transform="rotate(-20 28.6 33)" /><ellipse cx="45" cy="19.4" rx="3" ry="1.5" /><circle cx="40" cy="30.6" r="1.3" /></g>;
     case 'stop': return arm(p, 8, 14, 44, palm(p, 14, 43));
     case 'ear': return (
       <>
-        {arm(p, 6, 17, 34, <g transform="rotate(24 18 30)">{palm(p, 18, 30)}</g>)}
-        <path d="M10 18Q6 23 8 28M6.4 13.4Q0 21 3 31" {...line(p.on, 1.8)} />
+        {arm(p, 4, 15, 37, <g transform="rotate(16 15 33)">{palm(p, 15, 33)}</g>)}
+        <path d="M12 19Q8 23 9 27M9 15Q4 20 5 29" {...line(p.on, 1.8)} />
       </>
     );
     case 'question': return (
-      <g>
+      <g transform="translate(3 0)">
+        <g>
         <path d="M8.6 32C8.6 24.6 20.4 25 20.4 32C20.4 37 14.4 36.4 14.4 41.4" {...line(PINE, 6)} />
         <path d="M8.6 32C8.6 24.6 20.4 25 20.4 32C20.4 37 14.4 36.4 14.4 41.4" {...line(HIDE, 3.4)} />
         <circle cx="14.4" cy="48.6" r="2.8" fill={HIDE} stroke={PINE} strokeWidth="1.2" />
+      </g>
       </g>
     );
     case 'chin': return arm(p, 62, 45, 44, <>{fist(p, 45, 43.6)}<path d="M43.6 42L40 39.6" {...line(p.shade, 5)} /><path d="M43.6 42L40 39.6" {...line(p.skin, 3.2)} /></>);
@@ -247,7 +270,7 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
     case 'tears': return <>{drop(23.4, 29, .95)}{drop(50.6, 29, .95)}{drop(18.4, 24, .7)}{drop(55.6, 24, .7)}</>;
     case 'shout': return (
       <>
-        {arm(p, 4, 20, 40, <g transform="rotate(38 24 36)">{palm(p, 24, 37)}</g>)}
+        {arm(p, 4, 18, 45, <g transform="rotate(38 19 42)">{palm(p, 19, 43)}</g>)}
         <path d="M50 30Q55 35 50 40M55 26Q63 35 55 44M60 22Q71 35 60 48" {...line(HIDE, 2)} />
       </>
     );
@@ -255,12 +278,6 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
     case 'smoke': return <>{puff(56, 14, 4.4)}{puff(52, 26, 3.6)}{puff(47.6, 34.6, 2.8)}</>;
     case 'ash': return <>{puff(52, 34, 3.4)}{puff(58, 44, 2.6)}<g fill={PINE} opacity=".7"><circle cx="50" cy="22" r="1.1" /><circle cx="56" cy="28" r=".9" /><circle cx="46" cy="41" r="1" /><circle cx="20" cy="20" r="1" /></g></>;
     case 'heat': return <path d="M12 56C8 51 16 48 12 43S16 35 12 30M19 50C16 46 22 44 19 40" {...line(HIDE, 2)} />;
-    case 'flint': return (
-      <>
-        {arm(p, 6, 14, 54, fist(p, 14, 54))}
-        <path d="M7 50L12 44L18 48L15 53Z" fill="#8C9298" stroke={PINE} strokeWidth="1" />
-      </>
-    );
     case 'bandage': return arm(p, 8, 15, 46, (
       <>
         {finger(p, 15, 46)}
@@ -276,7 +293,17 @@ export function Front({ prop, p }: { prop: Prop; p: PropPaint }): ReactElement |
         <path d="M4 58L22 63M22 58L4 63" {...line('#6E4A2B', 3.4)} />
       </>
     );
-    case 'log': return <>{fist(p, 16, 46)}{drop(9, 56, .9)}{drop(20, 58, .7)}{drop(3.6, 51, .65)}</>;
+    // A wet log, carried on the shoulder.
+    case 'log': return (
+      <>
+        <g transform="translate(-1 3.4) rotate(-22 22 50)">
+          <rect x="6" y="43" width="40" height="13" rx="6.5" fill={WOOD} stroke={PINE} strokeWidth="1.2" />
+          <ellipse cx="13" cy="49.5" rx="5" ry="6" fill="#C99A62" stroke={PINE} strokeWidth="1" />
+          <ellipse cx="13" cy="49.5" rx="2.2" ry="2.8" fill="none" stroke={WOOD} strokeWidth="1.2" />
+        </g>
+        {fist(p, 26, 55)}{drop(11, 61, .8)}{drop(20, 62, .65)}{drop(7, 40, .65)}
+      </>
+    );
     case 'pillow': return null;
   }
 }

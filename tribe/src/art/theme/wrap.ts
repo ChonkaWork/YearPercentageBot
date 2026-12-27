@@ -30,7 +30,7 @@ export function wrapText(text: string, size: number, maxWidth: number): string[]
   return best!.lines;
 }
 
-export const NAME_BOX = { width: 72, size: 11.4, smallSize: 11, lineHeight: 11.8 } as const;
+export const NAME_BOX = { width: 75, size: 11.4, smallSize: 11, lineHeight: 11.8 } as const;
 
 /** A nickname as it stands on a card (units of the 80-wide card box). */
 export function nameLines(name: string): { lines: string[]; size: number } {

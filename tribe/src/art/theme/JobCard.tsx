@@ -19,7 +19,7 @@ export interface JobCardProps {
   theirs?: boolean;
 }
 
-export const JOB_NAME_WIDTH = 74;
+export const JOB_NAME_WIDTH = 71;
 
 /** Two lines at full size where the name allows, else smaller. */
 export function jobNameLines(name: string): { lines: string[]; size: number } {

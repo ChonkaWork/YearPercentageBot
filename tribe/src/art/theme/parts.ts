@@ -21,7 +21,7 @@ export type Prop =
   | 'count' | 'needle' | 'unravel' | 'string' | 'measure' | 'threads' | 'frost' | 'manybeads' | 'lamp'
   | 'salt' | 'spoon' | 'crumbs' | 'pot' | 'stink' | 'bowl' | 'lidpot' | 'fish' | 'burnt' | 'soot'
   | 'stop' | 'ear' | 'question' | 'chin' | 'heart' | 'tears' | 'shout' | 'nightstar'
-  | 'smoke' | 'ash' | 'heat' | 'pillow' | 'flint' | 'bandage' | 'campfire' | 'log';
+  | 'smoke' | 'ash' | 'heat' | 'pillow' | 'bandage' | 'campfire' | 'log';
 /** What happens to the craft's own thing: flipped paddle, dead torch, no shawl. */
 export type Tool = 'normal' | 'flipped' | 'out' | 'none';
 
@@ -86,7 +86,7 @@ const PEOPLE: Record<CardId, Row> = {
   p15: [0, 0, 'braids', 1, { hat: 'band' }],
   p16: [1, 3, 'buns', 2, { g: 'f', age: 'old', hat: 'none', props: ['count'] }],
   p17: [0, 2, 'knot', 3, { props: ['needle'], head: 'long' }],
-  p18: [2, 0, 'bowl', 2, { g: 'm', mood: 'grumpy', facial: 'beard', props: ['unravel'], head: 'broad', build: 'stout' }],
+  p18: [2, 2, 'bowl', 2, { g: 'm', mood: 'grumpy', facial: 'beard', props: ['unravel'], head: 'broad', build: 'stout' }],
   p19: [3, 0, 'pigtails', 1, { g: 'f', mouth: 'tongue', earring: true, hat: 'band' }],
   p20: [3, 0, 'knot', 1, { cheeks: true }],
   p21: [0, 3, 'cap', 4, { g: 'm', age: 'old', facial: 'mous', props: ['string'], eyes: 'up', head: 'long' }],
@@ -127,7 +127,7 @@ const PEOPLE: Record<CardId, Row> = {
   p53: [0, 3, 'cap', 1, { g: 'm', age: 'old', hat: 'knit', facial: 'beard', eyes: 'content', props: ['heat'], head: 'broad', build: 'stout' }],
   p54: [1, 2, 'braids', 4, { g: 'f', tool: 'out', trim: 'belt' }],
   p55: [2, 0, 'long', 0, { g: 'f', tilt: 17, props: ['pillow'], trim: 'none' }],
-  p56: [3, 0, 'messy', 3, { g: 'm', facial: 'stubble', props: ['flint', 'question'], head: 'long', trim: 'v' }],
+  p56: [3, 0, 'messy', 3, { g: 'm', facial: 'stubble', props: ['question'], head: 'long', trim: 'v' }],
   p57: [1, 1, 'bowl', 2, { mouth: 'wobble', props: ['bandage'], trim: 'belt' }],
   p58: [3, 0, 'knot', 0, { g: 'm', trim: 'belt', head: 'round', props: ['smoke'] }],
   p59: [2, 1, 'pigtails', 4, { hat: 'band', earring: true, props: ['campfire'], trim: 'v' }],
