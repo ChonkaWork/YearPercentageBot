@@ -180,13 +180,16 @@ describe('everything fits a 360 px screen', () => {
       }
     }
   });
-  it('buttons: the confirm button (242 px wide), the look (240 px) and the turn chip (150 px)', () => {
+  it('buttons: the confirm button (242 px wide), the action bar (188, 196 + 140, 44 px) and the turn chip (150 px)', () => {
     for (let n = 1; n <= RULES.rowMax; n++) expect(textWidth(confirmText({ t: 'call', role: 'r1', task: null }, preview({ come: PEOPLE.slice(0, n) })), 15, 700)).toBeLessThanOrEqual(222);
     for (const t of ['call', 'lure', 'pass'] as const) {
       const x = confirmText({ t, role: 'r1', task: 't16' } as TurnIntent, preview({ come: ['p01'], task: 't16', points: 10 }));
       expect(textWidth(x, 15, 700), x).toBeLessThanOrEqual(222);
     }
-    for (const x of [UK.btnFlip, UK.flipNone, UK.flipDeckEmpty]) expect(textWidth(x, 15, 700), x).toBeLessThanOrEqual(190);
+    for (const x of [UK.btnFlip, UK.flipNone, UK.flipDeckEmpty]) expect(textWidth(x, 15, 700), x).toBeLessThanOrEqual(136);      // 188 less the eye and the padding
+    for (const x of [UK.btnPass, fmt(UK.btnPassTask, { n: 10 })]) expect(textWidth(x, 15, 700), x).toBeLessThanOrEqual(172);     // a forced pass with the look beside it
+    expect(textWidth(UK.btnFlip, 15, 700)).toBeLessThanOrEqual(116);
+    expect(textWidth(fmt(UK.mySeats, { n: 10 }), 11, 700)).toBeLessThanOrEqual(40);
     for (const x of [UK.turnYours, UK.lastRoundChip, fmt(UK.turnTheirs, { name: shortName(UK.botNameGreedy) }), fmt(UK.turnBot, { name: shortName(UK.botNameStrong) })]) {
       expect(textWidth(x, 13, 700), x).toBeLessThanOrEqual(130);
     }

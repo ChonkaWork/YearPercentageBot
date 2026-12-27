@@ -81,8 +81,8 @@ The differences are small and partly noise. Four is the fairest for careful play
 
 ## Soft spots
 
-- **The strong bot is much stronger than the greedy one** (98%). For a first game the greedy bot is the right opponent, and the Title lists it first. If an in-between level is ever wanted, `reply: false` in `BOT_PARAMS` is the dial.
-- **Two greedy players run out of jobs:** the pile is empty at the end of 81.7% of their games. The slots that stay empty then cost little: 1.4% of turns have no open job at all.
+- **The strong bot is much stronger than the greedy one** (98%). For a first game the greedy bot is the right opponent, and the Title lists it first. There is no in-between level, and switching parts of the strong bot off does not make one: without the reply search it still beats greedy in 94.1% ±1.0, without the extra look in 95.8% ±0.9 (2000 games each). A middle bot would have to be written.
+- **Two greedy players run out of jobs:** the pile is empty at the end of 81.7% of their games. It happens late: 10.6% of turns have an empty slot, 1.4% have no open job at all. Between strong players it does not come up.
 - **The first plan's bots were different programs**, so its numbers cannot be compared one to one. Its results on the same targets were close (first mover 51.3% and 51.5%, half-time leader 67.9% and 68.6%, 40.6 and 54.3 turns).
 
 ## Run it again
@@ -92,4 +92,5 @@ npm run sim -- --games 4000 --out docs/balance-report.md
 npm run sim -- --games 5000 --pairs ss --base 1000003          # other deals
 npm run sim -- --games 5000 --pairs ss --rules rowStart=3      # other rules
 npm run sim -- --games 2000 --duel look=false                  # the strong bot with other weights against the shipped one
+npm run sim -- --games 2000 --pairs sg --bot reply=false       # the strong bot with other weights in any pairing
 ```
