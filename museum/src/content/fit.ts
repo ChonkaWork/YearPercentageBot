@@ -30,7 +30,7 @@ const W: Record<Face, string> = {
     + '580 596 720 610 600 600 615 575 520 600 770 580 631 576 840 880 550 785 585 710 680 705 560 560 750 624 710 1020 668 760 340 340 760 735 '
     + '729 890 760 770 750 670 710 650 710 930 720 776 685 1000 1035 670 985 700'
 };
-const table = (f: Face): Map<string, number> => { const n = W[f].split(' ').map(Number); return new Map([...CHARS].map((c, i) => [c, n[i]])); };
+const table = (f: Face): Map<string, number> => { const n = W[f].split(' ').map(Number); const m = new Map([...CHARS].map((c, i) => [c, n[i]])); return m.set('\u00A0', m.get(' ') as number); };
 const TABLES: Record<Face, Map<string, number>> = { title: table('title'), head: table('head'), text: table('text'), bold: table('bold') };
 
 /** Is every character of the text in the table? (A name typed by a player may hold anything; unknown letters count as 700.) */

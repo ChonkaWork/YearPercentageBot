@@ -363,11 +363,12 @@ function effectShort(e: Effect): string {
     case 'gift': return e.what === 'draw' ? (e.n === 1 ? 'партнеру ще карта' : `партнеру ще ${plural(e.n, NOUNS.card)}`) : `партнеру ${signed(e.n, NOUNS[e.what])}`;
   }
 }
+/** A number and its noun stay in one line on a card (no-break space); «бадьорість» is too long for that. */
+const tie = (s: string): string => s.replace(/(\d) (?=(?:сил|монет|безлад|карт))/g, '$1\u00A0');
 /** The line on a card, written from its data: «+2 сили, візьми карту». */
 export function cardLine(c: CardId): string {
   const d = cardOf(c); const list = d.effects.map(effectShort).join(', ');
-  if (d.aide) return `Щоходу ${list}`;
-  return cap(d.or ? `${list} або ${d.or.map(effectShort).join(', ')}` : list);
+  return tie(cap(d.aide ? `щоходу ${list}` : d.or ? `${list} або ${d.or.map(effectShort).join(', ')}` : list));
 }
 function effectLong(e: Effect): string {
   switch (e.k) {
@@ -403,7 +404,7 @@ function actShort(a: Act, where: 'exhibit' | 'event'): string {
   }
 }
 /** What an exhibit does every turn, as it stands on its card: «+1 безлад тут». */
-export function exhibitLine(id: string): string { return cap(exhibitOf(id).acts.map((a) => actShort(a, 'exhibit')).join(', ')); }
+export function exhibitLine(id: string): string { return tie(cap(exhibitOf(id).acts.map((a) => actShort(a, 'exhibit')).join(', '))); }
 /** What a night event does: «+1 безлад у Природі», or its joke when it does nothing. */
 export function eventLine(id: string): string { const { acts } = eventOf(id); return acts.length === 0 ? EVENT_UK[id].say : cap(acts.map((a) => actShort(a, 'event')).join(', ')); }
 

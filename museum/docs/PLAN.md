@@ -221,7 +221,7 @@ The page may scroll; the button is pinned to the bottom.
 - Last line `introLevelNote` when the limit is not 10. Button `btn-start` «Заступаємо», then disabled with `btnStartWait`.
 
 ### 4.5 Table (`table-screen`), phase `play`
-At 360x640 without the mammoth (y of each row; heights from 4.6):
+**`docs/sketch/table.png` is this screen** (night 1 at 360x640, night 6 at 360x560), drawn from the real texts, colours, fonts and the layout of 4.6 by `docs/sketch/sketch.ts`; nothing overflows in it. The faces show the style the art stream refines, the empty middle of a card is the place of its drawing.
 ```
 +------------------------------------+
 | 23:40  Твій хід            [≡] [?] |  top bar 44: clock, whose turn, log, help
@@ -253,7 +253,7 @@ At 360x640 without the mammoth (y of each row; heights from 4.6):
 `src/game/layout.ts`, pure, tested: `layoutFor(W, H, roam: boolean)`. H = height of the visual viewport.
 ```
 hintH  = H >= 600 ? 36 : 20          roamH = roam ? 32 : 0
-rest   = H - 274 - hintH - roamH     // 274 = top 44 + halls 30 + storeroom 76 + people 44 + actions 48 + gaps 32
+rest   = H - 278 - hintH - roamH     // 278 = top 44 + halls 30 + storeroom 76 + people 44 + actions 48 + gaps 32 + bottom edge 4
 handH  = clamp(104, floor(rest * 0.46), 132)
 exH    = clamp(112, rest - handH, 156)
 gap    = 4 + floor((rest - handH - exH) / 8), at most 10
@@ -261,7 +261,7 @@ colW   = floor((W - 16 - 8) / 3)     // 112 at 360: the card takes 110
 storeW = floor((W - 16 - 12) / 4)    // 83
 cardW  = min(76, floor((W - 16 - 16) / 5))   // 65
 ```
-Expected: 360x560 → exH 144, handH 122; with the mammoth 127 / 107; 360x640 → 156 / 132; with the mammoth 156 / 132 (rest 298, gap 5). The test checks these and that everything fits for W 360 to 430 and H 560 to 900.
+Expected: 360x560 → exH 142, handH 120; with the mammoth 125 / 105; 360x640 → 156 / 132, gap 8; with the mammoth 156 / 132, gap 4. The test checks these and that everything fits for W 360 to 430 and H 560 to 900.
 
 ### 4.7 Sheets
 Slide up over the table (200 ms), close by the button, the backdrop and the Android back gesture. One at a time.

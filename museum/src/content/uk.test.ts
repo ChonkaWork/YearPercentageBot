@@ -68,6 +68,9 @@ describe('every text', () => {
   });
 });
 
+/** With plain spaces: on cards a number is tied to its noun by a no-break space. */
+const plain = (s: string): string => s.replace(/\u00A0/g, ' ');
+
 describe('numbers and cases', () => {
   it('plural follows the Ukrainian rule', () => {
     expect([0, 1, 2, 5, 11, 12, 21, 22, 25, 111].map((n) => plural(n, NOUNS.coin))).toEqual(['0 монет', '1 монета', '2 монети', '5 монет', '11 монет', '12 монет', '21 монета', '22 монети', '25 монет', '111 монет']);
@@ -75,12 +78,13 @@ describe('numbers and cases', () => {
     expect([uk.burnText(1, 'str'), uk.burnText(3, 'str'), uk.burnText(5, 'coin')]).toEqual(['Згорить 1 сила.', 'Згорять 3 сили.', 'Згорить 5 монет, а в коморі є що купити.']);
   });
   it('a name is cut to nine letters', () => { expect(shortName('Маргарита')).toBe('Маргарита'); expect(shortName('Хтось із ліхтариком')).toBe('Хтось із…'); expect([...shortName('Ж'.repeat(WIRE_LIMITS.nameChars))].length).toBe(9); });
-  it('cards say what they do', () => {
-    expect(cardLine('mop')).toBe('+2 сили'); expect(cardLine('rag')).toBe('−1 безлад'); expect(cardLine('keys')).toBe('Візьми 2 карти'); expect(cardLine('knife')).toBe('+3 сили або +3 монети');
-    expect(cardLine('radio')).toBe('+1 сила, партнеру +2 сили'); expect(cardLine('cat')).toBe('Щоходу −1 безлад, де найгірше'); expect(cardText('rag')).toBe('Прибери 1 безлад в одному залі. Обираєш ти.');
+  it('cards say what they do, and never break a line between a number and its noun', () => {
+    for (const c of CARDS) for (const p of [PLACES.handLine, PLACES.storeLine]) for (const l of wrap(cardLine(c.id), p.w, p.size, p.face)) if (!cardLine(c.id).includes('бадьор')) expect(l).not.toMatch(/\d$/);
+    expect(plain(cardLine('mop'))).toBe('+2 сили'); expect(plain(cardLine('rag'))).toBe('−1 безлад'); expect(plain(cardLine('keys'))).toBe('Візьми 2 карти'); expect(plain(cardLine('knife'))).toBe('+3 сили або +3 монети');
+    expect(plain(cardLine('radio'))).toBe('+1 сила, партнеру +2 сили'); expect(plain(cardLine('cat'))).toBe('Щоходу −1 безлад, де найгірше'); expect(cardText('rag')).toBe('Прибери 1 безлад в одному залі. Обираєш ти.');
     expect(new Set(CARDS.map((c) => cardLine(c.id) + c.cost)).size).toBeGreaterThan(22);
   });
-  it('exhibits and events too', () => { expect(exhibitLine('boar')).toBe('+1 безлад тут'); expect(exhibitLine('owl')).toBe('−1 карта з руки'); expect(eventLine('rain')).toBe('+1 безлад у кожному залі'); expect(eventLine('draft')).toBe('+1 безлад у Природі'); });
+  it('exhibits and events too', () => { expect(plain(exhibitLine('boar'))).toBe('+1 безлад тут'); expect(plain(exhibitLine('owl'))).toBe('−1 карта з руки'); expect(eventLine('rain')).toBe('+1 безлад у кожному залі'); expect(eventLine('draft')).toBe('+1 безлад у Природі'); });
   it('the clock says six when it dawns', () => { expect(uk.clockText(1)).toBe('23:00'); expect(uk.clockText(8)).toBe('00:10'); expect(uk.clockText(RULES.dawn)).toBe('06:00'); });
 });
 
@@ -155,7 +159,7 @@ describe('texts and rules say the same', () => {
   it('no night shows a word that comes later', () => {
     const later: [NightNo, RegExp][] = [[2, /підкид|підкин|партнеру/i], [3, / або /i], [4, /бадьор|куня/i], [5, /помічник/i], [6, /мамонт/i]];
     for (const n of NIGHTS) {
-      const seen = [...new Set([...KEEPERS.flatMap(startingDeck), ...storeroom(n)])].map((c) => `${cardName(c)} ${cardLine(c)} ${cardText(c)}`)
+      const seen = [...new Set([...KEEPERS.flatMap(startingDeck), ...storeroom(n)])].map((c) => `${cardName(c)} ${plain(cardLine(c))} ${cardText(c)}`)
         .concat(EXHIBITS.filter((e) => e.from <= n && (e.hall || rulesOf(n, 'normal').roam)).map((e) => `${names.EXHIBIT_UK[e.id].name} ${exhibitLine(e.id)}`), EVENTS.filter((e) => e.from <= n).map((e) => `${names.EVENT_UK[e.id].name} ${eventLine(e.id)}`),
           uk.wordsOf(n, 10).filter((w) => !['Найчистіший зал'].includes(w.w)).map((w) => `${w.w} ${w.p}`));
       for (const [from, re] of later) if (n < from) for (const t of seen) expect(t, `night ${n}`).not.toMatch(re);
