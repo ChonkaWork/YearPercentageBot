@@ -1,5 +1,5 @@
 /* WS-B: the end of a round (docs/PLAN.md 6) and the free-stove chooser (5.3). A layer over the table. */
-.tl { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 6px; padding: calc(var(--safe-t) + 10px) 12px calc(var(--safe-b) + 8px); overflow-y: auto; overflow-x: hidden; background: rgba(26, 15, 9, .97); animation: tl-in .2s var(--ease); }
+.tl { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 6px; padding: calc(var(--safe-t) + 10px) 8px calc(var(--safe-b) + 8px); overflow-y: auto; overflow-x: hidden; background: rgba(26, 15, 9, .97); animation: tl-in .2s var(--ease); }
 .tl > * { width: 100%; max-width: 496px; flex: none; }
 .tl-leave { animation: tl-out 900ms ease-in forwards; pointer-events: none; }
 @keyframes tl-in { from { opacity: 0; } }
