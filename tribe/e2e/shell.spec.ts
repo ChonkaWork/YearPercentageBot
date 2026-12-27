@@ -21,6 +21,7 @@ test('the how-to opens once by itself, its five pages turn and every scene is th
   await expect(page.getByTestId('howto-page-extra')).toBeVisible();
   await page.getByTestId('howto-sheet-close').tap();
   await expect(page.getByTestId('howto-sheet')).toHaveCount(0);
+  await page.waitForTimeout(150);   // the sheet gives its history entry back: navigate after that
   await page.reload();
   await expect(page.getByTestId(ID.title)).toBeVisible();
   await page.waitForTimeout(400);
