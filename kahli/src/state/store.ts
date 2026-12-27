@@ -22,6 +22,8 @@ export type ShellSheet = 'howto' | 'leave' | null;
 /** The pick in progress (docs/PLAN.md 5.2): the chosen group and, once tapped, the target. Refine freely inside this block. */
 export interface Selection { from: Source; color: Color; to: Target | null }
 export type GameSheet = 'opp' | 'log' | 'bag' | null;
+/** «What changed» after the opponent's move (5.4): shown for 6 s or until my first tap. `key` restarts the animations. */
+export interface Changed { key: number; from: Source | null; color: Color; n: number; to: Target; pushed: Color[]; rooster: boolean; name: string }
 // >>> end WS-A types <<<
 
 // >>> WS-B ui state: types <<<
@@ -54,6 +56,8 @@ interface AppState {
   setSel(sel: Selection | null): void;
   setSheet(sheet: GameSheet): void;
   setSeenSeq(seat: number, seq: number): void;
+  changed: Changed | null;
+  setChanged(c: Changed | null): void;
   // >>> end WS-A fields <<<
 
   // >>> WS-B ui state: fields <<<
@@ -72,7 +76,7 @@ interface AppState {
 }
 
 // >>> WS-A ui state: initial values <<<
-const WS_A_INIT = { sel: null, sheet: null, seenSeq: {} } satisfies Partial<AppState>;
+const WS_A_INIT = { sel: null, sheet: null, seenSeq: {}, changed: null } satisfies Partial<AppState>;
 // >>> end WS-A initial values <<<
 // >>> WS-B ui state: initial values <<<
 const WS_B_INIT = { tiling: null, placePick: null, revealed: null } satisfies Partial<AppState>;
@@ -106,6 +110,7 @@ export const useApp = create<AppState>((set) => ({
   setSel: (sel) => set({ sel }),
   setSheet: (sheet) => set({ sheet }),
   setSeenSeq: (seat, seq) => set((s) => ({ seenSeq: { ...s.seenSeq, [seat]: seq } })),
+  setChanged: (changed) => set({ changed }),
   // >>> end WS-A actions <<<
 
   // >>> WS-B ui state: actions <<<
