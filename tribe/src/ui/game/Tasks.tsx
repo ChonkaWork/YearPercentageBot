@@ -30,7 +30,7 @@ export function Tasks({ v, preview, chosen, width, height, opening, showing, onT
               className={'g-task' + (on ? ' on' : hot ? ' hot' : '') + (opening === i ? ' opening' : '')}
               style={{ width, height }} aria-label={fmt(UK.taskAria, { name: taskName(id), points: plural(task.points, NOUNS.point), crew: crewText(task.crew) })}>
               <JobCard name={taskName(id)} points={task.points} crew={pips.crew} have={pips.have} width={width} hot={hot || on} theirs={theirs.includes(id)} />
-              {tag ? <span className={'g-task-tag' + (threat ? ' threat' : '')} style={{ top: Math.round(height * 56 / 62) }}>{tag}</span> : null}
+              {tag ? <span className={'g-task-tag' + (threat ? ' threat' : '')}>{tag}</span> : null}
             </button>
           </div>
         );

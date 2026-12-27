@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { SunBar } from '../../art/theme';
 import { roleOf, RULES } from '../../content/cards';
-import { changedText, fmt, NOUNS, plural, previewText, shortName, UK } from '../../content/theme/uk';
+import { changedText, fmt, NOUNS, plural, previewText, UK } from '../../content/theme/uk';
 import { doable, other } from '../../engine/rules';
 import { changesSince, myLastSeq } from '../../game/changes';
 import { layoutFor } from '../../game/layout';
@@ -99,14 +99,13 @@ export function GameScreen(): ReactElement | null {
   // the hint line
   let main: string;
   let note: string | null = null;
-  const waiting = fmt(snap.mode === 'bot' ? UK.waitBot : UK.waitTheirTurn, { name: shortName(names[v.turn]) });
+  const waiting = fmt(snap.mode === 'bot' ? UK.waitBot : UK.waitTheirTurn, { name: names[v.turn] });
   if (sel?.kind === 'pass') main = preview && preview.possible.length ? UK.passTextTask : UK.passText;
   else if (sel?.kind === 'lure' && sel.role === null) main = UK.lureHint;
   else if (sel && preview && intentOf(sel)) {
     const words = previewText(intentOf(sel)!, preview);
     main = words.main;
-    // below 600 px a second line would cover the guests of the lure panel
-    note = preview.task || (vp.h < 600 && sel.kind === 'lure') ? null : words.note;          // with a job the sentence takes both lines
+    note = preview.task ? null : words.note;          // with a job the sentence takes both lines
   }
   else if (acting) {
     const told = telling && changes ? changedText(changes.entries, foe, names[foe]) : null;
@@ -126,10 +125,9 @@ export function GameScreen(): ReactElement | null {
     return null;
   };
   const crew = new Set<Role>((preview?.crew ?? []).map((c) => roleOf(c)!));
-  const tight = vp.h < 600;
 
   return (
-    <main className={'screen game' + (tight ? ' tight' : '')} data-testid="game-screen" style={{ height: L.H, width: L.W }}>
+    <main className="screen game" data-testid="game-screen" style={{ height: L.H, width: L.W }}>
       <TopBar v={v} names={names} mode={snap.mode} actor={play ? play.actor : v.turn} onScore={() => setSheet('score')} />
       <div className={'g-sun' + (e?.k === 'last' ? ' sunset' : '')} data-testid="sun-bar" role="img"
         aria-label={fmt(UK.sunAria, { cards: plural(v.deckLeft, NOUNS.card) })}>

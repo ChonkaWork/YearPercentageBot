@@ -15,6 +15,12 @@ const SHOW_DELAY = 400;
 const EDGE = 6;
 const GAP = 9;
 
+/** The ring sits 2 px outside its zone, but never leaves the screen: its sides would be cut off there. */
+function ringStyle(r: Rect, w: number): Rect {
+  const left = Math.max(2, r.left - 2);
+  return { left, top: r.top - 2, width: Math.min(w - 2, r.left + r.width + 2) - left, height: r.height + 4 };
+}
+
 function findAnchor(ids: string[]): Rect | null {
   for (const id of ids) {
     const r = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
@@ -107,14 +113,16 @@ export function TipLayer(): ReactElement | null {
   useLayoutEffect(() => { const n = bubble.current?.offsetHeight; if (n && n !== h) setH(n); });
 
   if (!shown || !allowed || !rect) return null;
-  const spot = placeBubble(rect, TIP_ANCHOR[shown].prefer, h, vp.h);
+  // the oldest card carries its tag on its lower edge: the bubble has to clear that too, because it talks about it
+  const zone = shown === 'rowFull' ? { ...rect, height: rect.height + 8 } : rect;
+  const spot = placeBubble(zone, TIP_ANCHOR[shown].prefer, h, vp.h);
   const width = Math.min(vp.w - 16, 340);
   const left = Math.round((vp.w - width) / 2);
   const arrow = Math.max(18, Math.min(width - 18, rect.left + rect.width / 2 - left));
   const t = UK.tips[shown];
   return (
     <div className="tip-layer" aria-live="polite">
-      <div className="tip-ring" style={{ left: rect.left - 2, top: rect.top - 2, width: rect.width + 4, height: rect.height + 4 }} />
+      <div className="tip-ring" style={ringStyle(rect, vp.w)} />
       <div className={'tip ' + spot.side} ref={bubble} data-tip="" data-testid={`tip-${shown}`} role="status"
         style={{ top: spot.top, left, width, ['--arrow' as string]: `${arrow}px` }}>
         <h3>{t.h}</h3>

@@ -138,7 +138,7 @@ All tested in `engine.test.ts`; numbers in `docs/BALANCE.md`.
 ### 2.11 What differs from the recovered text
 - The recovered summary said that all jobs together ask for 16 weavers. Its own table adds up to 17, and the crews to 82, so the table is right and 17 stands here.
 - It said that a game uses 10 to 16 jobs. Measured with the new bots: 6 to 20 (`docs/BALANCE.md`).
-- The hint line is two lines high from 600 px of height up, as in the sketch, so the cards are 148 px high at 360x640 instead of 150 (4.3).
+- The hint line is two lines high, as in the sketch, so the cards are 148 px high at 360x640 instead of 150 (4.3).
 - «4/10» moved from the corner of my fire, where the fifth craft cell stands, to a button in the action bar (4.3).
 - The people in the sheets are full cards with their names instead of mini cards (4.4).
 - New: the playback of a turn (6), so that the crew's walk back is seen on both phones.
@@ -232,25 +232,25 @@ Seated, the second seat empty: `lobbyTitle`, the code in big digits (`room-code`
 | [ ◡◡▲     ✦3 ][⛵⛵◆◆  ✦5 ][◡◡☾☾▲▲✦10]|      crew pips (hollow = I miss it), points
 |------------------------------------|
 | [face] [face] [face] [face]        | 176  the path: 8 fixed places, 4 x 2,
-| [name] [name] [name] [name]        |      cards 83 x cardH (116 at 360x560),
+| [name] [name] [name] [name]        |      cards 83 x cardH (108 at 360x560),
 | [face] [face] [face] [ ·  ]        |      oldest top-left, newest last;
 | [name] [name] [name] [вільно]      |      an empty place is a dashed outline
 |------------------------------------|
 |  ⛵ 1     ◆ 2     ◡ 0    ☾ 0    ▲ 1  | 416  my fire 60: five craft cells: icon, my count
 |  до 3    до 4    до 2   до 2   до 3 |      (big), «до N» (how many I may call now)
 |------------------------------------|
-| Торкнися людини на стежці, щоб…    | 480  hint line 20 (36 from 600 px of height up)
+| Торкнися людини на стежці, щоб…    | 480  hint line 36
 | [ Хто ще йде? ]  [4/10] [≡] [?]    | 504  action bar 52: the look; my seats, log, how-to
 +------------------------------------+ 556
 ```
 (The glyphs stand for the craft icons: ⛵ boat, ◆ weave, ◡ bowl, ☾ moon, ▲ flame; ✦ is the points spark. The UI uses the SVG icons of 10.3, never emoji or font glyphs.) `docs/sketch/screen.png` is this screen with a move picked.
 
-**Vertical budget:** top bar 32, sun bar 22, opponent strip 44, jobs 62, my fire 60, hint line `hintH`, action bar 52, eight gaps of 4; the path is `2 x cardH + 4`. With `H` the visual viewport height: `hintH = H >= 600 ? 36 : 20` and `cardH = clamp(104, floor((H - 308 - hintH) / 2), 150)`: 116 at 360x560, 128 at 600, 148 at 640, 150 on a Pixel 7 (the spare height goes into the gaps around the path). Below 600 px a two-line text grows upwards over the lower edge of my fire: while a move is picked nobody needs «до N». **Horizontal:** side padding 8, three gaps of 4, card width `floor((W - 16 - 12) / 4)` = 83 at 360, 96 on a Pixel 7 (412). Put these numbers into one pure `layoutFor(W, H)` with a test.
+**Vertical budget:** top bar 32, sun bar 22, opponent strip 44, jobs 62, my fire 60, hint line `hintH`, action bar 52, eight gaps of 4; the path is `2 x cardH + 4`. With `H` the visual viewport height: `hintH = 36` and `cardH = clamp(104, floor((H - 308 - hintH) / 2), 150)`: 108 at 360x560, 128 at 600, 148 at 640, 150 on a Pixel 7 (the spare height goes into the gaps around the path). **Horizontal:** side padding 8, three gaps of 4, card width `floor((W - 16 - 12) / 4)` = 83 at 360, 96 on a Pixel 7 (412). Put these numbers into one pure `layoutFor(W, H)` with a test.
 
-- **Top bar** (`top-bar`): the chip (`turn-chip`) `turnYours` / `turnTheirs` / `turnBot`, names through `shortName`; when `lastRound` and it is my turn, `lastRoundChip` in ember. Right: the score button (`btn-score`): me first, then the neighbour: both names (`shortName`) and both numbers, the leader's bold; opens the score sheet.
+- **Top bar** (`top-bar`): the chip (`turn-chip`) `turnYours` / `turnTheirs` / `turnBot`, names through `shortName`; when `lastRound` and it is my turn, `lastRoundChip` in ember. Right: the score button (`btn-score`): me first («Ти»; in hot seat my name), then the neighbour's name, and both numbers, the leader's bold; opens the score sheet.
 - **Sun bar** (`sun-bar`): the evening clock, drawn as in 10.6: a strip of sky with pine silhouettes, the sun at `x = 12 + (W - 24 - 40) * (1 - deckLeft / deckTotal)`, sinking as it goes; on the right the number `deckLeft` (aria `sunAria` with `plural(n, NOUNS.card)`). With `lastRound`: no sun, an afterglow, and the text `sunLast` / `sunLastYou`. Not a button.
-- **Opponent strip** (`opp-strip`, one button): `shortName`, five craft cells in order (`opp-<role>`: icon on the craft's colour, 22 px, with the count beside it, 15 px bold; a count of 0 is dimmed), then a spark with the number of jobs done. Opens the opponent sheet.
-- **Jobs** (`tasks`; cards `task-<id>`; an empty slot `task-empty-<i>` reads `taskSlotEmpty`): three `<JobCard>`s (10.5). The crew is a row of craft pips: solid as many as `covered(home, task)` says, the rest hollow. While a move is picked the pips are counted for `[...home, ...preview.come]`, so the call visibly fills them. A job whose whole crew I hold has the ember outline (`hot`), pulses softly and carries the tag `taskReady`. A job the neighbour could do with the people they already hold carries a small red dot (`theirs`, from `doable(tasks, their home)`). The two tags (`taskReady`, `taskThreat`) are drawn by the screen: 9 px Rubik 700, 13 px high, hanging from the middle of the card's lower edge (top at y 56, so that no pip is covered), above the path. Tap: 5.1 while a move is picked and the job is possible, otherwise the job sheet.
+- **Opponent strip** (`opp-strip`, one button): the name (longer than 8 letters: smaller, on two lines), five craft cells in order (`opp-<role>`: icon on the craft's colour, 22 px, with the count beside it, 15 px bold; a count of 0 is dimmed), then a spark with the number of jobs done. Opens the opponent sheet.
+- **Jobs** (`tasks`; cards `task-<id>`; an empty slot `task-empty-<i>` reads `taskSlotEmpty`): three `<JobCard>`s (10.5). The crew is a row of craft pips: solid as many as `covered(home, task)` says, the rest hollow. While a move is picked the pips are counted for `[...home, ...preview.come]`, so the call visibly fills them. A job whose whole crew I hold has the ember outline (`hot`), pulses softly and carries the tag `taskReady`. A job the neighbour could do with the people they already hold carries a small red dot (`theirs`, from `doable(tasks, their home)`). The two tags (`taskReady`, `taskThreat`) are drawn by the screen: 9 px Rubik 700, 13 px high, standing on the card's upper edge at the left, where they cover neither a pip nor the order disc of a raised card below. Tap: 5.1 while a move is picked and the job is possible, otherwise the job sheet.
 - **The path** (`row`; places `row-slot-<i>`, `i` = 0..7; a card inside is `card-<id>`): eight fixed places filled in order of arrival; after any change the cards close ranks (slide, 200 ms). Person card: 10.4. Cake: 10.5. When the path holds 8 and cards are still coming (`deckLeft > 0`), the card in place 0 carries the small tag `rowOldest`. A card that arrived since my last turn carries the ribbon `cardNew` (5.4).
 - **My fire** (`my-home`; cells `home-<role>`): five craft cells, each a button 64x60: the craft icon on its colour with the ornament under it, my count (20 px, bold), and `capShort` («до 3», from `callMax`) under it. A cell whose craft is on the path has a brighter outline; tapping it is the same as tapping a person of that craft on the path; a long press opens the craft sheet. The cells fill the panel, as in the sketch; how many seats are taken stands in the action bar.
 - **Hint line** (`hint-line`): 13 px; which text when: 5.1.

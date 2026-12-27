@@ -9,7 +9,7 @@ export const MAX_W = 430;
 
 export interface GameLayout {
   W: number; H: number;
-  hintH: number;          // the hint line: two lines from 600 px of height up
+  hintH: number;          // the hint line: always room for two lines, so that it never covers my fire
   cardW: number; cardH: number;
   jobW: number; jobH: number;
   cellW: number;          // a craft cell of my fire
@@ -20,7 +20,7 @@ const clamp = (lo: number, x: number, hi: number): number => Math.max(lo, Math.m
 export function layoutFor(W: number, H: number): GameLayout {
   const w = Math.min(W, MAX_W);
   const inner = w - 2 * SIDE;
-  const hintH = H >= 600 ? 36 : 20;
+  const hintH = 36;
   const cardH = clamp(104, Math.floor((H - FIXED - hintH) / 2), 150);
   const cardW = Math.floor((inner - 3 * ZONE.gap) / 4);
   const spare = Math.max(0, H - FIXED - hintH - 2 * cardH);

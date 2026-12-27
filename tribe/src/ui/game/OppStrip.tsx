@@ -1,7 +1,7 @@
 // The opponent's fire in one line: how many of each craft, how many jobs done (docs/PLAN.md 4.3).
 import type { ReactElement } from 'react';
 import { CraftChip, Icon } from '../../art/theme';
-import { fmt, shortName, UK } from '../../content/theme/uk';
+import { fmt, UK } from '../../content/theme/uk';
 import { countRoles } from '../../engine/rules';
 import { ROLES, type Camp, type Role } from '../../shared/types';
 
@@ -9,7 +9,7 @@ export function OppStrip({ camp, name, bump, onOpen }: { camp: Camp; name: strin
   const n = countRoles(camp.home);
   return (
     <button type="button" className="g-opp" data-testid="opp-strip" onClick={onOpen} aria-label={fmt(UK.oppAria, { name })}>
-      <span className="g-opp-name">{shortName(name)}</span>
+      <span className={'g-opp-name' + ([...name].length > 8 ? ' long' : '')}>{name}</span>
       {ROLES.map((r) => (
         <span key={r} className={'g-oc' + (n[r] ? '' : ' zero')} data-testid={`opp-${r}`}>
           <CraftChip role={r} size={20} />

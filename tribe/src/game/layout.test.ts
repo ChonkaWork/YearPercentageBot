@@ -5,7 +5,7 @@ const total = (W: number, H: number): number => { const L = layoutFor(W, H); ret
 
 describe('layout', () => {
   it('the sizes of PLAN 4.3', () => {
-    expect(layoutFor(360, 560)).toMatchObject({ hintH: 20, cardH: 116, cardW: 83 });
+    expect(layoutFor(360, 560)).toMatchObject({ hintH: 36, cardH: 108, cardW: 83 });
     expect(layoutFor(360, 600)).toMatchObject({ hintH: 36, cardH: 128, cardW: 83 });
     expect(layoutFor(360, 640)).toMatchObject({ hintH: 36, cardH: 148, cardW: 83, jobW: 112, jobH: 62, cellW: 64 });
     expect(layoutFor(412, 839)).toMatchObject({ hintH: 36, cardH: 150, cardW: 96 });
