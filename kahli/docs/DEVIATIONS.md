@@ -11,3 +11,10 @@ Rules, numbers and copy (`rules.ts`, `uk.ts`, `types.ts`, `wire.ts`, the engine 
 5. **Hot seat, wall phase:** the session's `seat` is the first seat with a `toPlace` (5.6), so after a place the view switches to the other seat when it also waits.
 6. **Test-only additions:** `server/testkit.ts` drives the wall phase too (`botIntent` answers a `place`); `e2e/step0.spec.ts` is the step-0 smoke (two phones with a hub restart and a reload on both stoves, and the six local URL shortcuts). It uses two own hubs on `E2E_PORT + 1` and `+ 2` (4296 and 4297 by default).
 7. **Title stub:** `hints-toggle` writes `off` / `on` to `kahli.hints`; WS-C owns the real format of that key and replaces the stub.
+
+## WS-A (art and the table)
+
+8. **Art follows the approved sketch, not the numbers of 10.2.** Motif shapes (bird, flower, deer, fish, vase), frames (inset 5, stroke 1.2; rope 1.7; the wavy frame is a real wave path; the vase frame is two thin lines), the glaze (white sheen 36% along the diagonal, a dark lower-right edge up to 24%, one highlight ellipse at 42%) and the body (corners moved by about ±0.55 px, radius 5) are those of `kahli-plytky.png`. The picture turn is ±2.5° (spec ±3°). The faint (empty stove) tile uses the glaze colour at 50% (cream: `#fff8e8` at 75%, so that it shows on clay). The rooster is the sketch's token.
+9. **`my-score` lives in the top bar**, next to the opponent's, as in the sketch (`kahli-ekran.png`), not in the shard zone; the shard row's right side holds its label and the running penalty (`penalty`). Tile sizes in the opponent miniature follow the strip height (8 px and up) instead of a fixed 9 px.
+10. **Vertical budget.** Zone heights are tighter than 3.3 (top bar 28, trays with a 14 px label line, middle 46, action bar 50, shard block 46) so that rows keep 44 px at 360x560; `P = clamp(36, floor((H - 340) / 5), 50)` as written.
+11. **`btn-bag`** is a 44x44 button whose visible chip is 44x24 on the trays' label line; its box reaches 20 px up into the corner of the opponent strip.
