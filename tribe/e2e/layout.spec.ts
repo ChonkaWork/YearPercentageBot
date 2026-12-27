@@ -21,7 +21,8 @@ const noOtherRooms = (page: Page): Promise<void> => page.routeWebSocket(/\/ws/, 
   hub.onMessage((m) => { const f = JSON.parse(String(m)) as { t: string; open?: unknown[] }; if (f.t === 'rooms') f.open = []; ws.send(JSON.stringify(f)); });
 });
 const noVScroll = async (page: Page, where: string): Promise<void> => {
-  expect(await page.getByTestId(ID.game).evaluate((s) => [document.documentElement.scrollHeight <= innerHeight + 1, s.scrollHeight <= s.clientHeight + 1]), `${where}: vertical scroll`).toEqual([true, true]);
+  // polled: the screen is measured again a frame after the phone was turned or resized
+  await expect.poll(() => page.getByTestId(ID.game).evaluate((s) => [document.documentElement.scrollHeight - innerHeight, s.scrollHeight - s.clientHeight].map((d) => Math.max(0, d - 1))), { message: `${where}: vertical scroll`, timeout: 2000 }).toEqual([0, 0]);
   await onScreen(page, 'action-bar', where);
 };
 
@@ -72,7 +73,7 @@ for (const tag of ['@small', '@portrait']) {
 
   test(`game, a pick, every sheet, the last round ${tag}`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('tribe.howto', '1'));
-    await startFromTitle(page, 'greedy', 'debug&botdelay=0&seed=9');
+    await startFromTitle(page, 'greedy', 'debug&botdelay=0&seed=5');
     await ready(page);
     await dbg(page, (api) => api.ui.motion(false));
     for (const size of sizes(tag)) {

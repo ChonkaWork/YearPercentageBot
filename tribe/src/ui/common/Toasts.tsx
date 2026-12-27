@@ -1,10 +1,15 @@
 import { useEffect, type ReactElement } from 'react';
 import { useApp, type Toast } from '../../state/store';
 
+/** When a toast was first seen. A playback takes it off the screen, but its three seconds keep running: otherwise «the evening begins» comes back turns later. */
+const seenAt = new Map<Toast['id'], number>();
+
 function One({ t }: { t: Toast }): ReactElement {
   const dismiss = useApp((s) => s.dismissToast);
   useEffect(() => {
-    const id = setTimeout(() => dismiss(t.id), 3000);
+    const first = seenAt.get(t.id) ?? Date.now();
+    seenAt.set(t.id, first);
+    const id = setTimeout(() => { seenAt.delete(t.id); dismiss(t.id); }, Math.max(0, 3000 - (Date.now() - first)));
     return () => clearTimeout(id);
   }, [t.id, dismiss]);
   return <div className={'toast ' + t.kind} data-testid="toast" role={t.kind === 'error' ? 'alert' : 'status'}>{t.text}</div>;

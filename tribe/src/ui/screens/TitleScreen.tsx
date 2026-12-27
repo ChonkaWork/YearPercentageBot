@@ -68,7 +68,7 @@ export function TitleScreen(): ReactElement {
       </label>
 
       <section className="panel">
-        <h2>{UK.openRooms}</h2>
+        {rooms.length === 0 ? <h2>{UK.openRooms}</h2> : null}
         {online && rooms.length === 0 ? <p className="note">{UK.noOpenRooms}</p> : null}
         <div className="join-row">
           <label className="field">{UK.codeLabel}

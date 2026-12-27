@@ -31,8 +31,12 @@ async function untilJob(a: Page, b: Page): Promise<{ mover: Page; other: Page; i
   throw new Error('no job came up');
 }
 
+/** How many of the crew are seen on the path: a card that is still walking has its place already, but is hidden in it. */
 const onRow = (page: Page, crew: CardId[]): Promise<number> =>
-  page.evaluate((ids) => ids.filter((id) => document.querySelector(`[data-testid="row"] [data-testid="card-${id}"]`)).length, crew);
+  page.evaluate((ids) => ids.filter((id) => {
+    const card = document.querySelector(`[data-testid="row"] [data-testid="card-${id}"]`);
+    return card && getComputedStyle(card).visibility === 'visible';
+  }).length, crew);
 
 test('the crew walks back one by one, a tap skips, a reload replays nothing', async ({ browser }) => {
   const { a, b, close } = await seatTwo(browser);

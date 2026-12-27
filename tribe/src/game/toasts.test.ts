@@ -5,7 +5,7 @@ import { newGame } from '../engine/engine';
 import { viewFor } from '../engine/view';
 import type { Snapshot } from '../shared/session';
 import type { GameView, LogEntry, Seat } from '../shared/types';
-import { IDLE_SNAPSHOT, useApp } from '../state/store';
+import { IDLE_SNAPSHOT, useApp, type PlayStep } from '../state/store';
 import { snapshotHooks } from './sessionHost';
 import { installToasts, toastsFor } from './toasts';
 
@@ -72,7 +72,7 @@ describe('installToasts', () => {
   it('waits for the end of the playback before «your turn»', () => {
     expect(snapshotHooks).toHaveLength(1);
     step(snap(theirs), snap(mine));
-    useApp.getState().setPlay({ table: null as never, entry: null as never });
+    useApp.getState().setPlay({} as PlayStep);
     vi.runAllTimers();
     expect(shown()).toEqual([]);
     expect(vibrate).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ describe('installToasts', () => {
   });
   it('says nothing over the end of the game', () => {
     step(snap(theirs), snap(mine));
-    useApp.getState().setPlay({ table: null as never, entry: null as never });
+    useApp.getState().setPlay({} as PlayStep);
     vi.runAllTimers();
     step(snap(mine), snap(view({ phase: 'done', yourTurn: false })));
     useApp.getState().setPlay(null);
