@@ -134,7 +134,7 @@ export function allCards(s: GameState): CardId[] {
   return [...s.deck, ...s.row, ...s.gone, ...s.camps[0].home, ...s.camps[1].home];
 }
 
-const TITLE_BANDS = [10, 20, 30, 40];     // below 10 → 0, below 20 → 1, ... 40 and more → 4 (UK.titles)
+const TITLE_BANDS = [15, 25, 35, 45];     // below 15 → 0, below 25 → 1, ... 45 and more → 4 (UK.titles)
 
 export function resultOf(_rules: Rules, s: GameState): Result {
   const side = (c: Camp): SeatScore => ({ score: c.score, tasks: c.done.slice(), people: c.home.length });
