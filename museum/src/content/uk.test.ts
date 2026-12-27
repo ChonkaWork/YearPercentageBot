@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { guideFor, points } from '../ai/guide.ts';
 import { stepsOf, type Step } from '../engine/replay.ts';
-import { must, scene } from '../engine/testkit.ts';
+import { previewIntent } from '../engine/preview.ts';
+import { must, playing, scene } from '../engine/testkit.ts';
 import { viewFor } from '../engine/view.ts';
 import { chooseIntent, chooseToss } from '../ai/bot.ts';
 import { begin } from '../engine/testkit.ts';
 import { newGame } from '../engine/engine.ts';
-import { HALLS, KEEPERS, LEVELS, NIGHTS, other, type IntentError, type NightNo } from '../shared/types.ts';
+import { HALLS, KEEPERS, LEVELS, NIGHTS, other, type Hall, type Intent, type IntentError, type NightNo } from '../shared/types.ts';
 import { WIRE_LIMITS, type RoomError } from '../shared/wire.ts';
 import { CARDS, cardOf, OWN_CARD, RULES, startingDeck, storeroom } from './cards.ts';
 import { EVENTS } from './events.ts';
@@ -105,7 +106,7 @@ describe('everything fits its place at 360 px', () => {
   it('exhibits and halls', () => { for (const e of EXHIBITS) { fit('exhibitName', names.EXHIBIT_UK[e.id].name); fit('exhibitLine', exhibitLine(e.id)); } for (const h of HALLS) fit('hallPlate', names.HALL_UK[h].name.toUpperCase()); });
   it('buttons', () => {
     for (const t of [UK.btnPlayAll, UK.btnEnd, UK.btnPlay, UK.btnToss, UK.btnTossOff, UK.btnCancel, UK.btnSkip, UK.btnYes, UK.btnNo]) fit('button', t);
-    for (const t of [UK.btnCreate, UK.btnJoin, UK.btnResume, UK.btnBot, UK.btnHotseat, UK.btnHowTo, UK.btnReady, UK.btnStart, UK.btnBack, UK.btnEndAnyway, UK.btnAgainWon, UK.btnAgainLost, UK.btnAgainLast, UK.btnToTitle, UK.btnLeave, UK.btnStop, fmt(UK.btnBuy, { n: '9 монет' })]) fit('wide', t);
+    for (const t of [UK.btnCreate, UK.btnJoin, UK.btnResume, UK.btnBot, UK.btnHotseat, UK.btnHowTo, UK.btnReady, UK.btnStart, UK.btnBack, UK.btnEndAnyway, UK.btnAgainWon, UK.btnAgainLost, UK.btnAgainLast, UK.btnToTitle, UK.btnLeave, UK.btnStop, uk.buyText(9)]) fit('wide', t);
     for (const t of [UK.btnReadyWait, UK.btnStartWait]) fit('wait', fmt(t, { name: NAME }));
     for (const l of LEVELS) fit('level', names.LEVEL_UK[l].name); for (const t of Object.values(UK.helpTabs)) fit('tab', t);
   });
@@ -129,6 +130,17 @@ describe('everything fits its place at 360 px', () => {
     expect(v({ hands: [['mop'], []] })).toBe('Зіграй карти: торкнися кнопки «Зіграти все».'); expect(v({ hands: [['rag'], []], mess: [0, 0, 5] })).toBe('«Ганчірка»: торкнися карти, а тоді залу «Побут».'); expect(v({ night: 2, hands: [['rag'], []], mess: [0, 0, 5] })).toBe('«Ганчірка»: торкнися карти й вибери.');
     expect(v({ awake: { nature: ['boar', 0] }, pool: { str: 1 } })).toBe('Є 1 сила. Поклади на експонат: Кабан.'); expect(v({ awake: { nature: ['boar', 0] }, pool: { str: 9 } })).toBe('Є 9 сил. Вистачить, щоб повернути за скло: Кабан.'); expect(v({ night: 3, awake: { nature: ['boar', 0] }, pool: { str: 9 } })).toBe('Є 9 сил. Торкнися експоната, щоб покласти.');
     expect(v({ night: 2, turn: 1, hands: [['rag'], []] })).toBe('Ходить Андрій. Можеш підкинути одну карту.');
+  });
+});
+
+describe('a preview in words', () => {
+  it('says what a card would do before it is played', () => {
+    const say = (o: Parameters<typeof scene>[0], c: string, hall: Hall | null = null, toss = false): string => {
+      const s = scene(o); const i = playing(s, 0, c, hall); const r = previewIntent(viewFor(s, 0), 0, toss ? ({ ...i, t: 'toss' } as Intent) : i); return r.ok ? uk.previewText(r.preview, ['Оля', 'Андрій']) : r.error;
+    };
+    expect(say({ hands: [['mop'], []] }, 'mop')).toBe('+2 сили.'); expect(say({ hands: [['dustpan'], []], mess: [0, 0, 4] }, 'dustpan', 'home')).toBe('+1 сила, −1 безлад у Побуті.');
+    expect(say({ night: 3, hands: [['lamp'], []] }, 'lamp')).toBe('+2 сили, +1 карта.'); expect(say({ night: 2, turn: 1, hands: [['radio'], []] }, 'radio', null, true)).toBe('+1 сила, наступного ходу Оля має +2 сили.');
+    expect(uk.buyText(4)).toBe('Купити за 4 монети'); expect(uk.buyText(1)).toBe('Купити за 1 монету'); expect(uk.buyText(5)).toBe('Купити за 5 монет');
   });
 });
 

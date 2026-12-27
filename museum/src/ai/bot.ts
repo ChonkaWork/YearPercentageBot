@@ -28,7 +28,7 @@ export interface BotParams {
 export const BOT: BotParams = { fear: 3.6, ahead: 1.4, stay: 3, focus: 1.2, next: 0.55, coin: 0.8, tidy: 1.7, draw: 1.1, gift: 0.9, pep: 0.7, tossMin: -0.2 };
 /** The strongest weights found (docs/BALANCE.md 5): looks further ahead and buys less. Used for the hints of night 1, and to see
  *  how much room there is above the partner. */
-export const SHARP: BotParams = { fear: 2.6, ahead: 2.8, stay: 2.2, focus: 0.9, next: 0.65, coin: 0.5, tidy: 1.7, draw: 1.1, gift: 0.9, pep: 0.7, tossMin: 0.3 };
+export const SHARP: BotParams = { fear: 2.1, ahead: 2.8, stay: 2.2, focus: 0.9, next: 0.7, coin: 0.5, tidy: 3, draw: 1.1, gift: 0.6, pep: 1.07, tossMin: 0.3 };
 
 type Mess = Record<Hall, number>;
 type Halls = Record<Hall, number>;

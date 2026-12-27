@@ -13,7 +13,7 @@ export const EXHIBITS: readonly ExhibitDef[] = [
   { id: 'baba', hall: 'antiq', need: 10, from: 1, acts: [{ k: 'mess', n: 1, where: 'here' }] },
   { id: 'portrait', hall: 'antiq', need: 14, from: 1, acts: [{ k: 'coin', n: -1 }, { k: 'mess', n: 1, where: 'here' }] },
   { id: 'cannon', hall: 'antiq', need: 13, from: 3, acts: [{ k: 'mess', n: 2, where: 'tidiest' }] },
-  { id: 'jug', hall: 'antiq', need: 13, from: 5, acts: [{ k: 'mess', n: 2, where: 'tidiest' }] },
+  { id: 'jug', hall: 'antiq', need: 13, from: 5, acts: [{ k: 'drop', n: 1 }, { k: 'mess', n: 1, where: 'here' }] },
   // Побут
   { id: 'samovar', hall: 'home', need: 5, from: 1, acts: [{ k: 'mess', n: 1, where: 'here' }] },
   { id: 'phone', hall: 'home', need: 9, from: 1, acts: [{ k: 'mess', n: 1, where: 'tidiest' }] },

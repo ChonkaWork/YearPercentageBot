@@ -20,7 +20,8 @@ export interface Session {
   subscribe(fn: (s: Snapshot) => void): () => void;
   create(name: string): void;
   join(code: string, name: string): void;
-  /** `as`: hotseat only, the seat that acts when it is not the one in `seat` (the partner tosses a card over the table). */
+  /** `as`: local modes only, the seat that acts when it is not the one in `seat`. One phone: the partner tosses a card over the
+   *  table, both choose their caretakers. With the bot: the human chooses the bot's caretaker in the setup; nothing else. */
   send(intent: Intent, as?: Seat): void;
   leave(): void;
   dispose(): void;

@@ -3,7 +3,7 @@
 // The words of the game, few on purpose: зал · безлад · експонат · сила · монета · комора · рука, колода, скид · подія · хід;
 // later nights add: підкинути (2) · хист (3) · бадьорість, куняти (4) · помічник (5).
 // A player is addressed as «ти», in the present or the future tense, never in a past tense that would need a gender.
-import type { Act, Card, CardId, Effect, Forecast, GameView, Hall, LogEntry, NightNo, NightResult, Seat, SeatStats } from '../shared/types.ts';
+import type { Act, Card, CardId, Effect, Forecast, GameView, Hall, LogEntry, NightNo, NightResult, Preview, Seat, SeatStats } from '../shared/types.ts';
 import { HALLS } from '../shared/types.ts';
 import { rulesOf } from './nights.ts';
 import type { Guide } from '../ai/guide.ts';
@@ -145,7 +145,6 @@ export const UK = {
   btnEnd: 'Завершити хід',
   btnEndAnyway: 'Усе одно завершити',
   btnBuy: 'Купити за {n}',
-  btnPut: 'Покласти {str}',
   btnBack: 'Повернути за скло',
   btnToss: 'Підкинути',
   btnTossOff: 'Уже підкинуто',
@@ -470,6 +469,17 @@ export function stepText(step: Step, names: Names): string {
     if (x.k === 'knack' && x.who !== 'hnat') out.push(`Хист: ${KEEPER_UK[x.who].works}.`);
   }
   return out.join(' ');
+}
+
+/** «Купити за 4 монети». */
+export function buyText(cost: number): string { return fmt(UK.btnBuy, { n: plural(cost, ['монету', 'монети', 'монет']) }); }
+/** What a card or a toss would do, for the hint line while it is chosen and not yet played: «+3 сили», «−2 безлади у Побуті. Самовар за
+ *  склом!» Empty when nobody can know (it only draws). `preview` = `previewIntent(...)`. */
+export function previewText(preview: Preview, names: Names): string {
+  const text = joined(preview.entries.slice(1), names);
+  const draws = preview.draws > 0 ? signed(preview.draws, NOUNS.card) : '';
+  const all = [text, draws].filter(Boolean).join(', ');
+  return all === '' ? '' : `${cap(all)}.`;
 }
 
 // ---------- what now (docs/PLAN.md 3.3): one sentence for the hint line, always true, never empty ----------
