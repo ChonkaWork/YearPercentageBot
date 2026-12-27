@@ -15,7 +15,7 @@ export const HALL_UK: Record<Hall, { name: string; at: string; to: string }> = {
 export const KEEPER_UK: Record<Keeper, { name: string; short: string; job: string; about: string; knackName: string; knack: string; works: string }> = {
   stefa: { name: 'Пані Стефа', short: 'Стефа', job: 'прибиральниця', about: 'Пережила трьох директорів і один потоп.', knackName: 'Прибирання', knack: 'Твоє перше прибирання за хід сильніше на 1.', works: 'Стефа протирає ще раз' },
   hnat: { name: 'Дядько Гнат', short: 'Гнат', job: 'нічний сторож', about: 'Спить з одним відкритим оком. З котрим, не каже.', knackName: 'Варта', knack: 'Кожен твій хід починається з 1 сили.', works: 'Гнат суворо кашляє' },
-  maryana: { name: 'Мар\'яна', short: 'Мар\'яна', job: 'буфетниця', about: 'Знає, де що лежить і скільки воно коштує насправді.', knackName: 'Покупки', knack: 'Твоя перша покупка за хід дешевша на 1.', works: 'Мар\'яна домовляється про знижку' },
+  maryana: { name: 'Мар\'яна', short: 'Мар\'яна', job: 'буфетниця', about: 'Знає, де що лежить і скільки воно коштує насправді.', knackName: 'Покупки', knack: 'Твоя перша покупка за хід дешевша на 2.', works: 'Мар\'яна домовляється про знижку' },
   tymko: { name: 'Тимко', short: 'Тимко', job: 'практикант', about: 'Другий тиждень на роботі, а вже дали нічну.', knackName: 'Підмога', knack: 'Підкинеш карту партнерові, одразу візьмеш нову.', works: 'Тимко вже біжить по наступну' },
 };
 

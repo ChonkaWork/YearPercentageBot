@@ -41,7 +41,7 @@ function parse(argv: string[]): Args {
       case '--levels': a.levels = v().split(',') as Level[]; break;
       case '--jobs': a.jobs = Number(v()); break;
       case '--pairs': a.pairs = v().split(','); break;
-      case '--set': a.set = v().split(','); break;
+      case '--set': a.set = [...a.set, ...v().split(',')]; break;
       case '--bot': for (const p of v().split(',')) { const [k, x] = p.split('='); (a.bot as Record<string, number>)[k] = Number(x); } break;
       case '--cards': a.cards = true; break;
       case '--only': a.only = v().split(','); break;

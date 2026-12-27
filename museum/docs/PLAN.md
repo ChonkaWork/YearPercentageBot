@@ -73,7 +73,7 @@ A nuisance can push strength or coins below zero; the first ones of the turn the
 |---|---|---|
 | 1 «Перше чергування» | the goal | nothing new |
 | 2 «Удвох веселіше» | **toss a card** | Once in each turn of the partner you may play one card from your hand for them. All of it works for the caretaker on turn; «партнеру» on it then means the one who tossed ◆. It goes to your discard pile and you have one card fewer in your next turn. |
-| 3 «У кожного свій хист» | **abilities**, cards with «або» | They work by themselves. Стефа: the first tidying of her turn takes 1 more. Гнат: 1 strength at the start of every turn. Мар'яна: the first purchase of a turn costs 1 less (never below 1). Тимко: draws a new card when he tosses one. |
+| 3 «У кожного свій хист» | **abilities**, cards with «або» | They work by themselves. Стефа: the first tidying of her turn takes 1 more. Гнат: 1 strength at the start of every turn. Мар'яна: the first purchase of a turn costs 2 less (never below 1). Тимко: draws a new card when he tosses one. |
 | 4 «Третя година ночі» | **pep** | 5 each at the start, never more. At 0 the caretaker dozes off: +1 disorder in every hall, and pep is 5 again ◆. |
 | 5 «Кіт виходить на зміну» | **helpers** | They stay on the table and work at once and at the start of every turn of their owner. Tossed, a helper works once and goes to the discard pile. |
 | 6 «Мамонт шукає вихід» | **the mammoth** | walks as in 2.3 A4. When he goes back, the hall where he stands loses 3 disorder. |
@@ -213,7 +213,7 @@ The page may scroll; the button is pinned to the bottom.
 | Night | Scene |
 |---|---|
 | 2 | «Швабра» flies from the lower hand (label «Ти») to the upper one; «+2 сили» rises on the boar, his bar fills, the glass dome drops |
-| 3 | my caretaker (the one I play) does the trick: Стефа wipes twice (−1, −1); Гнат coughs, +1 сила; Мар'яна: a price tag 4 turns to 3; Тимко tosses a card and a new one slides in |
+| 3 | my caretaker (the one I play) does the trick: Стефа wipes twice (−1, −1); Гнат coughs, +1 сила; Мар'яна: a price tag 5 turns to 3; Тимко tosses a card and a new one slides in |
 | 4 | five bulbs go out one after another, the caretaker nods off («хррр»), a dust cloud pops up in each of three small meters, the bulbs light again |
 | 5 | the cat card slides out of the hand onto the table and stretches; two turns pass (a clock hand jumps twice), each time a dust cloud disappears |
 | 6 | the mammoth squeezes through three doors in a circle and leaves a dust cloud behind each |

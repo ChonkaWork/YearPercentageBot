@@ -1,4 +1,4 @@
-// What an intent would do, before it is done, and what the museum could do next (docs/PLAN.md 7.4). Both run the real engine on
+// What an intent would do, before it is done, and what the museum could do next (docs/PLAN.md 7.1). Both run the real engine on
 // a stand-in for the hidden decks, so a preview can never disagree with the rules; what nobody can know is left out.
 import { eventDeck } from '../content/events.ts';
 import { HALLS, other } from '../shared/types.ts';

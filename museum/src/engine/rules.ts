@@ -1,6 +1,6 @@
 // Questions about the table that the engine, the bot and the UI ask alike. Everything here works on a GameState and on a
-// GameView, so the UI never has to repeat a rule (docs/PLAN.md 7.3).
-import { cardOf, needsChoice, needsHall } from '../content/cards.ts';
+// GameView, so the UI never has to repeat a rule (docs/PLAN.md 7.1).
+import { cardOf, needsChoice, needsHall, RULES } from '../content/cards.ts';
 import { isOpen, rulesOf } from '../content/nights.ts';
 import { HALLS, KEEPERS, LEVELS, NIGHTS, other, SPOTS } from '../shared/types.ts';
 import type { Awake, Campaign, Card, CardId, Hall, Intent, IntentError, Keeper, NightRules, Phase, Roam, Seat, Setup, Spot } from '../shared/types.ts';
@@ -27,7 +27,7 @@ export function messiest(t: Pick<Table, 'halls'>): Hall { return HALLS.reduce((a
 /** What a card of the storeroom costs the caretaker on turn now (Мар'яна buys her first card cheaper). */
 export function costNow(t: Table, c: CardId): number {
   const cost = cardOf(c).cost;
-  return t.players[t.turn].who === 'maryana' && t.knack && rulesFor(t).knack ? Math.max(1, cost - 1) : cost;
+  return t.players[t.turn].who === 'maryana' && t.knack && rulesFor(t).knack ? Math.max(1, cost - RULES.discount) : cost;
 }
 
 /** Why an intent is refused, or null when it is legal. The engine checks with this and nothing else. */

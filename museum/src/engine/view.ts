@@ -1,4 +1,4 @@
-// What a phone receives (docs/PLAN.md 7.3): everything except the seed, the generator, who still sleeps, and the order of any
+// What a phone receives (docs/PLAN.md 7.1): everything except the seed, the generator, who still sleeps, and the order of any
 // deck. What is IN a deck is sent, sorted, because anybody could count it. Both seats get the same picture; only `you` and
 // `yourTurn` differ.
 import { RULES } from '../content/cards.ts';

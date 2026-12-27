@@ -1,5 +1,5 @@
 // Is this object a game the engine could have produced? Used before a saved game is trusted: by the hub's store and by the
-// local session (docs/PLAN.md 8, 9.1). Never throws.
+// local session (docs/PLAN.md 7.3, 8.1). Never throws.
 import { cardOf, isCard, RULES, startingDeck, storeroom } from '../content/cards.ts';
 import { eventDeck, isEvent } from '../content/events.ts';
 import { exhibitOf, isExhibit } from '../content/exhibits.ts';

@@ -1,4 +1,4 @@
-// The sixteen exhibits as data (docs/PLAN.md 2.9): five of each hall and the mammoth who walks. Names and characters: uk.ts.
+// The sixteen exhibits as data (docs/PLAN.md 2.6): five of each hall and the mammoth who walks. Names and characters: uk.ts.
 import type { ExhibitDef, ExhibitId, Hall, NightNo } from '../shared/types.ts';
 
 export const EXHIBITS: readonly ExhibitDef[] = [

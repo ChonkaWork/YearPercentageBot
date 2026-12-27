@@ -1,14 +1,14 @@
-// The six nights and the three levels as data (docs/PLAN.md 2.11, 2.12).
+// The six nights and the three levels as data (docs/PLAN.md 2.8).
 import type { Campaign, Level, LevelDef, NightDef, NightNo, NightRules } from '../shared/types.ts';
 import { LEVELS, NIGHTS } from '../shared/types.ts';
 
 export const NIGHT_DEFS: readonly NightDef[] = [
   { id: 1, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 0, mess: 0, calm: 1, loud: 0 },
   { id: 2, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 2, mess: 0, calm: 3, loud: 0 },
-  { id: 3, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 4, mess: 1, calm: 0, loud: 1 },
-  { id: 4, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 5, mess: 1, calm: 0, loud: 2 },
-  { id: 5, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 4, mess: 0, calm: 0, loud: 1 },
-  { id: 6, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: 'mammoth', need: 0, mess: 0, calm: 5, loud: 0 },
+  { id: 3, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 4, mess: 1, calm: 0, loud: 2 },
+  { id: 4, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 6, mess: 1, calm: 0, loud: 2 },
+  { id: 5, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 5, mess: 0, calm: 0, loud: 1 },
+  { id: 6, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: 'mammoth', need: 0, mess: 0, calm: 4, loud: 0 },
 ];
 export const LEVEL_DEFS: Record<Level, LevelDef> = {
   easy: { id: 'easy', need: -2, mess: 0, limit: 10, calm: 2, loud: 0 },

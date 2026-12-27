@@ -1,4 +1,4 @@
-// The thirteen night events as data (docs/PLAN.md 2.10): one is turned over at the start of every turn.
+// The thirteen night events as data (docs/PLAN.md 2.7): one is turned over at the start of every turn.
 import type { EventDef, EventId, NightRules } from '../shared/types.ts';
 
 export const EVENTS: readonly EventDef[] = [

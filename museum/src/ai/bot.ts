@@ -1,4 +1,4 @@
-// The partner bot (docs/PLAN.md 11). It decides from the view of its own seat, so it knows exactly what a person in its place
+// The partner bot (docs/PLAN.md 8.2). It decides from the view of its own seat, so it knows exactly what a person in its place
 // knows, and it only ever acts for its own seat. Deterministic, a few hundred microseconds a decision.
 //   chooseIntent(view)  its next intent when it is on turn
 //   chooseToss(view)    a card it wants to toss to the caretaker on turn, or null
@@ -174,7 +174,7 @@ interface Buy { value: number; slots: number[] }
 /** The best set of open cards for `coins`. */
 function planBuy(s: Sit, coins: number, avg: number): Buy {
   const open = s.v.store.open.flatMap((c, slot) => (c ? [{ slot, cost: cardOf(c.c).cost, gain: gainOf(s, c.c, avg) }] : [])).filter((x) => x.gain > 0.3);
-  const cheaper = s.v.players[s.me].who === 'maryana' && s.r.knack && s.v.knack ? 1 : 0;
+  const cheaper = s.v.players[s.me].who === 'maryana' && s.r.knack && s.v.knack ? RULES.discount : 0;
   let best: Buy = { value: 0, slots: [] };
   for (let mask = 1; mask < 1 << open.length; mask++) {
     const set = open.filter((_, i) => mask & (1 << i));

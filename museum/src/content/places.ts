@@ -1,4 +1,4 @@
-// Where names and lines stand on the smallest phone, 360 px wide (docs/PLAN.md 4.4). The components take their widths, sizes and
+// Where names and lines stand on the smallest phone, 360 px wide (docs/PLAN.md 4). The components take their widths, sizes and
 // numbers of lines from here, and uk.test.ts proves that every text of the game fits. Change a number here and the test tells
 // whether something falls out.
 import type { Place } from './fit.ts';

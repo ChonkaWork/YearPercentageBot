@@ -1,4 +1,4 @@
-// The 27 cards as data (docs/PLAN.md 2.8). Names are in uk.ts, and the line on a card is written from the data by `cardLine`.
+// The 27 cards as data (docs/PLAN.md 2.5). Names are in uk.ts, and the line on a card is written from the data by `cardLine`.
 import type { Card, CardDef, CardId, Hall, Keeper, NightNo } from '../shared/types.ts';
 
 const HAND = 5;
@@ -6,6 +6,7 @@ const HAND = 5;
 export const RULES = {
   hand: HAND,                   // cards drawn at the end of a turn
   open: 4,                      // cards lying open in the storeroom
+  discount: 2,                  // night 3+: what Мар'яна's first purchase of a turn costs less
   tidyBack: 3,                  // disorder that goes when an exhibit is behind the glass again
   pepMax: 5,                    // night 4+
   dozeMess: 1,                  // disorder in every hall when somebody dozes off

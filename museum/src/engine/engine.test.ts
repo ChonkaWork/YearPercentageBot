@@ -261,8 +261,10 @@ describe('night 3: abilities', () => {
   it('Гнат: one strength at the start of a turn', () => { expect(must(scene({ night: 3 }), 0, { t: 'end' }).pool.str).toBe(1); expect(must(scene({ night: 2 }), 0, { t: 'end' }).pool.str).toBe(0); });
   it('Мар\'яна: the first purchase of a turn is cheaper', () => {
     let s = scene({ night: 3, who: ['maryana', 'hnat'], knack: true, pool: { coins: 7 }, open: ['broom', 'broom', null, null] });
-    s = must(s, 0, { t: 'buy', slot: 0 }); expect(s.pool.coins).toBe(4); expect(refusal(must(s, 0, { t: 'buy', slot: 1 }), 0, { t: 'buy', slot: 1 })).toBe('no_slot');
-    expect(must(s, 0, { t: 'buy', slot: 1 }).pool.coins).toBe(0);
+    s = must(s, 0, { t: 'buy', slot: 0 }); expect(s.pool.coins).toBe(5); expect(refusal(must(s, 0, { t: 'buy', slot: 1 }), 0, { t: 'buy', slot: 1 })).toBe('no_slot');
+    expect(must(s, 0, { t: 'buy', slot: 1 }).pool.coins).toBe(1);                                            // only the first one
+    s = scene({ night: 3, who: ['maryana', 'hnat'], knack: true, pool: { coins: 1 }, open: ['ledger', null, null, null] });
+    expect(must(s, 0, { t: 'buy', slot: 0 }).pool.coins).toBe(0);                                            // never below 1
   });
   it('Тимко: a new card for a tossed one', () => {
     let s = scene({ night: 3, who: ['tymko', 'hnat'], turn: 1, hands: [['mop', 'mop'], []] });
