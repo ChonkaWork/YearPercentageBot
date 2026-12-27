@@ -25,14 +25,14 @@ export function applyEntry(t: Shown, e: LogEntry): Shown {
     return hall(at, (x) => ({ awake: x.awake ? { ...x.awake, ...f } : null }));
   };
   switch (e.k) {
-    case 'night': case 'aide': case 'won': case 'lost': return t;
+    case 'night': case 'dawn': case 'aide': case 'won': case 'lost': return t;
     case 'knack': return e.who === 'stefa' || e.who === 'maryana' ? { ...t, knack: false } : t;
     case 'doze': return player(e.who, () => ({ pep: e.now }));
     case 'turn': {
       const n = player(e.seat, () => ({ gift: { coin: 0, str: 0, draw: 0 } }));
       return { ...n, turn: e.seat, turnNo: e.turn, pool: { coins: e.coins, str: e.str }, tossed: false, knack: rulesFor(t).knack && ONCE.includes(n.players[e.seat].who) };
     }
-    case 'late': return { ...t, events: { left: eventDeck(t.setup.night, 0, true).sort(), now: null, late: true } };
+    case 'late': return { ...t, events: { left: eventDeck(rulesFor(t), true).sort(), now: null, late: true } };
     case 'event': { const left = t.events.left.slice(); left.splice(left.indexOf(e.id), 1); return { ...t, events: { ...t.events, left, now: e.id } }; }
     case 'act': return exhibit(e.at, { fresh: false });
     case 'walk': return t.roam ? { ...t, roam: { ...t.roam, hall: e.hall, fresh: false } } : t;
@@ -77,10 +77,10 @@ export function entriesBetween(prev: GameView | null, next: GameView): LogEntry[
 }
 
 /** Splits a run of entries into the steps of the playback: one step = one thing that happens and everything that follows from
- *  it. Step heads: `turn`, `late`, `event`, `act`, `walk`, `wake`, `aide`, `knack` (a ability at the start of a turn), `play`,
+ *  it. Step heads: `turn`, `dawn`, `late`, `event`, `act`, `walk`, `wake`, `aide`, `knack` (a ability at the start of a turn), `play`,
  *  `toss`, `buy`, `calm`, `end`, `won`, `lost`. */
 export interface Step { head: LogEntry; then: LogEntry[] }
-const HEADS: readonly LogEntry['k'][] = ['night', 'turn', 'late', 'event', 'act', 'walk', 'wake', 'aide', 'play', 'toss', 'buy', 'calm', 'end', 'won', 'lost'];
+const HEADS: readonly LogEntry['k'][] = ['night', 'turn', 'dawn', 'late', 'event', 'act', 'walk', 'wake', 'aide', 'play', 'toss', 'buy', 'calm', 'end', 'won', 'lost'];
 export function stepsOf(entries: readonly LogEntry[]): Step[] {
   const steps: Step[] = [];
   for (const e of entries) {
@@ -90,4 +90,4 @@ export function stepsOf(entries: readonly LogEntry[]): Step[] {
   return steps;
 }
 /** Is this step part of the danger phase? (Shown big and slow; everything else is quick.) */
-export function isDanger(s: Step): boolean { return s.head.k === 'late' || s.head.k === 'event' || s.head.k === 'act' || s.head.k === 'walk' || s.head.k === 'wake'; }
+export function isDanger(s: Step): boolean { return s.head.k === 'dawn' || s.head.k === 'late' || s.head.k === 'event' || s.head.k === 'act' || s.head.k === 'walk' || s.head.k === 'wake'; }

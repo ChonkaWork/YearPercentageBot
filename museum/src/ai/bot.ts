@@ -68,8 +68,9 @@ function situation(v: GameView, p: BotParams): Sit {
   const r = rulesFor(v); const flow = zero();
   for (const h of HALLS) { const e = v.halls[h].awake; if (e) for (const a of exhibitOf(e.id).acts) actFlow(a, h, flow, 1); }
   if (v.roam) for (const h of HALLS) for (const a of exhibitOf(v.roam.id).acts) actFlow(a, h, flow, HALLS.indexOf(h) === (HALLS.indexOf(v.roam.hall) + 1) % 3 ? 0.6 : 0.3);
-  const events = v.events.left.length > 0 ? v.events.left : eventDeck(v.setup.night, 0, true);
+  const events = v.events.left.length > 0 ? v.events.left : eventDeck(r, true);
   for (const id of events) for (const a of eventOf(id).acts) actFlow(a, null, flow, 1 / events.length);
+  if (v.turnNo >= RULES.dawn - 2) for (const h of HALLS) flow[h] += 1;
   // how long the night will still take: the strength that is missing against the strength the two decks give
   let work = v.roam ? v.roam.need - v.roam.put : 0;
   for (const h of HALLS) {
@@ -119,7 +120,7 @@ function planStrength(s: Sit, str: number, from: Mess): Plan {
       const hall = x === 'roam' ? v.roam!.hall : x;
       // all strength counts the same in the end; what matters is who goes first: much harm for little strength
       const asleep = x === 'roam' ? 0 : v.halls[x].asleep;
-      const part = n / (e.need - e.put); const rid = (harms[x] - (asleep > 0 ? s.p.next : 0)) * s.p.stay;
+      const part = n / (e.need - e.put); const rid = Math.max(-0.1, harms[x] - (asleep > 0 ? s.p.next : 0)) * s.p.stay;   // never so little that it would let the night drag on
       value += n + rid * (rid > 0 ? Math.pow(part, s.p.focus) : part);
       if (part === 1) { backs += 1; m[hall] = Math.max(0, m[hall] - RULES.tidyBack); }
     }

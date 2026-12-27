@@ -1,0 +1,12 @@
+{
+  "name": "Руками не чіпати",
+  "short_name": "Не чіпати",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2A1C14",
+  "theme_color": "#2A1C14",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

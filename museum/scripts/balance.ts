@@ -8,7 +8,7 @@
 //   npm run sim -- --bot fear=2,focus=1.2            other weights for both bots
 //   npm run sim -- --cards                           for every storeroom card: never bought, and always bought, against the bot's choice
 //   npm run sim -- --campaign 40                     whole campaigns, night by night, until night 6 is won
-//   npm run sim -- --policy random|greedy|noToss     how the two play (default bot)
+//   npm run sim -- --policy random|greedy|guide|noToss|noBuy    how the two play (default bot; guide follows the hints; noBuy never opens the storeroom)
 //   npm run sim -- --base 100000                     other deals
 //   npm run sim -- --md                              print the tables as markdown only
 import { spawn } from 'node:child_process';
@@ -19,6 +19,7 @@ import { EXHIBITS } from '../src/content/exhibits.ts';
 import { LEVEL_DEFS, NIGHT_DEFS, STARS } from '../src/content/nights.ts';
 import { applyIntent, newGame } from '../src/engine/engine.ts';
 import { allCards, plausibleGame } from '../src/engine/plausible.ts';
+import { followGuide } from '../src/engine/guide.ts';
 import { forecast } from '../src/engine/preview.ts';
 import { costNow, movesOf } from '../src/engine/rules.ts';
 import { viewFor } from '../src/engine/view.ts';
@@ -27,7 +28,7 @@ import { HALLS, KEEPERS, other, type Campaign, type GameState, type Hall, type I
 
 // ---------- options ----------
 
-type Policy = 'bot' | 'random' | 'greedy' | 'noToss';
+type Policy = 'bot' | 'random' | 'greedy' | 'noToss' | 'noBuy' | 'guide';
 interface Args { games: number; nights: NightNo[]; levels: Level[]; jobs: number; pairs: string[]; set: string[]; bot: Partial<BotParams>; cards: boolean; only: string[] | null; campaign: number; policy: Policy; base: number; md: boolean; part: string | null; ban: string | null; love: string | null }
 function parse(argv: string[]): Args {
   const a: Args = { games: 600, nights: [1, 2, 3, 4, 5, 6], levels: ['normal'], jobs: 2, pairs: [], set: [], bot: {}, cards: false, only: null, campaign: 0, policy: 'bot', base: 0, md: false, part: null, ban: null, love: null };
@@ -73,6 +74,8 @@ for (const s of args.set) {
 // ---------- time: every number here is a guess, nobody has played yet ----------
 /** Seconds: to look at the table; to play all plain cards; per card with a choice, per exhibit, per purchase, per toss; to end the turn; and the museum's steps. */
 const SECS = { look: 10, plain: 3, choice: 5, calm: 3, buy: 9, toss: 7, end: 3, event: 3, act: 2, start: 60 } as const;
+/** Seconds a turn for reading what is still new: everything on night 1, a few cards later. */
+const READ = [10, 4, 4, 4, 4, 4] as const;
 
 // ---------- one night ----------
 
@@ -103,7 +106,9 @@ function decide(s: GameState, seat: Seat, rnd: () => number, mods: Mods, row: Ro
   let view = viewFor(s, seat);
   if (args.policy === 'random') { const m = movesOf(view, seat); return m[Math.floor(rnd() * m.length)]; }
   if (args.policy === 'greedy') return greedy(s, seat);
+  if (args.policy === 'guide') return followGuide(s);
   if (mods.ban) view = { ...view, store: { ...view.store, open: view.store.open.map((c) => (c?.c === mods.ban ? null : c)) } };
+  if (args.policy === 'noBuy') view = { ...view, store: { ...view.store, open: view.store.open.map(() => null) } };
   const t0 = performance.now();
   const i = chooseIntent(view, args.bot);
   const dt = performance.now() - t0; row.ms += dt; row.decisions += 1; if (dt > row.slow) row.slow = dt;
@@ -113,7 +118,7 @@ function decide(s: GameState, seat: Seat, rnd: () => number, mods: Mods, row: Ro
   }
   return i;
 }
-/** Somebody who has read nothing: plays everything, hits the exhibit that needs least, buys the dearest card. */
+/** Somebody who looks at nothing: plays everything, hits the exhibit that needs least, buys the dearest card. */
 function greedy(s: GameState, seat: Seat): Intent {
   const m = movesOf(s, seat); const by = (t: Intent['t']): Intent[] => m.filter((x) => x.t === t);
   if (by('playAll').length) return by('playAll')[0];
@@ -149,7 +154,7 @@ function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, K
   while (s.phase === 'play') {
     if (++guard > 6000) throw new Error(`endless: night ${n} seed ${seed} turn ${s.turnNo}`);
     const seat = s.turn; const mate = other(seat);
-    if (args.policy === 'bot' && ask && !s.tossed) {
+    if ((args.policy === 'bot' || args.policy === 'noBuy') && ask && !s.tossed) {
       ask = false;
       const t0 = performance.now(); const t = chooseToss(viewFor(s, mate), args.bot); const dt = performance.now() - t0; row.ms += dt; row.decisions += 1; row.slow = Math.max(row.slow, dt);
       if (t) { s = must(s, mate, t); row.tosses += 1; secs += SECS.toss; if (s.phase !== 'play') break; }
@@ -158,7 +163,7 @@ function night(row: Row, seed: number, n: NightNo, level: Level, who: [Keeper, K
     for (const c of s.store.open) if (c && !offered.has(c.u)) { offered.add(c.u); (row.cards[c.c] ??= { seen: 0, could: 0, bought: 0 }).seen += 1; }
     if (i.t === 'end') {
       for (const c of s.store.open) if (c && costNow(s, c.c) <= s.pool.coins) row.cards[c.c].could += 1;
-      row.waste += Math.max(0, s.pool.str); secs += SECS.end + SECS.plain + SECS.look;
+      row.waste += Math.max(0, s.pool.str); secs += SECS.end + SECS.plain + SECS.look + READ[n - 1];
       const f = forecast(viewFor(s, seat)); risky = f.risk > 0; if (risky) warn += 1;
       trail.push({ nature: s.halls.nature.mess, antiq: s.halls.antiq.mess, home: s.halls.home.mess });
     } else if (i.t === 'buy') { const c = s.store.open[i.slot]!; row.cards[c.c].could += 1; row.cards[c.c].bought += 1; row.buys += 1; secs += SECS.buy; }

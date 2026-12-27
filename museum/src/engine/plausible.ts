@@ -9,7 +9,7 @@ import type { Awake, Card, GameState, LogEntry } from '../shared/types.ts';
 import { rulesFor } from './rules.ts';
 import { viewFor } from './view.ts';
 
-const LOG_KINDS: readonly LogEntry['k'][] = ['night', 'turn', 'late', 'event', 'act', 'walk', 'mess', 'pool', 'pep', 'doze', 'drop', 'rest', 'wake', 'aide', 'knack', 'play', 'toss', 'draw', 'gift', 'buy', 'calm', 'back', 'end', 'lost', 'won'];
+const LOG_KINDS: readonly LogEntry['k'][] = ['night', 'turn', 'dawn', 'late', 'event', 'act', 'walk', 'mess', 'pool', 'pep', 'doze', 'drop', 'rest', 'wake', 'aide', 'knack', 'play', 'toss', 'draw', 'gift', 'buy', 'calm', 'back', 'end', 'lost', 'won'];
 const int = (x: unknown, min: number, max: number): boolean => Number.isInteger(x) && (x as number) >= min && (x as number) <= max;
 const seat = (x: unknown): boolean => x === 0 || x === 1;
 const pair = (x: unknown): x is [unknown, unknown] => Array.isArray(x) && x.length === 2;
@@ -62,7 +62,7 @@ export function plausibleGame(g: unknown): g is GameState {
 
     // the event deck
     const ev = [...s.events.deck, ...s.events.gone, ...(s.events.now ? [s.events.now] : [])];
-    if (!ev.every(isEvent) || !sameBag(ev, eventDeck(u.night, s.events.late ? 0 : r.calm, s.events.late))) return false;
+    if (!ev.every(isEvent) || !sameBag(ev, eventDeck(r, s.events.late))) return false;
 
     for (const p of s.players) {
       if (!int(p.pep, 1, RULES.pepMax) || !int(p.gift.coin, 0, 99) || !int(p.gift.str, 0, 99) || !int(p.gift.draw, 0, 99)) return false;

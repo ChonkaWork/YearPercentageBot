@@ -65,7 +65,8 @@ export interface ExhibitDef {
   from: NightNo;
   acts: readonly Act[];
 }
-export interface EventDef { id: EventId; from: NightNo; copies: number; calm?: true; acts: readonly Act[] }
+/** `calm` events are only in the first deck of the night, `late` ones only in the decks after it. */
+export interface EventDef { id: EventId; from: NightNo; copies: number; calm?: true; late?: true; acts: readonly Act[] }
 
 /** Everything a night changes. */
 export interface NightDef {
@@ -76,8 +77,9 @@ export interface NightDef {
   need: number;                                          // added to the strength of every exhibit
   mess: number;                                          // disorder in every hall at the start
   calm: number;                                          // extra quiet events in the first deck
+  loud: number;                                          // extra «Протікає дах» in every deck after it
 }
-export interface LevelDef { id: Level; need: number; mess: number; limit: number; calm: number }   // calm = extra quiet events
+export interface LevelDef { id: Level; need: number; mess: number; limit: number; calm: number; loud: number }
 
 /** A night and a level, worked out: what the engine asks for (src/content/nights.ts `rulesOf`). */
 export interface NightRules {
@@ -85,7 +87,7 @@ export interface NightRules {
   limit: number;                                         // that much disorder in one hall and the night is lost
   mess: number;                                          // disorder at the start
   need: number;                                          // added to every exhibit
-  calm: number;
+  calm: number; loud: number;                            // extra events (NightDef)
   toss: boolean; knack: boolean; pep: boolean; aides: boolean; roam: ExhibitId | null;   // the ideas of nights 2..6
 }
 
@@ -123,13 +125,14 @@ export interface SeatStats { back: number; tidied: number; bought: number; tosse
 /** Where a change came from. The UI turns it into «Кабан бешкетує: …». */
 export type By =
   | { k: 'event'; id: EventId } | { k: 'exhibit'; id: ExhibitId } | { k: 'card'; c: CardId } | { k: 'knack'; who: Keeper }
-  | { k: 'back'; id: ExhibitId } | { k: 'doze'; seat: Seat };
+  | { k: 'back'; id: ExhibitId } | { k: 'doze'; seat: Seat } | { k: 'dawn' };
 
 /** One line of the log. `seq` grows by one per entry. Everything in the log is public. `now` = the value after the entry. */
 export type LogEntry = { seq: number; seat: Seat; turn: number } & (       // seat = whose turn it is; turn = 0 before the first
   | { k: 'night'; night: NightNo; level: Level }
   | { k: 'turn'; coins: number; str: number }                              // a turn begins; the pool holds what the partner promised
-  | { k: 'late' }                                                          // the night events ran out: from now on without the quiet ones
+  | { k: 'late' }                                                          // the night events ran out: from now on the quiet ones are out and the loud ones in
+  | { k: 'dawn' }                                                          // it is getting light: 1 disorder more in every hall follows (every turn from now on)
   | { k: 'event'; id: EventId }
   | { k: 'act'; at: Spot; id: ExhibitId }                                  // an exhibit misbehaves; its consequences follow
   | { k: 'walk'; id: ExhibitId; hall: Hall }                               // the mammoth walks into that hall

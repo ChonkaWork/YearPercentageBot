@@ -3,17 +3,17 @@ import type { Campaign, Level, LevelDef, NightDef, NightNo, NightRules } from '.
 import { LEVELS, NIGHTS } from '../shared/types.ts';
 
 export const NIGHT_DEFS: readonly NightDef[] = [
-  { id: 1, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 0, mess: 0, calm: 1 },
-  { id: 2, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 1, mess: 0, calm: 0 },
-  { id: 3, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 3, mess: 2, calm: 0 },
-  { id: 4, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 3, mess: 2, calm: 0 },
-  { id: 5, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 2, mess: 1, calm: 0 },
-  { id: 6, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: 'mammoth', need: 0, mess: 0, calm: 0 },
+  { id: 1, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: -1, mess: 0, calm: 2, loud: 0 },
+  { id: 2, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 2, mess: 0, calm: 0, loud: 0 },
+  { id: 3, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 5, mess: 0, calm: 0, loud: 1 },
+  { id: 4, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 5, mess: 1, calm: 0, loud: 1 },
+  { id: 5, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: null, need: 4, mess: 1, calm: 0, loud: 1 },
+  { id: 6, exhibits: { nature: 3, antiq: 3, home: 3 }, awake: ['nature'], roam: 'mammoth', need: 0, mess: 0, calm: 0, loud: 0 },
 ];
 export const LEVEL_DEFS: Record<Level, LevelDef> = {
-  easy: { id: 'easy', need: -1, mess: 0, limit: 10, calm: 2 },
-  normal: { id: 'normal', need: 0, mess: 0, limit: 10, calm: 0 },
-  hard: { id: 'hard', need: 1, mess: 1, limit: 9, calm: 0 },
+  easy: { id: 'easy', need: -1, mess: 0, limit: 10, calm: 2, loud: 0 },
+  normal: { id: 'normal', need: 0, mess: 0, limit: 10, calm: 0, loud: 0 },
+  hard: { id: 'hard', need: 1, mess: 1, limit: 9, calm: 0, loud: 0 },
 };
 /** Stars by the disorder left in all three halls together: at most this much for three, for two; else one. */
 export const STARS = { three: 5, two: 11 } as const;
@@ -22,7 +22,7 @@ export function nightOf(n: NightNo): NightDef { return NIGHT_DEFS[n - 1]; }
 
 export function rulesOf(night: NightNo, level: Level): NightRules {
   const n = nightOf(night); const l = LEVEL_DEFS[level];
-  return { night, level, limit: l.limit, mess: n.mess + l.mess, need: n.need + l.need, calm: n.calm + l.calm,
+  return { night, level, limit: l.limit, mess: n.mess + l.mess, need: n.need + l.need, calm: n.calm + l.calm, loud: n.loud + l.loud,
     toss: night >= 2, knack: night >= 3, pep: night >= 4, aides: night >= 5, roam: n.roam };
 }
 

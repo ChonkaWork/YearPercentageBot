@@ -72,7 +72,7 @@ function startNight(d: GameState): void {
   lift((c) => cardOf(c.c).cost <= 3, 0);
   if (night > 1) lift((c) => cardOf(c.c).from === night, RULES.open - 1);
   d.store = { deck, open: Array.from({ length: RULES.open }, () => deck.pop() ?? null) };
-  d.events = { deck: shuffled(d, eventDeck(night, r.calm, false)), gone: [], now: null, late: false };
+  d.events = { deck: shuffled(d, eventDeck(r, false)), gone: [], now: null, late: false };
   d.pool = { coins: 0, str: 0 }; d.tossed = false; d.knack = false; d.order = []; d.stats = [noStats(), noStats()];
   d.log = []; d.seq = 0; d.startedAt = 0; d.finishedAt = null; d.last = null;
   for (const s of [0, 1] as Seat[]) d.players[s].hand = d.players[s].deck.splice(-RULES.hand).reverse();
@@ -162,8 +162,9 @@ function runActs(d: GameState, acts: readonly Act[], here: Hall | null, at: Spot
 }
 
 function danger(d: GameState): void {
+  if (d.turnNo >= RULES.dawn) { say(d, { k: 'dawn' }); for (const h of HALLS) mess(d, h, 1, { k: 'dawn' }); if (!playing(d)) return; }
   if (d.events.deck.length === 0) {
-    d.events = { deck: shuffled(d, eventDeck(d.setup.night, 0, true)), gone: [], now: null, late: true };
+    d.events = { deck: shuffled(d, eventDeck(rulesFor(d), true)), gone: [], now: null, late: true };
     say(d, { k: 'late' });
   }
   const id = d.events.deck.pop() as string;

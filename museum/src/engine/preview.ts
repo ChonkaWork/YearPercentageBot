@@ -4,6 +4,7 @@ import { eventDeck } from '../content/events.ts';
 import { HALLS, other } from '../shared/types.ts';
 import type { Card, Forecast, GameState, GameView, Hall, Intent, IntentError, LogEntry, PlayerView, Player, Preview, Seat } from '../shared/types.ts';
 import { applyIntent, beginTurn, copyState } from './engine.ts';
+import { rulesFor } from './rules.ts';
 
 const HIDDEN: Card = { u: -1, c: 'change' };       // stands for a card that nobody knows
 /** A state that looks like the view. Hidden decks hold stand-ins; nobody else sleeps than an unknown somebody. */
@@ -38,7 +39,7 @@ export function forecast(v: GameView): Forecast {
   const halls = Object.fromEntries(HALLS.map((h) => [h, { min: 99, max: -99 }])) as Forecast['halls'];
   if (v.phase !== 'play') return { halls: { nature: { min: 0, max: 0 }, antiq: { min: 0, max: 0 }, home: { min: 0, max: 0 } }, risk: 0, hall: null };
   const base = stateFromView(v);
-  const left = v.events.left.length > 0 ? v.events.left : eventDeck(v.setup.night, 0, true);
+  const left = v.events.left.length > 0 ? v.events.left : eventDeck(rulesFor(v), true);
   const lost: Record<Hall, number> = { nature: 0, antiq: 0, home: 0 }; let bad = 0;
   const seen = new Map<string, Hall | null>();
   for (const id of left) {

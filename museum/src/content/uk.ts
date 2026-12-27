@@ -190,7 +190,8 @@ export const UK = {
   // ---- toasts ----
   toastYourTurn: 'Твій хід',
   toastTossed: '{name} підкидає тобі «{card}»',
-  toastLate: 'Північ минула. Тихих подій більше не буде.',
+  toastLate: 'Глибока ніч. Тихих подій більше не буде.',
+  toastDawn: 'Скоро світанок! Тепер щоходу ще +1 безлад у кожному залі.',
   toastRisk: '{hall}: тут уже небезпечно!',
 
   // ---- hints for the first nights (each once per device; `hintsToggle` switches them off) ----
@@ -203,7 +204,7 @@ export const UK = {
     buy: { h: 'Комора', p: 'За монети купуй нові карти. Вони йдуть у скид, а коли колода скінчиться, прийдуть у руку.' },
     end: { h: 'Завершуй хід', p: 'Монети й сила до завтра не доживуть, тож витрать усе, що можеш. Потім візьмеш п\'ять нових карт.' },
     risk: { h: 'Обережно, тут повно', p: 'Червона риска показує, скільки безладу може додатися наступного ходу. Дійде до краю, і ніч програно.' },
-    toss: { h: 'Твоя карта, партнерів хід', p: 'Торкнися своєї карти, щоб підкинути її. Вона спрацює одразу, але в тебе на наступний хід буде на одну меншe.' },
+    toss: { h: 'Твоя карта, партнерів хід', p: 'Торкнися своєї карти, щоб підкинути її. Вона спрацює одразу, але в тебе на наступний хід буде на одну менше.' },
     knack: { h: 'Хист', p: 'Він спрацьовує сам. Що саме він робить, написано під твоїм портретом.' },
     pep: { h: 'Бадьорість', p: 'Лампочки під портретом. Згасне остання, і в кожному залі додасться 1 безлад.' },
     aide: { h: 'Помічник лишається', p: 'Ця карта не йде у скид. Вона працюватиме на початку кожного твого ходу.' },
@@ -265,7 +266,8 @@ export const UK = {
     { from: 1, w: 'Комора', p: 'Чотири відкриті карти на продаж. Купив одну, на її місце лягає нова.' },
     { from: 1, w: 'Скид', p: 'Сюди йдуть зіграні й куплені карти. З нього потім виходить нова колода.' },
     { from: 1, w: 'Найчистіший зал', p: 'Той, де безладу найменше. Якщо порівну, то лівіший.' },
-    { from: 1, w: 'Північ', p: 'Коли нічні події скінчаться, їх перемішують, уже без тихих. Друга половина ночі гучніша.' },
+    { from: 1, w: 'Глибока ніч', p: 'Коли нічні події скінчаться, їх перемішують, уже без тихих. Далі гучніше.' },
+    { from: 1, w: 'Світанок', p: 'Хід триває десять хвилин. О шостій починає світати, і щоходу додається ще 1 безлад у кожному залі. Не тягніть.' },
     { from: 2, w: 'Підкинути', p: 'Зіграти свою карту в хід партнера. Уся користь йому, крім слова «партнеру»: це вже тобі.' },
     { from: 3, w: 'Хист', p: 'Те, що твій персонаж уміє сам. Спрацьовує без кнопок.' },
     { from: 3, w: 'Або', p: 'Карта з двох половин. Обираєш одну.' },
@@ -416,13 +418,15 @@ function change(e: LogEntry, names: Names): string | null {
     default: return null;
   }
 }
+/** Disorder that gets a sentence of its own. */
+const QUIET: readonly string[] = ['doze', 'back', 'dawn'];
 const joined = (then: readonly LogEntry[], names: Names): string => {
   // three halls at once read better in one piece
-  const mess = then.filter((e) => e.k === 'mess' && e.by.k !== 'doze' && e.by.k !== 'back');
+  const mess = then.filter((e) => e.k === 'mess' && !QUIET.includes(e.by.k));
   const same = mess.length === HALLS.length && mess.every((e) => e.k === 'mess' && e.n === (mess[0] as { n: number }).n);
   const out: string[] = []; let told = false;
   for (const e of then) {
-    if (e.k === 'mess' && (e.by.k === 'doze' || e.by.k === 'back')) continue;
+    if (e.k === 'mess' && QUIET.includes(e.by.k)) continue;
     if (e.k === 'mess' && same) { if (!told) out.push(`${signed(e.n, NOUNS.mess)} у кожному залі`); told = true; continue; }
     const c = change(e, names); if (c) out.push(c);
   }
@@ -437,6 +441,7 @@ export function stepText(step: Step, names: Names): string {
     case 'night': out.push(`Ніч ${e.night}: «${NIGHT_UK[e.night].name}».`); break;
     case 'turn': { const g = change({ ...e, k: 'pool', by: { k: 'doze', seat: 0 } } as LogEntry, names); out.push(g ? `Хід: ${me}. Від партнера: ${g}.` : `Хід: ${me}.`); break; }
     case 'late': out.push(UK.toastLate); break;
+    case 'dawn': out.push('Світає: +1 безлад у кожному залі.'); break;
     case 'event': out.push(what ? `${EVENT_UK[e.id].name}: ${what}.` : `${EVENT_UK[e.id].name}. ${eventOf(e.id).acts.length === 0 ? EVENT_UK[e.id].say : 'Цього разу обійшлося.'}`); break;
     case 'act': out.push(what ? `${EXHIBIT_UK[e.id].does}: ${what}.` : `${EXHIBIT_UK[e.id].does}. Цього разу обійшлося.`); break;
     case 'walk': out.push(`Мамонт іде ${HALL_UK[e.hall].to}${what ? `: ${what}` : ''}.`); break;
@@ -497,6 +502,11 @@ export function resultTitle(r: NightResult, seat: Seat): string {
 }
 export function resultStats(r: NightResult): string { return fmt(UK.resultStats, { turns: plural(r.turns, NOUNS.turn), minutes: plural(r.minutes, NOUNS.minute) }); }
 
+/** The clock of the night: ten minutes a turn from 23:00, so that it gets light at 06:00 (RULES.dawn). */
+export function clockText(turnNo: number): string {
+  const min = (23 * 60 + 10 * Math.max(0, turnNo - 1)) % (24 * 60);
+  return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+}
 /** What a view needs to say in the table's top line. */
 export function limitOf(v: Pick<GameView, 'setup'>): number { return rulesOf(v.setup.night, v.setup.level).limit; }
 export type { Card };

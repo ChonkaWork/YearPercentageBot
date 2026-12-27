@@ -11,8 +11,8 @@ export const EXHIBITS: readonly ExhibitDef[] = [
   // Старовина
   { id: 'armor', hall: 'antiq', need: 5, from: 1, acts: [{ k: 'coin', n: -1 }] },
   { id: 'baba', hall: 'antiq', need: 10, from: 1, acts: [{ k: 'mess', n: 1, where: 'here' }] },
-  { id: 'cannon', hall: 'antiq', need: 14, from: 1, acts: [{ k: 'mess', n: 2, where: 'tidiest' }] },
-  { id: 'portrait', hall: 'antiq', need: 12, from: 3, acts: [{ k: 'coin', n: -1 }, { k: 'mess', n: 1, where: 'here' }] },
+  { id: 'portrait', hall: 'antiq', need: 14, from: 1, acts: [{ k: 'coin', n: -1 }, { k: 'mess', n: 1, where: 'here' }] },
+  { id: 'cannon', hall: 'antiq', need: 13, from: 3, acts: [{ k: 'mess', n: 2, where: 'tidiest' }] },
   { id: 'jug', hall: 'antiq', need: 13, from: 5, acts: [{ k: 'mess', n: 2, where: 'tidiest' }] },
   // Побут
   { id: 'samovar', hall: 'home', need: 5, from: 1, acts: [{ k: 'mess', n: 1, where: 'here' }] },
