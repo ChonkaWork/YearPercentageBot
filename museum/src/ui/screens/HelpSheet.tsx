@@ -1,11 +1,12 @@
 // The help: three tabs and the ways out (docs/PLAN.md 4.7). From the Title: the first tab, without the third. WS-B owns this file.
 import { useState, type ReactElement } from 'react';
-import { UK, fmt, ideaText, limitOf, wordsOf } from '../../content/uk.ts';
+import { NIGHT_UK, UK, fmt, ideaText, limitOf, wordsOf } from '../../content/uk.ts';
 import { leaveGame, send } from '../../game/sessionHost.ts';
 import { useApp, type HelpTab } from '../../state/store.ts';
 import { Button } from '../common/Button.tsx';
 import { Confirm } from '../common/Confirm.tsx';
 import { Sheet } from '../common/Sheet.tsx';
+import './floor.ts';
 import { IdeaScene } from './IdeaScene.tsx';
 
 export function HelpSheet(): ReactElement {
@@ -22,13 +23,21 @@ export function HelpSheet(): ReactElement {
   return (
     <>
       <Sheet testId="help-sheet" title={UK.helpTitle} onClose={close}>
-        <div className="row">{tabs.map((t) => <Button key={t} testId={`help-${t}`} on={at === t} onClick={() => useApp.getState().setHelpTab(t)}>{UK.helpTabs[t]}</Button>)}</div>
-        {at === 'how' ? UK.how.map((x) => <p key={x.h}><b>{x.h}.</b> {fmt(x.p, { limit })}</p>) : null}
-        {at === 'words' ? wordsOf(night, limit).map((x) => <p key={x.w}><b>{x.w}.</b> {x.p}</p>) : null}
-        {at === 'night' && v ? (night === 1 ? <p>{UK.helpNightFirst}</p> : <><p>{ideaText(night, limit)}</p><IdeaScene night={night} who={v.setup.who[v.you]} /></>) : null}
-        <Button testId="hints-toggle" onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
-        {v && (v.phase === 'intro' || v.phase === 'play') ? <Button testId="btn-stop" onClick={() => setAsk('stop')}>{UK.btnStop}</Button> : null}
-        {v ? <Button testId="btn-leave" onClick={() => setAsk('leave')}>{UK.btnLeave}</Button> : null}
+        <div className="help-tabs" role="tablist">{tabs.map((t) => <Button key={t} testId={`help-${t}`} on={at === t} onClick={() => useApp.getState().setHelpTab(t)}>{UK.helpTabs[t]}</Button>)}</div>
+        {at === 'how' ? <ol className="help-how">{UK.how.map((x) => <li key={x.h}><b>{x.h}</b><p>{fmt(x.p, { limit })}</p></li>)}</ol> : null}
+        {at === 'words' ? <dl className="help-words">{wordsOf(night, limit).map((x) => <div key={x.w}><dt>{x.w}</dt><dd>{x.p}</dd></div>)}</dl> : null}
+        {at === 'night' && v ? (night === 1 ? <p>{UK.helpNightFirst}</p> : (
+          <div className="help-night">
+            <h3>{NIGHT_UK[night].idea.h}</h3>
+            <p>{ideaText(night, limit)}</p>
+            <IdeaScene night={night} who={v.setup.who[v.you]} />
+          </div>
+        )) : null}
+        <div className="help-foot">
+          <Button testId="hints-toggle" on={!off} onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
+          {v && (v.phase === 'intro' || v.phase === 'play') ? <Button testId="btn-stop" onClick={() => setAsk('stop')}>{UK.btnStop}</Button> : null}
+          {v ? <Button testId="btn-leave" onClick={() => setAsk('leave')}>{UK.btnLeave}</Button> : null}
+        </div>
       </Sheet>
       {ask === 'stop' ? <Confirm title={UK.btnStop} text={UK.stopConfirm} onNo={() => setAsk(null)} onYes={() => { setAsk(null); close(); send({ t: 'stop' }); }} /> : null}
       {ask === 'leave' ? <Confirm title={UK.btnLeave} text={snap.mode === 'online' ? UK.leaveConfirm : UK.leaveConfirmLocal} onNo={() => setAsk(null)} onYes={() => { setAsk(null); leaveGame(); }} /> : null}
