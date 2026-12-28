@@ -73,6 +73,7 @@ h3.rule::before, h3.rule::after { content: ''; flex: 1; min-width: 12px; height:
 .keeper-head b { font: 700 14px/1.15 var(--head); min-width: 0; }
 .keeper-about { color: var(--inkLo); }
 .keeper-own { font-weight: 700; }
+.keeper-own small { display: block; font-size: 11.5px; color: var(--str); }
 .keeper-knack { border-top: 1px solid var(--creamLo); padding-top: 3px; }
 .keeper-tag { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); max-width: 100%; width: max-content; padding: 1px 8px; border-radius: 8px; background: var(--brass); color: var(--ink); font-weight: 700; font-size: 11px; line-height: 14px; text-align: center; overflow-wrap: anywhere; }
 .keeper.on .keeper-tag { background: var(--gold); }
@@ -91,7 +92,7 @@ h3.rule::before, h3.rule::after { content: ''; flex: 1; min-width: 12px; height:
 .idea-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 8px 10px; border-radius: 10px; background: var(--cream); color: var(--ink); border-bottom: 3px solid var(--brass); }
 .idea-card .plate { font-size: 11px; }
 .idea-card h3 { font-size: 20px; }
-.my-knack { font-weight: 700; border-top: 2px solid var(--creamLo); padding-top: 4px; align-self: stretch; }
+.my-knack { text-wrap: balance; font-weight: 700; border-top: 2px solid var(--creamLo); padding-top: 4px; align-self: stretch; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .steps li { display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 6px; border-radius: 10px; background: color-mix(in srgb, var(--night) 60%, transparent); }
 .steps b { font-family: var(--head); font-size: 15px; color: var(--lamp); }

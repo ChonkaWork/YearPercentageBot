@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 import { Keeper as KeeperArt } from '../../art/index.ts';
 import { isOpen } from '../../content/nights.ts';
-import { KEEPER_UK, LEVEL_UK, NIGHT_UK, UK, cardName, fmt } from '../../content/uk.ts';
+import { KEEPER_UK, LEVEL_UK, NIGHT_UK, UK, cardLine, cardName, fmt } from '../../content/uk.ts';
 import { CARDS } from '../../content/cards.ts';
 import { leaveGame, send } from '../../game/sessionHost.ts';
 import { noteMySetupChange } from '../../game/toasts.ts';
@@ -12,7 +12,7 @@ import { Button } from '../common/Button.tsx';
 import { Lamps } from './Lamps.tsx';
 import { Shell } from './Shell.tsx';
 
-const ownCard = (k: Keeper): string => cardName(CARDS.find((c) => c.own === k)!.id);
+const ownCard = (k: Keeper) => CARDS.find((c) => c.own === k)!.id;
 
 export function SetupScreen(): ReactElement | null {
   const snap = useApp((s) => s.snap);
@@ -49,7 +49,7 @@ export function SetupScreen(): ReactElement | null {
             {tag ? <span className="keeper-tag">{tag}</span> : null}
             <span className="keeper-head"><KeeperArt id={k} mood={mine ? 'glad' : 'calm'} size={40} /><b>{KEEPER_UK[k].name}</b></span>
             <span className="keeper-about">{KEEPER_UK[k].about}</span>
-            <span className="keeper-own">{fmt(UK.setupOwn, { card: ownCard(k) })}</span>
+            <span className="keeper-own">{fmt(UK.setupOwn, { card: cardName(ownCard(k)) })}<small>{cardLine(ownCard(k))}</small></span>
             {night >= 3 ? <span className="keeper-knack">{fmt(UK.setupKnack, { knack: KEEPER_UK[k].knack })}</span> : null}
           </button>
         );

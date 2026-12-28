@@ -48,6 +48,14 @@ export function TitleScreen(): ReactElement {
           {open.map((r) => <Button key={r.code} className="room glow" testId={`room-${r.code}`} onClick={() => join(r.code)}>{fmt(UK.openRoomLine, { code: r.code, name: r.name })}</Button>)}
         </section>
       ) : null}
+      {lastError ? <p className="note err" data-testid="title-error">{errorText(lastError)}</p> : null}
+
+      <h3 className="rule">{UK.soloTitle}</h3>
+      {saved ? <Button kind="primary" className="big" testId="btn-resume" onClick={() => { void startLocal(saved.mode, { resume: true }); }}>{UK.btnResume}</Button> : null}
+      <Button className="two" testId="btn-bot" onClick={() => { void startLocal('bot', {}, named()); }}><span>{UK.btnBot}</span><small>{UK.btnBotSub}</small></Button>
+      <Button className="two" testId="btn-hotseat" onClick={() => { void startLocal('hotseat', {}, named()); }}><span>{UK.btnHotseat}</span><small>{UK.btnHotseatSub}</small></Button>
+
+      {/* the list above shows every room one can join: the code is the rare way, so the ways without a phone come first */}
       <div className="join-row">
         <label className="field">{UK.codeLabel}
           <input data-testid="code-input" value={code} maxLength={4} placeholder={UK.codePlaceholder} autoCapitalize="characters" autoComplete="off"
@@ -55,12 +63,6 @@ export function TitleScreen(): ReactElement {
         </label>
         <Button testId="btn-join" disabled={!online || code.length !== 4} onClick={() => join(code)}>{UK.btnJoin}</Button>
       </div>
-      {lastError ? <p className="note err" data-testid="title-error">{errorText(lastError)}</p> : null}
-
-      <h3 className="rule">{UK.soloTitle}</h3>
-      {saved ? <Button kind="primary" className="big" testId="btn-resume" onClick={() => { void startLocal(saved.mode, { resume: true }); }}>{UK.btnResume}</Button> : null}
-      <Button className="two" testId="btn-bot" onClick={() => { void startLocal('bot', {}, named()); }}><span>{UK.btnBot}</span><small>{UK.btnBotSub}</small></Button>
-      <Button className="two" testId="btn-hotseat" onClick={() => { void startLocal('hotseat', {}, named()); }}><span>{UK.btnHotseat}</span><small>{UK.btnHotseatSub}</small></Button>
 
       <h3 className="rule">{UK.campaignTitle}</h3>
       <Lamps campaign={loadCampaign()} />
