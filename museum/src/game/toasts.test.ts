@@ -20,12 +20,14 @@ const texts = (a: Snapshot, b: Snapshot, mine = {}): string[] => toastsFor(a, b,
 const partnersTurn = (): GameState => scene({ night: 2, turn: 1, awake: { nature: ['boar', 0] }, hands: [['mop'], ['change']] });
 
 describe('toastsFor', () => {
-  it('says that my turn begins, and only mine', () => {
+  it('buzzes when my turn begins, only mine, and says nothing: the chip of the top bar does', () => {
     const before = partnersTurn();
     const after = must(before, 1, { t: 'end' });
-    expect(texts(snap(before), snap(after))).toContain(UK.toastYourTurn);
-    expect(texts(snap(before, 1), snap(after, 1))).not.toContain(UK.toastYourTurn);
-    expect(texts(snap(before, 0, { mode: 'hotseat' }), snap(after, 0, { mode: 'hotseat' }))).not.toContain(UK.toastYourTurn);
+    const buzz = (a: Snapshot, b: Snapshot): number => toastsFor(a, b).filter((t) => t.turn).length;
+    expect(buzz(snap(before), snap(after))).toBe(1);
+    expect(texts(snap(before), snap(after))).not.toContain(UK.toastYourTurn);
+    expect(buzz(snap(before, 1), snap(after, 1))).toBe(0);
+    expect(buzz(snap(before, 0, { mode: 'hotseat' }), snap(after, 0, { mode: 'hotseat' }))).toBe(0);
     // a reload tells nothing
     expect(texts(snap(after), snap(after))).toEqual([]);
   });
@@ -87,13 +89,23 @@ describe('the installed hook', () => {
 
   it('holds a toast about the night until the playback is over', () => {
     const before = partnersTurn();
-    const after = must(before, 1, { t: 'end' });
+    const card = before.players[0].hand[0].u;
+    const after = must(before, 0, { t: 'toss', card, pick: 0, hall: null });
     useApp.setState({ queue: [{ head: after.log[after.log.length - 1], then: [] }] });
-    run(snap(before), snap(after));
+    run(snap(before, 1), snap(after, 1));
     vi.runAllTimers();
     expect(useApp.getState().toasts).toEqual([]);
     useApp.setState({ queue: [] });
-    expect(useApp.getState().toasts.map((t) => t.text)).toContain(UK.toastYourTurn);
+    expect(useApp.getState().toasts.map((t) => t.text)).toEqual(['Оля підкидає тобі «Швабра»']);
+  });
+
+  it('pushes no toast when my turn begins', () => {
+    const before = partnersTurn();
+    const after = must(before, 1, { t: 'end' });
+    run(snap(before), snap(after));
+    vi.runAllTimers();
+    expect(useApp.getState().toasts.map((t) => t.text)).not.toContain(UK.toastYourTurn);
+    expect(useApp.getState().toasts.map((t) => t.text)).not.toContain('');
   });
 
   it('empties the queue when the night is over', () => {

@@ -29,6 +29,9 @@
 .chip { height: 26px; padding: 0 12px; margin-right: auto; display: flex; align-items: center; border-radius: 13px; font-weight: 700; white-space: nowrap; background: var(--parquetHi); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); }
 .chip.mine { background: var(--gold); color: var(--ink); box-shadow: none; }
 .chip.museum { background: var(--riskHi); color: var(--ink); box-shadow: none; }
+/* my turn begins: the chip says it, once, with a hop (there is no toast for it) */
+@keyframes chip-hop { 0% { transform: scale(1); } 35% { transform: scale(1.16) translateY(-2px); } 65% { transform: scale(.96); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) { .chip.mine { animation: chip-hop .5s ease-out; } }
 .table .round { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
 .table .round::before { content: ''; position: absolute; width: 40px; height: 38px; border-radius: 10px; background: var(--parquetHi); box-shadow: inset 0 0 0 1px var(--brass); }
 .round { position: relative; }
