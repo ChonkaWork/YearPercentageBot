@@ -210,7 +210,7 @@
 
 /* ---- my hand ---- */
 .hand .card { animation: deal .32s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
-@keyframes deal { from { transform: translate(40px, 60px) rotate(8deg); opacity: 0; } }
+@keyframes deal { from { transform: translateY(50px) scale(.85); opacity: 0; } }
 .hand.dim .card-face { filter: brightness(.6) saturate(.8); }
 .table.night .hand .card-face { filter: brightness(.8); }
 
