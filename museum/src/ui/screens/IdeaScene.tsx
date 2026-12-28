@@ -175,7 +175,8 @@ function Pep({ who, names, seat }: { who: Keeper; names: Names; seat: Seat }): R
   const lit = f <= 5 ? 5 - f : f === 6 ? 0 : 5;
   const doze = f === 5 || f === 6;
   const dust = f >= 6 ? 1 : 0;
-  const caption = f < 6 ? fmt(UK.pepAria, { n: lit }) : f === 6 ? said(names, { k: 'end', seat }, [{ k: 'doze', who: seat, now: 5 }]).replace(said(names, { k: 'end', seat }), '').trim() : fmt(UK.pepAria, { n: 5 });
+  // the last frame, which also stands still under reduced motion: the bulbs are lit again, the dust is there, and so is the reason
+  const caption = f < 6 ? fmt(UK.pepAria, { n: lit }) : said(names, { k: 'end', seat }, [{ k: 'doze', who: seat, now: 5 }]).replace(said(names, { k: 'end', seat }), '').trim();
   return (
     <Frame night={4} who={who} frame={f} caption={caption}>
       <At x={8} y={6} className="portrait"><KeeperArt id={who} mood={doze ? 'doze' : 'calm'} size={88} /></At>
@@ -187,7 +188,7 @@ function Pep({ who, names, seat }: { who: Keeper; names: Names; seat: Seat }): R
         <At key={h} x={126} y={6 + i * 42} className="mini-hall row-hall">
           <span className="plate">{HALL_UK[h].name}</span>
           <Meter n={[1, 2, 0][i] + dust} places={5} />
-          <span className="puff" style={{ opacity: f === 6 ? 1 : 0, transform: f === 6 ? 'none' : 'scale(.4)' }}><Icon name="mess" size={28} /></span>
+          <span className="puff" style={{ opacity: dust, transform: dust ? 'none' : 'scale(.4)' }}><Icon name="mess" size={28} /></span>
         </At>
       ))}
     </Frame>

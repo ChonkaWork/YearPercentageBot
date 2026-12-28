@@ -98,6 +98,21 @@ h3.rule::before, h3.rule::after { content: ''; flex: 1; min-width: 12px; height:
 .steps p { font-size: 13px; line-height: 1.3; }
 .step-art { flex: none; width: 44px; display: flex; justify-content: center; }
 
+/* a phone with the browser bar: the example and its sentence must still be seen without scrolling */
+@media (max-height: 600px) {
+  .intro .shell-scroll { gap: 4px; padding-top: calc(var(--safe-t) + 4px); }
+  .intro-head { gap: 2px; }
+  .intro-head h2 { font-size: 18px; }
+  .intro .story { font-size: 12.5px; line-height: 1.25; }
+  .intro .you-are { font-size: 12px; line-height: 1.2; }
+  .intro .you-are svg { width: 28px; height: 28px; }
+  .intro .idea-card { gap: 2px; padding: 4px 8px; font-size: 13px; line-height: 1.22; }
+  .intro .idea-card h3 { font-size: 17px; }
+  .intro .idea-card .plate { font-size: 10px; }
+  .intro .idea-scene { gap: 2px; }
+  .intro .idea-scene figcaption { min-height: 32px; font-size: 12.5px; line-height: 1.22; }
+}
+
 /* ---------- the examples (docs/PLAN.md 4.4) ---------- */
 .idea-scene { margin: 0 auto; width: 328px; max-width: 100%; display: flex; flex-direction: column; gap: 4px; }
 .idea-scene figcaption { min-height: 36px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 13px; line-height: 1.3; color: var(--lamp); overflow-wrap: anywhere; }
