@@ -15,8 +15,8 @@ export function HintLine({ t }: { t: Table }): ReactElement {
   let text: string; let tone = '';
   if (note) { text = note.text; tone = 'why'; }
   else if (head?.k === 'lost') { text = fmt(UK.lostSub, { hall: HALL_UK[head.hall].name, n: t.v.limit }); tone = 'bad'; }
-  else if (head?.k === 'won') text = stepText(t.beat!.step, t.names);
   else if (t.museum) text = UK.now.museum;
+  else if (t.busy) text = t.beat ? stepText(t.beat.step, t.names) : UK.now.museum;
   else if (warned && t.mine) { text = endWarning(t.real) ?? UK.now.end; tone = 'why'; }
   else if (t.choosing) text = hintOf(t.real, t.choosing, t.names);
   else text = idleHint(t.real, t.mine ? guideOf(t.real) : null, t.point, t.names, botWants);

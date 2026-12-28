@@ -60,7 +60,7 @@ function HallSheet({ t, hall }: { t: Table; hall: Hall }): ReactElement {
     <Sheet testId="hall-sheet" title={HALL_UK[hall].name} onClose={closeSheet}>
       <p><b>{x.mess}: {h.mess}/{limit}.</b> {fmt(x.limit, { limit })}</p>
       <Meter hall={hall} mess={h.mess} limit={limit} reach={t.reach[hall]} risky={t.risky[hall]} />
-      {t.museum ? null : <p className={t.risky[hall] ? 'why' : ''}>{forecastText(t.forecast, hall)}</p>}
+      {t.busy ? null : <p className={t.risky[hall] ? 'why' : ''}>{forecastText(t.forecast, hall)}</p>}
       <h3>{x.back}</h3>
       {h.back.length === 0 ? <p className="note">{x.nobody}</p> : <div className="medals big">{h.back.map((id) => <span key={id}><Exhibit id={id} state="back" size={40} /><small>{EXHIBIT_UK[id].short}</small></span>)}</div>}
       {h.asleep > 0 ? <p className="asleep">{Array.from({ length: h.asleep }, (_, i) => <Icon key={i} name="asleep" size={22} />)}{fmt(UK.hallNext, { n: h.asleep })}</p> : null}

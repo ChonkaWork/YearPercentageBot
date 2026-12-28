@@ -124,7 +124,7 @@
 .roam-line { font: 700 9.5px/11px var(--font); color: var(--riskHi); white-space: nowrap; text-align: center; }
 .roam-line .w { color: inherit; }
 .roam-next { display: flex; align-items: center; gap: 4px; }
-.roam-next.round svg { transform: rotate(180deg); order: 2; }
+.roam-next.wrap svg { transform: rotate(180deg); order: 2; }
 .roam-next small, .roam-back small { font: 500 10px/1.1 var(--font); color: var(--textLo); }
 .roam-back { display: flex; align-items: center; gap: 4px; }
 .table .roam-btn { position: absolute; inset: -6px 0; z-index: 3; }
@@ -134,6 +134,8 @@
 /* ---- the storeroom ---- */
 .low { position: relative; display: flex; flex-direction: column; }
 .low > * { flex: none; }
+/* the stage lies over it: its price coins must not look out */
+.low.staged .store { visibility: hidden; }
 .store { display: flex; gap: 4px; }
 .store-empty { flex: none; display: grid; place-items: center; border-radius: 5px; border: 1px dashed var(--woodHi); color: var(--textLo); font-size: 11px; }
 .table .card, .card { position: relative; flex: none; display: block; border-radius: 5px; }

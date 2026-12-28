@@ -36,7 +36,7 @@ export function ActionBar({ t }: { t: Table }): ReactElement {
   const cancel = (w: number): ReactElement => <Btn id="btn-cancel" onClick={tap.cancel} w={w}>{UK.btnCancel}</Btn>;
   let buttons: ReactNode;
   if (lostWaits) buttons = <Btn id="btn-see" kind="gold" glow onClick={seen} w={one}>{UK.btnSkip}</Btn>;
-  else if (t.museum) buttons = <Btn id="btn-skip" onClick={() => skip()} w={one}>{UK.btnSkip}</Btn>;
+  else if (t.busy) buttons = <Btn id="btn-skip" onClick={() => skip()} w={one}>{UK.btnSkip}</Btn>;
   else if (c?.k === 'store') buttons = <>{cancel(two)}<Btn id="btn-buy" kind="gold" glow onClick={tap.buy} w={two}>{buyText(c.cost)}</Btn></>;
   else if (c?.k === 'card' && c.needs === 'half') {
     const [a, b] = halvesOf(c.card.c);

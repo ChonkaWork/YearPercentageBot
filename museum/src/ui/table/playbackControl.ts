@@ -258,7 +258,8 @@ snapshotHooks.push(onSnapshot);
 // While I choose a card to toss, the partner on this phone waits: the turn must not end under my finger. (`busy` in the session
 // host does not know about chosen cards; it runs first, this comes after it.)
 useApp.subscribe((s) => { if (s.chosen !== null && s.snap.status === 'game' && s.snap.view?.yourTurn === false) currentSession()?.hold?.(true); });
-debugHooks.playSkip = () => { if (st().passTo !== null) passDone(); if (st().tip !== null) useApp.setState({ tip: null }); skip(true); };
+// `play.skip()` of a script leaves nothing waiting, not even a lost night (a person has to tap «Далі» for that)
+debugHooks.playSkip = () => { if (st().passTo !== null) passDone(); if (st().tip !== null) useApp.setState({ tip: null }); if (st().queue.length > 0) { passed = Math.max(passed, target?.seq ?? 0); finish(); } };
 
 // ---------- the hint line answers ----------
 

@@ -32,7 +32,7 @@ export function TableScreen(): ReactElement | null {
       <TopBar t={t} />
       <Halls t={t} />
       {L.roamH > 0 ? <RoamStrip t={t} /> : null}
-      <div className="low" style={{ height: L.stageH, gap: L.gap }}>
+      <div className={'low' + (t.beat && t.stage ? ' staged' : '')} style={{ height: L.stageH, gap: L.gap }}>
         <Store t={t} />
         <People t={t} />
         <DangerStage t={t} />

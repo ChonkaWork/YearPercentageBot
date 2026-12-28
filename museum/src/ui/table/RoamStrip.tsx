@@ -29,7 +29,7 @@ export function RoamStrip({ t }: { t: Table }): ReactElement {
               <span className="roam-in"><Bar e={roam} at="bar-roam" /><span className="roam-line"><Words text={exhibitLine(roam.id)} /></span></span>
             </>
           ) : null}
-          {next === h ? <span className={'roam-next' + (i === 2 ? ' round' : '')}><Icon name="arrow" size={14} /><small>{fmt(UK.roamNext, { to: HALL_UK[h].to })}</small></span> : null}
+          {next === h ? <span className={'roam-next' + (i === 2 ? ' wrap' : '')}><Icon name="arrow" size={14} /><small>{fmt(UK.roamNext, { to: HALL_UK[h].to })}</small></span> : null}
           {cheer === h || (!roam && !cheer && h === 'antiq') ? <span className="roam-back"><Exhibit id="mammoth" state="back" size={size} /><small>{UK.hallSheet.back}</small></span> : null}
         </span>
       ))}

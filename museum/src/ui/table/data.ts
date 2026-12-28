@@ -17,7 +17,8 @@ export interface Table {
   L: TableLayout;
   beat: Beat | null;
   stage: boolean;                       // the danger stage is up
-  museum: boolean;                      // the museum's part of a turn, or a turn is just ending: no input
+  museum: boolean;                      // what is shown is the museum's part of a turn, or a turn that is just ending
+  busy: boolean;                        // that, or it is still to be shown: no input
   mine: boolean;                        // my part of my turn
   theirs: boolean;                      // the partner's part of their turn
   guide: Guide | null; point: boolean;
@@ -48,9 +49,10 @@ export function tableOf(s: AppState, W: number, H: number): Table | null {
   const real = s.snap.view; const v = drawnView(s);
   if (!real || !v) return null;
   const step = s.queue[0] ?? null;
-  const museum = s.queue.some((x) => !isMove(x));
-  const stage = step !== null && (onStage(step) || (museum && s.beat !== null && !isMove(step) && step.head.k !== 'turn' && step.head.k !== 'end' && step.head.k !== 'won'));
-  const open = real.phase === 'play' && !museum;
+  const busy = s.queue.some((x) => !isMove(x));
+  const museum = step !== null && !isMove(step) && step.head.k !== 'won';
+  const stage = step !== null && (onStage(step) || (museum && s.beat !== null && step.head.k !== 'turn' && step.head.k !== 'end'));
+  const open = real.phase === 'play' && !busy;
   const mine = open && real.yourTurn;
   const guide = mine ? guideOf(real) : null;
   const point = points(real) && !s.hints.off;
@@ -60,7 +62,7 @@ export function tableOf(s: AppState, W: number, H: number): Table | null {
   return {
     v, real, me: v.you, mate: other(v.you), names: [s.snap.names[0] ?? '', s.snap.names[1] ?? ''], mode: s.snap.mode,
     L: layoutFor(W, H, real.setup.night === 6),
-    beat: s.beat, stage, museum, mine, theirs: open && !real.yourTurn, guide, point, choosing: picked,
+    beat: s.beat, stage, museum, busy, mine, theirs: open && !real.yourTurn, guide, point, choosing: picked,
     changes: hallChanges(real, picked),
     glow: s.queue.length > 0 && !picked ? NO_GLOW : glowOf(real, guide, point, picked, s.botWants),
     forecast: f, reach,
