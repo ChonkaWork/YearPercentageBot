@@ -194,6 +194,7 @@ export function skip(through = false): void {
     if (at >= 0) { jump({ shown: applySteps(p.shown, p.queue.slice(0, at)), queue: p.queue.slice(at) }); return; }
   }
   const all = skipAll(p.shown, p.queue);
+  useApp.setState({ mateSays: null });   // what the partner has done is skipped too: it must not lie over my storeroom
   if (all.queue.length > 0) before = p.queue[p.queue.length - 2] ?? (run || resting ? s.queue[0] : before);
   passed = Math.max(passed, target?.seq ?? 0);
   jump(all);
