@@ -2,7 +2,7 @@
 // that place. The game waits behind it. A tap anywhere else closes it too, and counts as the tap it was.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { UK, type TipId } from '../../content/uk.ts';
-import { markSeen, placeTip, ringBox, tipFor, tipSpot, type Box, type TipSide } from '../../game/tips.ts';
+import { markSeen, placeTip, ringBox, tipFor, tipSpot, union, type Box, type TipSide } from '../../game/tips.ts';
 import { useViewport } from '../../platform/useViewport.ts';
 import { useApp } from '../../state/store.ts';
 import { forecastOf, guideOf } from './data.ts';
@@ -52,7 +52,8 @@ export function TipLayer(): ReactElement | null {
   return <Note key={tip} id={tip} W={vp.w} H={vp.h} />;
 }
 
-interface Spots { at: Box; rings: Box[]; clear: Box[]; prefer: TipSide }
+/** `at`: what the arrow points at; `by`: that and the larger thing it belongs to. */
+interface Spots { at: Box; by: Box; rings: Box[]; clear: Box[]; prefer: TipSide }
 
 function Note({ id, W, H }: { id: TipId; W: number; H: number }): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
@@ -67,7 +68,7 @@ function Note({ id, W, H }: { id: TipId; W: number; H: number }): ReactElement {
       const boxes = (list: string[]): Box[] => list.map(boxAt).filter((b): b is Box => b !== null);
       const [at] = boxes(spot.ids);
       if (!at) return;
-      const next: Spots = { at, rings: [at, ...boxes(spot.ring)], clear: boxes(spot.clear), prefer: spot.prefer };
+      const next: Spots = { at, by: boxes(spot.beside).reduce(union, at), rings: [at, ...boxes(spot.ring)], clear: boxes(spot.clear), prefer: spot.prefer };
       setSpots((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
     };
     read();
@@ -76,7 +77,7 @@ function Note({ id, W, H }: { id: TipId; W: number; H: number }): ReactElement {
   }, [id, W, H]);
   useLayoutEffect(() => { const n = ref.current?.offsetHeight ?? 0; if (n !== h) setH(n); });
 
-  const spot = spots && h > 0 ? placeTip(spots.at, spots.clear, h, H, spots.prefer) : null;
+  const spot = spots && h > 0 ? placeTip(spots.by, spots.clear, h, H, spots.prefer) : null;
   const width = Math.min(W - 12, 348);
   const left = Math.round((W - width) / 2);
   const arrow = spots ? Math.max(20, Math.min(width - 20, spots.at.x + spots.at.w / 2 - left)) : 0;

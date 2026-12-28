@@ -89,8 +89,8 @@ function Column({ hall, t }: { hall: Hall; t: Table }): ReactElement {
   const gone = left?.k === 'back' && h.awake === null && h.back.includes(left.id) ? left.id : null;
   // where the light falls in the danger phase
   const touched = step ? [step.head, ...step.then].some((e) => (e.k === 'mess' && e.hall === hall) || ((e.k === 'rest' || e.k === 'act' || e.k === 'wake') && e.at === hall) || (e.k === 'walk' && e.hall === hall)) : false;
-  const dark = t.stage && !touched;
   const lost = head?.k === 'lost' && head.hall === hall;
+  const dark = t.stage && !touched && !lost;
   const picking = t.glow.halls.includes(hall); const change = t.changes?.[hall] ?? null;
   const glow = t.glow.spots.includes(hall) || picking;
   const best = t.glow.best === null || t.glow.best === hall;

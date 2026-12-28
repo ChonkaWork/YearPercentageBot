@@ -79,7 +79,7 @@ function Pile({ title, cards }: { title: string; cards: readonly CardId[] }): Re
     </section>
   );
 }
-const Row = ({ cards }: { cards: readonly Card[] }): ReactElement => <div className="card-row">{cards.map((c) => <span key={c.u} className="card still"><CardFace c={c.c} w={65} h={104} kind="hand" /></span>)}</div>;
+const Row = ({ cards }: { cards: readonly Card[] }): ReactElement => <div className="card-row">{cards.map((c) => <span key={c.u} className="card still"><CardFace c={c.c} w={62} h={104} kind="hand" /></span>)}</div>;
 
 function PersonSheet({ t, seat }: { t: Table; seat: Seat }): ReactElement {
   const p = t.v.players[seat]; const x = UK.personSheet; const r = rulesFor(t.v); const k = KEEPER_UK[p.who]; const gift = giftText(p.gift);
@@ -135,7 +135,7 @@ function MateHandSheet({ t }: { t: Table }): ReactElement {
       <div className="card-row">
         {hand.map((x) => (
           <button key={x.u} type="button" className={'card pickable' + (c?.card.u === x.u ? ' chosen' : '')} data-testid={`mate-card-${x.u}`} aria-pressed={c?.card.u === x.u} aria-label={`${cardName(x.c)}. ${cardLine(x.c)}.`} onClick={() => tap.mateCard(x.u)}>
-            <CardFace c={x.c} w={65} h={104} kind="hand" />
+            <CardFace c={x.c} w={62} h={104} kind="hand" />
           </button>
         ))}
       </div>

@@ -5,6 +5,7 @@ import type { TipId } from '../content/uk.ts';
 import type { Guide } from '../ai/guide.ts';
 import { isDanger, type Step } from '../engine/replay.ts';
 import { rulesFor } from '../engine/rules.ts';
+import { onStage } from './playback.ts';
 import { HALLS, other, type Forecast, type GameView, type Hall, type Seat } from '../shared/types.ts';
 
 export interface Hints { off: boolean; seen: TipId[] }
@@ -43,10 +44,11 @@ export function tipFor(m: StepMoment | IdleMoment, hints: Hints): TipId | null {
   return rules.find(([id, when]) => !hints.seen.includes(id) && when())?.[0] ?? null;
 }
 
-/** The hall the risk tip talks about: the one that would fall first, else one with three or fewer places left. */
+/** The hall the risk tip talks about: the one that would fall first, else one with three or fewer places left. It must have
+ *  red places, for they are what the tip explains. */
 export function tightHall(v: GameView, f: Forecast): Hall | null {
   if (f.hall) return f.hall;
-  const tight = HALLS.filter((h) => v.limit - v.halls[h].mess <= 3);
+  const tight = HALLS.filter((h) => v.limit - v.halls[h].mess <= 3 && f.halls[h].max > 0);
   return tight.length === 0 ? null : tight.reduce((a, b) => (v.halls[b].mess > v.halls[a].mess ? b : a));
 }
 
@@ -56,12 +58,12 @@ export function markSeen(h: Hints, id: TipId): Hints { return h.seen.includes(id
 
 export type TipSide = 'above' | 'below';
 /** `ids`: what the arrow points at (values of `data-at`, the first one found). `ring`: more places it talks about.
- *  `clear`: what it must not cover besides. */
-export interface TipSpot { ids: string[]; ring: string[]; clear: string[]; prefer: TipSide }
+ *  `beside`: the larger thing the place belongs to; the note stands beside all of it. `clear`: what it should not cover besides. */
+export interface TipSpot { ids: string[]; ring: string[]; clear: string[]; beside: string[]; prefer: TipSide }
 
 export function tipSpot(id: TipId, v: GameView, guide: Guide | null, f: Forecast, step: Step | null): TipSpot {
   const me = v.you; const { hand } = v.players[me];
-  const spot = (ids: string[], prefer: TipSide, ring: string[] = [], clear: string[] = []): TipSpot => ({ ids, ring, clear, prefer });
+  const spot = (ids: string[], prefer: TipSide, ring: string[] = [], clear: string[] = [], beside: string[] = []): TipSpot => ({ ids, ring, clear, beside, prefer });
   switch (id) {
     case 'danger': return spot(['stage'], 'below');
     // the cards and the button that plays them: the note stands above both
@@ -82,13 +84,14 @@ export function tipSpot(id: TipId, v: GameView, guide: Guide | null, f: Forecast
     case 'knack': {
       const e = step && entries(step).find((x) => x.k === 'knack');
       const who: Seat = e && e.k === 'knack' && v.setup.who[other(me)] === e.who ? other(me) : me;
-      return spot([`person-${who}`], 'above', [], ['hint']);
+      return step && onStage(step) ? spot(['stage-art'], 'below', [], [], ['stage']) : spot([`person-${who}`], 'above', [], ['hint']);
     }
     case 'pep': {
       const e = step && entries(step).find((x) => x.k === 'pep');
-      return spot([`person-${e && e.k === 'pep' ? e.who : me}`], 'above', [], ['hint']);
+      const who = e && e.k === 'pep' ? e.who : me;
+      return step && onStage(step) ? spot([`stage-pep-${who}`], 'below', [], [], ['stage']) : spot([`person-${who}`], 'above', [], ['hint']);
     }
-    case 'aide': return spot([step?.head.k === 'play' ? `aide-${step.head.card.u}` : `person-${me}`, `person-${me}`], 'above', [], ['hint']);
+    case 'aide': return spot([step?.head.k === 'play' ? `aide-${step.head.card.u}` : `person-${me}`, `person-${me}`], 'above', [], ['hint'], [`person-${me}`]);
     case 'roam': return spot(['roam'], 'below', [], ['hint']);
   }
 }

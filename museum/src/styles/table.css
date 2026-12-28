@@ -17,6 +17,7 @@
 
 /* ---- numbers in words ---- */
 .w { font-weight: inherit; white-space: nowrap; }
+.card-line .w { white-space: normal; }
 .w-str { color: var(--str); } .w-coin { color: var(--coin); } .w-mess { color: var(--mess); }
 
 /* ---- top bar ---- */
@@ -172,7 +173,8 @@
 .who-piles { display: flex; gap: 8px; font: 500 11px/1.05 var(--font); color: var(--textLo); white-space: nowrap; }
 .who-piles span { animation: bump .3s; }
 @keyframes bump { 40% { transform: translateY(-3px); color: var(--lamp); } }
-.half.full .who { gap: 1.5px; }
+.half.full .who { gap: 1px; }
+.half.full .who-name { font-size: 12.5px !important; line-height: 1; }
 .half.full .who-piles { font-size: 10px; }
 .who-row { display: flex; align-items: center; gap: 3px; height: 14px; }
 .bulbs { display: inline-flex; gap: 0; }
@@ -196,7 +198,8 @@
 .stage-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .stage .w { font-weight: 700; }
 .stage .w-str { color: var(--strHi); } .stage .w-coin { color: var(--gold); } .stage .w-mess { color: var(--messHi); } .stage .w-pep { color: var(--lamp); }
-.stage-pep { display: flex; align-items: center; gap: 6px; }
+.stage-peps { display: flex; gap: 14px; }
+.stage-pep { display: flex; align-items: center; gap: 5px; }
 .stage-lost { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 var(--font); color: var(--riskHi); }
 .table .stage.lost { box-shadow: inset 0 0 0 3px var(--riskHi); }
 .window { position: relative; width: 84px; height: 84px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 42px 42px 6px 6px; background: var(--woodHi); overflow: hidden; }
@@ -232,6 +235,7 @@
 .table .act.plain { background: var(--parquetHi); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--brass); }
 .table .act.gold, .pass .act.gold { background: var(--gold); color: var(--ink); box-shadow: inset 0 -3px 0 var(--brassLo); }
 .act:active { transform: translateY(2px); }
+.table .act.warn { background: var(--cream); color: var(--risk); box-shadow: inset 0 0 0 2.5px var(--risk); }
 .table .act.off { opacity: .45; box-shadow: inset 0 0 0 1px var(--brass); }
 .act.glow::after { inset: -2px; border-radius: 12px; }
 
@@ -269,7 +273,7 @@
 .sheet .meter i { background: var(--cream); border-color: var(--inkLo); }
 .sheet .meter i.full { background: var(--mess); border-color: var(--mess); }
 .sheet .meter i.red { border-color: var(--risk); background: radial-gradient(circle, var(--risk) 0 3px, transparent 3.6px); }
-.big-card { position: relative; align-self: center; width: 200px; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 16px; border-radius: 10px; text-align: center; background: repeating-linear-gradient(var(--cream) 0 21px, var(--creamLo) 21px 22px); box-shadow: 0 0 0 1.5px var(--brassLo), 0 4px 10px color-mix(in srgb, var(--ink) 40%, transparent); }
+.big-card { margin-top: 12px; position: relative; align-self: center; width: 200px; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 16px; border-radius: 10px; text-align: center; background: repeating-linear-gradient(var(--cream) 0 21px, var(--creamLo) 21px 22px); box-shadow: 0 0 0 1.5px var(--brassLo), 0 4px 10px color-mix(in srgb, var(--ink) 40%, transparent); }
 .big-card b { font: 700 18px/1.15 var(--head); } .big-card > span { font-size: 16px; }
 .big-card .price { left: -10px; top: -10px; width: 36px; height: 36px; font-size: 20px; }
 .medals.big { gap: 10px; flex-wrap: wrap; } .medals.big span { display: flex; flex-direction: column; align-items: center; gap: 2px; } .medals small { font-size: 12px; }
@@ -277,7 +281,7 @@
 .asleep svg { filter: brightness(.5); }
 .person-top { display: flex; gap: 10px; align-items: center; }
 .gift-line { font-weight: 700; }
-.card-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px; }
+.card-row { display: flex; flex-wrap: wrap; gap: 6px 4px; padding: 5px; }
 .card-row button.card { border: 0; padding: 0; background: none; font: inherit; }
 .card-row .card-face { box-shadow: 0 0 0 1px var(--brassLo); }
 .card-row .card.chosen .card-face { box-shadow: 0 0 0 3px var(--gold), 0 0 0 4.5px var(--ink); }
@@ -287,6 +291,7 @@
 .log-turn { border-top: 1px solid var(--creamLo); padding-top: 2px; }
 .log-turn p { font-size: 14px; margin: 3px 0; }
 .mate-hint { min-height: 40px; font-weight: 700; }
+.mate-row { align-items: stretch; }
 .mate-row .btn { flex: 1 1 0; }
 
 /* toasts while the table is up: over the top bar, because under it are the meters */

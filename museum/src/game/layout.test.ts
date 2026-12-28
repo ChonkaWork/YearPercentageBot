@@ -29,12 +29,14 @@ describe('the layout of the table (docs/PLAN.md 4.6)', () => {
   it('lays the hand side by side up to five, and overlaps evenly inside the screen from six on', () => {
     expect(handSlots(5, 344, 65).x).toEqual([1.5, 70.5, 139.5, 208.5, 277.5]);
     for (let n = 1; n <= 12; n++) {
-      const { x, step } = handSlots(n, 344, 65);
+      const { x, step, w } = handSlots(n, 344, 65);
       expect(x).toHaveLength(n);
       expect(x[0]).toBeGreaterThanOrEqual(0);
-      expect(x[n - 1] + 65).toBeLessThanOrEqual(344.1);
-      if (n > 5) expect(step).toBeLessThan(65); else expect(step).toBe(69);
+      expect(x[n - 1] + w).toBeLessThanOrEqual(344.1);
+      if (n > 5) expect(step).toBeLessThan(65); else expect([step, w]).toEqual([69, 65]);
     }
+    // with seven cards only a few pixels of each are covered
+    const seven = handSlots(7, 344, 65); expect(seven.w - seven.step).toBeLessThan(7);
     expect(handSlots(0, 344, 65).x).toEqual([]);
   });
 });

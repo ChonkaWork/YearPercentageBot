@@ -11,16 +11,16 @@ import { Words } from './Words.tsx';
 /** `free` = how much of the card its neighbour leaves uncovered (a full hand): the text keeps to that part. */
 export function CardFace({ c, w, h, kind, free }: { c: CardId; w: number; h: number; kind: 'hand' | 'store'; free?: number }): ReactElement {
   const name = PLACES[kind === 'hand' ? 'handName' : 'storeName']; const line = PLACES[kind === 'hand' ? 'handLine' : 'storeLine'];
-  const room = free === undefined || free >= w ? w - 6 : free - 5;
+  const room = free === undefined || free >= w ? w - 6 : free - 4;
   // side by side a number and its noun never part; in a narrow strip a line may break anywhere
-  const text = room < w - 6 ? cardLine(c).replace(/\u00A0/g, ' ') : cardLine(c);
+  const text = room < 55 && kind === 'hand' ? cardLine(c).replace(/\u00A0/g, ' ') : cardLine(c);
   const lines = wrap(text, kind === 'hand' ? room : line.w, line.size, line.face).length;
   const nameLines = kind === 'hand' ? Math.max(2, wrap(cardName(c), room, name.size, name.face).length) : 2;
   // what is left between the name and the line belongs to the drawing
   const free_h = h - 10 - nameLines * name.size * 1.16 - lines * line.size * 1.16;
   const art = kind === 'hand' && free_h >= 24 ? Math.min(room, 60, Math.floor(free_h / 0.7)) : 0;
   const word = Math.max(...cardName(c).split(' ').map((x) => textWidth(x, name.size, name.face)));
-  const nameSize = kind === 'hand' && word > room ? Math.max(8.5, (name.size * room) / word) : name.size;
+  const nameSize = kind === 'hand' && word > room ? Math.max(7.6, (name.size * room) / word) : name.size;
   const text_w: CSSProperties = { width: room };
   return (
     <span className={'card-face ' + kind + (art ? '' : ' stamped')} style={{ width: w, height: h }}>

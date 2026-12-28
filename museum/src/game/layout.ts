@@ -52,10 +52,12 @@ export function heightOf(l: TableLayout): number {
 
 /** Where `n` cards of the hand start: side by side up to five, from six on they overlap evenly. `step` = the part of a card
  *  that its neighbour leaves free. */
-export function handSlots(n: number, inner: number, cardW: number): { x: number[]; step: number } {
-  const free = cardW + 4;
-  const step = n * free - 4 <= inner ? free : (inner - cardW) / (n - 1);
-  const wide = n === 0 ? 0 : (n - 1) * step + cardW;
+export function handSlots(n: number, inner: number, cardW: number): { x: number[]; step: number; w: number } {
+  const full = n * (cardW + 4) - 4 > inner;
+  // a full hand: a little narrower too, so that next to nothing of a card is hidden
+  const w = full ? Math.min(cardW, Math.max(50, Math.floor(inner / n) + 5)) : cardW;
+  const step = full ? (inner - w) / (n - 1) : cardW + 4;
+  const wide = n === 0 ? 0 : (n - 1) * step + w;
   const x0 = Math.max(0, (inner - wide) / 2);
-  return { x: Array.from({ length: n }, (_, i) => Math.round((x0 + i * step) * 10) / 10), step };
+  return { x: Array.from({ length: n }, (_, i) => Math.round((x0 + i * step) * 10) / 10), step, w };
 }

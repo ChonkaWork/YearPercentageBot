@@ -8,7 +8,7 @@ import { applyEntry, type Shown, type Step } from '../../engine/replay.ts';
 import { forecast } from '../../engine/preview.ts';
 import { debugHooks } from '../../game/debugApi.ts';
 import { actorOf, AFTER_INTRO_MS, applySteps, catchUp, isMove, playbackOf, shownOf, skipAll, SLOW_PHASES, timeline, type Moment } from '../../game/playback.ts';
-import { snapshotHooks } from '../../game/sessionHost.ts';
+import { currentSession, snapshotHooks } from '../../game/sessionHost.ts';
 import { tipFor } from '../../game/tips.ts';
 import { reducedMotion } from '../../platform/haptics.ts';
 import type { Snapshot } from '../../shared/session.ts';
@@ -255,6 +255,9 @@ function onSnapshot(prev: Snapshot, nextSnap: Snapshot): Partial<AppState> {
 }
 
 snapshotHooks.push(onSnapshot);
+// While I choose a card to toss, the partner on this phone waits: the turn must not end under my finger. (`busy` in the session
+// host does not know about chosen cards; it runs first, this comes after it.)
+useApp.subscribe((s) => { if (s.chosen !== null && s.snap.status === 'game' && s.snap.view?.yourTurn === false) currentSession()?.hold?.(true); });
 debugHooks.playSkip = () => { if (st().passTo !== null) passDone(); if (st().tip !== null) useApp.setState({ tip: null }); skip(true); };
 
 // ---------- the hint line answers ----------

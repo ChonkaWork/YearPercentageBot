@@ -41,7 +41,7 @@ export function DangerStage({ t }: { t: Table }): ReactElement | null {
         <span className="stage-art" data-at="stage-art"><Picture step={step} t={t} /></span>
         <span className="stage-text">
           <span className="stage-words" style={{ ...font('dangerText', size), lineHeight: 1.22 }}><Words text={text} /></span>
-          {tired.map((s) => <span key={s} className="stage-pep"><Keeper id={t.v.players[s].who} mood={dozing(t, s) ? 'doze' : 'calm'} size={24} /><Bulbs n={t.v.players[s].pep} size={16} /></span>)}
+          {tired.length > 0 ? <span className="stage-peps">{tired.map((s) => <span key={s} className="stage-pep" data-at={`stage-pep-${s}`}><Keeper id={t.v.players[s].who} mood={dozing(t, s) ? 'doze' : 'calm'} size={tired.length > 1 ? 22 : 26} /><Bulbs n={t.v.players[s].pep} size={tired.length > 1 ? 13 : 17} /></span>)}</span> : null}
           {lost ? <span className="stage-lost"><Icon name="mess" size={18} />{stepText(beat.step, t.names)}</span> : null}
         </span>
       </span>

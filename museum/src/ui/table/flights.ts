@@ -33,6 +33,12 @@ function middle(w: number, h: number): Box {
   return around({ ...s, y: s.y + 20 }, w, h);
 }
 
+/** The partner's cards are held up above the bubble that says what they do (it is at most two lines high). */
+function above(w: number, h: number): Box {
+  const at = middle(w, h); const p = boxAt('person-0');
+  return p ? { ...at, y: p.y - 58 - h } : at;
+}
+
 /** Where the consequences of a step come from. */
 function sourceOf(step: Step, e: LogEntry): Box | null {
   const h = step.head;
@@ -101,7 +107,7 @@ export function flightsOf(e: LogEntry, x: FlightContext): Flight[] {
       const me = e.seat === x.you;
       const from = own ?? boxAt(`person-${e.seat}`);
       if (!from) break;
-      const at = middle(83, 112);
+      const at = me ? middle(83, 112) : above(83, 112);
       const aide = me ? null : boxAt(`person-${e.seat}`);
       add({ k: 'card', c: e.card.c, w: 83, h: 112 }, at, me
         ? [{ transform: move(at, from, 0.8), opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: 0.55 }, { transform: 'translateY(-14px) scale(.7)', opacity: 0 }]
@@ -112,7 +118,7 @@ export function flightsOf(e: LogEntry, x: FlightContext): Flight[] {
     case 'toss': {
       const from = boxAt(`card-${e.card.u}`) ?? boxAt(`person-${actor}`);
       if (!from) break;
-      const at = middle(83, 112);
+      const at = actor === x.you ? middle(83, 112) : above(83, 112);
       add({ k: 'card', c: e.card.c, w: 83, h: 112, from: x.shown.players[actor].who }, at, [
         { transform: move(at, from, 0.4, -20), opacity: 0.6 }, { transform: 'translateY(-10px) rotate(6deg) scale(1.15)', opacity: 1, offset: 0.3 }, { transform: 'rotate(0deg) scale(1.1)', opacity: 1, offset: 0.8 },
         { transform: 'translateY(-14px) scale(.8)', opacity: 0 },
