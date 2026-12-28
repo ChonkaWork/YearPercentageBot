@@ -1,1 +1,46 @@
 /* The result. WS-B owns this file. */
+.result .shell-scroll { gap: 8px; text-align: center; }
+.result-title { font-size: 24px; line-height: 1.15; color: var(--lamp); }
+.result.lost .result-title { color: var(--riskHi); }
+.big-stars { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 60px; }
+.big-star { line-height: 0; }
+.big-star.got { animation: drop-in .5s var(--ease) both; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-36px) scale(1.6) rotate(-30deg); } }
+.stars-text { font: 800 18px/1.2 var(--head); margin-top: -4px; }
+.won-sub { color: var(--textLo); padding: 0 8px; }
+.unlocked { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--cream); color: var(--ink); }
+.unlocked.done { font-weight: 700; }
+.unlock-lamp { line-height: 0; border-radius: 50%; background: var(--night); padding: 2px; animation: light-up 1s .9s both; }
+@keyframes light-up { from { filter: brightness(.2) saturate(0); transform: scale(.7); } 60% { transform: scale(1.2); } }
+.hall-mess { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hall-mess li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hall-mess .plate { font-size: 11px; padding: 1px 4px; }
+.hall-mess span:last-child { display: flex; align-items: center; gap: 4px; font: 800 20px/1.2 var(--head); }
+.medals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.medals li { line-height: 0; }
+.lost-sub { font-weight: 700; }
+.how { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 8px 10px; border-radius: 10px; background: var(--cream); color: var(--ink); }
+.how h3 { text-align: center; }
+.how ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.how li { padding-top: 4px; border-top: 1px solid var(--creamLo); font-size: 14px; }
+.how li.fatal { font-weight: 700; color: var(--risk); }
+.players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.player { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; border-radius: 10px; background: color-mix(in srgb, var(--night) 65%, transparent); }
+.player h3 { max-width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
+.nick { font-size: 12px; line-height: 1.25; color: var(--lamp); min-height: 30px; }
+.player ul { list-style: none; margin: 0; padding: 0; align-self: stretch; font-size: 12px; text-align: left; }
+.player li { display: flex; justify-content: space-between; gap: 4px; padding: 2px 0; border-top: 1px solid var(--wood); }
+.result-buttons { display: flex; gap: 8px; align-items: stretch; }
+.result-buttons .btn.primary { flex: 1 1 auto; }
+.result-buttons .btn:not(.primary) { flex: none; font-size: 14px; }
+.toast-slot { height: 42px; }
+.result .shell-foot { padding-bottom: calc(var(--safe-b) + 2px); gap: 4px; }
+/* the slot under the buttons */
+.toasts.low { top: auto; bottom: calc(var(--safe-b) + 2px); left: 0; right: 0; justify-content: center; padding: 0 8px; }
+/* it rises into its slot: coming from above it would pass over the buttons */
+.toasts.low .toast { min-height: 38px; animation-name: toast-up; }
+@keyframes toast-up { from { opacity: 0; transform: translateY(8px); } }
+body.net-down .toasts.low { top: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .big-star.got, .unlock-lamp { animation: none; }
+}

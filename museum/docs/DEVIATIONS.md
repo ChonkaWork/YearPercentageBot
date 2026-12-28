@@ -16,3 +16,20 @@ No bug was found in the given files.
 - **Debug API:** `bot.next()` and `auto()` give the bot's toss on the partner's turn; `autoPlay()` leaves tosses out. `send` and `autoPlay` pace themselves under the hub's rate limit.
 - **Store:** besides the fields of the two marked blocks there are shared ones: `help`, `hints`, `hintsForced`, `botWants`. The partner is held while `queue` is not empty or `tip`, `sheet` or `help` is set.
 - `server/campaign.ts` holds the campaign file (the plan lists no module for it); `src/game/resultControl.ts` and `toasts.ts` exist as small stand-ins for WS-B, because `App.tsx` and `main.tsx` call them.
+
+## WS-B (title, lobby, setup, intro, help, result, toasts)
+
+No bug was found in the given files.
+
+**Differences from the plan**
+- **Toasts (8.4)** stand at the top LEFT, over the clock and the turn chip of the table's top bar, not under it: under the bar are the hall buttons, and a toast must not cover buttons. Log and help (right) stay free. On the result they stand in a slot under the buttons.
+- **A toast that was on the screen never comes back:** if a playback starts while it is shown, it is dropped, not repeated.
+- **Connection banner (4.9):** a small notice in the same top left corner; the screens around the table move down under it (`body.net-down`). Setup and intro buttons other than «leave» are disabled while the link is down; disabling the table is the table's part.
+- **Night 3 intro and help** add the line «Хист: …» of my own caretaker under the idea: the idea text alone does not say what it does.
+- **The examples (4.4)** have one sentence under the picture about the frame on the screen, built by `stepText` and friends, so it is the sentence the game will say later. Night 2 shows three card backs as the partner's hand.
+- **Setup:** «Вийти з гри» is at the end of the page, not pinned. In the lobby the address of the hub is shown under the text.
+- **Result:** the button row is pinned, with the toast slot under it; the end of the page fades under it until scrolled.
+- `ui/common/Toasts.tsx` and `ConnectionBanner.tsx` were changed for the above; `toasts.ts` exports `noteMySetupChange` so that a phone is not told about its own change of night or level.
+
+**Noted for the others**
+- `engine/testkit.ts` `scene()` leaves `startedAt` 0, so a night won from a scene says it took millions of minutes (only under `?debug`).
