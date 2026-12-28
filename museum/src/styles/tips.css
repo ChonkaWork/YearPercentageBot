@@ -1,1 +1,16 @@
-/* The tips. WS-A owns this file. */
+/* The tips. WS-A owns this file. A cream note with an arrow to its place and a ring around that place. */
+.tip-layer { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.tip-ring { position: fixed; border: 3px dashed var(--gold); border-radius: 11px; box-shadow: 0 0 0 1.5px var(--ink), 0 0 12px 2px var(--lamp); animation: tip-ring 1.4s ease-in-out infinite; }
+@keyframes tip-ring { 50% { opacity: .5; } }
+.tip { position: fixed; color: var(--ink); background: var(--cream); border: 2px solid var(--gold); border-radius: 14px; padding: 8px 12px 6px; box-shadow: 0 0 0 1.5px var(--ink), 0 6px 20px var(--night); animation: tip-in .22s var(--ease); pointer-events: auto; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(5px); } }
+.tip::after { content: ''; position: absolute; left: var(--arrow, 50%); width: 14px; height: 14px; margin-left: -9px; background: var(--cream); border: solid var(--gold); transform: rotate(45deg); }
+.tip.below::after { top: -9px; border-width: 2px 0 0 2px; }
+.tip.above::after { bottom: -9px; border-width: 0 2px 2px 0; }
+.tip-stem { position: fixed; width: 4px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 0 1px var(--ink); }
+.tip h3 { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.tip p { font-size: 13px; line-height: 1.3; margin-top: 2px; }
+.tip-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.tip-row button { min-height: 44px; border: 0; background: none; color: var(--ink); font-weight: 700; }
+.tip-ok { padding: 0 20px; border-radius: 10px; background: var(--gold) !important; box-shadow: inset 0 -3px 0 var(--brassLo); font-size: 14px; }
+.tip-off { padding: 0 4px; font-size: 12px; font-weight: 500 !important; text-decoration: underline; text-underline-offset: 2px; color: var(--inkLo) !important; }
