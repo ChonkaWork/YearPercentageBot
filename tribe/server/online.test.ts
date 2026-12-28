@@ -54,7 +54,7 @@ describe('onlineSession over a real hub', () => {
     await until(A, (x) => x.status === 'lobby');
     expect(A.get()).toMatchObject({ code: '1111', seat: 0, mode: 'online', names: ['Аня', null] });
     const listed = await until(B, (x) => x.rooms.length === 1);
-    expect(listed.rooms).toEqual([{ code: '1111', name: 'Аня' }]);
+    expect(listed.rooms).toEqual([{ code: '1111', name: 'Аня', live: true }]);
     B.join('1111', 'Богдан');
     await until(A, (x) => x.status === 'game');
     await until(B, (x) => x.status === 'game');

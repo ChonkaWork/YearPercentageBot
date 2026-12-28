@@ -11,7 +11,7 @@ export interface Snapshot {
   botLevel: BotLevel | null;                              // mode 'bot' only
   code: string | null; seat: Seat;                        // seat = whose view `view` is
   names: [string | null, string | null]; connected: [boolean, boolean];
-  rooms: { code: string; name: string }[];
+  rooms: { code: string; name: string; live: boolean }[];
   view: GameView | null;
   lastError: string | null;                               // IntentError | RoomError, cleared by the next accepted change
 }

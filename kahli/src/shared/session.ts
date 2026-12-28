@@ -12,7 +12,7 @@ export interface Snapshot {
   code: string | null; seat: Seat;                        // seat = whose view `view` is
   free: boolean;                                          // the room's setup: the free-stove variant (known from the lobby on)
   names: [string | null, string | null]; connected: [boolean, boolean];
-  rooms: { code: string; name: string; free: boolean }[];
+  rooms: { code: string; name: string; free: boolean; live: boolean }[];
   view: GameView | null;
   lastError: string | null;                               // IntentError | RoomError, cleared by the next accepted change
 }

@@ -79,7 +79,7 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
   let seatRec: SeatRecord | null = readSeat(o.storage, key);
   let view: RoomView | null = null;
   let seat: Seat = 0;
-  let open: { code: string; name: string }[] = [];
+  let open: { code: string; name: string; live: boolean }[] = [];
   let lastError: string | null = null;
   let link: Snapshot['link'] = 'offline';
   let up = false;
@@ -176,8 +176,8 @@ export function createOnlineSession(o: OnlineOptions): OnlineSession {
       switch (f.t) {
         case 'rooms': {
           if (!Array.isArray(f.open)) return;
-          open = f.open.filter((r): r is { code: string; name: string } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
-            .map((r) => ({ code: r.code, name: r.name }));
+          open = f.open.filter((r): r is { code: string; name: string; live: boolean } => isObj(r) && typeof r.code === 'string' && typeof r.name === 'string')
+            .map((r) => ({ code: r.code, name: r.name, live: r.live === true }));
           return publish();
         }
         case 'seated': {

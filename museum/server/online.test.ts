@@ -51,7 +51,7 @@ async function table(data: string | null): Promise<{ hub: HubHandle; A: OnlineSe
   A.create('Аня');
   await until(A, (x) => x.status === 'lobby');
   const listed = await until(B, (x) => x.rooms.length === 1);
-  expect(listed.rooms).toEqual([{ code: '1111', name: 'Аня' }]);
+  expect(listed.rooms).toEqual([{ code: '1111', name: 'Аня', live: true }]);
   B.join('1111', 'Богдан');
   await bothSee(A, B);
   return { hub, A, B };

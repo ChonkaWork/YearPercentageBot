@@ -76,7 +76,7 @@ export function TitleScreen(): ReactElement {
           : <ul className="rooms">{snap.rooms.map((r) => (
               <li key={r.code}>
                 <button type="button" className="btn btn-room" data-testid={`room-${r.code}`} onClick={() => currentSession()?.join(r.code, commit())}>
-                  <span className="room-line">{fmt(UK.openRoomLine, { code: r.code, name: r.name })}{r.free ? <em className="tag">{UK.openRoomFree}</em> : null}</span>
+                  <span className="room-line">{fmt(r.live ? UK.openRoomLine : UK.openRoomEmpty, { code: r.code, name: r.name })}{r.free ? <em className="tag">{UK.openRoomFree}</em> : null}</span>
                   <Chevron />
                 </button>
               </li>

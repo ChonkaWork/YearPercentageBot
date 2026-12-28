@@ -47,6 +47,22 @@ describe('create / join / auto-start', () => {
     expect(a.seat).toBe(0);
   });
 
+  it('a room with somebody in it stands before a room whose people have all gone, and the order follows the connections', () => {
+    const { rooms } = setup();
+    const old = new FakeClient(rooms);
+    old.send({ t: 'create', name: 'Учора', free: false });
+    old.view();
+    old.close();
+    const a = new FakeClient(rooms);
+    a.send({ t: 'create', name: 'Аня', free: false });
+    a.view();
+    const lobby = new FakeClient(rooms);
+    const seen = (): unknown => lobby.last('rooms')?.open.map((r) => [r.name, r.live]);
+    expect(seen()).toEqual([['Аня', true], ['Учора', false]]);
+    a.close();
+    expect(seen()).toEqual([['Учора', false], ['Аня', false]]);
+  });
+
   it('welcomes a new socket and lists open rooms', () => {
     const { rooms } = setup();
     const lobby = new FakeClient(rooms);
@@ -55,7 +71,7 @@ describe('create / join / auto-start', () => {
     const a = new FakeClient(rooms);
     a.send({ t: 'create', name: 'Аня', free: false });
     a.view();
-    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false }]);
+    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false, live: true }]);
     const b = new FakeClient(rooms);
     b.send({ t: 'join', code: a.code.toLowerCase(), name: 'Б' });
     expect(lobby.last('rooms')?.open).toEqual([]);
@@ -68,7 +84,7 @@ describe('create / join / auto-start', () => {
     a.send({ t: 'create', name: 'Аня', free: false });
     a.view();
     a.close();
-    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false }]);
+    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false, live: false }]);
   });
 
   it('a lobby room has no game; the game starts once, when the second seat fills, and each seat gets its own `you`', () => {
@@ -104,7 +120,7 @@ describe('create / join / auto-start', () => {
     const a = new FakeClient(rooms);
     a.send({ t: 'create', name: 'Аня', free: true });
     expect(a.view()!.free).toBe(true);
-    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: true }]);
+    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: true, live: true }]);
     const b = new FakeClient(rooms);
     b.send({ t: 'join', code: a.code, name: 'Б' });
     expect(b.view()!.free).toBe(true);
@@ -188,7 +204,7 @@ describe('seats: leave and takeover', () => {
     const oldToken = b.token;
     b.close();
     const lobby = new FakeClient(rooms);
-    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false }]);
+    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false, live: true }]);
     lobby.send({ t: 'join', code: a.code, name: 'Нова' });
     expect(lobby.last('seated')).toMatchObject({ seat: 1 });
     const v = lobby.view()!;
@@ -238,7 +254,7 @@ describe('seats: leave and takeover', () => {
     const x = new FakeClient(rooms);
     x.send({ t: 'rejoin', code: a.code, token: tokenB });
     expect(x.lastRejected()).toBe('bad_token');
-    expect(x.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false }]);
+    expect(x.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', free: false, live: true }]);
     x.send({ t: 'join', code: a.code, name: 'Нова' });
     expect(x.view()!.seats[1]!.name).toBe('Нова');
     expect(x.view()!.game!.phase).toBe('draft');

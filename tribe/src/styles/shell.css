@@ -18,6 +18,7 @@
 .title .btn.big { min-height: 52px; }
 .title-open { display: flex; flex-direction: column; gap: 6px; }
 .btn-room { border: 2px solid var(--ember); overflow-wrap: anywhere; }
+.btn-room.away { border-color: transparent; }
 .btn-resume { border-color: var(--ember); color: var(--ember); margin-top: 4px; }
 .title .field { text-align: left; }
 .title h2 { font-weight: 700; font-size: 15px; color: var(--text-soft); }

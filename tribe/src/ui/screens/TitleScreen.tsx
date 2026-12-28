@@ -46,8 +46,8 @@ export function TitleScreen(): ReactElement {
         <section className="title-open">
           <h2>{UK.openRooms}</h2>
           {rooms.map((r) => (
-            <button key={r.code} type="button" className="btn btn-room" data-testid={`room-${r.code}`} onClick={() => currentSession()?.join(r.code, commit())}>
-              {fmt(UK.openRoomLine, { code: r.code, name: r.name })}
+            <button key={r.code} type="button" className={'btn btn-room' + (r.live ? '' : ' away')} data-testid={`room-${r.code}`} onClick={() => currentSession()?.join(r.code, commit())}>
+              {fmt(r.live ? UK.openRoomLine : UK.openRoomEmpty, { code: r.code, name: r.name })}
             </button>
           ))}
         </section>

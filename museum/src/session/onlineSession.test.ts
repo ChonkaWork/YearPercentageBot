@@ -51,8 +51,8 @@ describe('snapshot', () => {
     ws.open();
     expect(s.get()).toMatchObject({ status: 'idle', link: 'online' });
     expect(ws.frames()[0]).toEqual({ t: 'hello', v: 1 });
-    ws.recv({ t: 'rooms', open: [{ code: '1111', name: 'Богдан' }, { bad: true }] });
-    expect(s.get().rooms).toEqual([{ code: '1111', name: 'Богдан' }]);
+    ws.recv({ t: 'rooms', open: [{ code: '1111', name: 'Богдан', live: true }, { code: 'ABCD', name: 'Учора' }, { bad: true }] });
+    expect(s.get().rooms).toEqual([{ code: '1111', name: 'Богдан', live: true }, { code: 'ABCD', name: 'Учора', live: false }]);
   });
 
   it('create: connecting, then lobby, then game', () => {

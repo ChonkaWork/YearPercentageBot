@@ -30,6 +30,7 @@ export const UK = {
   codePlaceholder: '1111',
   openRooms: 'Відкриті зміни в цій мережі',
   openRoomLine: 'Зміна {code} · {name} чекає',
+  openRoomEmpty: 'Зміна {code} · там поки нікого',
   noOpenRooms: 'Поки що жодної. Почни зміну, і друга людина побачить її тут.',
   soloTitle: 'Без другого телефона',
   btnBot: 'З напарником від гри',

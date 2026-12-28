@@ -25,6 +25,7 @@ export const UK = {
   codePlaceholder: '1111',
   openRooms: 'Ігри в цій мережі',
   openRoomLine: 'Гра {code} · {name} чекає',
+  openRoomEmpty: 'Гра {code} · там поки нікого',
   openRoomFree: 'піч без малюнка',
   noOpenRooms: 'Поки що жодної. Створи гру, і другий гравець побачить її тут.',
   soloTitle: 'Гра з ботом',

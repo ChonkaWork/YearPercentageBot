@@ -10,7 +10,7 @@ export interface Snapshot {
   mode: Mode;
   code: string | null; seat: Seat;                        // seat = whose view `view` is
   names: [string | null, string | null]; connected: [boolean, boolean];
-  rooms: { code: string; name: string }[];
+  rooms: { code: string; name: string; live: boolean }[];
   view: GameView | null;                                  // carries the campaign, also in the setup
   lastError: string | null;                               // IntentError | RoomError, cleared by the next accepted change
 }

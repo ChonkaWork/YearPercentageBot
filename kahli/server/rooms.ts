@@ -386,14 +386,16 @@ export class Rooms {
   }
 
   /** Every room where a `join` would succeed, with the name of whoever is seated (or was seated last). */
-  private openRooms(): { code: string; name: string; free: boolean }[] {
-    const out: { code: string; name: string; free: boolean }[] = [];
+  private openRooms(): { code: string; name: string; free: boolean; live: boolean }[] {
+    const out: { code: string; name: string; free: boolean; live: boolean }[] = [];
     for (const r of this.rooms.values()) {
       if (this.joinSeat(r) === null) continue;
-      const here = r.seats.find((x) => x?.sock) ?? r.seats.find((x) => x);
-      out.push({ code: r.code, name: here ? here.name : r.lastName, free: r.free });
+      const waiting = r.seats.find((x) => x?.sock);
+      const here = waiting ?? r.seats.find((x) => x);
+      out.push({ code: r.code, name: here ? here.name : r.lastName, free: r.free, live: !!waiting });
     }
-    return out;
+    // whoever is really there comes first: a game of yesterday stays in the list, but nobody should walk into it by mistake
+    return out.sort((a, b) => Number(b.live) - Number(a.live));
   }
 
   private broadcastRooms(): void {

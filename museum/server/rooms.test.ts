@@ -47,6 +47,22 @@ describe('create / join', () => {
     expect(a.seat).toBe(0);
   });
 
+  it('a room with somebody in it stands before a room whose people have all gone, and the order follows the connections', () => {
+    const { rooms } = setup();
+    const old = new FakeClient(rooms);
+    old.send({ t: 'create', name: 'Учора' });
+    old.view();
+    old.close();
+    const a = new FakeClient(rooms);
+    a.send({ t: 'create', name: 'Аня' });
+    a.view();
+    const lobby = new FakeClient(rooms);
+    const seen = (): unknown => lobby.last('rooms')?.open.map((r) => [r.name, r.live]);
+    expect(seen()).toEqual([['Аня', true], ['Учора', false]]);
+    a.close();
+    expect(seen()).toEqual([['Учора', false], ['Аня', false]]);
+  });
+
   it('welcomes a new socket and lists open rooms', () => {
     const { rooms } = setup();
     const lobby = new FakeClient(rooms);
@@ -55,7 +71,7 @@ describe('create / join', () => {
     const a = new FakeClient(rooms);
     a.send({ t: 'create', name: 'Аня' });
     a.view();
-    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня' }]);
+    expect(lobby.last('rooms')?.open).toEqual([{ code: a.code, name: 'Аня', live: true }]);
     new FakeClient(rooms).send({ t: 'join', code: a.code.toLowerCase(), name: 'Б' });
     expect(lobby.last('rooms')?.open).toEqual([]);
   });

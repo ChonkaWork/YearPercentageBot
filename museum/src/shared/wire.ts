@@ -25,7 +25,7 @@ export type C2S =
 
 export type S2C =
   | { t: 'welcome'; app: 'museum-hub'; v: 1 }
-  | { t: 'rooms'; open: { code: string; name: string }[] }   // to sockets outside a room, on every change
+  | { t: 'rooms'; open: { code: string; name: string; live: boolean }[] }   // to sockets outside a room, on every change
   | { t: 'seated'; code: string; seat: Seat; token: string }
   | { t: 'state'; room: RoomView }                           // after every accepted change, to both seats
   | { t: 'rejected'; error: IntentError | RoomError }
