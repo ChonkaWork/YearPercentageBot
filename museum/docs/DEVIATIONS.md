@@ -5,7 +5,7 @@
 No bug was found in the given files.
 
 **Left out on purpose**
-- The launcher line (10, 12 «Step 0»: `hub/launch.mjs`, `hub/index.html`) is not added: the game stays out of the family's launcher until it is finished. Start it with `npm run lan` in `museum/`. So «`node hub/launch.mjs --only museum` lists the game» is not met yet.
+- The launcher line (10, 12 «Step 0»: `hub/launch.mjs`, `hub/index.html`) was added only when the whole game was finished and tested.
 
 **Added to what the plan says**
 - **Campaign (7.3):** a room also takes the hub's campaign whenever it comes back to its setup (`stop`, `again`). Else a room that was playing while another one won would not see the new night.

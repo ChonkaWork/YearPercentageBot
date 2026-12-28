@@ -27,6 +27,7 @@ const GAMES = [
   { id: 'seance', dir: 'seance', name: 'Мовчун з горища', port: 5281, kind: 'hub' },
   { id: 'kahli', dir: 'kahli', name: 'Кахлі', port: 5291, kind: 'hub' },
   { id: 'tribe', dir: 'tribe', name: 'Два вогнища', port: 5311, kind: 'hub' },
+  { id: 'museum', dir: 'museum', name: 'Руками не чіпати', port: 5301, kind: 'hub' },
   { id: 'timecase', dir: 'timecase', name: 'Тринадцятий удар', port: 5271, kind: 'hub' },
   { id: 'racer', dir: 'racer', name: 'Afterglow Rally', port: 5180, kind: 'hub' },
   { id: 'ashen', dir: 'ashen-veil', name: 'Ashen Veil', port: null, kind: 'static', path: '/ashen-veil/' },
