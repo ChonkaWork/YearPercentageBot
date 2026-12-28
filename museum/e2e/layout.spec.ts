@@ -195,6 +195,13 @@ for (const tag of ['@small', '@portrait']) {
     await page.getByTestId(ID.create).click();
     await expect(page.getByTestId(ID.lobby)).toBeVisible();
     await check(page, 'lobby', 'btn-leave');
+    // the code is by chance: the widest letters it can have must fit too
+    for (const code of ['WWWW', 'MMMM']) {
+      await page.getByTestId(ID.roomCode).evaluate((el, text) => { el.textContent = text; }, code);
+      await check(page, `lobby with the code ${code}`);
+      const card = (await page.getByTestId(ID.roomCode).evaluate((el) => [el.getBoundingClientRect().width, el.scrollWidth, el.parentElement!.clientWidth]));
+      expect(card[1], `${code} is wider than its card`).toBeLessThanOrEqual(card[2]);
+    }
     await page.getByTestId('btn-leave').click();
   });
 
