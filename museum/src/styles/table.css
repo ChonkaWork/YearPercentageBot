@@ -11,9 +11,9 @@
 .table button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* what can be tapped now: a lamp-coloured ring that breathes */
+/* what can be tapped now: a lamp-coloured ring that breathes; a shadow, so that it takes no room of its own */
 @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-.t-glow::after, .card.t-glow::after { content: ''; position: absolute; inset: -3px; border: 2.5px solid var(--lamp); border-radius: 9px; box-shadow: 0 0 9px 2px color-mix(in srgb, var(--lamp) 75%, transparent), inset 0 0 6px color-mix(in srgb, var(--lamp) 45%, transparent); pointer-events: none; z-index: 5; animation: breathe 1.6s ease-in-out infinite; }
+.t-glow::after, .card.t-glow::after { content: ''; position: absolute; inset: 0; border-radius: 6px; box-shadow: 0 0 0 2.5px var(--lamp), 0 0 10px 5px color-mix(in srgb, var(--lamp) 70%, transparent), inset 0 0 6px color-mix(in srgb, var(--lamp) 45%, transparent); pointer-events: none; z-index: 5; animation: breathe 1.6s ease-in-out infinite; }
 
 /* ---- numbers in words ---- */
 .w { font-weight: inherit; white-space: nowrap; }
@@ -90,8 +90,7 @@
 .column.dark .ex-card, .column.dark .hall-head { filter: brightness(.45) saturate(.7); transition: filter .25s; }
 .column .ex-card, .column .hall-head { transition: filter .25s; }
 .column.lit::before { content: ''; position: absolute; inset: -30px -8px -6px; border-radius: 40% 40% 8px 8px; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%); pointer-events: none; }
-.column.t-glow.faint::after { border-width: 1.5px; box-shadow: none; opacity: .5; animation: none; }
-.column.t-glow::after { inset: -2px -2px -2px; }
+.column.t-glow.faint::after { box-shadow: 0 0 0 1.5px var(--lamp); opacity: .5; animation: none; }
 .column.warn .ex::before { content: ''; position: absolute; inset: -2.5px; border-radius: 8px; border: 2.5px solid var(--riskHi); z-index: 4; pointer-events: none; animation: breathe .9s infinite; }
 .risk-tag { position: absolute; left: 3px; top: 32px; width: 40px; padding: 2px 0; z-index: 4; text-align: center; border-radius: 4px; background: var(--risk); color: var(--cream); font: 700 9.5px/10.5px var(--font); pointer-events: none; box-shadow: 0 0 0 1px var(--riskHi); }
 .change { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 3px; padding: 4px 10px; border-radius: 16px; background: var(--cream); color: var(--mess); font: 700 19px/1 var(--font); z-index: 6; pointer-events: none; box-shadow: 0 2px 6px var(--night); }
@@ -113,7 +112,6 @@
 
 /* ---- the mammoth's strip ---- */
 .roam { display: flex; gap: 4px; }
-.roam.t-glow::after { inset: -2px; }
 .roam.dark { filter: brightness(.5); }
 .t-door { position: relative; flex: none; height: 100%; display: flex; align-items: center; justify-content: center; gap: 2px; overflow: hidden; border-radius: 6px 6px 0 0; border: 2px solid var(--wood); border-bottom-width: 1px; background: color-mix(in srgb, var(--hall) 70%, var(--night)); padding: 0 2px; }
 .t-door.nature { --hall: var(--nature-deep); } .t-door.antiq { --hall: var(--antiq-deep); } .t-door.home { --hall: var(--home-deep); }
@@ -239,7 +237,7 @@
 .act:active { transform: translateY(2px); }
 .table .act.warn { background: var(--cream); color: var(--risk); box-shadow: inset 0 0 0 2.5px var(--risk); }
 .table .act.off { opacity: .45; box-shadow: inset 0 0 0 1px var(--brass); }
-.act.t-glow::after { inset: -2px; border-radius: 12px; }
+.act.t-glow::after { border-radius: 10px; }
 
 /* ---- flights ---- */
 .flights { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
