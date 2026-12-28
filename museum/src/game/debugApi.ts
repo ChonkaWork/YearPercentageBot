@@ -121,6 +121,7 @@ async function autoPlay(until: 'turn' | 'end' = 'end'): Promise<number> {
       waited += 30;
     }
   }
+  debugHooks.playSkip();                   // the last turn is still being shown, and a lost night waits for a tap
   return n;
 }
 

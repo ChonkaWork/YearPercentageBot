@@ -33,3 +33,28 @@ No bug was found in the given files.
 
 **Noted for the others**
 - `engine/testkit.ts` `scene()` leaves `startedAt` 0, so a night won from a scene says it took millions of minutes (only under `?debug`).
+
+## WS-A (the table)
+
+**Different from the plan, on purpose**
+- **The hint line answers, not a toast (5.1, 5.3).** Every «why nothing happened» (`UK.why.*`, `UK.errors.*`) stands for 2.6 s in the hint line, on cream with a small shake. A toast lies over the meters or the cards, and while anything plays toasts are held back, so `why.wait` could never be seen. Toasts that others push stand over the top bar while the table is up (`table.css`), not under it: there are the meters.
+- **The gold button is always the one the hint line means (3.3).** «Зіграти все» or «Завершити хід» is gold only when it is the next thing to do. Buttons that cannot do anything now use `aria-disabled`, not `disabled`, because a tap on them says why.
+- **A card with a hall or «або» is tossed by the tap on the hall or the half**, as in my own turn; «Підкинути» is only needed for a card without a choice.
+- **`endWarn` follows the guide:** it warns exactly while `guideFor` still has something to do, so that hint and warning never contradict each other.
+- **Tip `risk` (3.4)** comes for a hall with three or fewer places left only when that hall can grow next turn: the text explains the red places, so there must be some.
+- **Tips `pep` and `knack`** point at the bulbs or the portrait on the danger stage while it is up, because it covers the portraits.
+- **Times (6):** the partner's moves are slower than in the table (`play`, `calm` 600, `buy` 800, `toss` 1100, `aide`, `knack` 1000), my own about half as long. A turn that begins with a gift gets the stage too, so that a counter that is not at zero has a reason.
+- **Six cards and more** are a little narrower as well as overlapping; the text keeps to the visible strip.
+- **The back gesture** puts a chosen card down, else it opens the help.
+- **One phone:** the whole toss happens in the sheet «Карта від напарника» (`mate-card-<u>`, `mate-half-<n>`, `mate-hall-<hall>`, `mate-toss`). The table shows «Перша зміна» and «Друга зміна», not «Ти».
+- **While I choose a card to toss, the local partner waits.** `busy` in `sessionHost.ts` does not know `chosen`, so `playbackControl.ts` holds the session itself.
+- `ExhibitCard.tsx` and the five sheet files of step 0 are now parts of `Halls.tsx` and `Sheets.tsx`. The store block «WS-A» has more fields: `beat`, `omen`, `lostWaits`, `passTo`, `note`, `mateSays`.
+
+**Found in files of others, not changed**
+- `src/ui/common/Sheet.tsx`, `useBackClose`: `history.back()` is asynchronous. When the last open thing closes and another opens before the pop has arrived, the two cross, and the next close leaves the page. The table avoids it by keeping its entry a little longer than itself (`Playback.tsx`); a sheet that closes and reopens at once elsewhere could still meet it.
+- `src/game/debugApi.ts`, `autoPlay('end')`: it returns while the last turn still plays, and a lost night then waits for `btn-see` (6). One more `debugHooks.playSkip()` before `return n` shows the result; until then a test calls `play.skip()` after `autoPlay()`.
+- `e2e/step0.spec.ts`: three tests were written for a table without a playback and fail now. `?bot` compares the view before and after a reload while the museum's steps still play: the reload drops them, and with `botdelay=0` the partner moves at once (`play.skip()` and a wait for my own turn before the comparison). Then `?bot` and `?hotseat` expect the result right after `autoPlay()` (see above; with seed 5 both nights are lost). The third expects the partner's first move within 8 s; it comes after the danger phase, 11.5 s in the first two phases of a device.
+
+**For the other screens and the tests**
+- All styles are global. The classes of the table are its own (`src/ui/table/css.test.ts` compares them with every other style sheet); what can be tapped next has the class `t-glow`, and `faint` when it is not the best one.
+- Playwright takes `aria-disabled` for disabled: `click()` on such a button waits. Use `click({ force: true })` to see its answer in the hint line.

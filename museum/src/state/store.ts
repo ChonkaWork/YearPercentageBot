@@ -1,7 +1,7 @@
 // App state (zustand): the latest session snapshot, the shell's flags, and the ui state of the two streams.
 // The one file both share. Each stream keeps its state in ITS marked block (types, fields, initial values, actions) and
 // nowhere else:
-//   «WS-A»  the table (src/ui/table): chosen, sheet, shown, queue, tip, warned
+//   «WS-A»  the table (src/ui/table): chosen, sheet, shown, queue, tip, warned; beat, omen, lostWaits, passTo, note, mateSays
 //   «WS-B»  everything around it (src/ui/screens): seenResult, helpTab
 // `reset()` re-applies every block's initial values. The partner of a local game is held (session.hold) while `queue` is not
 // empty, or `tip`, `sheet` or `help` is set (game/sessionHost.ts): filling these fields is all it takes.
@@ -9,7 +9,7 @@ import { create } from 'zustand';
 import type { TipId } from '../content/uk.ts';
 import type { Shown, Step } from '../engine/replay.ts';
 import type { Snapshot } from '../shared/session.ts';
-import type { CardId, Hall, Seat, Spot } from '../shared/types.ts';
+import type { CardId, Hall, LogEntry, Seat, Spot } from '../shared/types.ts';
 import { loadHints, saveHints, type HintsProfile } from './profile.ts';
 
 export interface Toast { id: number; text: string; kind: 'info' | 'error' }
@@ -26,6 +26,10 @@ export type Chosen = { k: 'card'; u: number; pick: 0 | 1 | null } | { k: 'store'
 export type TableSheet =
   | { k: 'exhibit'; at: Spot } | { k: 'card'; c: CardId } | { k: 'hall'; hall: Hall } | { k: 'person'; seat: Seat }
   | { k: 'log' } | { k: 'mateHand' } | null;
+/** What the playback is showing: the step `queue[0]`, which of its entries has just begun, and whose doing it is. */
+export interface Beat { n: number; step: Step; entry: LogEntry | null; own: boolean; slow: boolean; before: Step | null }
+/** A sentence with a number of its own, so that the same words twice still count as new. */
+export interface Said { n: number; text: string }
 // <<< WS-A: types <<<
 
 // >>> WS-B: types >>>
@@ -58,6 +62,12 @@ export interface AppState {
   queue: Step[];                 // steps of the playback still to show; the result waits until it is empty
   tip: TipId | null;
   warned: boolean;               // «Завершити хід» has turned into «Усе одно завершити»
+  beat: Beat | null;             // null = nothing is playing
+  omen: Record<Hall, number> | null;   // while the museum moves: the place in each meter that the red outline had reached
+  lostWaits: boolean;            // the night is lost and the table waits for «Далі» (btn-see)
+  passTo: Seat | null;           // one phone: the cover «Передай телефон» stands for this seat
+  note: Said | null;             // the hint line says why the last tap did nothing
+  mateSays: Said | null;         // the bubble of the partner: what they have just done
   setChosen(chosen: Chosen): void;
   setSheet(sheet: TableSheet): void;
   setPlayback(shown: Shown | null, queue: Step[]): void;
@@ -74,7 +84,10 @@ export interface AppState {
 }
 
 // >>> WS-A: initial values >>>
-const WS_A_INIT = { chosen: null, sheet: null, shown: null, queue: [] as Step[], tip: null, warned: false } satisfies Partial<AppState>;
+const WS_A_INIT = {
+  chosen: null, sheet: null, shown: null, queue: [] as Step[], tip: null, warned: false,
+  beat: null, omen: null, lostWaits: false, passTo: null, note: null, mateSays: null,
+} satisfies Partial<AppState>;
 // <<< WS-A: initial values <<<
 
 // >>> WS-B: initial values >>>

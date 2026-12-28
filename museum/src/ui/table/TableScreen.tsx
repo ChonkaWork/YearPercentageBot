@@ -1,56 +1,49 @@
-// The table (docs/PLAN.md 4.5, 5). In step 0: the view as text and every legal intent as a button. WS-A owns this file.
+// The table (docs/PLAN.md 4.5, 5): one screen of fixed heights. It always draws the shown table of the playback, never the
+// newest view, until everything has been shown.
 import type { ReactElement } from 'react';
-import { CARD_UK, EXHIBIT_UK, HALL_UK, KEEPER_UK, UK, cardName, exhibitLine } from '../../content/uk.ts';
-import { legalIntents } from '../../engine/rules.ts';
-import { send } from '../../game/sessionHost.ts';
-import { HALLS, SPOTS, other, type GameView, type Intent } from '../../shared/types.ts';
+import { useViewport } from '../../platform/useViewport.ts';
 import { useApp } from '../../state/store.ts';
-import { Button } from '../common/Button.tsx';
+import { ActionBar } from './ActionBar.tsx';
+import { tap } from './actions.ts';
+import { DangerStage } from './DangerStage.tsx';
+import { tableOf } from './data.ts';
+import { Halls } from './Halls.tsx';
+import { Hand } from './Hand.tsx';
 import { HintLine } from './HintLine.tsx';
-import { LogSheet } from './LogSheet.tsx';
+import { HotseatPass } from './HotseatPass.tsx';
+import { People } from './People.tsx';
+import { FLOOR } from './places.ts';
+import { passDone } from './playbackControl.ts';
+import { RoamStrip } from './RoamStrip.tsx';
+import { TableSheets } from './Sheets.tsx';
+import { Store } from './Store.tsx';
 import { TopBar } from './TopBar.tsx';
 
-function text(v: GameView): string {
-  const halls = HALLS.map((h) => {
-    const { mess, awake, asleep, back } = v.halls[h];
-    const who = awake ? `${EXHIBIT_UK[awake.id].name} ${awake.put}/${awake.need} (${exhibitLine(awake.id)})` : UK.hallQuiet;
-    return `${HALL_UK[h].name} ${mess}/${v.limit}: ${who}; ${asleep}; ${back.map((id) => EXHIBIT_UK[id].short).join(', ')}`;
-  });
-  const people = v.players.map((p) => `${KEEPER_UK[p.who].short} (${p.pep}): ${p.hand.map((c) => CARD_UK[c.c].name).join(', ')}`);
-  const roam = v.roam ? [`${EXHIBIT_UK[v.roam.id].short} ${HALL_UK[v.roam.hall].at} ${v.roam.put}/${v.roam.need}`] : [];
-  const store = v.store.open.map((c) => (c ? cardName(c.c) : UK.storeEmpty)).join(', ');
-  return [...halls, ...roam, `${UK.storeTitle}: ${store}`, ...people, `${v.pool.coins} ${UK.poolCoins}, ${v.pool.str} ${UK.poolStr}`].join('\n');
-}
-
-function label(v: GameView, i: Intent): string {
-  const hand = v.players.flatMap((p) => p.hand);
-  if (i.t === 'play' || i.t === 'toss') {
-    const card = hand.find((c) => c.u === i.card);
-    return [i.t, card ? cardName(card.c) : i.card, i.pick || '', i.hall ? HALL_UK[i.hall].name : ''].filter(Boolean).join(' ');
-  }
-  if (i.t === 'buy') { const c = v.store.open[i.slot]; return `buy ${c ? cardName(c.c) : i.slot}`; }
-  if (i.t === 'calm' || i.t === 'take') return `${i.t} ${SPOTS.indexOf(i.at) === 3 ? i.at : HALL_UK[i.at as 'nature'].name}`;
-  return i.t;
-}
-
 export function TableScreen(): ReactElement | null {
-  const snap = useApp((s) => s.snap);
-  const sheet = useApp((s) => s.sheet);
-  const v = snap.view;
-  if (!v) return null;
-  const mine = legalIntents(v, v.you).filter((i) => i.t !== 'stop');
-  // one phone: the partner's tosses are offered too
-  const theirs = snap.mode === 'hotseat' ? legalIntents(v, other(v.you)).filter((i) => i.t === 'toss') : [];
+  const s = useApp();
+  const vp = useViewport();
+  const t = tableOf(s, vp.w, vp.h);
+  if (!t) return null;
+  const { L } = t; const won = t.beat?.step.head.k === 'won';
   return (
-    <main className="screen" data-testid="table-screen">
-      <TopBar />
-      <pre className="stub-text">{text(v)}</pre>
-      <HintLine />
-      <div className="row wrap">
-        {mine.map((i, n) => <Button key={n} testId={`legal-${n}`} onClick={() => send(i)}>{label(v, i)}</Button>)}
-        {theirs.map((i, n) => <Button key={`t${n}`} testId={`mate-legal-${n}`} onClick={() => send(i, other(v.you))}>{label(v, i)}</Button>)}
+    <>
+    <main className={['table', t.stage ? 'night' : '', won ? 'won' : '', t.choosing ? 'choosing' : ''].filter(Boolean).join(' ')} data-testid="table-screen" data-play-area=""
+      data-playing={t.beat?.step.head.k ?? ''} style={{ width: L.W, height: L.H, gap: L.gap, backgroundImage: FLOOR }} onClick={(e) => { if (e.target === e.currentTarget) tap.floor(); }}>
+      <TopBar t={t} />
+      <Halls t={t} />
+      {L.roamH > 0 ? <RoamStrip t={t} /> : null}
+      <div className={'low' + (t.beat && t.stage ? ' staged' : '')} style={{ height: L.stageH, gap: L.gap }}>
+        <Store t={t} />
+        <People t={t} />
+        <DangerStage t={t} />
       </div>
-      {sheet?.k === 'log' ? <LogSheet /> : null}
+      <Hand t={t} />
+      <HintLine t={t} />
+      <ActionBar t={t} />
     </main>
+    {/* outside the play area: there nothing scrolls */}
+      {s.passTo !== null ? <HotseatPass name={t.names[s.passTo]} who={t.v.players[s.passTo].who} onDone={passDone} /> : null}
+      <TableSheets t={t} />
+    </>
   );
 }

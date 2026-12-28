@@ -1,1 +1,301 @@
-/* The table. WS-A owns this file. */
+/* The table. WS-A owns this file. Heights come from game/layout.ts as inline styles: nothing here moves when a text gets longer. */
+.table { position: relative; margin: 0 auto; padding: 0 8px 4px; display: flex; flex-direction: column; overflow: hidden; background-color: var(--parquet); background-size: cover; font-size: 13px; line-height: 1.16; }
+.table > * { flex: none; position: relative; }
+/* the lamp over the middle of the table; it narrows while the museum moves */
+.table::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--lamp) 17%, transparent), transparent 64%); transition: opacity .3s; }
+.table::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--night); opacity: 0; transition: opacity .35s; }
+.table.night::after { opacity: .5; }
+.table.night::before { opacity: .4; }
+.table.night > * { z-index: 1; }
+.table button { border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+.table button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* what can be tapped now: a lamp-coloured ring that breathes; a shadow, so that it takes no room of its own */
+@keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.t-glow::after, .card.t-glow::after { content: ''; position: absolute; inset: 0; border-radius: 6px; box-shadow: 0 0 0 2.5px var(--lamp), 0 0 10px 5px color-mix(in srgb, var(--lamp) 70%, transparent), inset 0 0 6px color-mix(in srgb, var(--lamp) 45%, transparent); pointer-events: none; z-index: 5; animation: breathe 1.6s ease-in-out infinite; }
+
+/* ---- numbers in words ---- */
+.w { font-weight: inherit; white-space: nowrap; }
+.card-line .w { white-space: normal; }
+.w-str { color: var(--str); } .w-coin { color: var(--coin); } .w-mess { color: var(--mess); }
+
+/* ---- top bar ---- */
+.top-bar { height: 44px; display: flex; align-items: center; gap: 8px; }
+.clock-box { width: 50px; flex: none; display: flex; flex-direction: column; gap: 1px; }
+.t-clock { font: 700 17px/1.1 var(--head); color: var(--lamp); font-variant-numeric: tabular-nums; }
+.t-clock.late { color: var(--riskHi); }
+.score { display: flex; align-items: center; gap: 3px; font: 700 12px/1.1 var(--font); color: var(--textLo); }
+.chip { height: 26px; padding: 0 12px; margin-right: auto; display: flex; align-items: center; border-radius: 13px; font-weight: 700; white-space: nowrap; background: var(--parquetHi); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); }
+.chip.mine { background: var(--gold); color: var(--ink); box-shadow: none; }
+.chip.museum { background: var(--riskHi); color: var(--ink); box-shadow: none; }
+.table .round { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.table .round::before { content: ''; position: absolute; width: 40px; height: 38px; border-radius: 10px; background: var(--parquetHi); box-shadow: inset 0 0 0 1px var(--brass); }
+.round { position: relative; }
+.round svg { position: relative; }
+.round + .round { margin-left: -4px; }
+
+/* ---- halls ---- */
+.halls { display: flex; gap: 4px; }
+.column { position: relative; flex: none; }
+.hall-head { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: block; }
+.hall-top { display: flex; align-items: center; height: 15px; gap: 3px; white-space: nowrap; }
+.table .hall-plate { border: 0; height: 14px; padding: 0 4px; border-radius: 2px; letter-spacing: .04em; line-height: 14px !important; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lamp) 70%, transparent), inset 0 -1.5px 0 var(--brassLo); text-shadow: 0 1px 0 color-mix(in srgb, var(--lamp) 60%, transparent); }
+.hall-n { font: 700 14px/1 var(--font); color: var(--text); margin-left: 1px; animation: pop .35s var(--ease); }
+.hall-top small { font: 500 9.5px/1 var(--font); color: var(--textLo); align-self: flex-end; margin-bottom: 1.5px; margin-left: -2px; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } }
+.t-meter { display: flex; gap: 1.5px; height: 12px; margin-top: 3px; }
+.t-meter i { flex: 1; min-width: 0; border-radius: 3px; border: 1.2px solid color-mix(in srgb, var(--textLo) 45%, transparent); background: color-mix(in srgb, var(--night) 60%, transparent); }
+.t-meter i.full { background: var(--messHi); border-color: color-mix(in srgb, var(--messHi) 60%, var(--cream)); }
+/* what can be added next: an empty red place, outlined and marked, so that it is not colour alone */
+.t-meter i.red { border: 2px solid var(--riskHi); background: radial-gradient(circle, var(--riskHi) 0 1.3px, transparent 1.8px), var(--night); }
+.t-meter.risky i.red { background: var(--riskHi); animation: alarm .9s steps(2, jump-none) infinite; }
+.t-meter.risky i.last { box-shadow: 0 0 5px 1px var(--riskHi); }
+.t-meter.risky i.full.last { border-color: var(--riskHi); }
+@keyframes alarm { from { background: var(--riskHi); } to { background: var(--cream); } }
+.column.warn .hall-plate { background: var(--risk); color: var(--cream); text-shadow: none; box-shadow: 0 0 0 1.5px var(--riskHi); }
+.column.warn .hall-n { color: var(--riskHi); }
+.table .hall-btn { position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 6; }
+
+.ex { position: absolute; left: 0; right: 0; }
+.table .ex-card { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: var(--wood); padding: 1.5px 1.5px 0; box-shadow: inset 0 0 0 1.5px var(--wood), 0 2px 4px color-mix(in srgb, var(--night) 70%, transparent); }
+.paper { height: 28px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; background: var(--cream); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+.table .ex-name { border-radius: 4px 4px 1px 1px; }
+.ex-line { color: var(--risk); }
+.ex-scene { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; }
+.ex-scene > svg { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; }
+.ex-figure { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; transform-origin: 50% 100%; animation: arrive .4s var(--ease); }
+.ex-figure svg { overflow: visible !important; }
+@keyframes arrive { from { transform: scale(.6); opacity: 0; } }
+.ex-figure.acting { animation: act-shake .4s ease-in-out 2; }
+@keyframes act-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px) rotate(-5deg); } 60% { transform: translateX(5px) rotate(5deg) scale(1.06); } }
+.ex-fresh { position: absolute; right: 2px; top: 2px; padding: 1px 5px; border-radius: 7px; background: var(--night); color: var(--lamp); font: 500 9.5px/12px var(--font); }
+.t-bar { position: relative; display: block; flex: none; height: 13px; margin: .5px 0; border-radius: 4px; overflow: hidden; background: var(--creamLo); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+.t-bar i { position: absolute; inset: 0; background: var(--strHi); transform-origin: 0 50%; transition: transform .3s; }
+.t-bar i.now { right: auto; transition: none; background: repeating-linear-gradient(115deg, transparent 0 3px, color-mix(in srgb, var(--cream) 60%, transparent) 3px 5px); }
+.t-bar b { position: absolute; inset: 0; text-align: center; font: 700 11px/13px var(--font); color: var(--ink); }
+
+.ex-card > svg { position: absolute; left: 0; bottom: 0; }
+.quiet-in { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-bottom: 8px; color: var(--text); }
+.quiet-in b { font: 700 14px/1.1 var(--head); }
+.quiet-in small { font: 500 12px/1.2 var(--font); color: var(--textLo); }
+.sleepers { display: flex; gap: 6px; }
+.t-medals { display: flex; gap: 2px; margin-top: 3px; }
+.domes { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; }
+.ex-card.done b { padding: 1px 7px; border-radius: 8px; background: var(--good); color: var(--cream); font-size: 12px; }
+.ex-card.gone .ex-figure { bottom: 5px; }
+.ex-figure.dome { animation: dome .45s var(--ease); }
+@keyframes dome { from { transform: translateY(-46px) scale(1.05); opacity: .3; } 70% { transform: none; opacity: 1; } 85% { transform: scale(1.05, .95); } }
+
+.column.dark .ex-card, .column.dark .hall-head { filter: brightness(.45) saturate(.7); transition: filter .25s; }
+.column .ex-card, .column .hall-head { transition: filter .25s; }
+.column.lit::before { content: ''; position: absolute; inset: -30px -8px -6px; border-radius: 40% 40% 8px 8px; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%); pointer-events: none; }
+.column.t-glow.faint::after { box-shadow: 0 0 0 1.5px var(--lamp); opacity: .5; animation: none; }
+.column.warn .ex::before { content: ''; position: absolute; inset: -2.5px; border-radius: 8px; border: 2.5px solid var(--riskHi); z-index: 4; pointer-events: none; animation: breathe .9s infinite; }
+.risk-tag { position: absolute; left: 3px; top: 32px; width: 40px; padding: 2px 0; z-index: 4; text-align: center; border-radius: 4px; background: var(--risk); color: var(--cream); font: 700 9.5px/10.5px var(--font); pointer-events: none; box-shadow: 0 0 0 1px var(--riskHi); }
+.change { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 3px; padding: 4px 10px; border-radius: 16px; background: var(--cream); color: var(--mess); font: 700 19px/1 var(--font); z-index: 6; pointer-events: none; box-shadow: 0 2px 6px var(--night); }
+.change.none { color: var(--inkLo); opacity: .75; }
+.table .take { position: absolute; left: 4px; right: 4px; bottom: 28px; height: 44px; z-index: 7; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
+.take span { padding: 4px 10px 5px; border-radius: 12px; background: var(--ink); color: var(--lamp); font: 700 11px/1.1 var(--font); box-shadow: 0 0 0 1px var(--brass); }
+
+/* the hall that fell: everything hangs askew, the dust stands in the air */
+.column.fallen .ex { animation: quake .5s ease-in-out 3; }
+@keyframes quake { 0%, 100% { transform: rotate(-3deg); } 25% { transform: translate(-4px, 2px) rotate(2deg); } 60% { transform: translate(4px, -2px) rotate(-5deg); } }
+.column.fallen .ex { transform: rotate(-3deg); }
+.column.fallen .hall-plate { background: var(--risk); color: var(--cream); text-shadow: none; transform: rotate(7deg); transform-origin: 0 50%; }
+.column.fallen .ex-name { transform: rotate(8deg) translateY(4px); }
+.column.fallen .ex-card { box-shadow: inset 0 0 0 2px var(--risk); }
+.cracks { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.cracks svg { position: absolute; animation: arrive .4s var(--ease) both; }
+.cracks svg:nth-child(1) { left: -4px; top: 14px; } .cracks svg:nth-child(2) { right: -6px; top: 40px; } .cracks svg:nth-child(3) { left: 4px; top: 74px; }
+.cracks svg:nth-child(4) { right: 6px; bottom: 6px; } .cracks svg:nth-child(5) { left: 30px; bottom: -6px; } .cracks svg:nth-child(6) { left: 42px; top: -8px; } .cracks svg:nth-child(7) { left: -6px; bottom: 18px; }
+
+/* ---- the mammoth's strip ---- */
+.roam { display: flex; gap: 4px; }
+.roam.dark { filter: brightness(.5); }
+.t-door { position: relative; flex: none; height: 100%; display: flex; align-items: center; justify-content: center; gap: 2px; overflow: hidden; border-radius: 6px 6px 0 0; border: 2px solid var(--wood); border-bottom-width: 1px; background: color-mix(in srgb, var(--hall) 70%, var(--night)); padding: 0 2px; }
+.t-door.nature { --hall: var(--nature-deep); } .t-door.antiq { --hall: var(--antiq-deep); } .t-door.home { --hall: var(--home-deep); }
+.t-door.here { background: var(--hall); border-color: var(--brass); }
+.roam-face { flex: none; animation: arrive .4s var(--ease); }
+.roam-face.acting { animation: act-shake .4s ease-in-out 2; }
+.roam-in { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.roam-line { font: 700 9.5px/11px var(--font); color: var(--riskHi); white-space: nowrap; text-align: center; }
+.roam-line .w { color: inherit; }
+.roam-next { display: flex; align-items: center; gap: 4px; }
+.roam-next.wrap svg { transform: rotate(180deg); order: 2; }
+.roam-next small, .roam-back small { font: 500 10px/1.1 var(--font); color: var(--textLo); }
+.roam-back { display: flex; align-items: center; gap: 4px; }
+.table .roam-btn { position: absolute; inset: -6px 0; z-index: 3; }
+.table .roam-door { position: absolute; top: -6px; bottom: -6px; z-index: 3; }
+.roam .take { left: auto; right: auto; bottom: -6px; width: 104px; padding-bottom: 11px; }
+
+/* ---- the storeroom ---- */
+.low { position: relative; display: flex; flex-direction: column; }
+.low > * { flex: none; }
+/* the stage lies over it: its price coins must not look out */
+.low.staged .store { visibility: hidden; }
+.store { display: flex; gap: 4px; }
+.store-empty { flex: none; display: grid; place-items: center; border-radius: 5px; border: 1px dashed var(--woodHi); color: var(--textLo); font-size: 11px; }
+.table .card, .card { position: relative; flex: none; display: block; border-radius: 5px; }
+.table .hand .card { position: absolute; top: 0; }
+.card-face { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 5px; padding: 4px 3px 4px; color: var(--ink); text-align: center; background: repeating-linear-gradient(var(--cream) 0 10px, var(--creamLo) 10px 11px); border-bottom: 2px solid var(--brassLo); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 30%, transparent); }
+.card-face.store { padding: 4px; }
+.card-face > * { position: relative; }
+.card-face .card-stamp { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; justify-content: center; opacity: .18; }
+.card-face.store .card-stamp { opacity: .24; }
+.card-name { display: block; flex: none; color: var(--ink); }
+.card-face.hand .card-name { min-height: 22px; }
+.card-face.store .card-name { min-height: 24px; padding-left: 13px; }
+.card-art { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.card-gap { flex: 1; }
+.card-line { display: block; flex: none; color: var(--ink); }
+.card.chosen .card-face { box-shadow: 0 0 0 2.5px var(--gold), 0 6px 12px var(--night); }
+.table .hand .card.chosen { transform: translateY(-14px); }
+.store-card.chosen { transform: translateY(-6px); }
+.card { transition: transform .18s var(--ease); }
+/* the price is a coin */
+.t-price { position: absolute; left: -3px; top: -4px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); box-shadow: inset 0 0 0 1.5px var(--brassLo), inset 0 0 0 2.5px var(--lamp), 0 1px 2px var(--night); color: var(--ink); font: 700 12px/1 var(--font); }
+.price-old { position: absolute; left: 1px; top: 17px; font: 700 10px/1 var(--font); color: var(--risk); }
+.store-card.poor .card-face { filter: brightness(.62) saturate(.75); }
+.store-card.poor .t-price { filter: brightness(.7) saturate(.7); }
+.store-card { animation: turn-over .35s var(--ease); }
+@keyframes turn-over { from { transform: rotateY(90deg); } }
+
+/* ---- the two caretakers ---- */
+.people { position: relative; display: flex; gap: 4px; height: 44px; }
+.table .half { position: relative; flex: 1 1 0; min-width: 0; height: 44px; display: flex; align-items: center; gap: 5px; padding: 0 4px; border-radius: 9px; background: color-mix(in srgb, var(--parquetHi) 92%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--woodHi) 80%, transparent); text-align: left; }
+.half.on { box-shadow: inset 0 0 0 1.5px var(--lamp), 0 0 10px 1px color-mix(in srgb, var(--lamp) 45%, transparent) !important; background: var(--parquetHi) !important; }
+.face { position: relative; flex: none; width: 36px; height: 36px; }
+.face.wink { animation: hop .45s var(--ease) 2; }
+@keyframes hop { 40% { transform: translateY(-6px) scale(1.12) rotate(-6deg); } }
+.t-who { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.who-name { font-family: var(--head); font-weight: 700; line-height: 1.05; white-space: nowrap; color: var(--text); }
+.who-piles { display: flex; gap: 8px; font: 500 11px/1.05 var(--font); color: var(--textLo); white-space: nowrap; }
+.who-piles span { animation: bump .3s; }
+@keyframes bump { 40% { transform: translateY(-3px); color: var(--lamp); } }
+.half.full .t-who { gap: 1px; }
+.half.full .who-name { font-size: 12.5px !important; line-height: 1; }
+.half.full .who-piles { font-size: 10px; }
+.who-row { display: flex; align-items: center; gap: 3px; height: 14px; }
+.t-bulbs { display: inline-flex; gap: 0; }
+.t-bulbs .off { opacity: .8; }
+.t-bulbs .off svg { animation: blow .5s; }
+@keyframes blow { 0% { transform: scale(1.6); filter: brightness(3); } }
+.aide { display: grid; place-items: center; width: 21px; height: 14px; border-radius: 3px; background: var(--cream); }
+.aide.hop { animation: hop .45s var(--ease) 2; }
+.gifts { position: absolute; left: -3px; bottom: -3px; display: flex; flex-direction: column; gap: 1px; }
+.gift { display: flex; align-items: center; gap: 1px; padding: 0 3px; border-radius: 6px; background: var(--gold); color: var(--ink); font: 700 10px/12px var(--font); box-shadow: 0 0 0 1px var(--ink); }
+.bubble { position: absolute; left: 4px; right: 4px; bottom: 50px; z-index: 8; padding: 6px 10px; border-radius: 10px; background: var(--cream); color: var(--ink); font: 500 13px/1.25 var(--font); box-shadow: 0 2px 8px var(--night), 0 0 0 1px var(--brass); animation: say .25s var(--ease); pointer-events: none; }
+.bubble::after { content: ''; position: absolute; left: 14px; bottom: -6px; width: 11px; height: 11px; background: var(--cream); transform: rotate(45deg); box-shadow: 1px 1px 0 var(--brass); }
+@keyframes say { from { transform: translateY(6px) scale(.96); opacity: 0; } }
+
+/* ---- the danger stage ---- */
+.table .stage { position: absolute; inset: 0; z-index: 10; width: 100%; border-radius: 12px; background: var(--night); color: var(--text); box-shadow: inset 0 0 0 2px var(--brass), 0 4px 14px var(--night); animation: stage-in .25s var(--ease); overflow: hidden; }
+@keyframes stage-in { from { transform: translateY(12px) scale(.97); opacity: 0; } }
+.stage-in { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; padding: 0 12px; animation: step-in .28s var(--ease); }
+@keyframes step-in { from { transform: translateX(26px); opacity: 0; } }
+.stage-art { flex: none; width: 96px; display: grid; place-items: center; }
+.stage-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.stage .w { font-weight: 700; }
+.stage .w-str { color: var(--strHi); } .stage .w-coin { color: var(--gold); } .stage .w-mess { color: var(--messHi); } .stage .w-pep { color: var(--lamp); }
+.stage-peps { display: flex; gap: 14px; }
+.stage-pep { display: flex; align-items: center; gap: 5px; }
+.stage-lost { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 var(--font); color: var(--riskHi); }
+.table .stage.lost { box-shadow: inset 0 0 0 3px var(--riskHi); }
+.window { position: relative; width: 84px; height: 84px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 42px 42px 6px 6px; background: var(--woodHi); overflow: hidden; }
+.window i { background: var(--home-deep); }
+.window.dawn i { animation: pale 1.2s both; }
+@keyframes pale { to { background: var(--lamp); } }
+.window b { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 700 19px/1 var(--head); color: var(--ink); background: var(--brass); padding: 2px 0 3px; }
+
+/* ---- my hand ---- */
+.hand .card { animation: deal .32s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes deal { from { transform: translateY(50px) scale(.85); opacity: 0; } }
+.hand.dim .card-face { filter: brightness(.6) saturate(.8); }
+.table.night .hand .card-face { filter: brightness(.8); }
+
+/* ---- the hint line ---- */
+.hint { display: flex; align-items: center; color: var(--lamp); border-radius: 8px; }
+.hint p { width: 100%; padding: 0 4px; line-height: 1.2; animation: hint-in .2s; }
+@keyframes hint-in { from { opacity: 0; } }
+.hint.why { background: var(--cream); color: var(--ink); }
+.hint.why p { animation: nudge .35s; }
+@keyframes nudge { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+.hint.bad { color: var(--riskHi); }
+
+/* ---- the action bar ---- */
+.action-bar { height: 48px; display: flex; gap: 4px; }
+.count { width: 44px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 9px; background: var(--parquetHi); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--woodHi) 80%, transparent); }
+.count-n { display: flex; align-items: center; gap: 2px; animation: pop .3s var(--ease); }
+.count b { font: 700 20px/1 var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
+.count small { font: 500 10.5px/1.1 var(--font); color: var(--textLo); }
+.count.minus { background: var(--risk); box-shadow: 0 0 0 1.5px var(--riskHi); }
+.count.minus b { font-size: 17px; }
+.table .act, .pass .act { position: relative; flex: 1 1 0; min-width: 0; height: 48px; border-radius: 10px; padding: 0 5px 2px; font-family: var(--font); font-weight: 700; line-height: 1.12; text-align: center; }
+.table .act.plain { background: var(--parquetHi); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--brass); }
+.table .act.gold, .pass .act.gold { background: var(--gold); color: var(--ink); box-shadow: inset 0 -3px 0 var(--brassLo); }
+.act:active { transform: translateY(2px); }
+.table .act.warn { background: var(--cream); color: var(--risk); box-shadow: inset 0 0 0 2.5px var(--risk); }
+.table .act.off { opacity: .45; box-shadow: inset 0 0 0 1px var(--brass); }
+.act.t-glow::after { border-radius: 10px; }
+
+/* ---- flights ---- */
+.flights { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.fly { position: absolute; display: grid; place-items: center; opacity: 0; }
+.fly-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 13px; background: var(--cream); color: var(--str); font: 700 16px/22px var(--font); box-shadow: 0 2px 6px var(--night), 0 0 0 1px var(--brass); white-space: nowrap; }
+.fly-chip.coin { color: var(--coin); } .fly-chip.mess { color: var(--mess); } .fly-chip.card, .fly-chip.bulb { color: var(--ink); }
+.fly-chip.bad { background: var(--risk); color: var(--cream); box-shadow: 0 0 0 1.5px var(--riskHi); }
+.fly-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 4px; border-radius: 7px; background: var(--cream); color: var(--ink); text-align: center; box-shadow: 0 6px 16px var(--night), 0 0 0 1.5px var(--brass); }
+.fly-card b { font: 700 10.5px/1.12 var(--head); }
+.fly-card small { font: 500 10px/1.15 var(--font); }
+.fly-from { position: absolute; right: -12px; top: -12px; }
+
+/* ---- the night is won ---- */
+.table.won::after { background: var(--lamp); animation: morning 1.2s ease-in both; z-index: 12; }
+@keyframes morning { to { opacity: .85; } }
+
+/* ---- the phone changes hands ---- */
+.pass { position: fixed; inset: 0; z-index: 48; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; background: var(--parquet); text-align: center; }
+.pass h2 { font-size: 24px; line-height: 1.25; }
+.pass .act { flex: none; width: 200px; border: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; }
+
+/* ---- the sheets of the table ---- */
+.sheet .big-ex { position: relative; align-self: center; border-radius: 8px; overflow: hidden; max-width: 100%; }
+.sheet .big-ex > span { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; }
+.joke { font: 700 14px/1.3 var(--head); color: var(--inkLo); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.facts dt { color: var(--inkLo); } .facts dd { margin: 0; font-weight: 700; }
+.sheet .risk, .facts .risk { color: var(--risk); }
+.sheet .t-bar { height: 18px; } .sheet .t-bar b { font-size: 14px; line-height: 18px; }
+.sheet .why { padding: 6px 10px; border-radius: 8px; background: var(--risk); color: var(--cream); font-weight: 700; }
+.sheet h3 { font-size: 15px; margin-top: 4px; }
+.sheet .t-meter { height: 20px; gap: 3px; }
+.sheet .t-meter i { background: var(--cream); border-color: var(--inkLo); }
+.sheet .t-meter i.full { background: var(--mess); border-color: var(--mess); }
+.sheet .t-meter i.red { border-color: var(--risk); background: radial-gradient(circle, var(--risk) 0 3px, transparent 3.6px); }
+.big-card { margin-top: 12px; position: relative; align-self: center; width: 200px; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px 16px; border-radius: 10px; text-align: center; background: repeating-linear-gradient(var(--cream) 0 21px, var(--creamLo) 21px 22px); box-shadow: 0 0 0 1.5px var(--brassLo), 0 4px 10px color-mix(in srgb, var(--ink) 40%, transparent); }
+.big-card b { font: 700 18px/1.15 var(--head); } .big-card > span { font-size: 16px; }
+.big-card .t-price { left: -10px; top: -10px; width: 36px; height: 36px; font-size: 20px; }
+.t-medals.big { gap: 10px; flex-wrap: wrap; } .t-medals.big span { display: flex; flex-direction: column; align-items: center; gap: 2px; } .t-medals small { font-size: 12px; }
+.asleep { display: flex; align-items: center; gap: 6px; }
+.asleep svg { filter: brightness(.5); }
+.person-top { display: flex; gap: 10px; align-items: center; }
+.gift-line { font-weight: 700; }
+.card-row { display: flex; flex-wrap: wrap; gap: 6px 4px; padding: 5px; }
+.card-row button.card { border: 0; padding: 0; background: none; font: inherit; }
+.card-row .card-face { box-shadow: 0 0 0 1px var(--brassLo); }
+.card-row .card.chosen .card-face { box-shadow: 0 0 0 3px var(--gold), 0 0 0 4.5px var(--ink); }
+.piles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.t-pile ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; }
+.t-pile li { display: flex; align-items: center; gap: 6px; min-height: 22px; line-height: 1.15; }
+.log-turn { border-top: 1px solid var(--creamLo); padding-top: 2px; }
+.log-turn p { font-size: 14px; margin: 3px 0; }
+.mate-hint { min-height: 40px; font-weight: 700; }
+.mate-row { align-items: stretch; }
+.mate-row .btn { flex: 1 1 0; }
+
+/* toasts while the table is up: over the top bar, because under it are the meters */
+.table ~ .toasts:not(.low) { top: calc(var(--safe-t) + 1px); }
+.table ~ .toasts:not(.low) .toast { min-height: 42px; display: flex; align-items: center; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .column.fallen .ex { transform: rotate(-3deg); } }

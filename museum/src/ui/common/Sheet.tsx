@@ -10,16 +10,19 @@ let ignorePop = 0;
 let listening = false;
 
 function sync(): void {
+  // `history.back()` only asks: until its pop has arrived a new entry would be the one that is popped, and the next close
+  // would leave the page. onPop comes back here.
+  if (ignorePop > 0) return;
   if (open.length > 0 && !entry) { try { history.pushState({ museum: 1 }, ''); entry = true; } catch { /* no history */ } }
   else if (open.length === 0 && entry) {
     setTimeout(() => {
-      if (open.length === 0 && entry) { entry = false; ignorePop++; try { history.back(); } catch { ignorePop--; } }
+      if (open.length === 0 && entry && ignorePop === 0) { entry = false; ignorePop++; try { history.back(); } catch { ignorePop--; } }
     }, 0);
   }
 }
 
 function onPop(): void {
-  if (ignorePop > 0) { ignorePop--; return; }
+  if (ignorePop > 0) { ignorePop--; sync(); return; }
   entry = false;
   open[open.length - 1]?.cb();
   setTimeout(sync, 0);

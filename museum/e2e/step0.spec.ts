@@ -77,6 +77,8 @@ async function reloadAndFinish(page: Page): Promise<void> {
   await dbg(page, (api) => api.auto());   // start
   await expect(page.getByTestId(ID.table)).toBeVisible();
   for (let i = 0; i < 8; i++) await dbg(page, (api) => api.auto());
+  // to a point where nothing is left to show and it is my turn: a partner without a pause would move on after the reload
+  await expect.poll(() => dbg(page, (api) => { api.play.skip(); return api.view()!.yourTurn; })).toBe(true);
   const before = await view(page);
   expect(before!.phase).toBe('play');
   await page.reload();
@@ -119,6 +121,7 @@ test('a night with the partner from the Title is resumed from the Title, and the
   expect(await view(page)).toEqual(before);
   await dbg(page, (api) => api.send({ t: 'end' }));
   const after = (await seq(page))!;
+  await dbg(page, (api) => api.play.skip());                              // the museum's part of the turn
   await expect.poll(async () => (await seq(page))! > after).toBe(true);   // the partner moves after its pause
   await page.getByTestId('btn-help').click();
   const held = await seq(page);
@@ -128,25 +131,6 @@ test('a night with the partner from the Title is resumed from the Title, and the
   await page.getByTestId('btn-yes').click();
   await expect(page.getByTestId(ID.title)).toBeVisible();
   await expect(page.getByTestId(ID.resume)).toBeVisible();
-});
-
-// Only for the bare table of step 0, whose moves are buttons `legal-<n>`: it skips itself once WS-A has replaced it.
-test('a whole night on one phone can be clicked to the result', async ({ page }) => {
-  await prime(page);
-  await page.goto('/?seed=3');
-  await page.getByTestId('btn-hotseat').click();
-  await page.getByTestId('level-easy').click();
-  await page.getByTestId(ID.ready).click();
-  await page.getByTestId(ID.start).click();
-  await expect(page.getByTestId(ID.table)).toBeVisible();
-  test.skip((await page.getByTestId(/^legal-/).count()) === 0, 'the table is no longer the bare one');
-  for (let i = 0; i < 500 && !(await page.getByTestId(ID.result).isVisible()); i++) {
-    // the first button that goes forward: plain cards, a choice, strength, a purchase, at last the end of the turn
-    await page.getByTestId(/^legal-/).filter({ hasNotText: 'take ' }).first().click();
-  }
-  await expect(page.getByTestId('result-title')).toBeVisible();
-  await page.getByTestId(ID.again).click();
-  await expect(page.getByTestId(ID.setup)).toBeVisible();
 });
 
 test('the gallery stands behind ?debug&gallery only', async ({ page }) => {
