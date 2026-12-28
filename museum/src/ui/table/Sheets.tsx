@@ -45,7 +45,7 @@ function CardSheet({ t, c }: { t: Table; c: CardId }): ReactElement {
         <b>{cardName(c)}</b>
         <CardArt id={c} w={150} />
         <span><Words text={cardLine(c)} /></span>
-        {cost > 0 ? <span className="price">{cost}</span> : null}
+        {cost > 0 ? <span className="t-price">{cost}</span> : null}
       </div>
       {note ? <p className="why" data-testid="card-note">{note}</p> : null}
       <p>{cardText(c)}</p>
@@ -62,7 +62,7 @@ function HallSheet({ t, hall }: { t: Table; hall: Hall }): ReactElement {
       <Meter hall={hall} mess={h.mess} limit={limit} reach={t.reach[hall]} risky={t.risky[hall]} />
       {t.busy ? null : <p className={t.risky[hall] ? 'why' : ''}>{forecastText(t.forecast, hall)}</p>}
       <h3>{x.back}</h3>
-      {h.back.length === 0 ? <p className="note">{x.nobody}</p> : <div className="medals big">{h.back.map((id) => <span key={id}><Exhibit id={id} state="back" size={40} /><small>{EXHIBIT_UK[id].short}</small></span>)}</div>}
+      {h.back.length === 0 ? <p className="note">{x.nobody}</p> : <div className="t-medals big">{h.back.map((id) => <span key={id}><Exhibit id={id} state="back" size={40} /><small>{EXHIBIT_UK[id].short}</small></span>)}</div>}
       {h.asleep > 0 ? <p className="asleep">{Array.from({ length: h.asleep }, (_, i) => <Icon key={i} name="asleep" size={22} />)}{fmt(UK.hallNext, { n: h.asleep })}</p> : null}
     </Sheet>
   );
@@ -73,7 +73,7 @@ function Pile({ title, cards }: { title: string; cards: readonly CardId[] }): Re
   const count = new Map<CardId, number>();
   for (const c of cards) count.set(c, (count.get(c) ?? 0) + 1);
   return (
-    <section className="pile">
+    <section className="t-pile">
       <h3>{title}: {cards.length}</h3>
       {cards.length === 0 ? <p className="note">{UK.personSheet.empty}</p> : <ul>{[...count].map(([c, n]) => <li key={c}><CardArt id={c} w={26} />{cardName(c)}{n > 1 ? ` × ${n}` : ''}</li>)}</ul>}
     </section>

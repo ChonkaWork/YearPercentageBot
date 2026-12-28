@@ -9,7 +9,7 @@ export function HotseatPass({ name, who, onDone }: { name: string; who: KeeperId
     <div className="pass" data-testid="hotseat-pass" role="dialog" aria-modal="true" onClick={onDone}>
       <Keeper id={who} mood="glad" size={150} />
       <h2>{fmt(UK.hotseatPass, { name })}</h2>
-      <button type="button" className="act gold glow" data-testid="btn-pass">{UK.btnSkip}</button>
+      <button type="button" className="act gold t-glow" data-testid="btn-pass">{UK.btnSkip}</button>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { seen, skip } from './playbackControl.ts';
 
 function Btn({ id, children, kind = 'plain', glow, off, onClick, w, lines = 2 }: { id: string; children: string; kind?: 'gold' | 'plain' | 'warn'; glow?: boolean; off?: boolean; onClick: () => void; w: number; lines?: number }): ReactElement {
   return (
-    <button type="button" className={['act', kind, glow ? 'glow' : '', off ? 'off' : ''].filter(Boolean).join(' ')} data-testid={id} data-at={id} aria-disabled={off || undefined} onClick={onClick}
+    <button type="button" className={['act', kind, glow ? 't-glow' : '', off ? 'off' : ''].filter(Boolean).join(' ')} data-testid={id} data-at={id} aria-disabled={off || undefined} onClick={onClick}
       style={{ fontSize: sizeFor(children, w - 12, lines, 14, 11, 'bold') }}>{children}</button>
   );
 }

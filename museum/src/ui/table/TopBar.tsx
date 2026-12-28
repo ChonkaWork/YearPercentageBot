@@ -19,7 +19,7 @@ export function TopBar({ t }: { t: Table }): ReactElement {
   return (
     <header className="top-bar" data-testid="top-bar" aria-label={fmt(UK.topAria, { n: v.setup.night, turn: v.turnNo })}>
       <span className="clock-box">
-        <span className={'clock' + (v.turnNo >= LATE ? ' late' : '')} data-testid="clock">{clockText(v.turnNo)}</span>
+        <span className={'t-clock' + (v.turnNo >= LATE ? ' late' : '')} data-testid="clock">{clockText(v.turnNo)}</span>
         <span className="score" data-testid="score" aria-label={`${UK.hallSheet.back}: ${v.order.length}/${all}`}><Icon name="dome" size={13} />{v.order.length}/{all}</span>
       </span>
       <span className={'chip ' + (t.museum ? 'museum' : v.turn === t.me ? 'mine' : 'theirs')} data-testid="turn-chip" style={{ fontSize: size }} aria-live="polite">{chip}</span>

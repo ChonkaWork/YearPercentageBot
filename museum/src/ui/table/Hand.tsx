@@ -16,7 +16,7 @@ function HandCard({ card, t, x, w, free, i }: { card: Card; t: Table; x: number;
   const left = chosen ? Math.max(0, Math.min(t.L.W - 2 * SIDE - wide, x - (wide - w) / 2)) : x;
   const press = usePress(() => tap.card(card.u), () => openSheet({ k: 'card', c: card.c }));
   return (
-    <button type="button" {...press} className={['card', chosen ? 'chosen' : '', t.glow.cards.includes(card.u) ? 'glow' : ''].filter(Boolean).join(' ')}
+    <button type="button" {...press} className={['card', chosen ? 'chosen' : '', t.glow.cards.includes(card.u) ? 't-glow' : ''].filter(Boolean).join(' ')}
       style={{ left, width: wide, height: t.L.handH, zIndex: chosen ? 20 : i + 1, ['--i' as string]: i }}
       data-testid={`card-${card.u}`} data-at={`card-${card.u}`} aria-pressed={chosen} aria-label={`${cardName(card.c)}. ${cardLine(card.c)}.`}>
       <CardFace c={card.c} w={wide} h={t.L.handH} kind="hand" free={chosen ? undefined : free} />

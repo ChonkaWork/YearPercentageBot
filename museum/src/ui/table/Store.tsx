@@ -15,11 +15,11 @@ function StoreCard({ card, slot, t }: { card: Card; slot: number; t: Table }): R
   const poor = cost > t.v.pool.coins;
   const press = usePress(() => tap.store(slot), () => openSheet({ k: 'card', c: card.c }));
   return (
-    <button type="button" {...press} className={['card store-card', chosen ? 'chosen' : '', poor ? 'poor' : '', t.glow.slots.includes(slot) ? 'glow' : ''].filter(Boolean).join(' ')}
+    <button type="button" {...press} className={['card store-card', chosen ? 'chosen' : '', poor ? 'poor' : '', t.glow.slots.includes(slot) ? 't-glow' : ''].filter(Boolean).join(' ')}
       style={{ width: t.L.storeW, height: t.L.storeH }} data-testid={`store-${slot}`} data-at={`store-${slot}`} data-cost={cost} aria-pressed={chosen}
       aria-label={fmt(UK.storeAria, { name: cardName(card.c), coins: plural(cost, NOUNS.coin), line: cardLine(card.c) })}>
       <CardFace c={card.c} w={t.L.storeW} h={t.L.storeH} kind="store" />
-      <span className="price">{cost}</span>
+      <span className="t-price">{cost}</span>
       {cost < full ? <s className="price-old">{full}</s> : null}
     </button>
   );

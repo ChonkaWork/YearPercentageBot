@@ -20,9 +20,9 @@ export function RoamStrip({ t }: { t: Table }): ReactElement {
   const acting = step?.head.k === 'walk';
   const size = Math.min(30, t.L.roamH - 2);
   return (
-    <div className={['roam', t.glow.spots.includes('roam') ? 'glow' : '', t.stage && !acting ? 'dark' : ''].filter(Boolean).join(' ')} data-testid="roam-strip" data-at="roam" style={{ height: t.L.roamH }}>
+    <div className={['roam', t.glow.spots.includes('roam') ? 't-glow' : '', t.stage && !acting ? 'dark' : ''].filter(Boolean).join(' ')} data-testid="roam-strip" data-at="roam" style={{ height: t.L.roamH }}>
       {HALLS.map((h) => (
-        <span key={h} className={`door ${h}` + (roam?.hall === h ? ' here' : '') + (cheer === h ? ' cheer' : '')} style={{ width: t.L.colW }}>
+        <span key={h} className={`t-door ${h}` + (roam?.hall === h ? ' here' : '') + (cheer === h ? ' cheer' : '')} style={{ width: t.L.colW }}>
           {roam?.hall === h ? (
             <>
               <span className={'roam-face' + (acting ? ' acting' : '')} data-at="figure-roam" key={h}><Exhibit id={roam.id} state={acting ? 'act' : 'awake'} size={size} /></span>

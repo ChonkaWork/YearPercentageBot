@@ -12,7 +12,7 @@ import { usePress } from './press.ts';
 /** The places of a meter: filled, and outlined red as far as the next danger phase can reach. */
 export function Meter({ hall, mess, limit, reach, risky, at, testId }: { hall: Hall; mess: number; limit: number; reach: number; risky: boolean; at?: boolean; testId?: string }): ReactElement {
   return (
-    <span className={'meter' + (risky ? ' risky' : '')} data-testid={testId} data-mess={mess} data-reach={reach} data-at={at ? `mess-${hall}` : undefined}>
+    <span className={'t-meter' + (risky ? ' risky' : '')} data-testid={testId} data-mess={mess} data-reach={reach} data-at={at ? `mess-${hall}` : undefined}>
       {Array.from({ length: limit }, (_, i) => (
         <i key={i} className={(i < mess ? 'full' : i < reach ? 'red' : '') + (risky && i >= limit - 3 ? ' last' : '')} data-at={at ? `cell-${hall}-${i}` : undefined} />
       ))}
@@ -24,7 +24,7 @@ export function Meter({ hall, mess, limit, reach, risky, at, testId }: { hall: H
 export function Bar({ e, at }: { e: Awake; at?: string }): ReactElement {
   const part = (n: number): string => `${Math.min(100, (100 * n) / e.need)}%`;
   return (
-    <span className="bar" data-at={at}>
+    <span className="t-bar" data-at={at}>
       <i style={{ transform: `scaleX(${Math.min(1, e.put / e.need)})` }} />
       {e.now > 0 ? <i className="now" style={{ left: part(e.put - e.now), width: part(e.now) }} /> : null}
       <b>{e.put}/{e.need}</b>
@@ -74,7 +74,7 @@ function QuietCard({ hall, t, gone }: { hall: Hall; t: Table; gone: ExhibitId | 
           : <span className="sleepers">{Array.from({ length: asleep }, (_, i) => <Icon key={i} name="asleep" size={24} />)}</span>}
         <b>{done ? UK.hallDone : UK.hallQuiet}</b>
         {done ? null : <small>{fmt(UK.hallNext, { n: asleep })}</small>}
-        {!done && back.length > 0 ? <span className="medals">{back.map((id) => <Exhibit key={id} id={id} state="back" size={26} />)}</span> : null}
+        {!done && back.length > 0 ? <span className="t-medals">{back.map((id) => <Exhibit key={id} id={id} state="back" size={26} />)}</span> : null}
       </span>
     </button>
   );
@@ -97,7 +97,7 @@ function Column({ hall, t }: { hall: Hall; t: Table }): ReactElement {
   const warn = risky[hall] && !lost;
   const top = ZONE.halls + L.gap;
   return (
-    <section className={['column', glow ? (best ? 'glow' : 'glow faint') : '', dark ? 'dark' : '', touched && t.stage ? 'lit' : '', warn ? 'warn' : '', lost ? 'fallen' : ''].filter(Boolean).join(' ')}
+    <section className={['column', glow ? (best ? 't-glow' : 't-glow faint') : '', dark ? 'dark' : '', touched && t.stage ? 'lit' : '', warn ? 'warn' : '', lost ? 'fallen' : ''].filter(Boolean).join(' ')}
       style={{ width: L.colW, height: top + L.exH }} data-hall={hall} data-at={`col-${hall}`}>
       <span className="hall-head" data-at={`head-${hall}`} aria-hidden="true">
         <span className="hall-top">

@@ -13,7 +13,7 @@ import { sizeFor } from './places.ts';
 import { Words } from './Words.tsx';
 
 export function Bulbs({ n, size }: { n: number; size: number }): ReactElement {
-  return <span className="bulbs" role="img" aria-label={fmt(UK.pepAria, { n })}>{Array.from({ length: RULES.pepMax }, (_, i) => <span key={i} className={i < n ? 'on' : 'off'}><Icon name={i < n ? 'bulb' : 'bulbOff'} size={size} /></span>)}</span>;
+  return <span className="t-bulbs" role="img" aria-label={fmt(UK.pepAria, { n })}>{Array.from({ length: RULES.pepMax }, (_, i) => <span key={i} className={i < n ? 'on' : 'off'}><Icon name={i < n ? 'bulb' : 'bulbOff'} size={size} /></span>)}</span>;
 }
 
 /** Whoever dozes off in this step, until the next one begins. */
@@ -38,7 +38,7 @@ function Half({ seat, t }: { seat: Seat; t: Table }): ReactElement {
         <Keeper id={p.who} mood={dozing(t, seat) ? 'doze' : wink ? 'glad' : 'calm'} size={36} />
         {gifts.length > 0 ? <span className="gifts" data-testid={`gift-${seat}`}>{gifts.map(([k, n]) => <span key={k} className="gift">+{n}<Icon name={k} size={10} /></span>)}</span> : null}
       </span>
-      <span className="who">
+      <span className="t-who">
         <b className="who-name" style={{ fontSize: sizeFor(name, room, 1, 13.5, 9.5, 'head') }}>{name}</b>
         <span className="who-piles">
           <span data-at={`deck-${seat}`} key={`d${p.deck.length}`}>{fmt(UK.deckShort, { n: p.deck.length })}</span>
