@@ -20,7 +20,7 @@ export function IntroScreen(): ReactElement | null {
   const mine = KEEPER_UK[who[v.you]];
   return (
     <Shell testId="intro-screen" className="intro" foot={
-      <Button kind="primary" className={'big' + (ready[v.you] ? ' waiting' : ' glow')} testId="btn-start" disabled={ready[v.you]} onClick={() => send({ t: 'start' })}>
+      <Button kind="primary" className={'big' + (ready[v.you] ? ' waiting' : ' glow')} testId="btn-start" disabled={ready[v.you] || snap.link === 'reconnecting'} onClick={() => send({ t: 'start' })}>
         {ready[v.you] ? fmt(UK.btnStartWait, { name: snap.names[other(v.you)] ?? '' }) : UK.btnStart}
       </Button>
     }>
@@ -34,6 +34,7 @@ export function IntroScreen(): ReactElement | null {
         {night > 1 ? <Plate>{UK.introNew}</Plate> : null}
         <h3>{NIGHT_UK[night].idea.h}</h3>
         <p data-testid="idea-text">{ideaText(night, limit)}</p>
+        {night === 3 ? <p className="my-knack" data-testid="my-knack">{fmt(UK.setupKnack, { knack: mine.knack })}</p> : null}
       </section>
       {night === 1 ? (
         <>

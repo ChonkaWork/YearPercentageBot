@@ -22,6 +22,8 @@ export function SetupScreen(): ReactElement | null {
   const me = v.you;
   const mate = other(me);
   const mateName = snap.names[mate] ?? '';
+  // while the hub cannot be reached nothing can be chosen (docs/PLAN.md 4.9); leaving stays possible
+  const down = snap.link === 'reconnecting';
   const pick = (n: NightNo): void => {
     if (!isOpen(v.campaign, n)) return useApp.getState().pushToast(fmt(UK.setupNightLocked, { n: n - 1 }));
     noteMySetupChange({ night: n });
@@ -36,7 +38,7 @@ export function SetupScreen(): ReactElement | null {
   };
   /** The four cards of one seat. */
   const cards = (seat: Seat, prefix: 'keeper' | 'mate'): ReactElement => (
-    <div className="keepers">
+    <fieldset className="keepers" disabled={down}>
       {KEEPERS.map((k) => {
         const mine = who[seat] === k;
         const theirs = who[other(seat)] === k && !(snap.mode === 'bot' && seat === 0);
@@ -52,7 +54,7 @@ export function SetupScreen(): ReactElement | null {
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
   /** With the partner from the game: four round portraits are enough to choose who it is. */
   const mates = (
@@ -70,21 +72,21 @@ export function SetupScreen(): ReactElement | null {
     <Shell testId="setup-screen" className="setup" foot={
       <>
         {snap.mode === 'online' && ready[mate] && !ready[me] ? <p className="partner-ready" data-testid="partner-ready">{fmt(UK.partnerReady, { name: mateName })}</p> : null}
-        <Button kind="primary" className={'big' + (ready[me] ? ' waiting' : ' glow')} testId="btn-ready" onClick={() => send({ t: 'ready', on: !ready[me] })}>
+        <Button kind="primary" className={'big' + (ready[me] ? ' waiting' : down ? '' : ' glow')} testId="btn-ready" disabled={down} onClick={() => send({ t: 'ready', on: !ready[me] })}>
           {ready[me] ? fmt(UK.btnReadyWait, { name: mateName }) : UK.btnReady}
         </Button>
       </>
     }>
       <h2>{UK.setupTitle}</h2>
       <h3 className="rule">{UK.setupNight}</h3>
-      <Lamps campaign={v.campaign} night={night} onPick={pick} />
+      <Lamps campaign={v.campaign} night={night} onPick={down ? () => {} : pick} />
       <div className="night-card">
         <b>{NIGHT_UK[night].name}</b>
         <span>{NIGHT_UK[night].short}</span>
       </div>
       <h3 className="rule">{UK.setupLevel}</h3>
       <div className="levels">
-        {LEVELS.map((l) => <Button key={l} testId={`level-${l}`} on={level === l} onClick={() => { noteMySetupChange({ level: l }); send({ t: 'level', level: l }); }}>{LEVEL_UK[l].name}</Button>)}
+        {LEVELS.map((l) => <Button key={l} testId={`level-${l}`} on={level === l} disabled={down} onClick={() => { noteMySetupChange({ level: l }); send({ t: 'level', level: l }); }}>{LEVEL_UK[l].name}</Button>)}
       </div>
       <p className="note center">{LEVEL_UK[level].about}</p>
       {snap.mode === 'hotseat' ? (

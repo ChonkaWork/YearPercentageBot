@@ -1,6 +1,6 @@
 // The help: three tabs and the ways out (docs/PLAN.md 4.7). From the Title: the first tab, without the third. WS-B owns this file.
 import { useState, type ReactElement } from 'react';
-import { NIGHT_UK, UK, fmt, ideaText, limitOf, wordsOf } from '../../content/uk.ts';
+import { KEEPER_UK, NIGHT_UK, UK, fmt, ideaText, limitOf, wordsOf } from '../../content/uk.ts';
 import { leaveGame, send } from '../../game/sessionHost.ts';
 import { useApp, type HelpTab } from '../../state/store.ts';
 import { Button } from '../common/Button.tsx';
@@ -30,11 +30,12 @@ export function HelpSheet(): ReactElement {
           <div className="help-night">
             <h3>{NIGHT_UK[night].idea.h}</h3>
             <p>{ideaText(night, limit)}</p>
+            {night === 3 ? <p><b>{fmt(UK.setupKnack, { knack: KEEPER_UK[v.setup.who[v.you]].knack })}</b></p> : null}
             <IdeaScene night={night} who={v.setup.who[v.you]} />
           </div>
         )) : null}
         <div className="help-foot">
-          <Button testId="hints-toggle" on={!off} onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
+          <Button testId="hints-toggle" onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
           {v && (v.phase === 'intro' || v.phase === 'play') ? <Button testId="btn-stop" onClick={() => setAsk('stop')}>{UK.btnStop}</Button> : null}
           {v ? <Button testId="btn-leave" onClick={() => setAsk('leave')}>{UK.btnLeave}</Button> : null}
         </div>

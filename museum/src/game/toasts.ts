@@ -111,6 +111,8 @@ function onSnapshot(prev: Snapshot, next: Snapshot): void {
     useApp.getState().clearToasts();
     return;
   }
+  // what was said over the setup (a closed night, a change) is stale once the night begins
+  if (phase === 'intro' && prev.view?.phase === 'setup') useApp.getState().clearToasts();
   // «Твій хід» is stale once the turn has passed
   if (v && !v.yourTurn && useApp.getState().toasts.some((t) => t.text === UK.toastYourTurn)) {
     useApp.setState((s) => ({ toasts: s.toasts.filter((t) => t.text !== UK.toastYourTurn) }));

@@ -67,7 +67,7 @@ export function TitleScreen(): ReactElement {
       <p className="note center">{UK.campaignLocal}</p>
       <div className="title-foot">
         <Button testId="btn-howto" onClick={() => { useApp.getState().setHelpTab('how'); useApp.getState().openHelp(true); }}>{UK.btnHowTo}</Button>
-        <Button testId="hints-toggle" on={!off} onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
+        <Button testId="hints-toggle" onClick={() => useApp.getState().setHints({ ...useApp.getState().hints, off: !off })}>{`${UK.hintsToggle}: ${off ? UK.hintsOff : UK.hintsOn}`}</Button>
       </div>
     </Shell>
   );

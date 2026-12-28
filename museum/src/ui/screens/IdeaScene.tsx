@@ -60,16 +60,15 @@ function Toss({ who, names, seat }: { who: Keeper; names: Names; seat: Seat }): 
     said(names, { k: 'end' }, [{ k: 'back', id: 'boar' }, { k: 'mess', hall: 'nature', n: -3, now: 0, by: { k: 'back', id: 'boar' } }]).replace(said(names, { k: 'end' }), '').trim(),
   ][f];
   // the mop: in my hand, then up on the partner's table, then on its way to my discard pile
-  const mop = [{ x: 4, y: 76 }, { x: 140, y: 40 }, { x: 140, y: 40 }, { x: 156, y: 76 }][f];
+  const mop = [{ x: 4, y: 72 }, { x: 140, y: 36 }, { x: 140, y: 36 }, { x: 156, y: 72 }][f];
   return (
     <Frame night={2} who={who} frame={f} caption={caption}>
       <At x={0} y={2} className="who theirs"><b>{fmt(UK.turnTheirs, { name: mate })}</b></At>
       {[0, 1, 2].map((i) => <CardBack key={i} x={8 + i * 34} y={22} h={38} />)}
-      <At x={0} y={62} className="who"><b>{UK.you}</b></At>
-      <At x={156} y={62} className="who small">{fmt(UK.discardShort, { n: f >= 3 ? 1 : 0 })}</At>
-      <CardBack x={156} y={76} w={68} h={54} hidden />
-      <div className="at pile" style={{ transform: 'translate(156px, 76px)' }} />
-      <MiniCard c="change" x={78} y={76} />
+      <At x={0} y={59} className="who"><b>{UK.you}</b></At>
+      <At x={156} y={59} className="who small">{fmt(UK.discardShort, { n: f >= 3 ? 1 : 0 })}</At>
+      <div className="at pile" style={{ transform: 'translate(156px, 72px)' }} />
+      <MiniCard c="change" x={78} y={72} />
       <MiniCard c="mop" x={mop.x} y={mop.y} glow={f < 2} faded={f === 3} />
       <At x={236} y={0} className="exhibit-box">
         <div className="exhibit-stack">
@@ -104,10 +103,10 @@ function Stefa({ names }: { names: Names }): ReactElement {
   return (
     <Frame night={3} who="stefa" frame={f} caption={caption}>
       <Who id="stefa" mood={f >= 2 ? 'glad' : 'calm'} shake={f === 2} />
-      <MiniCard c="rag" x={112} y={f === 0 ? 66 : 42} w={74} h={84} art glow={f === 0} />
+      <MiniCard c="rag" x={112} y={f === 0 ? 44 : 22} w={74} h={84} art glow={f === 0} />
       <Hall x={198} y={10} w={124} mess={f === 0 ? 4 : f === 1 ? 3 : 2} />
       <Rise x={214} y={64} show={f >= 1} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
-      <Rise x={244} y={90} show={f >= 2} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
+      <Rise x={226} y={94} show={f >= 2} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
     </Frame>
   );
 }
@@ -120,7 +119,7 @@ function Hnat({ names }: { names: Names }): ReactElement {
     <Frame night={3} who="hnat" frame={f} caption={caption}>
       <Who id="hnat" shake={f === 1} />
       <At x={130} y={14} className="who theirs"><b>{UK.toastYourTurn}</b></At>
-      <At x={150} y={52} className="pool">
+      <At x={150} y={34} className="pool">
         <Icon name="str" size={40} />
         <b>{f === 0 ? 0 : 1}</b>
         <small>{UK.poolStr}</small>
@@ -160,10 +159,10 @@ function Tymko({ names, seat }: { names: Names; seat: Seat }): ReactElement {
     <Frame night={3} who="tymko" frame={f} caption={caption}>
       <Who id="tymko" mood={f >= 2 ? 'glad' : 'calm'} shake={f === 2} />
       <At x={198} y={2} className="who theirs"><b>{fmt(UK.turnTheirs, { name: mine[1] })}</b></At>
-      <MiniCard c="mop" x={f === 0 ? 108 : 228} y={f === 0 ? 70 : 24} glow={f === 0} faded={f >= 2} />
+      <MiniCard c="mop" x={f === 0 ? 108 : 228} y={f === 0 ? 68 : 22} glow={f === 0} faded={f >= 2} />
       <CardBack x={288} y={82} w={34} h={46} />
-      <At x={244} y={114} className="who small">{fmt(UK.deckShort, { n: f >= 2 ? 4 : 5 })}</At>
-      <MiniCard c="change" x={f >= 2 ? 108 : 270} y={70} glow={f === 2} style={{ opacity: f >= 2 ? 1 : 0 }} />
+      <At x={232} y={114} className="who small">{fmt(UK.deckShort, { n: f >= 2 ? 4 : 5 })}</At>
+      <MiniCard c="change" x={f >= 2 ? 108 : 270} y={68} glow={f === 2} style={{ opacity: f >= 2 ? 1 : 0 }} />
     </Frame>
   );
 }
@@ -180,12 +179,12 @@ function Pep({ who, names, seat }: { who: Keeper; names: Names; seat: Seat }): R
   return (
     <Frame night={4} who={who} frame={f} caption={caption}>
       <At x={8} y={6} className="portrait"><KeeperArt id={who} mood={doze ? 'doze' : 'calm'} size={88} /></At>
-      <At x={88} y={doze ? 0 : 12} show={doze} className="snore">
+      <At x={82} y={doze ? 4 : 16} show={doze} className="snore">
         <svg width="44" height="40" viewBox="0 0 44 40"><g fill="none" stroke="var(--lamp)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 26h9L3 36h9" /><path d="M18 14h11L18 26h11" /><path d="M31 2h10L31 13h10" /></g></svg>
       </At>
       <At x={6} y={100} className="bulbs">{[0, 1, 2, 3, 4].map((i) => <Icon key={i} name={i < lit ? 'bulb' : 'bulbOff'} size={19} />)}</At>
       {(['nature', 'antiq', 'home'] as const).map((h, i) => (
-        <At key={h} x={142} y={6 + i * 42} className="mini-hall row-hall">
+        <At key={h} x={126} y={6 + i * 42} className="mini-hall row-hall">
           <span className="plate">{HALL_UK[h].name}</span>
           <Meter n={[1, 2, 0][i] + dust} places={5} />
           <span className="puff" style={{ opacity: f === 6 ? 1 : 0, transform: f === 6 ? 'none' : 'scale(.4)' }}><Icon name="mess" size={28} /></span>
@@ -205,8 +204,8 @@ function Helper({ who, names }: { who: Keeper; names: Names }): ReactElement {
   return (
     <Frame night={5} who={who} frame={f} caption={caption}>
       <div className="at table-top" style={{ transform: 'translate(0, 0)' }} />
-      <MiniCard c="cat" x={f === 0 ? 8 : 58} y={f === 0 ? 68 : 6} w={92} h={106} art glow={f === 1} style={f === 1 ? { transform: 'translate(52px, 6px) scale(1.08, .96)' } : undefined} />
-      <CardBack x={4} y={98} hidden={f !== 0} w={30} h={42} />
+      <MiniCard c="cat" x={f === 0 ? 6 : 58} y={f === 0 ? 24 : 12} w={92} h={106} art glow={f < 2} style={f === 1 ? { transform: 'translate(54px, 12px) scale(1.1, .94)' } : undefined} />
+      
       <At x={160} y={34} className="clock">
         <svg width="54" height="54" viewBox="0 0 54 54">
           <circle cx="27" cy="27" r="24" fill="var(--cream)" stroke="var(--brass)" strokeWidth="5" />
@@ -216,8 +215,8 @@ function Helper({ who, names }: { who: Keeper; names: Names }): ReactElement {
         </svg>
       </At>
       <Hall x={220} y={18} w={106} mess={f < 2 ? 4 : f === 2 ? 3 : 2} />
-      <Rise x={222} y={70} show={f === 2} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
-      <Rise x={256} y={96} show={f === 3} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
+      <Rise x={226} y={72} show={f >= 2} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
+      <Rise x={226} y={100} show={f === 3} kind="mess">{signed(-1, NOUNS.mess)}</Rise>
     </Frame>
   );
 }
