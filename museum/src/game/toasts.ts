@@ -11,10 +11,11 @@ import { useApp } from '../state/store.ts';
 import { snapshotHooks } from './sessionHost.ts';
 
 export interface ToastOut {
+  /** Empty with `turn`: the chip of the top bar says it, a toast would only say it twice. */
   text: string;
   /** About the night: said only after the playback of what led to it is over. */
   late?: boolean;
-  /** «Твій хід»: the phone buzzes, and the toast is stale as soon as the turn has passed. */
+  /** My turn begins: the phone buzzes, unless the turn has passed by the time the playback is over. */
   turn?: boolean;
   /** «Тут уже небезпечно»: once in a turn. */
   risk?: number;
@@ -58,7 +59,7 @@ export function toastsFor(prev: Snapshot, next: Snapshot, mine: Mine = {}): Toas
     else if (e.k === 'dawn' && e.turn === RULES.dawn) out.push({ text: UK.toastDawn, late: true });
   }
   // «my turn begins»: a log entry of this turn, so that one phone that looks from another seat is not told
-  if (!hot && b.yourTurn && fresh.some((e) => e.k === 'turn' && e.seat === me)) out.push({ text: UK.toastYourTurn, late: true, turn: true });
+  if (!hot && b.yourTurn && fresh.some((e) => e.k === 'turn' && e.seat === me)) out.push({ text: '', late: true, turn: true });
 
   if (b.yourTurn) {
     const risk = forecast(b);
@@ -97,9 +98,8 @@ function flush(): void {
   // the end of the night is told by the result, not by toasts
   if (!view || view.phase !== 'play') return;
   for (const t of texts) {
-    if (t.turn && !view.yourTurn) continue;
-    st.pushToast(t.text);
-    if (t.turn) vibrate(30);
+    if (!t.turn) st.pushToast(t.text);
+    else if (view.yourTurn) vibrate(30);
   }
 }
 
@@ -113,10 +113,6 @@ function onSnapshot(prev: Snapshot, next: Snapshot): void {
   }
   // what was said over the setup (a closed night, a change) is stale once the night begins
   if (phase === 'intro' && prev.view?.phase === 'setup') useApp.getState().clearToasts();
-  // «Твій хід» is stale once the turn has passed
-  if (v && !v.yourTurn && useApp.getState().toasts.some((t) => t.text === UK.toastYourTurn)) {
-    useApp.setState((s) => ({ toasts: s.toasts.filter((t) => t.text !== UK.toastYourTurn) }));
-  }
   for (const t of toastsFor(prev, next, mine)) {
     if (t.risk !== undefined) {
       const turn = `${v!.game}:${t.risk}`;

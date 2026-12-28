@@ -23,6 +23,7 @@ No bug was found in the given files.
 
 **Differences from the plan**
 - **Toasts (8.4)** stand at the top LEFT, over the clock and the turn chip of the table's top bar, not under it: under the bar are the hall buttons, and a toast must not cover buttons. Log and help (right) stay free. On the result they stand in a slot under the buttons.
+- **«Твій хід» has no toast (8.4):** it lay over the chip that says the same. The chip hops when it turns (not with reduced motion) and the phone still buzzes.
 - **A toast that was on the screen never comes back:** if a playback starts while it is shown, it is dropped, not repeated.
 - **Connection banner (4.9):** a small notice in the same top left corner; the screens around the table move down under it (`body.net-down`). Setup and intro buttons other than «leave» are disabled while the link is down; disabling the table is the table's part.
 - **Night 3 intro and help** add the line «Хист: …» of my own caretaker under the idea: the idea text alone does not say what it does.
@@ -58,3 +59,4 @@ No bug was found in the given files.
 **For the other screens and the tests**
 - All styles are global. The classes of the table are its own (`src/ui/table/css.test.ts` compares them with every other style sheet); what can be tapped next has the class `t-glow`, and `faint` when it is not the best one.
 - Playwright takes `aria-disabled` for disabled: `click()` on such a button waits. Use `click({ force: true })` to see its answer in the hint line.
+- **A full hand on a small phone:** a word that is wider than the visible strip («бадьорість», «бутерброда») makes its line smaller. With eight cards at 360 px the strip is 42 px: the words go to 1 px from its edges and may be as small as 6.8 px, and the part of a card that a finger can hit is 42 px, not 44.
