@@ -1,11 +1,11 @@
-// A whole evening's first night on two phones (docs/PLAN.md 11.3). Stage 1: the screens around the table by real taps, the
-// night itself through `autoPlay`; the taps on the table by what the hint line says come with the finished table.
+// A whole evening's first night on two phones (docs/PLAN.md 11.3): the screens and the first two turns by real taps, with
+// the playback, following what the hint line says (which is what glows); the rest of the night through `autoPlay`.
 import { expect, test } from '@playwright/test';
 import { dbg, ID, intoIntro, phase, seatTwo, seq, view } from './helpers';
+import { tapGlow } from './table';
 
 test('create, join, set up, read the intro, win night 1 and go on to night 2', async ({ browser }) => {
   const { a, b, errors, close } = await seatTwo(browser);
-  for (const p of [a, b]) await dbg(p, (api) => api.ui.motion(false));
   await a.getByTestId('keeper-maryana').click();
   await expect(b.getByTestId('keeper-maryana')).toContainText('Оля');
   // the other one's caretaker cannot be taken
@@ -32,6 +32,22 @@ test('create, join, set up, read the intro, win night 1 and go on to night 2', a
   await b.getByTestId(ID.start).click();
   for (const p of [a, b]) await expect(p.getByTestId(ID.table)).toBeVisible();
 
+  // two turns, one on each phone, by real taps
+  for (const [p, other] of [[a, b], [b, a]]) {
+    await expect.poll(async () => (await view(p))!.yourTurn, { timeout: 30_000 }).toBe(true);
+    await expect(p.getByTestId('turn-chip')).toHaveText('Твій хід', { timeout: 30_000 });
+    await expect(p.getByTestId('hint')).not.toHaveText('');
+    // the other phone has nothing to tap
+    await expect(other.locator('.t-glow')).toHaveCount(0);
+    const taps: string[] = [];
+    for (let i = 0; i < 30 && taps.at(-1) !== 'btn-end'; i++) taps.push((await tapGlow(p))!);
+    expect(taps, taps.join(', ')).toContain('btn-play-all');
+    expect(taps.at(-1), taps.join(', ')).toBe('btn-end');
+  }
+  for (const p of [a, b]) await expect.poll(async () => (await view(p))!.turnNo).toBe(3);
+  expect(await seq(a)).toBe(await seq(b));
+
+  for (const p of [a, b]) await dbg(p, (api) => api.ui.motion(false));
   await Promise.all([a, b].map((p) => dbg(p, (api) => api.autoPlay('end'))));
   for (const p of [a, b]) {
     await expect(p.getByTestId(ID.result)).toBeVisible();
