@@ -31,6 +31,16 @@
 
 Нічого вчити не треба: перша ніч підказує кожен крок сама, а перед кожною наступною показано маленький приклад того, що в ній нового. Підказки вимикаються на головному екрані.
 
+## Як це виглядає
+
+| Головний екран | Збір на зміну | Перед ніччю | Перша ніч |
+|---|---|---|---|
+| <img src="docs/screens/title.png" width="180" alt="Головний екран"> | <img src="docs/screens/setup.png" width="180" alt="Збір на зміну"> | <img src="docs/screens/intro.png" width="180" alt="Перед ніччю"> | <img src="docs/screens/table-night1.png" width="180" alt="Перша ніч"> |
+
+| Ходить музей | Шоста ніч | Світанок | Зал розгромлено |
+|---|---|---|---|
+| <img src="docs/screens/table-danger.png" width="180" alt="Ходить музей"> | <img src="docs/screens/table-night6.png" width="180" alt="Шоста ніч"> | <img src="docs/screens/result-won.png" width="180" alt="Світанок"> | <img src="docs/screens/result-lost.png" width="180" alt="Зал розгромлено"> |
+
 ## For developers
 
 ```
@@ -40,7 +50,7 @@ npm run hub          # the hub only (tsx server/hub.ts --no-static)
 npm run lan          # build + hub serving dist/ on 5301
 npm run typecheck && npm test && npm run build
 npm run sim          # balance simulation (docs/BALANCE.md)
-npm run test:e2e     # Playwright (E2E_PORT, default 4305; the specs' own hubs use +1 and +2)
+npm run test:e2e     # Playwright (E2E_PORT, default 4305; the specs' own hubs use +1 to +3)
 ```
 
 - The engine (`src/engine`) is pure and runs on the hub and, for games on one phone or with the partner, in the browser (`src/session/localSession.ts`). All texts are in `src/content/uk.ts` and `names.ts`, the numbers of the rules in `src/content/`, the colours in `look.ts`. See `docs/PLAN.md` and `docs/DEVIATIONS.md`.
